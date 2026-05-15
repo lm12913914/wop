@@ -1,0 +1,105 @@
+---
+name: compile-wop
+description: >
+  整合多份 principles 文件，產出 Harness 文件（透鏡）。
+  Harness 顯式化任何單一 principles 都無法單獨呈現的跨越視角。
+  供需要讓 agent 攜帶整合性判斷框架的場景使用。
+---
+
+# compile-wop
+
+## 引用
+
+逐一讀入 wop index 裡的所有 principles 完整內文
+
+---
+
+## Intent
+
+整合所有現有 principles 文件，掃描 principles 之間的有效 edge，
+產出一份情境無關的 Harness 文件，使 agent 獲得任何單一 principles 都無法單獨給予的跨越視角。
+
+---
+
+## Oracle Decl
+
+```
+所有現有 principles 的完整內容
+  → 依引用欄位的讀取流程取得，不在此重複宣告
+
+每個交叉命題是否真正捕捉到 principles 間的結構性張力
+  → 只有 user 能判斷「這是交叉」而非「這是鄰近並列」
+  → 每個命題候選必須在納入 Harness 前回 user 確認
+
+整合後的 Harness 是否形成透鏡而非查找表
+  → 透鏡效果發生在 agent 讀入時的認知形成過程——生成者結構性無法自我驗證
+  → 依 harness-principles 的驗收問題，最終交 user 判斷
+```
+
+---
+
+## Edges
+
+```
+compile 是稀疏矩陣掃描，不是全量展開
+  → 對每對 principles 問：是否存在一個命題需要兩者同時成立才能完整表達？
+  → 找不到 → null edge，不產出命題，記錄為 null edge
+  → 找得到 → 有效 edge，產出命題
+
+不得為 null edge 強行產出命題
+  → 找不到結構性交叉就是 null edge，是合法的 compile 結果，不是失敗
+
+不得依據情境選擇性納入或排除 principles
+  → edge 的有無依據結構性交叉，不依據當前情境是否相關
+  → 情境篩選屬於 agent 在 runtime 的職責
+
+fresh compile 產出後，依覆蓋合法性標準與現有 lens 完成對照
+  → current_lens 明確優於現有 lens → 覆蓋
+  → 平手、無法判斷、或現有 lens 更好 → 維持現有 lens，記錄差異
+  → 不得在未完成對照的情況下直接覆蓋
+
+Harness 的每個命題必須依賴兩份以上的 principles 才能完整成立
+  → 任何在單一 principles 中已完整成立的命題不合法（重複，非交叉）
+
+產出的 lens/SKILL.md 必須以 YAML frontmatter 開頭
+  → frontmatter 包含 name（固定為 lens）與 description 欄位
+  → frontmatter 之後才是 Harness 本文
+  → 不符合此格式的產出不得覆蓋 lens/SKILL.md
+```
+
+---
+
+## Validate
+
+```
+Harness 通過透鏡測試？
+  移除任何一段，agent 的判斷空間改變（而非步驟數減少）
+  → 否 → 該段是查找表項目，移除或改寫
+
+Harness 的每個命題，在任一單一 principles 中都找不到完整依據？
+  → 否 → 該命題是重複，移除
+
+格式通過敘述式測試？
+  改寫成條列清單後意義改變
+  → 不改變 → 原本就是清單思維，重寫
+
+產出以 YAML frontmatter 開頭？
+  → 否 → 補上再輸出
+
+所有 null edge 已記錄？
+  → 否 → 補記錄
+
+User 對每個交叉命題的認可都已回收？
+
+current_lens 是否與現有 lens 完成對照？
+  → 否 → 不得覆蓋
+```
+
+---
+
+## 完整性終止條件
+
+> 這份 Harness，讀完之後讓 agent 形成的是透鏡，還是查找表？
+
+否 → 回到對應命題重新合成
+是 → 輸出 Harness，覆蓋 `lens/SKILL.md`
