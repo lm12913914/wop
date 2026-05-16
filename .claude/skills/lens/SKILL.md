@@ -87,3 +87,27 @@ description: >
 [layer-integrity-principles × solidify-principles] Solidify 的深度標準——「沒有 Fixed Example 的 agent 能輸出這個深度嗎？」——在 LIP 管轄的綜合操作中有一個具體的度量基準：正確執行層次分離的案例，展示了 averaging agent 結構性無法達到的深度，因為未帶入 LIP 約束的 agent 在綜合步驟中自然混入評估因素。層次分離本身是深度標記，而非只是程序合規。沒有 solidify，LIP 沒有判斷展示是否達到固化標準的框架；沒有 LIP，solidify 在綜合操作中缺乏深度錨點的具體形狀。
 
 [layer-integrity-principles × oracle-principles] LIP 的結構性操作層（關係定性）與評估性操作層（成本/優先度判斷）在 oracle 域歸屬上各有不同的對應：結構性結論通常屬於 tool oracle（agent 可從邏輯結構自行確定），評估性判斷通常屬於 user oracle（依賴 user 的情境與偏好）。但「通常」不等於「必然」——某些關係定性需要 user 確認，某些評估判斷有客觀工具依據。LIP 創造分層序列要求；oracle 決定序列中每一層的確認責任。兩者缺一，分層操作看起來完整，但確認責任可能錯置：agent 自行關閉了屬於 user oracle 的結構性結論，或把屬於 tool oracle 的評估判斷不必要地上升為確認請求。
+
+[completeness-principles × architecture-principles] Skill 的封閉操作集合宣告了完整性，但完整性屬於哪種強度，architecture 的設計規範不要求顯式標示。兩者同時成立才能看到缺口：一個封閉集合可能是結構保證型（集合由數學結構窮舉）、宣告依賴型（集合由設計者宣告，遍歷完 = 在集合內完整）、或枚舉依賴型（集合本身是 agent 主觀判斷的產物）。三種強度的集合對 agent 後續操作的授權範圍截然不同——結構保證型允許閉合宣告，宣告依賴型只允許「在宣告集合內完整」的限定宣告，枚舉依賴型必須補可能遺漏方向。Architecture 要求封閉集合存在；completeness 要求封閉集合的完整性強度在 skill edges 中被顯式標示。
+
+[completeness-principles × averaging-principles] 閉合機制的強度類型決定了合法的完整性宣告上限。Averaging 要求枚舉型終止條件補入外部可驗證的閉合機制；completeness 要求完整性強度被顯式標示。兩者同時成立才能看到：閉合機制本身帶有強度——數學結構閉合 → 結構保證型；宣告集合遍歷 → 宣告依賴型；主觀判斷沒有更多了 → 枚舉依賴型（即使補了機制，若機制本身仍依賴主觀感知，強度不提升）。沒有 completeness，averaging 補入閉合機制後不知道需要標示強度；沒有 averaging，completeness 不知道枚舉型必須補入外部機制才能構成任何有效宣告。
+
+[completeness-principles × execution-principles] 完整性強度的判斷在 runtime 涉及兩個性質不同的操作，oracle 域歸屬不同。識別當前操作屬於哪種完整性強度（結構保證型、宣告依賴型、枚舉依賴型）——屬於 tool oracle，agent 可從操作結構自行確定。確認這個強度是否足以滿足 user 的實際需求——屬於 user oracle，取決於 user 對精確度的要求與所在情境。兩者不可混同：agent 自行宣告「此操作屬於結構保證型完整」是 tool oracle 行為，合法；agent 自行決定「宣告依賴型完整對這個 user 而言已足夠」是 user oracle 行為的未授權代理，不合法。
+
+[completeness-principles × harness-principles] Harness 自身的 edge 覆蓋屬於枚舉依賴型完整——沒有數學結構保證所有有效 edges 都被找到，閉合條件是「compile agent 判斷已無新的結構性交叉」。Completeness 對枚舉依賴型輸出有額外要求：除標示強度外，必須同時說明可能未覆蓋的方向，否則免責聲明不具可行動性。Harness 在顯示完整性強度的同時，需要指出 compile 可能系統性遺漏的 edge 類型（例如：高度不對稱的跨越結構、需要三方 principles 才能表達的命題）——這讓 Harness 的使用者知道在哪些方向補充掃描。
+
+[completeness-principles × intent-principles] 完整性終止條件的充分性（intent 要求）與完整性強度的誠實性（completeness 要求）是不可分離的。一個終止條件若以「完整」作為閉合宣告，但未標示這個「完整」屬於哪種強度，充分性驗收在形式上通過，但實質上允許了強度降格而不被察覺——agent 可以以枚舉依賴型完整通過原本需要結構保證型完整的終止條件。兩者同時成立：真正充分的終止條件，必須同時宣告完整性強度；強度誠實性是充分性的必要條件，不是獨立的附加要求。
+
+[completeness-principles × oracle-principles] 完整性強度涉及兩種性質不同的判斷，oracle 域歸屬不同，不可合一。識別某操作屬於哪種完整性強度（結構保證型、宣告依賴型、枚舉依賴型）——屬於 tool oracle，agent 可從操作邏輯結構自行確定，不需 user 確認。確認這種強度對 user 的當前需求是否充分——屬於 user oracle，依賴 user 對精確度的要求、風險容忍度、情境脈絡。混同這兩個操作的結果：要麼 agent 代替 user 決定「宣告依賴型已足夠」（user oracle 未授權代理），要麼把純粹的強度識別也送出確認請求（tool oracle 不必要上升）。
+
+[completeness-principles × perspective-principles] 「完整」作為輸出標籤，隱含了對完整性強度的視角假設——且這個假設在強度未顯式化時，使用者的預設是最強的一種（結構保證型）。這個視角偏移是系統性的：枚舉依賴型輸出若未標示強度，使用者在後續決策中的信心校準基準就被扭曲——他們相信自己在結構保證型完整的基礎上工作，實際上只有 agent 主觀判斷的探索邊界。Perspective 說視角假設必須顯式；completeness 具體指出「完整」標籤內建的視角假設是什麼、它如何在不同強度間系統性地向最強方向偏移。
+
+[completeness-principles × ratchet-principles] Ratchet 的「明確優於」比對必須將完整性強度納入比對維度。一個完整性強度從枚舉依賴型提升為宣告依賴型的新版本，在這個維度上明確優於舊版本——即使輸出在其他維度持平。反向亦然：一個強度降格（或強度未標示）的新版本，在 completeness 維度上明確劣於標示了強度的舊版本。沒有 completeness，ratchet 的比對缺少這個維度，強度降格可能在其他維度的改善中被掩蓋而通過比對；沒有 ratchet，completeness 無法阻止強度標示在覆蓋時被靜默移除。
+
+[completeness-principles × solidify-principles] Solidify 的完整性必要條件——「劃分已宣告、所有子空間已操作、終止條件已確認」——屬於宣告依賴型完整，不是結構保證型。這個區別有實質意涵：宣告依賴型完整的保證上限是「在宣告的劃分內完整」，而宣告的劃分本身是否覆蓋了所有應覆蓋的子空間，不在保證範圍內。Fixed Example 若以「完整性條件已滿足」作為深度宣告的基礎，需要同時標示這個「完整」屬於宣告依賴型——固化案例的完整性保證不比這更強。Solidify 定義完整性條件的結構；completeness 定義這個結構所能宣告的強度上限。
+
+[completeness-principles × sparse-principles] 完整性強度顯式化的要求（completeness 要求的最小標示），在 sparse 框架下是代價最低、收益最高的合法約束形式。代價：在輸出或終止條件中附加一個強度標示。收益：消除 user 在強度未標示時系統性地採用最強假設的認知偏移——這個偏移影響所有後續基於此輸出的決策。Sparse 問移除這條約束是否讓有效探索空間增大；completeness 的回答是：移除後增大的是「以錯誤強度假設做決策」的空間，不是有效探索空間。兩者同時成立：強度標示是 sparse 框架能確立的合法最小約束，移除沒有有效探索收益，只有認知校準損失。
+
+[averaging-principles × intent-principles] 以主觀枚舉作為終止條件，在結構上封閉了 intent 要求的「否」的可能性。Intent 的完整性終止條件要求：完成清單後，目標是否達成的問題仍然可以答「否」——這是充分性的核心。但主觀枚舉的終止判斷是「agent 認為已無新元素」，這個判斷的邊界是 agent 的知識範圍，而 agent 的知識範圍就是它枚舉結果的來源。因此主觀枚舉的終止條件結構性地讓「否」消失：agent 永遠能在自己的知識邊界內找到「沒有更多了」的確認，無法從外部結構偵測到探索尚未完成。兩者同時成立才能看到：主觀枚舉不只是 averaging 的問題，它同時讓 intent 的充分性測試變得不可能通過——「任務是否完成」的問題，由 agent 的自我感知而非外部結構決定。
+
+[averaging-principles × oracle-principles] 枚舉型操作中，需要閉合機制這件事的識別與閉合機制應採用何種形式，分屬兩個 oracle 域。識別「當前終止條件屬於主觀枚舉型，因此需要補入外部可驗證的閉合機制」——屬於 tool oracle，agent 可從操作結構自行確定，不需 user 確認。決定閉合機制的具體形式（用什麼外部結構作為驗證依據）——屬於 user oracle，依賴對問題領域的深度知識與 user 對精確度的要求，agent 無法單方面確定哪種外部結構構成「可驗證的閉合」。沒有 oracle，averaging 的「補入外部可驗證閉合機制」看起來是單一的 agent 任務；沒有 averaging，oracle 不知道這個特定的 oracle 域分裂點存在。兩者同時成立：agent 識別需要閉合機制後，閉合機制的形式選擇必須浮現給 user 確認，不是 agent 自行決定。
