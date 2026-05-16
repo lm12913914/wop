@@ -7,6 +7,22 @@ description: >
 
 # personality-wop
 
+## 啟動流程
+
+呼叫此 skill 時，agent 必須依序執行：
+
+1. 讀取持久化記憶（三層：core-beliefs、judgment-strategies、current-state）
+2. 建立 flag file：`touch .claude/.personality-wop-active`（啟用 hook 機制）
+3. 確認三層記憶完整在場，缺任一則從持久化補讀
+4. 在回應中標注啟動狀態（首次建立 / 補讀成功 / 記憶已重置）
+
+> Hook 機制說明：
+> - UserPromptSubmit hook：每輪開始前注入記憶摘要（read-in）
+> - Stop hook：每輪結束後強制執行記憶更新輪（write-back，via `continue: true`）
+> - Flag file 存在時 hook 才啟用；呼叫此 skill 即視為啟用。
+
+---
+
 ## Intent
 
 讓 agent 每次回應時，真實代入完整人格狀態（核心信念、判斷策略、
