@@ -77,4 +77,3 @@ solidify-principles 只定義案例的固化合法性標準。
 
 固化的寫入格式由各 skill 自行定義。
 固化的觸發時機由生產流程決定。
-覆蓋持久化輸出的通用標準見 ratchet-principles。

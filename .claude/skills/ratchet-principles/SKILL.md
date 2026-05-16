@@ -38,4 +38,3 @@ description: >
 ## 職責邊界
 
 ratchet-principles 只定義持久化覆蓋的合法性。
-Skill 定義本身的演化機制（best_skill 晉升）屬於 architecture-principles 的職責範圍。
