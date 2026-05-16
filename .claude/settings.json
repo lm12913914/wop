@@ -6,6 +6,10 @@
         "hooks": [
           {
             "type": "command",
+            "command": "bash .claude/scripts/wop-submit.sh"
+          },
+          {
+            "type": "command",
             "command": "bash .claude/scripts/personality-wop-submit.sh"
           }
         ]

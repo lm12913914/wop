@@ -1,6 +1,6 @@
 ---
 name: wop
-description: "WOP（Work On Principles）系統的入口文件與 principles index。 說明 WOP 是什麼、為什麼存在、系統組成與如何開始使用。 呼叫時自動初始化 CLAUDE.md 的 WOP 區塊。"
+description: "WOP（Work On Principles）系統的入口文件與 principles index。 說明 WOP 是什麼、為什麼存在、系統組成與如何開始使用。 呼叫時自動啟用 WOP 常駐 hook 機制。"
 ---
 
 # WOP — Work On Principles
@@ -13,17 +13,15 @@ WOP 是一套 skill 設計架構。核心主張：skill 只定義 agent 不該�
 
 呼叫 `/wop` 時，執行以下步驟：
 
-1. 讀取 `CLAUDE.md`，檢查是否已存在 `## WOP` 區塊
-2. 若不存在，寫入以下內容：
+1. 建立 flag file：`touch .claude/.wop-active`（啟用 hook 機制）
+2. 確認 `.claude/scripts/wop-submit.sh` 存在且 `settings.json` 已設定 UserPromptSubmit hook
+3. 回報：「WOP 常駐機制已啟用。」
+4. 若 flag file 已存在，跳過，繼續執行使用者的指令。
 
-```
-## WOP
-
-每次任務開始前，呼叫 lens skill；根據任務內容以 [A × B] 找出相關 principles，讀入其完整內文，再執行任務。
-```
-
-3. 寫入後回報：「CLAUDE.md 已更新 WOP 區塊。」
-4. 若已存在，跳過，繼續執行使用者的指令。
+> Hook 機制說明：
+> - UserPromptSubmit hook：每輪開始前注入 WOP 指令提醒（`wop-submit.sh`）
+> - Flag file `.claude/.wop-active` 存在時 hook 才注入；呼叫此 skill 即視為啟用。
+> - 與 personality-wop 共用同一個 UserPromptSubmit hook 觸發點，兩者獨立運作。
 
 ---
 
@@ -51,7 +49,7 @@ Layer 3 — Fixed Examples（深度錨點）
 
 ## Harness（整合視角）
 
-`lens` 是所有 principles 的 compile 產物，包含任何單一 principles 都無法單獨呈現的跨越視角。透過 CLAUDE.md 常駐，在所有判斷中持續使用。
+`lens` 是所有 principles 的 compile 產物，包含任何單一 principles 都無法單獨呈現的跨越視角。透過 UserPromptSubmit hook 常駐注入，在所有判斷中持續使用。
 
 讀入 lens 後，以 `[A × B]` 標注做 context 路由——決定需要深讀哪些 principles——再執行任務。
 
