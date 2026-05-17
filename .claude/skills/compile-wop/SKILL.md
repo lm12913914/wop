@@ -101,11 +101,12 @@ Harness 的每個命題必須依賴兩份以上的 principles 才能完整成立
 
 對每個沒有 Lens Edges Used 的 skill（未追蹤，Pass 1b）：
   → 讀取 skill 完整內容
-  → 對所有涉及本次變動 principles 的 edges（包含 valid 與 null），執行相關性判斷：
+  → 對 lens 中所有 valid edges，執行相關性判斷：
     「這條 edge 的跨越洞見，是否與此 skill 的 intent / edges / domain 有結構性交集？」
     是 → 加入更新佇列，記錄觸發原因
     否 → 跳過
-  → 未追蹤 skill 無任何相關 edge → 列入提醒（建議在下次 skill-creator-wop 後補上 Lens Edges Used）
+  → skill-creator-wop Mode B 執行後會寫入完整 Lens Edges Used，下次 compile 即進入 Pass 1
+  → 未追蹤 skill 對所有 edges 均無相關 → 列入提醒
 
 本次 compile 有新增或修改的 lens edge 時，額外執行主動相關性掃描：
   → 讀取每個尚未在更新佇列中的 -wop skill 完整內容
