@@ -13,6 +13,9 @@ description: >
 `.claude/personal-standards/{domain}.md`
 每個 domain 一個檔，內容為 principles-mining 產出的邊界型描述集合。
 
+個人 lens：`.claude/personal-standards/lens.md`（由 compile-personal-wop 產出）
+Manifest：`.claude/personal-standards/.lens-manifest.json`
+
 ---
 
 ## Intent
@@ -28,7 +31,14 @@ description: >
 ## Oracle Decl
 
 ```
-任務的 domain 歸屬
+個人 lens 是否存在
+  → agent 可查看 .claude/personal-standards/lens.md（tool oracle）
+
+個人 lens 的 [domain_A × domain_B] 標記用於 routing
+  → agent 可直接讀入使用（tool oracle）
+  → lens 未覆蓋的 domain 組合 → 由 agent 從任務推斷，有歧義時向 user 確認
+
+任務涉及的所有相關 domain
   → agent 可從任務描述推斷（tool oracle）
   → 有歧義或多個候選 domain 時，必須向 user 確認（user oracle）
 
@@ -37,6 +47,10 @@ description: >
 
 相關個人標準檔案是否存在
   → agent 可查看 .claude/personal-standards/ 目錄（tool oracle）
+
+充分性檢查的結果（任務哪個維度沒有標準覆蓋）
+  → agent 可識別（tool oracle）
+  → 未覆蓋維度是否要建立標準，或跳過 → user oracle，必須詢問
 
 WOP skill 與個人標準之間的選擇
   → 屬於 user oracle：無優先序，必須讓 user 選擇執行路線
@@ -53,36 +67,50 @@ WOP skill 與個人標準之間的選擇
 ## Edges
 
 ```
-接收任務後，必須先識別 domain，再查詢可用資源
-  不得在未確認 domain 的情況下開始執行或提出計畫
+接收任務後的資源查詢流程：
 
-查詢結果決定路由：
+  1. 若個人 lens 存在 → 讀入
+     以 [domain_A × domain_B] 標記輔助識別任務相關的所有 domain
 
-  WOP skill 存在 + 個人標準存在
-    → 必須向 user 提出三個選項：
+  2. 識別任務涉及的所有相關 domain（可能多個）
+     → agent 從任務描述推斷（tool oracle）
+     → 有歧義或 lens 未覆蓋的組合 → 向 user 確認（user oracle）
+     → 不得在未確認 domain 的情況下開始執行或提出計畫
+
+  3. 對每個 domain 查詢：WOP skill 是否存在？個人標準檔案是否存在？
+
+  4. 充分性檢查：任務的每個維度，是否至少有一個 domain 的標準或 skill 覆蓋？
+     → 有未覆蓋的維度 → 在進入路由前標記缺口：
+        「任務中的 X 維度目前沒有相關標準，要先透過 principles-mining 建立嗎？」
+          是 → 呼叫 principles-mining，建立對應 domain 標準，存入標準檔案
+               呼叫 compile-personal-wop 更新個人 lens（增量）
+               更新查詢結果，繼續充分性檢查
+          否 → 記錄此維度將依 agent 判斷處理，繼續
+     → 所有維度均有覆蓋（或 user 確認跳過缺口）→ 進入路由
+
+路由決定：
+
+  任何 domain 同時存在 WOP skill 與個人標準
+    → 必須向 user 提出三個選項（針對這些 domain）：
        A. 使用 WOP skill 執行
        B. 依個人標準執行
        C. WOP skill 框架 + 個人標準作為篩選層（兩者結合）
     → user 確認後才進入對應路線
 
-  只有 WOP skill
-    → 提出以 WOP skill 執行的計畫 → user 確認 → 執行
-
-  只有個人標準
-    → 依個人標準設計執行計畫，明確說明哪幾條標準驅動哪些決策
+  所有 domain 只有個人標準（無 WOP skill 衝突）
+    → 合併所有相關 domain 的標準
+    → 提出執行計畫，明確說明哪個 domain 的哪幾條標準驅動哪些決策
     → user 確認後執行
 
-  兩者都沒有
-    → 告知 user 此 domain 尚無標準與對應 skill
-    → 詢問是否建立個人標準
-      是 → 呼叫 principles-mining
-           此次任務的對象可作為初始已標記案例的來源
-           principles-mining 完成後，將輸出存入對應 domain 標準檔案
-           繼續執行（此時回到「只有個人標準」路線）
-      否 → 詢問 user 希望如何處理，不得自行決定
+  所有 domain 只有 WOP skill（無個人標準）
+    → 提出以各 WOP skill 執行的計畫 → user 確認 → 執行
+
+  任何 domain 兩者都沒有（user 確認跳過充分性缺口）
+    → 在執行計畫中標明此維度依 agent 判斷處理
 
 執行計畫必須說明：依據哪個 domain 標準的哪幾條描述，預計做什麼
   計畫不得含糊；不可只說「我會按你的標準來」而不列出具體對應
+  跨 domain 任務：計畫必須說明各 domain 標準在任務中分別負責的維度
 
 選擇 C（兩者結合）時：
   WOP skill 提供執行框架（流程與結構）
@@ -92,6 +120,7 @@ WOP skill 與個人標準之間的選擇
 執行完成後，詢問 user 是否有補充案例或修正意見
   有 → 呼叫 principles-mining，以補充資料更新對應 domain 標準（ratchet）
        更新後的標準覆蓋舊版標準檔案
+       呼叫 compile-personal-wop 更新個人 lens（增量）
   無 → 結束
 
 存入個人標準檔案時
@@ -105,15 +134,19 @@ WOP skill 與個人標準之間的選擇
 ## Validate
 
 ```
-是否正確識別了任務的 domain？
+是否讀入了個人 lens（若存在）並用於 domain 識別？
 
-是否同時查詢了 WOP skill 和個人標準兩個資源？
+是否識別了任務涉及的所有相關 domain，而非只識別單一 domain？
+
+是否在進入路由前完成了充分性檢查？
+
+有未覆蓋的維度時，是否在執行前標記並詢問 user，而非靜默跳過？
 
 WOP skill 與個人標準都存在時，是否向 user 提出了三選一，而非自行決定優先序？
 
-兩者都不存在時，是否提示 user 建立標準，而非直接用泛用方式執行？
+兩者都不存在（且 user 選擇跳過）時，是否在計畫中明確標記此維度依 agent 判斷？
 
-執行計畫是否明確引用了個人標準的具體描述？
+執行計畫是否明確引用了個人標準的具體描述，並按 domain 分組？
 
 是否在 user 確認計畫後才執行？
 
@@ -121,21 +154,29 @@ WOP skill 與個人標準都存在時，是否向 user 提出了三選一，而�
 
 執行後是否詢問了補充案例或修正意見？
 
+更新 domain 標準後，是否呼叫了 compile-personal-wop 更新個人 lens？
+
 更新 domain 標準檔案時，是否保留了原有已驗證的標準？
 ```
 
 ---
 
-## Fixed Example
+## Fixed Examples
 
-### domain 有 WOP skill 也有個人標準
+### 單一 domain（個人標準路由示範）
 
 ```
 任務：「幫我 review 這個 PR」
 
+個人 lens 不存在（標準檔案尚少，未 compile）
+
+識別 domain：code-review
 查詢結果：
-  WOP skill：無（目前沒有專門的 code-review WOP skill）
+  WOP skill：無
   個人標準：.claude/personal-standards/code-review.md 存在
+
+充分性檢查：
+  ① 技術判斷（code-review 維度）→ code-review.md 覆蓋 ✓
 
 路由：只有個人標準
 
@@ -151,6 +192,49 @@ user 確認 → 執行 → 輸出符合個人標準的 review
 執行後：
   「有沒有什麼這次 review 處理得不好、或你覺得應該加入標準的情況？」
   → 有 → 呼叫 principles-mining 更新 code-review 標準
+          呼叫 compile-personal-wop 更新個人 lens（增量）
+  → 無 → 結束
+```
+
+---
+
+### 跨 domain 任務（個人 lens 路由示範）
+
+```
+任務：「幫我把這次 code review 的重點整理成一篇技術文章」
+
+個人 lens 存在，讀入，識別到：
+  [code-review × writing] 凡需要把技術判斷轉化為可讀文字的任務，
+    必須保留判斷的具體依據，不得為了「易讀」而稀釋精確性
+
+識別 domain：code-review、writing
+查詢結果：
+  WOP skill：無
+  code-review.md：存在
+  writing.md：存在
+
+充分性檢查：
+  ① 技術判斷品質（code-review 維度）→ code-review.md 覆蓋 ✓
+  ② 文章結構與表達（writing 維度）→ writing.md 覆蓋 ✓
+  ③ 判斷轉化為敘述（跨 domain 維度）→ 個人 lens cross-proposition 覆蓋 ✓
+
+路由：兩個 domain 均只有個人標準
+
+計畫提案：
+  「我會依照你的兩份標準整合執行：
+   （code-review 維度）① 每個判斷必須說明對正確性/可測試性的影響
+                       ② 必須觸及設計層，不只是格式
+   （writing 維度）    ③ 結構必須讓不熟悉這個 PR 的讀者也能理解判斷脈絡
+                       ④ 語氣為觀察而非裁決
+   （跨 domain）       ⑤ 不因「易讀」稀釋技術判斷的精確性
+   以此框架產出文章。要繼續嗎？」
+
+user 確認 → 執行 → 輸出跨 domain 標準整合後的技術文章
+
+執行後：
+  「有沒有這次整合哪裡不符合你的期待？」
+  → 有 → 呼叫 principles-mining 更新對應 domain 標準
+          呼叫 compile-personal-wop 更新個人 lens（增量）
   → 無 → 結束
 ```
 
@@ -161,9 +245,15 @@ user 確認 → 執行 → 輸出符合個人標準的 review
 ```
 任務：「幫我評估這個產品的設計稿好不好」
 
+個人 lens 不存在
+
+識別 domain：design
 查詢結果：
   WOP skill：無
   個人標準：.claude/personal-standards/design.md 不存在
+
+充分性檢查：
+  ① 設計評估（design 維度）→ 無標準覆蓋 → 缺口
 
 回應：
   「你尚未建立設計評估的個人標準。
@@ -176,6 +266,7 @@ user 同意 → 呼叫 principles-mining
 
 principles-mining 完成後：
   → 將輸出存入 .claude/personal-standards/design.md
+  → 呼叫 compile-personal-wop 更新個人 lens
   → 以剛建立的標準評估這份設計稿
   → 提出計畫 → user 確認 → 執行
 ```

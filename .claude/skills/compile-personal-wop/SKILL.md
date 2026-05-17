@@ -1,0 +1,135 @@
+---
+name: compile-personal-wop
+description: >
+  整合所有個人 domain 標準檔案，掃描跨 domain 的有效 edge，
+  產出個人 lens，使 proxy-wop 能在執行前以 [domain_A × domain_B] 標記路由到相關 domain。
+  跨 domain 都成立的結構性標準同時作為 WOP 候選掃描對象。
+---
+
+# compile-personal-wop
+
+## 引用
+
+讀入 `.claude/personal-standards/` 目錄下所有 `{domain}.md` 檔案（排除 `lens.md`）
+
+若存在 `.claude/personal-standards/.lens-manifest.json`，讀入（不存在則視為首次全量 compile）
+
+---
+
+## Intent
+
+整合所有個人 domain 標準，掃描 domain 之間的有效 cross-proposition，
+產出個人 lens，使 proxy-wop 在執行前能識別哪些 domain 標準與任務相關，
+並浮現跨 domain 都成立的結構性邊界（潛在 WOP 候選）。
+
+完整性終止條件：
+所有 domain pair 均已掃描，user 已確認所有 cross-proposition，
+個人 lens 已更新，manifest 已同步，WOP 候選掃描已完成。
+
+---
+
+## Oracle Decl
+
+```
+所有個人 domain 標準檔案的完整內容
+  → 依引用欄位的讀取流程取得
+
+每個 cross-proposition 是否真正捕捉到跨 domain 的共同判斷結構
+  → 只有 user 能判斷「這是跨 domain 共同標準」而非「兩個 domain 碰巧相鄰」
+  → 每個 cross-proposition 候選必須在納入 lens 前回 user 確認
+
+cross-proposition 是否可作為 WOP 候選
+  → agent 先篩選（去除 domain-specific 名詞後是否仍成立）→ tool oracle
+  → 要不要提升 → user oracle，必須回 user 確認
+```
+
+---
+
+## Edges
+
+```
+增量 compile 邏輯（manifest 存在時啟用）
+  → hash 計算方式：sha256sum <domain 檔案路徑> | cut -c1-16
+  → 對每個 valid_edge：若 manifest 中兩端 hash 均與當前相同 → 跳過，直接保留現有 proposition
+  → 對每個 null_edge：若 manifest 中兩端 hash 均與當前相同 → 跳過（維持 null）
+  → 其餘所有 pair（hash 有變動、或不在 manifest 中）→ 加入重新掃描佇列
+  → 重新掃描佇列為空時，compile 無變動，不需產出新 lens
+
+domain 標準被刪除時
+  → manifest 中涉及已不存在 domain 的所有 edge 記錄必須清除
+  → 個人 lens 中對應 proposition 必須移除
+
+manifest 不存在時，所有 pair 進入掃描佇列（全量 compile）
+
+compile 是稀疏矩陣掃描，不是全量展開
+  → 對每對 domain 標準問：是否存在一個判斷模式，需要兩個 domain 的標準同時成立才能完整表達？
+  → 找不到 → null edge，記錄為 null edge，不產出 proposition
+  → 找得到 → valid edge，產出 cross-proposition 候選
+
+不得為 null edge 強行產出 proposition
+
+cross-proposition 的格式
+  → [domain_A × domain_B] 觸發條件描述：判斷模式描述
+  → 觸發條件必須說明「什麼類型的任務會同時涉及這兩個 domain」
+    使 proxy-wop 能在 runtime routing 中判斷是否載入這兩個 domain 的標準
+
+user 確認每個 cross-proposition 後，執行 WOP 候選掃描
+  → 對每條 cross-proposition：
+     「將兩個 domain 的具體名詞替換為抽象等價物後，這條標準是否仍然成立？
+      它是關於『如何評判』的結構性標準，而非『評判什麼』的內容標準？」
+     是 → 列為 WOP 候選，向 user 提出每條候選並等待確認
+          確認後 → 呼叫 wop-modifier 補入對應 principles
+     否 → 跳過（domain-specific 跨 domain 標準，留在個人 lens）
+
+lens 覆蓋前，與現有 lens 完成對照
+  → current_lens 明確優於現有 lens → 覆蓋
+  → 平手、無法判斷、或現有 lens 更好 → 維持現有 lens，記錄差異
+  → 不得在未完成對照的情況下直接覆蓋
+
+compile 完成後
+  → 覆蓋 .claude/personal-standards/lens.md
+  → 更新 .claude/personal-standards/.lens-manifest.json：
+      重新掃描的 pair → 以當前 hash 寫入（valid_edge 或 null_edge）
+      未掃描的 pair → 保持 manifest 中原有記錄不變
+```
+
+---
+
+## Validate
+
+```
+每個 cross-proposition 需要兩個 domain 的標準同時成立才能完整表達？
+  → 否 → 屬於單一 domain，移除或改寫
+
+每個 cross-proposition 的觸發條件是否說明了「什麼任務同時涉及這兩個 domain」？
+  → 否 → 補充觸發條件，否則 proxy-wop 無法用於 routing
+
+所有 null edge 已記錄？
+
+所有 cross-proposition 已通過 user 確認才納入 lens？
+
+WOP 候選掃描已完成？
+
+manifest 已以本次 compile 後的最新 hash 更新？
+
+lens 覆蓋前是否與現有 lens 完成對照？
+```
+
+---
+
+## 完整性終止條件
+
+> 所有 domain pair 均已掃描，user 已確認所有 cross-proposition，
+> 個人 lens 已更新，WOP 候選掃描已完成？
+
+否 → 繼續
+是 → compile 完畢，回報更新摘要（新增 / 修改 / 移除的 proposition 數量）
+
+---
+
+## Lens Edges Used
+
+- sparse-principles × intent-principles
+- completeness-principles × oracle-principles
+- ratchet-principles × oracle-principles
+- harness-principles × framing-principles
