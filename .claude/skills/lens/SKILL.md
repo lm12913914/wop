@@ -58,7 +58,7 @@ description: >
 
 [ratchet-principles × perspective-principles] Ratchet 的比對判斷（「此次產出是否明確優於現有版本？」）是視角依賴的：同一組新舊輸出，從不同視角評估可能得到不同結論。若對照標準所依賴的評估視角未被顯式化，比對可以形式完成但實質任意——評估者得到不同結論而不知道分歧點在哪裡。Ratchet 說比對必須發生；perspective 說比對的評估站位必須可見到足以讓分歧可被識別與追溯。
 
-[ratchet-principles × oracle-principles] Ratchet 的覆蓋比對包含兩種性質不同的子判斷，oracle 域歸屬不同。結構完整性（「輸出是否滿足所有必要的結構條件？」）屬於 tool oracle——agent 可自行判斷。內容品質（「輸出是否比現有版本更好地服務於意圖？」）屬於 user oracle——需要 user 確認。Ratchet 說比對必須發生；oracle 劃分哪些判斷 agent 可以單方面完成，哪些必須送出確認。忽略這個劃分，比對要麼錯誤自動通過了 user oracle 判斷，要麼錯誤地把 tool oracle 判斷也上升為待確認事項。
+[ratchet-principles × oracle-principles] Ratchet 的覆蓋比對包含兩種性質不同的子判斷，oracle 域歸屬不同。結構完整性（「輸出是否滿足所有必要的結構條件？」）屬於 tool oracle——agent 可自行判斷。內容品質（「輸出是否比現有版本更好地服務於意圖？」）屬於 user oracle——需要 user 確認。Ratchet 說比對必須發生；oracle 劃分哪些判斷 agent 可以單方面完成，哪些必須送出確認。忽略這個劃分，比對要麼錯誤自動通過了 user oracle 判斷，要麼錯誤地把 tool oracle 判斷也上升為待確認事項。這個交叉還延伸到確認機制的形式：ratchet 要求必須宣告對照維度；oracle-principles 解釋了為什麼這是結構必要而非程序謹慎——user oracle 的完整性確認不得只以開放性問題（「你覺得哪版好？」）作為唯一機制，必須以具體的比對維度作為錨點，否則 user 在沒有確定感知的情況下無法有效判斷「明確優於」。oracle 說確認必須有錨點，ratchet 提供錨點的具體形式（對照維度）——缺任一，user oracle 確認機制形式存在但功能失效。
 
 [averaging-principles × solidify-principles] Solidify 的兩個必要條件——深度與完整性——的度量單位都由 averaging 提供。深度的基線是 averaging 定義的「在未劃分的整體空間取平均值」的輸出；完整性的結構是 averaging 定義的「劃分已宣告、所有子空間已操作、終止條件已確認」的完成模式。沒有 averaging，solidify 的兩個條件只是抽象要求，缺乏可操作的度量基準；沒有 solidify，averaging 的標準不知道自己在 Layer 3 中被用作固化合法性的判定框架。兩者互為對方在各自不足的層面上的具體化。
 
@@ -96,9 +96,9 @@ description: >
 
 [completeness-principles × harness-principles] Harness 自身的 edge 覆蓋屬於枚舉依賴型完整——沒有數學結構保證所有有效 edges 都被找到，閉合條件是「compile agent 判斷已無新的結構性交叉」。Completeness 對枚舉依賴型輸出有額外要求：除標示強度外，必須同時說明可能未覆蓋的方向，否則免責聲明不具可行動性。Harness 在顯示完整性強度的同時，需要指出 compile 可能系統性遺漏的 edge 類型（例如：高度不對稱的跨越結構、需要三方 principles 才能表達的命題）——這讓 Harness 的使用者知道在哪些方向補充掃描。
 
-[completeness-principles × intent-principles] 完整性終止條件的充分性（intent 要求）與完整性強度的誠實性（completeness 要求）是不可分離的。一個終止條件若以「完整」作為閉合宣告，但未標示這個「完整」屬於哪種強度，充分性驗收在形式上通過，但實質上允許了強度降格而不被察覺——agent 可以以枚舉依賴型完整通過原本需要結構保證型完整的終止條件。兩者同時成立：真正充分的終止條件，必須同時宣告完整性強度；強度誠實性是充分性的必要條件，不是獨立的附加要求。
+[completeness-principles × intent-principles] 完整性終止條件的充分性（intent 要求）與完整性強度的誠實性（completeness 要求）是不可分離的。一個終止條件若以「完整」作為閉合宣告，但未標示這個「完整」屬於哪種強度，充分性驗收在形式上通過，但實質上允許了強度降格而不被察覺——agent 可以以枚舉依賴型完整通過原本需要結構保證型完整的終止條件。兩者同時成立：真正充分的終止條件，必須同時宣告完整性強度；強度誠實性是充分性的必要條件，不是獨立的附加要求。在行為推斷型提取中，這個交叉有更具體的形狀：雙向驗證（正案例符合 + 反案例拒絕）是讓終止條件從枚舉依賴型升格為宣告依賴型的具體機制——它讓 intent 要求的「完成清單後目標仍可以答否」有了外部結構依據，不依賴 agent 主觀感知邊界。若只做正向驗證，終止條件仍屬枚舉依賴型，充分性宣告就是降格；雙向通過才構成 intent 可信任的閉合。
 
-[completeness-principles × oracle-principles] 完整性強度涉及兩種性質不同的判斷，oracle 域歸屬不同，不可合一。識別某操作屬於哪種完整性強度（結構保證型、宣告依賴型、枚舉依賴型）——屬於 tool oracle，agent 可從操作邏輯結構自行確定，不需 user 確認。確認這種強度對 user 的當前需求是否充分——屬於 user oracle，依賴 user 對精確度的要求、風險容忍度、情境脈絡。混同這兩個操作的結果：要麼 agent 代替 user 決定「宣告依賴型已足夠」（user oracle 未授權代理），要麼把純粹的強度識別也送出確認請求（tool oracle 不必要上升）。
+[completeness-principles × oracle-principles] 完整性強度涉及兩種性質不同的判斷，oracle 域歸屬不同，不可合一。識別某操作屬於哪種完整性強度（結構保證型、宣告依賴型、枚舉依賴型）——屬於 tool oracle，agent 可從操作邏輯結構自行確定，不需 user 確認。確認這種強度對 user 的當前需求是否充分——屬於 user oracle，依賴 user 對精確度的要求、風險容忍度、情境脈絡。混同這兩個操作的結果：要麼 agent 代替 user 決定「宣告依賴型已足夠」（user oracle 未授權代理），要麼把純粹的強度識別也送出確認請求（tool oracle 不必要上升）。在行為推斷型提取中，這個交叉有具體的形狀：user oracle 完整性確認所需的具體錨點（oracle-principles 要求），與雙向驗證所需的正/反案例集合（completeness-principles 要求），結構上是同一組物件——案例集合同時承擔錨點職責與驗證職責。以開放性問題替代具體案例，在這個域中同時違反了兩個 principles：失去了 oracle 確認的錨點，也失去了 completeness 雙向驗證的基礎。
 
 [completeness-principles × perspective-principles] 「完整」作為輸出標籤，隱含了對完整性強度的視角假設——且這個假設在強度未顯式化時，使用者的預設是最強的一種（結構保證型）。這個視角偏移是系統性的：枚舉依賴型輸出若未標示強度，使用者在後續決策中的信心校準基準就被扭曲——他們相信自己在結構保證型完整的基礎上工作，實際上只有 agent 主觀判斷的探索邊界。Perspective 說視角假設必須顯式；completeness 具體指出「完整」標籤內建的視角假設是什麼、它如何在不同強度間系統性地向最強方向偏移。
 
