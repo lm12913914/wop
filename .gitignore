@@ -1,6 +1,9 @@
 __pycache__/
 *.pyc
 
+# generated report files
+weekend-report.*
+
 # personality-wop runtime state
 .claude/.personality-wop-active
 .claude/.personality-wop-pending
