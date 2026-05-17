@@ -70,6 +70,10 @@ WOP 內所有現有文件及其內容
 ## Edges
 
 ```
+wop-modifier 的操作範圍僅限 principles files
+  → 不得對任何 skill file 進行修改
+  → 需要修改 skill 時，使用 skill-creator-wop
+
 不得在未確認正確位置的情況下移除內容
   → 先判斷內容應該在哪裡，搬移優先於移除
 
@@ -129,8 +133,5 @@ WOP 內所有現有文件及其內容
 > 此次操作涉及的所有 file 都通過 Validate，且架構一致性已恢復？
 
 否 → 繼續修正
-是，且本次有 principles file 被新增、修改或刪除
-  → 自動呼叫 compile-wop（完整流程，含 skill 更新掃描）
-  → compile-wop 完成後才算本次 wop-modifier 執行完畢
-是，且本次未觸及任何 principles file（僅修改 skill）
-  → 直接結束
+是 → 自動呼叫 compile-wop（完整流程，含 skill 更新掃描）
+     compile-wop 完成後才算本次 wop-modifier 執行完畢
