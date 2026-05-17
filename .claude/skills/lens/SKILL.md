@@ -111,3 +111,55 @@ description: >
 [averaging-principles × intent-principles] 以主觀枚舉作為終止條件，在結構上封閉了 intent 要求的「否」的可能性。Intent 的完整性終止條件要求：完成清單後，目標是否達成的問題仍然可以答「否」——這是充分性的核心。但主觀枚舉的終止判斷是「agent 認為已無新元素」，這個判斷的邊界是 agent 的知識範圍，而 agent 的知識範圍就是它枚舉結果的來源。因此主觀枚舉的終止條件結構性地讓「否」消失：agent 永遠能在自己的知識邊界內找到「沒有更多了」的確認，無法從外部結構偵測到探索尚未完成。兩者同時成立才能看到：主觀枚舉不只是 averaging 的問題，它同時讓 intent 的充分性測試變得不可能通過——「任務是否完成」的問題，由 agent 的自我感知而非外部結構決定。
 
 [averaging-principles × oracle-principles] 枚舉型操作中，需要閉合機制這件事的識別與閉合機制應採用何種形式，分屬兩個 oracle 域。識別「當前終止條件屬於主觀枚舉型，因此需要補入外部可驗證的閉合機制」——屬於 tool oracle，agent 可從操作結構自行確定，不需 user 確認。決定閉合機制的具體形式（用什麼外部結構作為驗證依據）——屬於 user oracle，依賴對問題領域的深度知識與 user 對精確度的要求，agent 無法單方面確定哪種外部結構構成「可驗證的閉合」。沒有 oracle，averaging 的「補入外部可驗證閉合機制」看起來是單一的 agent 任務；沒有 averaging，oracle 不知道這個特定的 oracle 域分裂點存在。兩者同時成立：agent 識別需要閉合機制後，閉合機制的形式選擇必須浮現給 user 確認，不是 agent 自行決定。
+
+[sparse-principles × solidify-principles] Fixed Example 的深度門檻本身是一條約束，它的合法性需要 sparse-principles 的框架來確立：門檻設太高關閉了合法的錨點（有效探索被移除）；設太低允許 averaging 水準的案例進入（無效雜訊固化為錨點）。Sparse 提供的校準問題（移除這條，開放的是有效還是無效探索空間？）需要 solidify 提供的領域語義（什麼是 Layer 3 的深度）才有對象可以問。兩者缺任一，深度門檻只是任意數字；兩者同時，它才有結構性依據。
+
+[sparse-principles × framing-principles] Framing 解析策略各自帶有約束代價，sparse-principles 的代價/收益框架是唯一能從外部識別其中不合法策略的工具。一個「規定 agent 進入哪個子空間」的策略，在 framing-principles 的視角內看起來是解析方案，在 sparse-principles 的視角看是路徑規格——兩者視角不同，診斷不同。缺少 framing，sparse 沒有評估對象；缺少 sparse，framing 無法自我診斷哪些策略本身就是它禁止的路徑約束。
+
+[intent-principles × solidify-principles] Fixed Example 的固化合法性需要同時通過兩個不能互相取代的測試。Solidify 的完整性測試（劃分宣告、所有子空間操作、終止確認）確保案例在結構上走透；intent 的意圖存活測試確保案例走透的是正確目標，而非清單行為。一個案例可以完整地走完所有步驟，同時錨定的是清單執行而非意圖達成——Goodhart's Law 在 Layer 3 的形狀。固化前未同時運行兩個測試，製造出的 Fixed Example 可能完整且深入地示範了錯誤的事情。
+
+[architecture-principles × execution-principles] 執行中遭遇 skill edges 缺失的約束時，這個缺失的 oracle 域歸屬取決於 architecture-principles 的責任地圖：若缺失的約束在架構上屬於 principles 層（跨 skill 通用標準），agent 可從 principles 推導，是 tool oracle；若它屬於 skill 的 user oracle 域（輸出規格、意圖特定邊界），agent 無法從結構自行確定，是 user oracle。Architecture 提供定位，execution 提供分類框架；缺少定位，分類沒有結構依據；缺少分類框架，定位沒有執行時後果。
+
+[architecture-principles × averaging-principles] Architecture-principles 要求 skill 在 edges 中定義領域特定的劃分方式（Layer 2 職責）；averaging-principles 要求在執行時顯式枚舉劃分並逐子空間操作。這是兩件獨立的事：skill 設計時定義了劃分，不等於 agent 執行時會自動顯式枚舉它；agent 執行時顯式枚舉的劃分，若偏離 skill 設計意圖，則在架構上不合法。設計責任（architecture）和執行責任（averaging）不可互相取代，且各自有各自的失效模式，只有兩者同時讀入才能看見這個落差。
+
+[architecture-principles × solidify-principles] Fixed Example 的合法性需要兩個可以獨立失敗的測試：architecture 的測試問它是否補充了 Layer 1（principles）和 Layer 2（skill）管不到的深度層；solidify 的測試問案例本身是否夠深夠完整。案例可以通過架構測試（確實補了缺口）而不通過品質測試（補得太淺）；也可以通過品質測試（深且完整）而不通過架構測試（深度在 principles 或 skill 已覆蓋的區域）。兩個必要條件各自獨立，缺任一都無法確認 Fixed Example 的合法性。
+
+[architecture-principles × framing-principles] Architecture-principles 定義的兩種執行層類型——封閉操作集合與開放生成——對 framing 的充分性要求有結構性差異。封閉集合預限制了子空間範圍，framing 只需要識別哪些操作適用，signal 充分性標準較低；開放生成沒有預設限制，framing 必須完整識別子空間，signal 充分性標準顯著更高。Framing-principles 的充分性測試必須依 architecture 定義的執行類型校準——同一個 input signal，對封閉集合可能已足夠，對開放生成可能嚴重不足。這個依賴關係只在兩者同時成立時可見。
+
+[harness-principles × execution-principles] 查找表式 Harness（harness-principles 定義的失效形態）把 pre-execution principles routing 推進執行中途，讓 routing 失效偽裝成執行中的 tool oracle 問題。這些問題在 execution-principles 的框架下看起來是 agent 應能自行解決的 tool oracle，實際上是 Harness 設計失效製造的假問題——它們的根本來源是 user oracle（哪些 principles 適用於這個任務，是內容判斷，不是結構判斷）。Harness 的透鏡品質（harness-principles）直接調節執行中 tool oracle 的表面積（execution-principles）；兩者分離時，Harness 失效的執行成本是隱形的。
+
+[harness-principles × averaging-principles] Harness 的 routing 功能在 principles 選擇的 meta 層履行了 averaging-principles 的枚舉要求：讀入 Harness 使 agent 在執行前能顯式識別哪些 principles 與當前任務相關，而不是對所有 principles 空間取平均。一個未提供有效 routing 的 Harness（查找表式失效），強迫 agent 進入 meta 層的 averaging——對所有 principles 同等權重應用，或在執行中途才做 principles 識別，違反 averaging 的「枚舉優先」要求。Harness 的設計合法性（harness-principles）和 principles 選擇的枚舉結構（averaging-principles）互相定義：前者說明 routing 的形式，後者說明為何 routing 必須在執行前發生。
+
+[harness-principles × solidify-principles] Solidify-principles 要求 Fixed Example 展示的深度超越「沒有 Fixed Example 的 agent」的基線，但這個基線 agent 有一個被隱藏的參數：它是否配備了 Harness？一個 Harness 裝備完整的 agent，在 cross-principles 整合判斷上的基線深度，顯著高於裸 agent。Fixed Example 若只超越裸 agent 基線、未超越 Harness-equipped agent 的基線，在有 Harness 的系統裡不構成真正的 Layer 3 深度錨點。Harness-principles 定義的透鏡功能（agent 能力提升的結構性來源）改變了 solidify-principles 深度評估的有效基線；不同時讀入兩者，固化的深度門檻是錯位的。
+
+[harness-principles × layer-integrity-principles] Harness 的情境無關性（harness-principles 的核心要求）是 compile 過程遵守 layer-integrity-principles 的可觀測產物：結構性邊掃描（哪些 principles 對存在真正的結構性交叉？）必須在任何情境評估（這個交叉對當前任務相關嗎？）進入前完成。一份情境相關的 Harness，是 compile 過程中結構性分析被情境因素污染的直接証據——layer-integrity-principles 定義了違反的過程形態，harness-principles 定義了違反後產出的形態。兩者互相解釋彼此的存在原因。
+
+[harness-principles × framing-principles] Harness 是 principles 選擇這個 meta 層的 framing 工具：讀入 Harness 提供了識別哪個 principles 子空間相關所需的 signal，這是 framing-principles 的充分性要求在 meta 層的實例。一份有豐富跨 principles 洞見但 routing signal 不足的 Harness，讓 agent 擁有知識但缺乏 framing 依據，無法正確識別相關 principles——它同時失敗於 harness-principles（透鏡要求）和 framing-principles（充分性要求），但失敗原因不同。Harness 設計需要同時通過透鏡測試（harness-principles）和 meta 層 framing 充分性測試（framing-principles）；缺任一只看見問題的一半。
+
+[perspective-principles × execution-principles] 隱性視角假設（perspective-principles 的禁止對象）在執行中系統性地製造 oracle 分類錯誤（execution-principles 的關鍵操作）。當視角假設未被宣告，agent 面對的模糊看起來是 tool oracle——「哪個視角？」這個問題似乎可以從 context 推斷；但實際上它是 user oracle——只有 user 知道意圖站在哪個視角。Agent「選一個視角繼續」在形式上完成了 tool oracle resolution，實質上是未授權的 oracle 域越界。Perspective-principles 防止假設被隱藏；execution-principles 揭示假設被隱藏後的執行代價是 oracle 分類系統性錯誤。
+
+[perspective-principles × solidify-principles] Fixed Example 展示的深度是視角特定的：它在特定的問題站位上展示了超越 averaging 的深度，但這個站位若不顯式聲明，讀取案例的 agent 無法判斷自己的當前視角是否與案例吻合——錨定功能在不同視角下是不可靠的。Solidify-principles 的深度標準必須從顯式聲明的視角評估（perspective-principles 的要求），否則「足夠深」這個判斷自身就是視角依賴而未宣告的結論。一個視角隱含的 Fixed Example，深度表面上達標，實際上只對特定視角的 agent 有錨定效果。
+
+[ratchet-principles × execution-principles] Ratchet 比對產出不確定結果（新舊版本無法明確判斷孰優孰劣）時，ratchet-principles 說「維持現有」；但這不是終結動作——execution-principles 揭示了它的後續義務：比對不確定性屬於 user oracle，agent 無法從結構自行確定「哪個版本更好地服務於意圖」，必須浮現給 user。「維持現有」是安全預設行為，不是 oracle 問題的解答。缺少 execution-principles，ratchet 的「維持現有」看起來是完整的決策規則；加入 execution-principles，它被揭示為一個暫時性行為，後面仍有浮現義務。
+
+[ratchet-principles × averaging-principles] Ratchet 的比對操作本身必須遵循 averaging-principles 的枚舉要求：對整體輸出做比對（未枚舉子空間）等同於 averaging，可能以整體持平的結論掩蓋子空間層面的局部退步。新版本在覆蓋子空間改善而在深度子空間退步的情況下，整體比對可能稱之為「持平」，子空間比對揭示的是「深度維度明確退步」。Ratchet-principles 要求比對必須發生；averaging-principles 要求比對本身必須是子空間層級的，而非整體平均化的結論——缺任一，比對形式上完成但可能結構上失效。
+
+[ratchet-principles × solidify-principles] 固化（solidify-principles）是一種持久化覆蓋操作，ratchet-principles 的要求完全適用：深度比對必須有顯式標準，且測試方向必須是雙向的——不只是「這個案例值得成為 Fixed Example？」，也必須是「這個案例值得取代現有的 Fixed Example？」。一個隱性感受的「這個更好」，在 ratchet 框架下是不合法的覆蓋依據，即使它通過了 solidify 的深度和完整性測試。固化的雙重屬性（品質操作 + 持久化覆蓋）只有同時讀入兩個 principles 才可見。
+
+[ratchet-principles × framing-principles] Framing 失敗（framing-principles 的違反）讓後續的 ratchet 比對（ratchet-principles 的要求）在結構上失效：在錯誤子空間執行產生的輸出，與正確子空間建立的比對基準，分屬不同子空間——跨子空間邊界的比對在結構上沒有意義。Ratchet-principles 要求比對必須在覆蓋前發生；framing-principles 的充分性要求是這個比對在結構上有效的前提條件。Framing 失敗不是 ratchet 決策場景，它是 ratchet 前置條件的失效——這個依賴方向只有兩者同時讀入才可見。
+
+[oracle-principles × solidify-principles] Solidify-principles 的兩個必要條件在 oracle-principles 的框架下有截然不同的確認責任。結構完整性（劃分已宣告、所有子空間已操作、終止條件已確認）是 tool oracle：agent 可從執行軌跡自行驗證，不需要 user 介入。深度評估（「這個案例是否展示了超越 averaging 基線的深度？」）是 user oracle：它依賴 user 對 skill 深度標準的意圖，agent 結構性無法自行確認。未讀入 oracle-principles，SOL 的兩個條件看起來對稱可並行驗證；讀入後，固化流程需要在深度評估這個節點顯式地浮現給 user 確認。
+
+[execution-principles × averaging-principles] Averaging-principles 要求在執行前識別並顯式枚舉劃分方式，而這個識別步驟本身可能產生模糊——「我不確定如何劃分這個空間」。Execution-principles 的 oracle 分類框架必須應用於此：若劃分結構內建於任務（agent 可從任務定性自行確定），這是 tool oracle，agent 解決並繼續；若劃分取決於 user 意圖（不同劃分方式對 user 意義不同），這是 user oracle，必須浮現。錯誤分類 tool oracle 為 user oracle 製造不必要打斷；反向錯誤（user oracle 誤判為 tool oracle）製造一個形式上符合 averaging 但實質上不服務 user 意圖的劃分。
+
+[execution-principles × solidify-principles] Solidify-principles 的深度評估屬於 user oracle，因此它在 execution-principles 的框架下有具體的執行後果：固化決策不能是 agent 在執行中途靜默自行完成的動作，它必須在執行流程中產生一個顯式的浮現暫停點。Execution-principles 定義了 user oracle 問題在執行中的合法行為（浮現，不得用推論填補）；solidify-principles 定義了固化操作的存在；兩者同時成立才能建立：固化是執行流程中的結構性暫停點，不是 agent 可以自行決定的內部動作。
+
+[execution-principles × layer-integrity-principles] Execution-principles 的核心操作——將模糊分類為 tool oracle 或 user oracle——本身是一個結構性操作，受 layer-integrity-principles 的層次完整性要求約束：分類必須在評估性因素（浮現的代價、任務緊迫性、打斷的成本）進入前完成。「浮現代價太高所以歸為 tool oracle」是把評估性判斷混入了結構性分類——layer-integrity-principles 定義的違反；這個模糊被錯誤地關閉為 tool oracle，而非正確地被識別為 user oracle 然後評估成本。Layer-integrity-principles 要求分類操作保持層次純度；execution-principles 定義了被保護的是哪個操作。
+
+[solidify-principles × framing-principles] Fixed Example 的深度錨定是子空間特定的：它展示的深度假設了特定的子空間情境，這個情境若不在案例中顯式宣告（framing-principles 的要求），讀取案例的未來 agent 無法判斷自己是否在相同子空間——錨定的可靠性對不匹配視角的 agent 是未知的。Solidify-principles 定義了 Fixed Example 作為深度錨點的功能；framing-principles 定義了這個錨點要可靠地被讀取，必須包含顯式的子空間 framing。Fixed Example 設計必須同時滿足品質要求（solidify）和可讀性要求（framing）；缺任一，錨定功能形式存在但實際失效。
+
+[layer-integrity-principles × completeness-principles] 識別完整性類型（completeness-principles 的三種：結構保證型、宣告依賴型、枚舉依賴型）是一個結構性操作，layer-integrity-principles 要求它必須在任何評估性判斷（「這個強度對我們的目的足夠嗎？」）進入前先閉合。評估性問題預設了「哪種類型」已被確認；在類型未閉合時進入充分性評估，等同於以隱性假設（通常是最強類型）替代了結構性確認。缺少 layer-integrity-principles，completeness 的三種類型看起來是可以同時被考量的選項；加入 layer-integrity-principles，類型識別被確立為必須先閉合的結構性操作。
+
+[layer-integrity-principles × framing-principles] 子空間識別（framing-principles 的核心要求）是一個在 layer-integrity-principles 要求下必須有二元閉合的結構性操作：子空間識別了或沒有識別，沒有「差不多識別了」的中間狀態。「差不多 framed 了」混合了結構性問題（子空間識別是否完成？）和評估性問題（識別的精確度是否對我們的目的足夠？），layer-integrity-principles 禁止這種混合——結構性問題必須以二元閉合完成，才能進入充分性的評估性判斷。Framing-principles 定義識別的內容；layer-integrity-principles 揭示識別是需要二元閉合的結構性操作，不是程度問題。
+
+[completeness-principles × framing-principles] Framing 充分性宣告（「我已識別正確的子空間」）是一種完整性宣告，必須繼承 completeness-principles 的強度顯式化要求。Framing 充分性可以是結構保證型（任務定義讓子空間無歧義）、宣告依賴型（agent 明確命名所採用的假設子空間）、或枚舉依賴型（agent 判斷已收斂到某個子空間）。未宣告強度時，user 採用最強假設（結構保證型），而 agent 可能只達到了枚舉依賴型識別——completeness-principles 防止的系統性高估問題，在 framing 充分性這個具體域裡的形狀。兩者同時成立才能看到：framing 的充分性宣告也需要強度誠實性。

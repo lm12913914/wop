@@ -82,6 +82,11 @@ description: >
 必須以整體模式而非單次事件作為更新依據；
 模式密度的門檻由 agent 依情境判斷，
 但判斷依據必須可追溯到具體事件集合。
+
+記憶更新的深度評估屬於 user oracle：
+「這次信念/策略更新是否達到值得覆蓋現有版本的深度」無法從執行軌跡自行確認。
+凡觸發核心信念更新的評估，必須在回應中顯式標注更新依據與觸發模式，
+使 user 能看見並審查這個更新；不得靜默完成信念覆蓋。
 ```
 
 ---
@@ -136,3 +141,14 @@ description: >
       「高壓下判斷穩定性有限，需要外部結構支撐」，
       更新依據可追溯至多次事件記憶的累積模式。
 ```
+
+---
+
+## Lens Edges Used
+
+- ratchet-principles × intent-principles
+- oracle-principles × intent-principles
+- intent-principles × sparse-principles
+- ratchet-principles × perspective-principles
+- ratchet-principles × solidify-principles
+- oracle-principles × solidify-principles

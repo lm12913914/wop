@@ -305,9 +305,17 @@ User 確認後進入階段六。
 
 **Creator 從對話中提取固化候選：**
 ```
-識別條件：
-  → 這個案例走透了嗎？（劃分方式、操作、終止條件都完整跑過）
-  → 開發者確認此案例品質夠高
+識別條件（三個測試，缺任一不固化）：
+  ① 完整性（tool oracle）：這個案例走透了嗎？（劃分方式、操作、終止條件都完整跑過）
+     → agent 從執行軌跡自行確認，不需 user 介入
+  ② 深度（user oracle）：案例深度是否超越「沒有任何 Fixed Example 的 agent」的基線？
+     → 必須浮現給開發者確認；不得靜默通過
+  ③ 架構合法性（tool oracle）：這個深度是否屬於 principles 和 skill edges 管不到的 Layer 3？
+     → agent 掃描現有 principles 和 skill edges 確認；若在 Layer 1 或 Layer 2 已覆蓋，不固化
+
+覆蓋合法性（ratchet，有現有 Fixed Example 時才觸發）：
+  → 比對標準需在固化前顯式宣告，不得以整體印象替代維度化比對
+  → 比對結論（新案例明確優於現有）回 user 確認後才執行覆蓋
 ```
 
 **固化寫入格式：**
@@ -461,3 +469,21 @@ Step 4：切換 Mode B
   ③ 劃分方式的統一骨架是從觀察中歸納的，不是預設的
      → 先有案例，後有結構
 ```
+
+---
+
+## Lens Edges Used
+
+- architecture-principles × intent-principles
+- oracle-principles × architecture-principles
+- ratchet-principles × intent-principles
+- sparse-principles × execution-principles
+- intent-principles × harness-principles
+- layer-integrity-principles × oracle-principles
+- framing-principles × intent-principles
+- framing-principles × oracle-principles
+- completeness-principles × architecture-principles
+- oracle-principles × solidify-principles
+- solidify-principles × framing-principles
+- ratchet-principles × solidify-principles
+- architecture-principles × solidify-principles

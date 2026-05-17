@@ -80,6 +80,11 @@ think-wop 回傳後是否執行了前沿更新與價值評估？
 否 → 將新發現的方向加入前沿，繼續探索
 是 → 整合所有結論，輸出最終報告
 
+**完整性強度聲明（必要）：**
+此終止條件屬於枚舉依賴型完整——「找不到更多高價值方向」依賴 agent 的主觀評估，
+無外部驗證機制。交叉比對是降低遺漏風險的補充機制，但不將其轉換為結構保證型。
+最終報告必須標示：此次探索為非窮舉式，並列出 agent 認為可能存在但未探索的方向類型。
+
 ---
 
 ## Fixed Examples
@@ -126,3 +131,14 @@ think-wop 回傳後是否執行了前沿更新與價值評估？
   ② 翻譯步驟決定 think-wop 能不能真正收斂——探索型問題直接送入會讓終止條件永遠懸空
   ③ 低價值過濾必須在回傳後立即執行，不是在下一輪取出時才判斷
 ```
+
+---
+
+## Lens Edges Used
+
+- intent-principles × sparse-principles
+- oracle-principles × intent-principles
+- framing-principles × oracle-principles
+- framing-principles × averaging-principles
+- architecture-principles × averaging-principles
+- layer-integrity-principles × completeness-principles

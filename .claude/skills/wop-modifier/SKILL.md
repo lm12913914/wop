@@ -95,6 +95,11 @@ wop-modifier 的操作範圍僅限 principles files
   → 循環參照、principles file 參照 skill
   → principles 之間有任何引用（全面禁止，任何方向均不合法）
 
+principles 的每次修改是持久化覆蓋操作，ratchet 要求適用
+  → 修改後，新版本必須在品質維度上明確優於現有版本，或補充現有版本未涵蓋的標準面向
+  → 比對維度（標準宣告完整性、去耦程度、與其他 principles 的去冗）必須在覆蓋前顯式確認
+  → 「有修改」不是「更好」的充分理由；平手或無法判斷 → 維持現有，記錄差異
+
 內容生成屬於 user oracle 域
   → 診斷（結構性判斷）可自行執行
   → 補丁內容（具體措辭）必須回 user 確認後才寫入
@@ -135,3 +140,15 @@ wop-modifier 的操作範圍僅限 principles files
 否 → 繼續修正
 是 → 自動呼叫 compile-wop（完整流程，含 skill 更新掃描）
      compile-wop 完成後才算本次 wop-modifier 執行完畢
+
+---
+
+## Lens Edges Used
+
+- architecture-principles × intent-principles
+- oracle-principles × architecture-principles
+- ratchet-principles × intent-principles
+- intent-principles × harness-principles
+- harness-principles × framing-principles
+- harness-principles × layer-integrity-principles
+- ratchet-principles × solidify-principles

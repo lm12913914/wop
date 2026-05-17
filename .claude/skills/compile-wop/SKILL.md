@@ -76,8 +76,16 @@ fresh compile 產出後，依覆蓋合法性標準與現有 lens 完成對照
   → 平手、無法判斷、或現有 lens 更好 → 維持現有 lens，記錄差異
   → 不得在未完成對照的情況下直接覆蓋
 
+lens 覆蓋是固化操作（solidify-principles），ratchet 的雙向比對在此完全適用
+  → 比對維度（透鏡效果、命題深度、edge 覆蓋範圍）必須在覆蓋前顯式確認
+  → 不得以整體印象取代維度化比對；「命題數量更多」不等於「更好的透鏡」
+
 Harness 的每個命題必須依賴兩份以上的 principles 才能完整成立
   → 任何在單一 principles 中已完整成立的命題不合法（重複，非交叉）
+
+Harness 的 routing 功能是 meta 層的枚舉要求：讀入 Harness 使 agent 在執行前能識別哪些 principles 相關
+  → 查找表式 Harness 讓 routing 在執行中途才發生，違反 averaging-principles 的枚舉優先要求
+  → 透鏡品質測試的附加維度：讀入後 agent 能否在執行前正確識別相關 principles？
 
 產出的 lens/SKILL.md 必須以 YAML frontmatter 開頭
   → frontmatter 包含 name（固定為 lens）與 description 欄位
@@ -172,3 +180,19 @@ manifest 是否已以本次 compile 後的最新 hash 更新？
      → 執行 Skill 更新掃描
      → 確認：Pass 1b 中對所有 valid edges 均無相關的未追蹤 skill 已列入提醒
      → 以上完成後才算本次 compile-wop 執行完畢
+
+---
+
+## Lens Edges Used
+
+- architecture-principles × harness-principles
+- intent-principles × harness-principles
+- oracle-principles × harness-principles
+- ratchet-principles × harness-principles
+- sparse-principles × harness-principles
+- completeness-principles × harness-principles
+- harness-principles × layer-integrity-principles
+- harness-principles × framing-principles
+- harness-principles × averaging-principles
+- ratchet-principles × solidify-principles
+- execution-principles × solidify-principles
