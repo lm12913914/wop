@@ -90,7 +90,38 @@ python scripts/sync_skills.py link
 
 ---
 
+## 個人判斷標準系統
+
+除了設計 AI skill，WOP 也提供一套以**你自己的判斷標準**代替你執行任意任務的機制。
+
+```
+.claude/personal-standards/
+  ├── {domain}.md     ← 各領域的個人邊界型標準（principles-mining 產出）
+  ├── lens.md         ← 跨 domain cross-proposition（compile-personal-wop 產出）
+  └── .lens-manifest.json
+```
+
+**運作方式：**
+
+```
+proxy-wop 接收任務
+  │
+  ├── 讀入個人 lens → 識別相關 domain → 充分性檢查
+  │
+  ├── 有 WOP skill + 個人標準 → 向你提出三選一（A / B / C）
+  ├── 只有個人標準 → 引用標準、提計畫、執行
+  ├── 兩者皆無 → 詢問是否先建立標準
+  │
+  └── 執行後詢問補充案例 → 更新標準 → 更新個人 lens
+```
+
+**跨 domain 組合：** 個人 lens 的 cross-proposition（如 `[code-review × writing]`）在任務需要時作為獨立標準進入執行計畫，而非只是兩份標準的並列引用。
+
+---
+
 ## 如何開始
+
+**WOP skill 設計工具：**
 
 | 目標 | 呼叫 |
 |---|---|
@@ -98,3 +129,11 @@ python scripts/sync_skills.py link
 | 修改現有 principles 或 skill | `/wop-modifier` |
 | 重新 compile Harness（lens） | `/compile-wop` |
 | 了解 WOP 系統 | `/wop` |
+
+**個人判斷標準工具：**
+
+| 目標 | 呼叫 |
+|---|---|
+| 以個人標準代替你執行任務 | `/proxy-wop` |
+| 提取某領域的個人判斷標準 | `/principles-mining` |
+| 編譯跨 domain 個人 lens | `/compile-personal-wop` |
