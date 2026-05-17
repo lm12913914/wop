@@ -80,6 +80,33 @@ Harness 的每個命題必須依賴兩份以上的 principles 才能完整成立
 
 ---
 
+## Skill 更新掃描（lens 覆蓋後執行）
+
+```
+掃描 .claude/skills/ 下所有名稱以 -wop 結尾的 skill
+  → 讀取每個 skill 的 ## Lens Edges Used 區塊
+  → 若該區塊不存在，標記為「未追蹤」，列入提醒但跳過本次更新
+
+對每個有 Lens Edges Used 的 skill：
+  → 比對本次 compile 中 hash 有變動的 principles
+  → 若 Lens Edges Used 中至少一條 edge 的任一端屬於本次變動的 principles
+    → 加入更新佇列
+  → 否 → 跳過
+
+更新佇列非空時：
+  → 向 user 報告哪些 skill 將被更新
+  → 依序對每個 skill 執行 skill-creator-wop Mode B
+    （以現有 SKILL.md 作為 chat log 輸入，保留既有設計，重新燒入 principles 效果）
+
+更新佇列為空時：
+  → 報告「所有受追蹤 skill 的依賴 edge 均未變動，無需更新」
+
+Skill 更新掃描僅在 lens 實際發生覆蓋時執行
+  → 本次 compile 無變動（掃描佇列為空）→ 跳過 skill 更新掃描
+```
+
+---
+
 ## Validate
 
 ```
@@ -105,6 +132,11 @@ User 對每個交叉命題的認可都已回收？
 current_lens 是否與現有 lens 完成對照？
   → 否 → 不得覆蓋
 
+Skill 更新掃描是否已執行（lens 有覆蓋時）？
+  → 否 → 補執行後才算完成
+  未追蹤的 skill 是否已列入提醒？
+  → 否 → 補列
+
 manifest 是否已以本次 compile 後的最新 hash 更新？
   → 重新掃描的 pair → 以當前 hash 寫入（valid_edge 或 null_edge）
   → 未掃描的 pair → 保持 manifest 中原有記錄不變
@@ -118,4 +150,4 @@ manifest 是否已以本次 compile 後的最新 hash 更新？
 > 這份 Harness，讀完之後讓 agent 形成的是透鏡，還是查找表？
 
 否 → 回到對應命題重新合成
-是 → 輸出 Harness，覆蓋 `lens/SKILL.md`
+是 → 輸出 Harness，覆蓋 `lens/SKILL.md`，執行 Skill 更新掃描

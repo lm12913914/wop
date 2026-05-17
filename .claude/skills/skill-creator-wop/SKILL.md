@@ -345,6 +345,11 @@ Step 2：逐一檢查效果存活
 
     可辨識 → 通過
     辨識不到 → 回溯補入，回到階段四重新審查
+
+Step 3：寫入 Lens Edges Used
+  將 Step 1 識別的所有 [A × B] edge 寫入 SKILL.md 底部的 ## Lens Edges Used 區塊
+  格式：每條 edge 一行，以「- A × B」形式列出
+  → 此區塊供 compile-wop 判斷後續哪些 skill 需要重跑
 ```
 
 通過後進入階段八點五。
@@ -395,6 +400,7 @@ Step 3：有新 principles 被加入時，提醒 compile
 ② 邊界（agent 的禁區 + 驗收標準）
 ③ 不可知處理規則（感知/知識邊界的對應行為）
 ④ 完整性終止條件（若執行層為開放生成，必須包含）
+⑤ Lens Edges Used（由階段八 Step 3 填入，列出建造過程中路由到的 lens edges）
 ```
 
 不包含：方法型描述、agent 自然會做的步驟、能力補丁、強制執行順序的多目標清單、引用宣告（建造過程中 principles 效果已燒入 skill）。
