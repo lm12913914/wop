@@ -12,6 +12,8 @@ description: >
 
 逐一讀入 wop index 裡的所有 principles 完整內文
 
+若存在 `.claude/skills/lens/.lens-manifest.json`，讀入（若不存在，視為首次全量 compile）
+
 ---
 
 ## Intent
@@ -41,6 +43,15 @@ description: >
 ## Edges
 
 ```
+增量 compile 邏輯（manifest 存在時啟用）
+  → hash 計算方式：sha256sum <SKILL.md 路徑> | cut -c1-16
+  → 對每個 valid_edge：若 manifest 中兩端 hash 均與當前相同 → 跳過，直接保留現有命題
+  → 對每個 null_edge：若 manifest 中兩端 hash 均與當前相同 → 跳過（維持 null）
+  → 其餘所有 pair（hash 有變動、或不在 manifest 中）→ 加入重新掃描佇列
+  → 重新掃描佇列為空時，compile 等同於無變動，不需產出新 lens
+
+manifest 不存在時，所有 pair 進入掃描佇列（全量 compile）
+
 compile 是稀疏矩陣掃描，不是全量展開
   → 對每對 principles 問：是否存在一個命題需要兩者同時成立才能完整表達？
   → 找不到 → null edge，不產出命題，記錄為 null edge
@@ -93,6 +104,11 @@ User 對每個交叉命題的認可都已回收？
 
 current_lens 是否與現有 lens 完成對照？
   → 否 → 不得覆蓋
+
+manifest 是否已以本次 compile 後的最新 hash 更新？
+  → 重新掃描的 pair → 以當前 hash 寫入（valid_edge 或 null_edge）
+  → 未掃描的 pair → 保持 manifest 中原有記錄不變
+  → 否 → 覆蓋 lens 前必須先更新 manifest
 ```
 
 ---
