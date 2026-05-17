@@ -92,13 +92,20 @@ Harness 的每個命題必須依賴兩份以上的 principles 才能完整成立
 ```
 掃描 .claude/skills/ 下所有名稱以 -wop 結尾的 skill
   → 讀取每個 skill 的 ## Lens Edges Used 區塊
-  → 若該區塊不存在，標記為「未追蹤」，列入提醒但跳過本次更新
 
-對每個有 Lens Edges Used 的 skill：
+對每個有 Lens Edges Used 的 skill（Pass 1）：
   → 比對本次 compile 中 hash 有變動的 principles
   → 若 Lens Edges Used 中至少一條 edge 的任一端屬於本次變動的 principles
     → 加入更新佇列
   → 否 → 跳過
+
+對每個沒有 Lens Edges Used 的 skill（未追蹤，Pass 1b）：
+  → 讀取 skill 完整內容
+  → 對所有涉及本次變動 principles 的 edges（包含 valid 與 null），執行相關性判斷：
+    「這條 edge 的跨越洞見，是否與此 skill 的 intent / edges / domain 有結構性交集？」
+    是 → 加入更新佇列，記錄觸發原因
+    否 → 跳過
+  → 未追蹤 skill 無任何相關 edge → 列入提醒（建議在下次 skill-creator-wop 後補上 Lens Edges Used）
 
 本次 compile 有新增或修改的 lens edge 時，額外執行主動相關性掃描：
   → 讀取每個尚未在更新佇列中的 -wop skill 完整內容
