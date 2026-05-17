@@ -81,8 +81,14 @@ user 確認每個 cross-proposition 後，執行 WOP 候選掃描
           確認後 → 呼叫 wop-modifier 補入對應 principles
      否 → 跳過（domain-specific 跨 domain 標準，留在個人 lens）
 
-lens 覆蓋前，與現有 lens 完成對照
-  → current_lens 明確優於現有 lens → 覆蓋
+個人 lens 的 routing 功能是 proxy-wop 執行前的 domain 枚舉要求
+  → 讀入個人 lens 使 proxy-wop 在執行前能識別所有相關 domain，而非執行中途才發現
+  → 查找表式個人 lens 讓 routing 在執行途中才發生，違反 averaging-principles 的枚舉優先要求
+
+lens 覆蓋是固化操作（solidify-principles），ratchet 的雙向比對在此完全適用
+  → 比對維度（routing 覆蓋範圍、命題深度、edge 覆蓋範圍）必須在覆蓋前顯式確認
+  → 不得以整體印象取代維度化比對；「命題數量更多」不等於「更好的 lens」
+  → current_lens 在比對維度上明確優於現有 lens → 覆蓋
   → 平手、無法判斷、或現有 lens 更好 → 維持現有 lens，記錄差異
   → 不得在未完成對照的情況下直接覆蓋
 
@@ -98,6 +104,14 @@ compile 完成後
 ## Validate
 
 ```
+個人 lens 通過 routing 測試？
+  移除任何一條 cross-proposition，proxy-wop 對該類型任務的 domain 識別改變
+  → 否（移除後 routing 不變）→ 該 proposition 對路由無貢獻，移除或改寫
+
+個人 lens 的觸發條件通過具體性測試？
+  改寫成抽象「此任務跨兩個 domain」後意義不變
+  → 不改變 → 觸發條件未捕捉到具體的跨 domain 場景，重寫
+
 每個 cross-proposition 需要兩個 domain 的標準同時成立才能完整表達？
   → 否 → 屬於單一 domain，移除或改寫
 
@@ -110,9 +124,9 @@ compile 完成後
 
 WOP 候選掃描已完成？
 
-manifest 已以本次 compile 後的最新 hash 更新？
+lens 覆蓋前是否依三個比對維度（routing 覆蓋範圍、命題深度、edge 覆蓋範圍）完成對照？
 
-lens 覆蓋前是否與現有 lens 完成對照？
+manifest 已以本次 compile 後的最新 hash 更新？
 ```
 
 ---
@@ -132,4 +146,6 @@ lens 覆蓋前是否與現有 lens 完成對照？
 - sparse-principles × intent-principles
 - completeness-principles × oracle-principles
 - ratchet-principles × oracle-principles
+- ratchet-principles × solidify-principles
 - harness-principles × framing-principles
+- averaging-principles × harness-principles
