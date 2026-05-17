@@ -93,8 +93,16 @@ Harness 的每個命題必須依賴兩份以上的 principles 才能完整成立
     → 加入更新佇列
   → 否 → 跳過
 
+本次 compile 有新增或修改的 lens edge 時，額外執行主動相關性掃描：
+  → 讀取每個尚未在更新佇列中的 -wop skill 完整內容
+  → 對每條新增或修改的 lens edge，問：
+    「這條 edge 的跨越洞見，是否與此 skill 的 intent / edges / domain 有結構性交集？
+     若此 skill 燒入這條 edge 的效果，其 edges 或 validate 會有實質改變嗎？」
+    是 → 將此 skill 加入更新佇列，記錄觸發原因（哪條 edge 判斷相關）
+    否 → 跳過
+
 更新佇列非空時：
-  → 向 user 報告哪些 skill 將被更新
+  → 向 user 報告哪些 skill 將被更新，以及每個 skill 的觸發原因
   → 依序對每個 skill 執行 skill-creator-wop Mode B
     （以現有 SKILL.md 作為 chat log 輸入，保留既有設計，重新燒入 principles 效果）
 
