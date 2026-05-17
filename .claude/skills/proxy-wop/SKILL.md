@@ -240,6 +240,58 @@ user 確認 → 執行 → 輸出跨 domain 標準整合後的技術文章
 
 ---
 
+### WOP skill 與個人標準並存（三選一示範）
+
+```
+任務：「幫我 review 這個 PR」
+
+個人 lens 存在，讀入後識別：
+  [code-review × writing] 凡需要把技術判斷轉化為可讀文字的任務：
+    必須保留判斷的具體依據，不得為了「易讀」而稀釋精確性
+
+識別 domain：code-review
+查詢結果：
+  WOP skill：code-review-wop 存在
+  個人標準：.claude/personal-standards/code-review.md 存在
+
+充分性檢查：
+  ① 技術判斷（code-review 維度）→ 兩者皆覆蓋 ✓
+
+路由：WOP skill 與個人標準並存 → 必須向 user 提出三選一
+
+「我找到兩個可用的執行依據：
+ A. 使用 code-review-wop 執行
+ B. 依你的個人 code review 標準執行
+ C. code-review-wop 框架 + 個人標準作為篩選層（兩者結合）
+ 請選擇執行路線。」
+
+user 選 C → 衝突偵測：
+  code-review-wop 框架包含「格式與命名慣例檢查」
+  個人標準：「必須觸及設計層或邏輯層，不得只評論格式或命名慣例」
+  → 衝突：個人標準優先，向 user 說明：
+    「code-review-wop 包含格式與命名檢查，但你的個人標準將此排除。
+     依個人標準優先，本次 review 跳過格式維度。確認嗎？」
+
+user 確認 → 計畫提案：
+  「我會以 code-review-wop 框架（正確性、可測試性、可維護性、設計層）
+   搭配你的個人標準作為篩選層：
+   （框架維度）① 正確性與邊界條件 ② 可測試性耦合點 ③ 設計層影響
+   （個人標準）④ 每條意見說明對正確性/可測試性的影響
+               ⑤ 語氣為觀察而非裁決
+   （衝突排除）  格式與命名不列入
+   要繼續嗎？」
+
+user 確認 → 執行 → 輸出結合框架與個人標準的 review
+
+執行後：
+  「有沒有這次 review 哪裡不符合你的期待，或要加入個人標準的情況？」
+  → 有 → 呼叫 principles-mining 更新 code-review 標準
+          呼叫 compile-personal-wop 更新個人 lens（增量）
+  → 無 → 結束
+```
+
+---
+
 ### 兩者都沒有的情況（bootstrap 示範）
 
 ```
@@ -277,6 +329,7 @@ principles-mining 完成後：
 
 - oracle-principles × intent-principles
 - framing-principles × oracle-principles
+- framing-principles × intent-principles
 - oracle-principles × execution-principles
 - completeness-principles × oracle-principles
 - averaging-principles × oracle-principles

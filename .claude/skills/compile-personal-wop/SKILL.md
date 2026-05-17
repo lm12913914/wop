@@ -145,7 +145,9 @@ manifest 已以本次 compile 後的最新 hash 更新？
 
 - sparse-principles × intent-principles
 - completeness-principles × oracle-principles
+- completeness-principles × harness-principles
 - ratchet-principles × oracle-principles
 - ratchet-principles × solidify-principles
+- oracle-principles × harness-principles
 - harness-principles × framing-principles
 - averaging-principles × harness-principles

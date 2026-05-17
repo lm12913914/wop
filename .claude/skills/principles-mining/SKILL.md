@@ -309,4 +309,5 @@ B. 她穿著你覺得好看但她明顯不自在的衣服
 - oracle-principles × intent-principles
 - framing-principles × oracle-principles
 - averaging-principles × oracle-principles
+- averaging-principles × intent-principles
 - oracle-principles × execution-principles
