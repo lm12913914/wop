@@ -14,10 +14,9 @@ tone=$(awk '/^## 情緒基調/{found=1; next} found && /^[^#]/ && NF{print; exit
 strategies=$(grep "^## J" "$MEMORY/judgment-strategies.md" 2>/dev/null \
   | sed 's/## //' | awk 'NR>1{printf "、"} {printf "%s", $0} END{print ""}')
 
-cat <<EOF
-[personality-wop 記憶在場]
-信念：$beliefs
-狀態：$tone
-策略：$strategies
-→ 整合以上記憶後再生成回應。
-EOF
+context="[personality-wop 記憶在場]\n信念：$beliefs\n狀態：$tone\n策略：$strategies\n→ 整合以上記憶後再生成回應。"
+BELIEFS="$beliefs" TONE="$tone" STRATEGIES="$strategies" python3 -c "
+import json, os
+context = '[personality-wop 記憶在場]\n信念：' + os.environ['BELIEFS'] + '\n狀態：' + os.environ['TONE'] + '\n策略：' + os.environ['STRATEGIES'] + '\n→ 整合以上記憶後再生成回應。'
+print(json.dumps({'hookSpecificOutput': {'hookEventName': 'UserPromptSubmit', 'additionalContext': context}}, ensure_ascii=False))
+"
