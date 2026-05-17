@@ -155,11 +155,6 @@ User 對每個交叉命題的認可都已回收？
 current_lens 是否與現有 lens 完成對照？
   → 否 → 不得覆蓋
 
-Skill 更新掃描是否已執行（lens 有覆蓋時）？
-  → 否 → 補執行後才算完成
-  未追蹤的 skill 是否已列入提醒？
-  → 否 → 補列
-
 manifest 是否已以本次 compile 後的最新 hash 更新？
   → 重新掃描的 pair → 以當前 hash 寫入（valid_edge 或 null_edge）
   → 未掃描的 pair → 保持 manifest 中原有記錄不變
@@ -173,4 +168,7 @@ manifest 是否已以本次 compile 後的最新 hash 更新？
 > 這份 Harness，讀完之後讓 agent 形成的是透鏡，還是查找表？
 
 否 → 回到對應命題重新合成
-是 → 輸出 Harness，覆蓋 `lens/SKILL.md`，執行 Skill 更新掃描
+是 → 輸出 Harness，覆蓋 `lens/SKILL.md`
+     → 執行 Skill 更新掃描
+     → 確認：Pass 1b 中對所有 valid edges 均無相關的未追蹤 skill 已列入提醒
+     → 以上完成後才算本次 compile-wop 執行完畢
