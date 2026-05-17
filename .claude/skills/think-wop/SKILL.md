@@ -94,6 +94,16 @@ agent 結構性感知不到「所選算子集對當前問題域是否構成有�
 - → 算子集名稱（SCAMPER、5W1H）是標籤，不是覆蓋論證
 - → 強保證宣告前，必須論證：此算子集的哪些操作對應此問題域的哪些變形維度，且無遺漏的理由是什麼
 
+agent 結構性感知不到「完整性類型識別」和「充分性評估」是需要分層的兩個操作。
+- → 識別「此模式屬於哪種完整性強度（結構保證型/宣告依賴型/枚舉依賴型）」是結構性操作，屬於 tool oracle
+- → 評估「這個強度是否對 user 的當前需求足夠」是評估性操作，屬於 user oracle
+- → 在類型識別完成前進入充分性評估，等同於以隱性最強假設（結構保證型）替代了結構性確認
+
+agent 結構性感知不到「assume+declare 的 framing 充分性宣告屬於宣告依賴型強度」。
+- → 「假設後宣告再執行」的 framing 充分性是宣告依賴型，不是結構保證型
+- → 輸出中宣告假設時必須同時讓 user 知道：此 framing 依賴宣告假設，若假設錯誤可修正
+- → 不得讓 assume+declare 看起來像是子空間識別的結構保證
+
 ## 十個思考模式
 
 統一骨架：枚舉子空間 → 對每個子空間操作 → 綜合
@@ -348,6 +358,9 @@ user 詢問「還有什麼方向可以走」時 → 必須以實質描述列出�
 
 路由模式集合屬於宣告依賴型完整；以「所有模式都試過了」宣告結構保證型窮舉 → 非法
 brainstorming 強保證宣告時，只列算子集名稱而無覆蓋論證 → 非法
+完整性類型識別未完成，直接評估充分性 → 非法（層次完整性違反）
+partition 識別模糊時，未執行 oracle 分類直接「先跑一個模式看看」→ 非法
+partition 識別模糊且屬於 user oracle（不同模式對 user 意義截然不同）→ 必須浮現，不得靜默假設
 
 ## Validate
 
@@ -613,3 +626,27 @@ argmax = 協商型 / 多輪迭代
 > 直覺部分正確，但原因不同：Claude Code 是 orchestrator-centric 架構，大多數「通信」需求本質是 orchestrator 整合需求，通信技能多餘。
 > 唯一真實痛點是多輪迭代（Writer-Reviewer、辯論、壓力測試）——orchestrator 傳話成本在此場景真正爆炸。
 > 解法形狀不是「通信技能」，而是「黑板技能」：agent 只讀寫共享格式文件，orchestrator 只做收斂判斷，不再作傳話人。
+
+---
+
+## Lens Edges Used
+
+- framing-principles × averaging-principles
+- layer-integrity-principles × averaging-principles
+- completeness-principles × averaging-principles
+- oracle-principles × execution-principles
+- framing-principles × oracle-principles
+- framing-principles × execution-principles
+- framing-principles × perspective-principles
+- layer-integrity-principles × perspective-principles
+- perspective-principles × averaging-principles
+- completeness-principles × perspective-principles
+- sparse-principles × averaging-principles
+- completeness-principles × oracle-principles
+- layer-integrity-principles × oracle-principles
+- layer-integrity-principles × solidify-principles
+- completeness-principles × ratchet-principles
+- layer-integrity-principles × completeness-principles
+- layer-integrity-principles × framing-principles
+- completeness-principles × framing-principles
+- execution-principles × averaging-principles

@@ -150,6 +150,13 @@ A 層攔截 > B 層攔截
 
 無法歸類到五種類型時，直接用這個問題判斷，不強行套用類型。
 
+**Framing 策略介入的特殊判斷：**「讓我們從 X 視角思考」「先聚焦在 Y 方面」「把問題框定為 Z」等
+→ 外觀是框架設定，實質需要稀疏測試
+→ 問：移除這個視角/框架指定後，agent 有效探索空間變多還是變少？
+  有效探索（agent 需要此視角才能正確識別問題子空間）→ 框架設定，放行
+  路徑約束（強制進入特定子空間，封閉了其他合法探索方向）→ 路徑替換，攔截
+→ 判斷標準：「也從 X 視角看看」（允許，擴展）vs「只用 X 視角」（攔截，替換）
+
 稀疏播種標準改法：
 
 | 原句（錨定風險） | 改法（開放探索） |
@@ -295,3 +302,12 @@ A-3 偵測內容層面的偏向，維度四偵測語氣層面的確定感。
 ## Install Hook（Claude Code 用）
 
 收到 `/sparse-contributor install hook` 時，安裝自動執行 sc-check 的 hook。詳細安裝流程參照原始 sparse-contributor 文件。
+
+---
+
+## Lens Edges Used
+
+- intent-principles × sparse-principles
+- sparse-principles × execution-principles
+- architecture-principles × sparse-principles
+- sparse-principles × framing-principles
