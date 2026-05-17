@@ -377,9 +377,9 @@ Step 2：提出候選給 user 確認
        是 → 呼叫 wop-modifier 建立或補入對應 principles（wop-modifier 內部會再回 user 確認具體措辭）
        否 → 保留為 skill-local 約束，記錄在 design-notes」
 
-Step 3：有新 principles 被加入時，提醒 compile
-  「已新增 [N] 條 principles，lens 尚未反映這些新標準。
-   建議執行 compile-wop 重新產出 lens。」
+Step 3：有新 principles 被加入時，自動呼叫 compile-wop
+  → 不等待 user 指令，直接執行 compile-wop（完整流程，含 skill 更新掃描）
+  → compile-wop 完成後才算本次 skill-creator-wop 執行完畢
 ```
 
 **Oracle 邊界：**

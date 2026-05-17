@@ -1,0 +1,16 @@
+#!/bin/bash
+# Warn when principles files change and lens may be stale
+
+if git rev-parse HEAD~1 >/dev/null 2>&1; then
+    changed=$(git diff --name-only HEAD~1 HEAD)
+else
+    changed=$(git show --name-only --format="" HEAD)
+fi
+
+changed_principles=$(echo "$changed" | grep -E '^\.claude/skills/[^/]+-principles/SKILL\.md$')
+
+if [ -n "$changed_principles" ]; then
+    printf '\n[WOP] principles 已更新，lens 可能過期：\n'
+    echo "$changed_principles" | sed 's/^/  /'
+    printf '  執行 /compile-wop 重新產出 lens\n\n'
+fi

@@ -50,6 +50,13 @@ description: >
   → 其餘所有 pair（hash 有變動、或不在 manifest 中）→ 加入重新掃描佇列
   → 重新掃描佇列為空時，compile 等同於無變動，不需產出新 lens
 
+增量 compile 的產出必須與當前 principles 集合完全一致
+  → 新增 principles：新 pair 不在 manifest → 已由上方邏輯覆蓋
+  → 刪除 principles：manifest 中涉及已不存在 principles 的所有 edge 記錄，
+    必須從 lens 和 manifest 中清除，不得因增量邏輯保留殘留 edge
+  → edge 在 valid / null 之間轉換：由重新掃描佇列處理，結果以 user 確認為準
+  → 不得因任何原因讓 lens 保留已刪除 principles 的命題
+
 manifest 不存在時，所有 pair 進入掃描佇列（全量 compile）
 
 compile 是稀疏矩陣掃描，不是全量展開
