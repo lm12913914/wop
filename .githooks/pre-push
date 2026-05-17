@@ -1,0 +1,36 @@
+#!/bin/bash
+# Block push if any principles file's hash differs from .lens-manifest.json
+
+python3 - <<'EOF'
+import json, subprocess, sys
+
+manifest_path = ".claude/skills/lens/.lens-manifest.json"
+try:
+    manifest = json.load(open(manifest_path))
+except Exception:
+    sys.exit(0)
+
+recorded = {}
+for section in [manifest.get("valid_edges", {}), manifest.get("null_edges", {})]:
+    for edge_val in section.values():
+        for p, h in edge_val.get("hashes", {}).items():
+            recorded[p] = h
+
+stale = []
+for principles, expected_hash in recorded.items():
+    path = f".claude/skills/{principles}/SKILL.md"
+    try:
+        result = subprocess.run(["sha256sum", path], capture_output=True, text=True)
+        current_hash = result.stdout[:16]
+        if current_hash != expected_hash:
+            stale.append(path)
+    except Exception:
+        stale.append(f"{path} (not found)")
+
+if stale:
+    print("\n[WOP] lens manifest 與以下 principles 不一致，push 已阻止：")
+    for s in stale:
+        print(f"  {s}")
+    print("  請先執行 /compile-wop 更新 lens 再 push\n")
+    sys.exit(1)
+EOF
