@@ -1,2 +1,100 @@
-# wop
-Work on Principles Only, with Ai Agents
+# WOP — Work On Principles
+
+一套以「邊界定義」取代「步驟規格」的 AI Agent skill 設計架構。
+
+核心主張：skill 只定義 agent **不該進入的空間**與**任務完成的邊界**，不規定路徑。
+
+---
+
+## 為什麼需要 WOP
+
+傳統 skill / prompt 設計有兩個失效模式：
+
+**路徑規格化**：把每一步都寫死。LLM 能力進步後，這些規格不只多餘，還會成為阻力。
+
+**清單取代目標**：把任務拆成步驟清單，但清單本身無法告訴你自己不完整——缺失的約束永遠不會自己浮現。
+
+WOP 的解法：寫約束清單，不寫步驟清單。只說 agent 不能去哪（邊界）、走到哪算完（終止條件），路徑由 agent 自己決定。
+
+---
+
+## 三層架構
+
+```
+Layer 1 — Principles（外骨骼）
+  定義合法標準、防止結構性失效
+
+Layer 2 — Skills（操作編碼）
+  編碼 domain-specific 執行邊界：劃分方式 + 綜合操作 + 終止條件
+
+Layer 3 — Fixed Examples（深度錨點）
+  住在 skill 內部的高品質走透案例，補 Layer 1/2 管不到的深度層
+```
+
+---
+
+## Skill 結構
+
+每個 WOP 合規的 skill 包含四個欄位：
+
+```
+intent      → 以可驗收結果表達，不以清單表達
+oracle_decl → agent 執行時結構性感知不到的事
+edges       → domain-specific 約束（禁區邊界）
+validate    → 判斷執行結果好不好的標準
+```
+
+---
+
+## Skills 同步
+
+此 repo 是所有 skill 的**唯一正本 (source of truth)**。
+
+```
+.claude/skills/<name>/SKILL.md   ← skill 內文（name 須與資料夾名稱一致）
+scripts/sync_skills.py           ← 推送至 claude.ai 的同步腳本（stdlib only）
+.claude/skills/.skill-ids.json   ← skill 名 → Claude skill_id（自動生成）
+```
+
+### 三個同步目標
+
+| 同步目標 | 機制 | 操作方式 |
+|---|---|---|
+| **Claude Code**（此工作區） | `.claude/skills` 自動讀取 | `git pull` |
+| **GitHub repo** | 此 repo 本身 | `git add / commit / push` |
+| **Claude chat**（claude.ai） | Skills API（與 git 無連動） | `python scripts/sync_skills.py push` |
+
+> Skills API 讀取時只返回 metadata，skill 內文無法從 claude.ai 下載。
+> 「取入」永遠是「把檔案放進此 repo」的方向。
+
+### 常用指令
+
+```bash
+# 將現有 skill 資料夾或 zip 取入 repo
+python scripts/sync_skills.py import ~/some/skill-folder
+python scripts/sync_skills.py import ./bundle.zip --name my-skill
+
+# 推送至 claude.ai（初次自動 create，之後自動建新版本）
+export ANTHROPIC_API_KEY=sk-...
+python scripts/sync_skills.py push           # 全部 skills
+python scripts/sync_skills.py push my-skill  # 單一 skill
+
+# 查看 claude.ai 上的 skill 清單（metadata）
+python scripts/sync_skills.py list
+
+# 建立 symlink 至 ~/.claude/skills，供所有本地專案使用
+python scripts/sync_skills.py link
+```
+
+典型流程：`import` → `git commit && push` → `python scripts/sync_skills.py push`
+
+---
+
+## 如何開始
+
+| 目標 | 呼叫 |
+|---|---|
+| 建立新 skill | `/skill-creator-wop` |
+| 修改現有 principles 或 skill | `/wop-modifier` |
+| 重新 compile Harness（lens） | `/compile-wop` |
+| 了解 WOP 系統 | `/wop` |
