@@ -34,6 +34,10 @@ Manifest：`.claude/personal-standards/.lens-manifest.json`
 個人 lens 是否存在
   → agent 可查看 .claude/personal-standards/lens.md（tool oracle）
 
+任務涉及多方互動時，當前關係脈絡是必要框架維度（不得以通用中性替代）
+  → 若 context 無法建立關係脈絡（雙方距離感、關係溫度等），屬於 user oracle
+  → 必須向 user 確認，不得以預設中性狀態代替
+
 個人 lens 的 [domain_A × domain_B] 標記用於 routing
   → agent 可直接讀入使用（tool oracle）
   → lens 未覆蓋的 domain 組合 → 由 agent 從任務推斷，有歧義時向 user 確認
@@ -76,6 +80,9 @@ WOP skill 與個人標準之間的選擇
      → agent 從任務描述推斷（tool oracle）
      → 有歧義或 lens 未覆蓋的組合 → 向 user 確認（user oracle）
      → 不得在未確認 domain 的情況下開始執行或提出計畫
+
+  2.5 任務涉及多方互動時，確認關係脈絡已從 context 建立或已向 user 確認
+     → 不得在關係脈絡未確立的情況下以通用中性假設開始執行或提出計畫
 
   3. 對每個 domain 查詢：WOP skill 是否存在？個人標準檔案是否存在？
 
@@ -142,6 +149,8 @@ WOP skill 與個人標準之間的選擇
 是否讀入了個人 lens（若存在）並用於 domain 識別？
 
 是否識別了任務涉及的所有相關 domain，而非只識別單一 domain？
+
+任務涉及多方互動時，是否確認了關係脈絡（已從 context 建立或已向 user 確認）？
 
 是否在進入路由前完成了充分性檢查？
 
