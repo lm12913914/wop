@@ -61,6 +61,8 @@ update 指令觸發時：
   新材料與現有標準的異同分析 → agent 可自行執行（tool oracle）
   是否合併或建立獨立風格層 → 屬於 user oracle，必須呈現分析後由 user 決定，不得預設
   獨立風格層的命名 → 屬於 user oracle
+  shared 層提取時，哪些邊界型描述算「兩份都成立」（語義等同性判斷）
+    → 屬於 user oracle：agent 可提出草稿，確認後才寫入 shared.md
 
 WOP skill 與個人標準之間的選擇
   → 屬於 user oracle：無優先序，必須讓 user 選擇執行路線
@@ -111,10 +113,15 @@ update 指令（用法：「update {domain} {材料路徑或內容}」）：
        → 詢問 user 為兩份風格命名（如 style-a / style-b 或具體名稱）
        → 現有標準重新存為 {domain}/{style-a}.md
        → 呼叫 principles-mining 對新材料建立 {domain}/{style-b}.md
-       → 提取兩份標準的共同結構建立 {domain}/shared.md：
-            兩份都成立的邊界型描述 → 移入 shared
+       → 提出 shared 層草稿給 user 確認：
+            「以下描述兩份標準均成立，建議提取至 shared 層：
+             [逐條列出]
+             確認後寫入，或調整後再確認。」
+       → user 確認後才寫入 {domain}/shared.md
             僅一份成立的邊界型描述 → 留在各自 style 檔
        → 呼叫 compile-personal-wop（增量）
+
+---
 
 接收任務後的資源查詢流程：
 
@@ -221,7 +228,7 @@ user 的修正意見若帶有條件性限定，是否先提取了條件邊界，
 
 update 指令且現有標準存在時，是否先呈現分析（共同 / 新材料獨有 / 現有獨有 / 衝突）再詢問 user？
 
-update 指令且 user 選擇獨立風格層時，是否建立了 shared.md 並將共同結構提取進去？
+update 指令且 user 選擇獨立風格層時，是否先向 user 呈現 shared 層草稿並確認，才寫入 shared.md？
 ```
 
 ---
@@ -398,3 +405,4 @@ principles-mining 完成後：
 - oracle-principles × execution-principles
 - completeness-principles × oracle-principles
 - averaging-principles × oracle-principles
+- ratchet-principles × oracle-principles
