@@ -123,9 +123,9 @@ compile-personal-wop   → 整合所有個人 domain 標準，產出個人 lens 
 
 ## 如何開始
 
-**建立新 skill：** 呼叫 `skill-creator-wop`
+**建立新 skill 或修改現有 skill：** 呼叫 `skill-creator-wop`
 
-**修改現有 principles 或 skill：** 呼叫 `wop-modifier`（執行前需讀入所有現有文件）
+**修改現有 principles：** 呼叫 `wop-modifier`（執行前需讀入所有現有文件）
 
 **重新 compile Harness：** 呼叫 `compile-wop`，產出覆蓋 `lens/SKILL.md`
 

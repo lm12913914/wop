@@ -125,8 +125,8 @@ proxy-wop 接收任務
 
 | 目標 | 呼叫 |
 |---|---|
-| 建立新 skill | `/skill-creator-wop` |
-| 修改現有 principles 或 skill | `/wop-modifier` |
+| 建立新 skill 或修改現有 skill | `/skill-creator-wop` |
+| 修改現有 principles | `/wop-modifier` |
 | 重新 compile Harness（lens） | `/compile-wop` |
 | 了解 WOP 系統 | `/wop` |
 
