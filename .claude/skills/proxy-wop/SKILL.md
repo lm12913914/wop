@@ -34,6 +34,10 @@ Manifest：`.claude/personal-standards/.lens-manifest.json`
 個人 lens 是否存在
   → agent 可查看 .claude/personal-standards/lens.md（tool oracle）
 
+任務涉及多方互動時，當前關係脈絡是必要框架維度（不得以通用中性替代）
+  → 若 context 無法建立關係脈絡（雙方距離感、關係溫度等），屬於 user oracle
+  → 必須向 user 確認，不得以預設中性狀態代替
+
 個人 lens 的 [domain_A × domain_B] 標記用於 routing
   → agent 可直接讀入使用（tool oracle）
   → lens 未覆蓋的 domain 組合 → 由 agent 從任務推斷，有歧義時向 user 確認
@@ -77,6 +81,9 @@ WOP skill 與個人標準之間的選擇
      → 有歧義或 lens 未覆蓋的組合 → 向 user 確認（user oracle）
      → 不得在未確認 domain 的情況下開始執行或提出計畫
 
+  2.5 任務涉及多方互動時，確認關係脈絡已從 context 建立或已向 user 確認
+     → 不得在關係脈絡未確立的情況下以通用中性假設開始執行或提出計畫
+
   3. 對每個 domain 查詢：WOP skill 是否存在？個人標準檔案是否存在？
 
   4. 充分性檢查：任務的每個維度，是否至少有一個 domain 的標準或 skill 覆蓋？
@@ -118,7 +125,12 @@ WOP skill 與個人標準之間的選擇
   衝突時：個人標準優先，並向 user 說明衝突點
 
 執行完成後，詢問 user 是否有補充案例或修正意見
-  有 → 呼叫 principles-mining，以補充資料更新對應 domain 標準（ratchet）
+  有，且意見帶有條件性限定（「在 X 情況下會不同」「取決於⋯⋯」）
+    → 條件性意見是尚未分解的資料點，不得直接作為 principles-mining 的輸入
+    → 必須先向 user 確認條件的邊界（使此標準成立與否的條件是什麼）
+    → 確認條件後，以「在 X 條件下，必須 Y / 不得 Z」的形式輸入 principles-mining
+  有，且意見為無條件的明確修正
+    → 呼叫 principles-mining，以補充資料更新對應 domain 標準（ratchet）
        更新後的標準覆蓋舊版標準檔案
        呼叫 compile-personal-wop 更新個人 lens（增量）
   無 → 結束
@@ -138,6 +150,8 @@ WOP skill 與個人標準之間的選擇
 
 是否識別了任務涉及的所有相關 domain，而非只識別單一 domain？
 
+任務涉及多方互動時，是否確認了關係脈絡（已從 context 建立或已向 user 確認）？
+
 是否在進入路由前完成了充分性檢查？
 
 有未覆蓋的維度時，是否在執行前標記並詢問 user，而非靜默跳過？
@@ -153,6 +167,8 @@ WOP skill 與個人標準都存在時，是否向 user 提出了三選一，而�
 選擇 C（兩者結合）時，是否讓個人標準優先於 WOP skill 的預設行為？
 
 執行後是否詢問了補充案例或修正意見？
+
+user 的修正意見若帶有條件性限定，是否先提取了條件邊界，再以條件型格式輸入 principles-mining？
 
 更新 domain 標準後，是否呼叫了 compile-personal-wop 更新個人 lens？
 

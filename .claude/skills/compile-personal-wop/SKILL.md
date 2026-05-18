@@ -73,6 +73,13 @@ cross-proposition 的格式
   → 觸發條件必須說明「什麼類型的任務會同時涉及這兩個 domain」
     使 proxy-wop 能在 runtime routing 中判斷是否載入這兩個 domain 的標準
 
+cross-proposition 候選來自正面標準唯一性語料（domain 標準通常只包含正面判斷，無反面案例）
+  → 向 user 提交確認前，必須為每條候選生成合成反案例
+  → 合成反案例格式：「若違反此 cross-proposition，任務輸出將呈現以下具體樣貌：⋯⋯」
+  → 向 user 確認該樣貌是否確實感覺不對/不好
+  → user 確認「合成反案例確實不好」→ 該候選才進入 user 確認流程
+  → 合成反案例被 user 確認為可接受，或 agent 無法生成具體可感知的反案例 → 標記「待驗證」，不納入 lens
+
 user 確認每個 cross-proposition 後，執行 WOP 候選掃描
   → 對每條 cross-proposition：
      「將兩個 domain 的具體名詞替換為抽象等價物後，這條標準是否仍然成立？
@@ -119,6 +126,8 @@ compile 完成後
   → 否 → 補充觸發條件，否則 proxy-wop 無法用於 routing
 
 所有 null edge 已記錄？
+
+每條 cross-proposition 候選是否已生成合成反案例，並向 user 確認反案例確實感覺不對？
 
 所有 cross-proposition 已通過 user 確認才納入 lens？
 
