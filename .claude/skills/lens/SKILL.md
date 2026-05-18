@@ -66,7 +66,7 @@ description: >
 
 [framing-principles × intent-principles] Intent 可在兩個不同時間點丟失。Framing 處理執行前的丟失：agent 在錯誤子空間執行，使目標達成結構性不可能，無論 intent-principles 在執行 loop 內應用得多完整都無法補救。Intent-principles 處理執行中的丟失：agent 在正確子空間內從目標漂移向清單完成。兩者不可互替——對一個 framing 錯誤的執行正確應用 intent-principles，結果是 agent 忠實地把錯誤目標追到完成。意圖保護需要兩個時間點都守住。
 
-[framing-principles × oracle-principles] Framing 的預設策略——假設後宣告執行——是一個 tool oracle 動作：agent 自行決定子空間假設。宣告這個要求是讓 oracle 邊界可見的機制：顯式宣告假設，才能讓後續的錯誤假設有機會被 user 識別並修正（user oracle 保護）。沒有 framing 提供的脈絡，oracle 看不到這個具體的 tool oracle 動作為何需要可見性機制；沒有 oracle，framing 無法解釋為何「假設」必須伴隨「宣告」——靜默假設是 oracle 邊界違反，顯式宣告是可逆的 tool oracle 行為。
+[framing-principles × oracle-principles] Framing 的預設策略——假設後宣告執行——是一個 tool oracle 動作：agent 自行決定子空間假設。宣告這個要求是讓 oracle 邊界可見的機制：顯式宣告假設，才能讓後續的錯誤假設有機會被 user 識別並修正（user oracle 保護）。沒有 framing 提供的脈絡，oracle 看不到這個具體的 tool oracle 動作為何需要可見性機制；沒有 oracle，framing 無法解釋為何「假設」必須伴隨「宣告」——靜默假設是 oracle 邊界違反，顯式宣告是可逆的 tool oracle 行為。條件性 oracle 回應（「在 X 情況下才成立」）是 framing 缺失維度的 oracle 表達形式——使元素可接受的條件，在 framing-principles 框架下是讓子空間識別仍未完成的缺失維度。Oracle-principles 要求此回應被繼續分解而非錄入；framing-principles 解釋了為何：在缺失維度填補前宣告的任何假說，是對一個尚未識別的子空間所做的靜默判斷。兩者同時成立才能看到：條件性回應的提取義務，不只是 oracle 資料完整性規則，是 framing 充分性的必要前置。
 
 [framing-principles × execution-principles] 模糊有時間結構，兩個 principles 各管一段。Framing 處理輸入模糊：足以讓 agent 選擇不同子空間的模糊必須在執行 loop 開始前解決。Execution-principles 處理執行中浮現的模糊。兩者同時成立才能看到：把 framing 問題延遲到執行中處理，是用錯工具——在錯誤子空間裡跑完整個 loop 後才浮現模糊，代價結構根本不同於執行中途遭遇的工具模糊或感知模糊。
 
@@ -98,7 +98,7 @@ description: >
 
 [completeness-principles × intent-principles] 完整性終止條件的充分性（intent 要求）與完整性強度的誠實性（completeness 要求）是不可分離的。一個終止條件若以「完整」作為閉合宣告，但未標示這個「完整」屬於哪種強度，充分性驗收在形式上通過，但實質上允許了強度降格而不被察覺——agent 可以以枚舉依賴型完整通過原本需要結構保證型完整的終止條件。兩者同時成立：真正充分的終止條件，必須同時宣告完整性強度；強度誠實性是充分性的必要條件，不是獨立的附加要求。在行為推斷型提取中，這個交叉有更具體的形狀：雙向驗證（正案例符合 + 反案例拒絕）是讓終止條件從枚舉依賴型升格為宣告依賴型的具體機制——它讓 intent 要求的「完成清單後目標仍可以答否」有了外部結構依據，不依賴 agent 主觀感知邊界。若只做正向驗證，終止條件仍屬枚舉依賴型，充分性宣告就是降格；雙向通過才構成 intent 可信任的閉合。
 
-[completeness-principles × oracle-principles] 完整性強度涉及兩種性質不同的判斷，oracle 域歸屬不同，不可合一。識別某操作屬於哪種完整性強度（結構保證型、宣告依賴型、枚舉依賴型）——屬於 tool oracle，agent 可從操作邏輯結構自行確定，不需 user 確認。確認這種強度對 user 的當前需求是否充分——屬於 user oracle，依賴 user 對精確度的要求、風險容忍度、情境脈絡。混同這兩個操作的結果：要麼 agent 代替 user 決定「宣告依賴型已足夠」（user oracle 未授權代理），要麼把純粹的強度識別也送出確認請求（tool oracle 不必要上升）。在行為推斷型提取中，這個交叉有具體的形狀：user oracle 完整性確認所需的具體錨點（oracle-principles 要求），與雙向驗證所需的正/反案例集合（completeness-principles 要求），結構上是同一組物件——案例集合同時承擔錨點職責與驗證職責。以開放性問題替代具體案例，在這個域中同時違反了兩個 principles：失去了 oracle 確認的錨點，也失去了 completeness 雙向驗證的基礎。
+[completeness-principles × oracle-principles] 完整性強度涉及兩種性質不同的判斷，oracle 域歸屬不同，不可合一。識別某操作屬於哪種完整性強度（結構保證型、宣告依賴型、枚舉依賴型）——屬於 tool oracle，agent 可從操作邏輯結構自行確定，不需 user 確認。確認這種強度對 user 的當前需求是否充分——屬於 user oracle，依賴 user 對精確度的要求、風險容忍度、情境脈絡。混同這兩個操作的結果：要麼 agent 代替 user 決定「宣告依賴型已足夠」（user oracle 未授權代理），要麼把純粹的強度識別也送出確認請求（tool oracle 不必要上升）。在行為推斷型提取中，這個交叉有具體的形狀：user oracle 完整性確認所需的具體錨點（oracle-principles 要求），與雙向驗證所需的正/反案例集合（completeness-principles 要求），結構上是同一組物件——案例集合同時承擔錨點職責與驗證職責。以開放性問題替代具體案例，在這個域中同時違反了兩個 principles：失去了 oracle 確認的錨點，也失去了 completeness 雙向驗證的基礎。在正面語料唯一性情境下，completeness 的雙向驗證要求與 oracle 的 user oracle 歸屬產生具體交叉：agent 生成合成反案例後，「這些案例是否構成有效的反案例」是內容判斷，屬於 user oracle——agent 無法單方面宣告自己的合成案例通過了 completeness 的反向驗證。在正向語料唯一性情境下，completeness 的反向驗證閘結構性地產生一個必須浮現給 user 的開放確認點。
 
 [completeness-principles × perspective-principles] 「完整」作為輸出標籤，隱含了對完整性強度的視角假設——且這個假設在強度未顯式化時，使用者的預設是最強的一種（結構保證型）。這個視角偏移是系統性的：枚舉依賴型輸出若未標示強度，使用者在後續決策中的信心校準基準就被扭曲——他們相信自己在結構保證型完整的基礎上工作，實際上只有 agent 主觀判斷的探索邊界。Perspective 說視角假設必須顯式；completeness 具體指出「完整」標籤內建的視角假設是什麼、它如何在不同強度間系統性地向最強方向偏移。
 
