@@ -56,6 +56,12 @@ Manifest：`.claude/personal-standards/.lens-manifest.json`
   → agent 可識別（tool oracle）
   → 未覆蓋維度是否要建立標準，或跳過 → user oracle，必須詢問
 
+update 指令觸發時：
+  新材料的 domain → agent 從材料推斷（tool oracle），有歧義時向 user 確認（user oracle）
+  新材料與現有標準的異同分析 → agent 可自行執行（tool oracle）
+  是否合併或建立獨立風格層 → 屬於 user oracle，必須呈現分析後由 user 決定，不得預設
+  獨立風格層的命名 → 屬於 user oracle
+
 WOP skill 與個人標準之間的選擇
   → 屬於 user oracle：無優先序，必須讓 user 選擇執行路線
 
@@ -71,6 +77,45 @@ WOP skill 與個人標準之間的選擇
 ## Edges
 
 ```
+update 指令（用法：「update {domain} {材料路徑或內容}」）：
+  目標：以新材料更新指定 domain 的標準，保留現有已驗證內容
+
+  1. 確認 domain 與新材料
+     → domain 不清楚 → 從材料推斷，有歧義時向 user 確認
+
+  2. 讀入新材料 + 現有標準（若存在）
+
+  3. 若現有標準不存在
+     → 直接呼叫 principles-mining 建立新標準
+     → 存入 {domain}.md → 呼叫 compile-personal-wop → 結束
+
+  4. 若現有標準存在：先分析再問，不得跳過分析直接問
+
+     分析輸出（格式）：
+       「現有標準 vs 新材料：
+        共同：[兩者共有的結構特徵，逐條]
+        新材料獨有：[新材料帶來而現有標準沒有的特徵]
+        現有標準獨有：[現有標準有而新材料未體現的特徵]
+        衝突：[同一維度有不同要求的地方]（若有）」
+
+     呈現分析後問 user：
+       「A. 合併：以新材料精煉現有標準，強化共同、補入差異
+        B. 獨立風格層：兩份各自保留，並提取 shared 層收納共同結構」
+
+     A 合併：
+       → 呼叫 principles-mining，以新材料作為補充案例更新現有標準
+       → 覆蓋 {domain}.md（ratchet：新版必須明確優於現有）
+       → 呼叫 compile-personal-wop（增量）
+
+     B 獨立風格層：
+       → 詢問 user 為兩份風格命名（如 style-a / style-b 或具體名稱）
+       → 現有標準重新存為 {domain}/{style-a}.md
+       → 呼叫 principles-mining 對新材料建立 {domain}/{style-b}.md
+       → 提取兩份標準的共同結構建立 {domain}/shared.md：
+            兩份都成立的邊界型描述 → 移入 shared
+            僅一份成立的邊界型描述 → 留在各自 style 檔
+       → 呼叫 compile-personal-wop（增量）
+
 接收任務後的資源查詢流程：
 
   1. 若個人 lens 存在 → 讀入
@@ -173,6 +218,10 @@ user 的修正意見若帶有條件性限定，是否先提取了條件邊界，
 更新 domain 標準後，是否呼叫了 compile-personal-wop 更新個人 lens？
 
 更新 domain 標準檔案時，是否保留了原有已驗證的標準？
+
+update 指令且現有標準存在時，是否先呈現分析（共同 / 新材料獨有 / 現有獨有 / 衝突）再詢問 user？
+
+update 指令且 user 選擇獨立風格層時，是否建立了 shared.md 並將共同結構提取進去？
 ```
 
 ---

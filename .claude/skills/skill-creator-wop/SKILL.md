@@ -3,7 +3,7 @@ name: skill-creator-wop
 description: >
   從 user 的模糊意圖出發，透過引導對話將意圖轉化為 WOP 合規的 skill。
   核心能力：攔截方法型語言、挖掘意圖、翻譯成邊界型表達。
-  觸發方式：user 想建立新的 WOP skill 時主動呼叫。
+  觸發方式：user 想建立新的 WOP skill、或修改現有 skill 時主動呼叫。
 ---
 
 # skill-creator-wop
