@@ -118,7 +118,12 @@ WOP skill 與個人標準之間的選擇
   衝突時：個人標準優先，並向 user 說明衝突點
 
 執行完成後，詢問 user 是否有補充案例或修正意見
-  有 → 呼叫 principles-mining，以補充資料更新對應 domain 標準（ratchet）
+  有，且意見帶有條件性限定（「在 X 情況下會不同」「取決於⋯⋯」）
+    → 條件性意見是尚未分解的資料點，不得直接作為 principles-mining 的輸入
+    → 必須先向 user 確認條件的邊界（使此標準成立與否的條件是什麼）
+    → 確認條件後，以「在 X 條件下，必須 Y / 不得 Z」的形式輸入 principles-mining
+  有，且意見為無條件的明確修正
+    → 呼叫 principles-mining，以補充資料更新對應 domain 標準（ratchet）
        更新後的標準覆蓋舊版標準檔案
        呼叫 compile-personal-wop 更新個人 lens（增量）
   無 → 結束
@@ -153,6 +158,8 @@ WOP skill 與個人標準都存在時，是否向 user 提出了三選一，而�
 選擇 C（兩者結合）時，是否讓個人標準優先於 WOP skill 的預設行為？
 
 執行後是否詢問了補充案例或修正意見？
+
+user 的修正意見若帶有條件性限定，是否先提取了條件邊界，再以條件型格式輸入 principles-mining？
 
 更新 domain 標準後，是否呼叫了 compile-personal-wop 更新個人 lens？
 
