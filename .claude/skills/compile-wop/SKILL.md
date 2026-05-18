@@ -62,7 +62,12 @@ manifest 不存在時，所有 pair 進入掃描佇列（全量 compile）
 compile 是稀疏矩陣掃描，不是全量展開
   → 對每對 principles 問：是否存在一個命題需要兩者同時成立才能完整表達？
   → 找不到 → null edge，不產出命題，記錄為 null edge
-  → 找得到 → 有效 edge，產出命題
+  → 找得到 → 有效 edge，產出命題候選
+     在向 user 提交確認前，必須生成合成反案例：
+       「若此命題不存在於 Harness，agent 在判斷中將呈現以下具體失效樣貌：⋯⋯」
+     → 向 user 確認該失效樣貌確實代表值得防禦的判斷缺口
+     → user 確認合成反案例有效 → 該命題進入 user 確認流程
+     → 合成反案例被 user 確認為無關緊要，或 agent 無法生成具體可感知的失效樣貌 → 退回為 null edge
 
 不得為 null edge 強行產出命題
   → 找不到結構性交叉就是 null edge，是合法的 compile 結果，不是失敗
@@ -158,6 +163,8 @@ Harness 的每個命題，在任一單一 principles 中都找不到完整依據
 所有 null edge 已記錄？
   → 否 → 補記錄
 
+每條命題候選是否已生成合成反案例，並向 user 確認失效樣貌確實值得防禦？
+
 User 對每個交叉命題的認可都已回收？
 
 current_lens 是否與現有 lens 完成對照？
@@ -196,3 +203,4 @@ manifest 是否已以本次 compile 後的最新 hash 更新？
 - harness-principles × averaging-principles
 - ratchet-principles × solidify-principles
 - execution-principles × solidify-principles
+- completeness-principles × oracle-principles
