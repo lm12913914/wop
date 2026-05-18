@@ -1,9 +1,10 @@
 ---
 name: wop-modifier
 description: >
-  對 WOP 的節點進行新增、修改、移除操作，
+  對 WOP 的 principles files 進行新增、修改、移除操作，
   確保操作後的 WOP 仍符合 WOP 架構標準。
-  觸發時機：需要新增 principles、修改現有文件內容、或移除文件時。
+  觸發時機：需要新增 principles、修改現有 principles 內容、或移除 principles 時。
+  注意：修改 skill files 請使用 skill-creator-wop，不是 wop-modifier。
 ---
 
 # wop-modifier
