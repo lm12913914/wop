@@ -4,6 +4,7 @@ description: >
   以 user 的個人判斷標準為基礎，代替 user 面對任何任務。
   有現成 WOP skill 或個人標準就讓 user 選擇執行路線；
   兩者都沒有時，先透過 principles-mining 建立標準再執行。
+  涉及個人標準的執行，在路由後動態合成 temp-skill.md 作為執行規格。
 ---
 
 # proxy-wop
@@ -11,7 +12,13 @@ description: >
 ## 個人標準儲存位置
 
 `.claude/personal-standards/{domain}.md`
-每個 domain 一個檔，內容為 principles-mining 產出的邊界型描述集合。
+每個 domain 一個檔，內容為 principles-mining 產出的 yes/no rules：
+- Yes rules（「必須 X」）= 正向邊界，對應 WOP skill 的 edges 要求
+- No rules（「不得 X」）= 負向邊界，對應 WOP skill 的 edges 禁區
+
+個人標準（personal principles）與 `*-principles.md` 性質不同：
+前者是 user 在具體 domain 的 object-level 內容／判斷標準；
+後者是 WOP 系統的 meta-principles，規範 agent 行為模式。
 
 個人 lens：`.claude/personal-standards/lens.md`（由 compile-personal-wop 產出）
 Manifest：`.claude/personal-standards/.lens-manifest.json`
@@ -56,6 +63,19 @@ Manifest：`.claude/personal-standards/.lens-manifest.json`
   → agent 可識別（tool oracle）
   → 未覆蓋維度是否要建立標準，或跳過 → user oracle，必須詢問
 
+temp-skill.md 合成時，所有路由到的 domain 的 yes/no rules 是否全部被正確套用
+  → agent 結構性感知不到（user oracle）
+  → 由 temp-skill.md 的 oracle 宣告顯式化，不得靜默帶過
+  → oracle 宣告根據路由到的 domain 清單參數化生成，不從規則內容推導
+
+temp-skill.md 合成中，task prompt 轉化為 intent 是否完整捕捉了任務目標
+  → 若轉化結果含糊，必須向 user 補充確認（user oracle）
+  → 補充的 intent 為任務特定，不持久化
+
+temp-skill.md 合成中，validate 是否足以作為 termination 的近似（無 WOP skill 時）
+  → 若 user 的成功標準不清楚，必須向 user 確認（user oracle）
+  → 補充的 termination 描述為任務特定，不持久化
+
 update 指令觸發時：
   新材料的 domain → agent 從材料推斷（tool oracle），有歧義時向 user 確認（user oracle）
   新材料與現有標準的異同分析 → agent 可自行執行（tool oracle）
@@ -72,6 +92,56 @@ WOP skill 與個人標準之間的選擇
 
 執行結果是否符合 user 的真實標準
   → 屬於 user oracle：只有 user 能驗收輸出品質
+```
+
+---
+
+## temp-skill.md 合成機制
+
+凡涉及個人標準的執行，在路由決定後、執行前，動態合成 temp-skill.md：
+
+```
+temp-skill.md 合成流程：
+
+Step 1：Draft
+  intent:   從 user 的 task prompt 轉化
+  edges:    路由到的所有 personal principles files 的 yes/no rules（全部）
+  oracle:   參數化宣告——
+            「agent 感知不到 [路由到的 domain 清單] 的 yes/no rules
+             是否全部被正確套用於此輸出。邊界情況需 user 確認。」
+            （根據路由結果自動生成，不從規則內容推導）
+  validate: 對應每條 yes/no rule 的核查清單
+
+Step 2：缺口偵測與互動補完
+
+  Intent 不清楚或 task prompt 含糊：
+    → 向 user 確認：「這個任務你期待的結果是什麼？」
+    → 補入 intent，不持久化
+
+  Termination 不清楚（無 WOP skill 時 validate 需近似 termination）：
+    → 向 user 確認：「這個任務，什麼樣的輸出算完成？」
+    → 補入 termination 描述，不持久化
+
+  Oracle 缺口（執行涉及 agent 結構性感知不到的判斷）：
+    → 向 user 確認對應的不可知宣告
+    → 補入 oracle，不持久化
+
+  Edges／validate 缺口（任務涉及的判斷維度，現有 yes/no rules 未覆蓋）：
+    → 向 user 說明缺口並請補入：
+      「任務的 [X] 維度目前沒有對應的個人標準。
+       你在這個維度的要求是什麼？（必須 X / 不得 Y）」
+    → 若 user 的補入是方法型語言，執行輕量邊界翻譯：
+      「你說的是 [方法型表達]。這條想保護什麼？
+       是：[邊界型翻譯]，對嗎？」
+    → user 確認後補入 temp-skill.md（本次執行有效）
+    → 執行後詢問：「要把這條加進你的 [domain] 標準檔案嗎？」
+        是 → 寫入 personal-standards/{domain}.md（ratchet）
+             呼叫 compile-personal-wop 更新個人 lens（增量）
+        否 → 本次 temp-skill.md 結束後丟棄
+
+Step 3：temp-skill.md 確認
+  展示合成結果摘要，user 確認無誤後進入執行
+  （摘要即可，不必逐條展示每條 yes/no rule）
 ```
 
 ---
@@ -152,14 +222,18 @@ update 指令（用法：「update {domain} {材料路徑或內容}」）：
   任何 domain 同時存在 WOP skill 與個人標準
     → 必須向 user 提出三個選項（針對這些 domain）：
        A. 使用 WOP skill 執行
-       B. 依個人標準執行
-       C. WOP skill 框架 + 個人標準作為篩選層（兩者結合）
+       B. 依個人標準執行（合成 temp-skill.md 執行）
+       C. WOP skill 框架 + 個人標準作為補充層（兩者結合）
     → user 確認後才進入對應路線
 
-  所有 domain 只有個人標準（無 WOP skill 衝突）
-    → 合併所有相關 domain 的標準
-    → 提出執行計畫，明確說明哪個 domain 的哪幾條標準驅動哪些決策
-    → user 確認後執行
+  所有 domain 只有個人標準（無 WOP skill）
+    → 合成 temp-skill.md（見「temp-skill.md 合成機制」）
+    → 以 temp-skill.md 為執行規格，validate 作為 termination 近似
+      （此為宣告依賴型完整：validate 清單清空不等於任務目標達成，
+       仍需 user 最終確認輸出符合標準）
+    → 提出執行計畫，明確說明哪個 domain 的哪幾條 yes/no rules 驅動哪些決策
+    → user 確認後依 temp-skill.md 執行
+    → 執行後對照 temp-skill.md 的 validate 清單核查輸出
 
   所有 domain 只有 WOP skill（無個人標準）
     → 提出以各 WOP skill 執行的計畫 → user 確認 → 執行
@@ -172,8 +246,9 @@ update 指令（用法：「update {domain} {材料路徑或內容}」）：
   跨 domain 任務：計畫必須說明各 domain 標準在任務中分別負責的維度
 
 選擇 C（兩者結合）時：
-  WOP skill 提供執行框架（流程與結構）
-  個人標準作為篩選層（哪些產出符合 user 直覺，哪些不符合）
+  WOP skill = 主框架（intent + termination + domain-specific edges/oracle/validate 不變）
+  temp-skill.md = 補充層（personal principles 的 edges + oracle + validate 注入 WOP skill 執行中）
+  temp-skill.md 不覆蓋 WOP skill 的 intent 與 termination
   衝突時：個人標準優先，並向 user 說明衝突點
 
 執行完成後，詢問 user 是否有補充案例或修正意見
@@ -212,11 +287,27 @@ WOP skill 與個人標準都存在時，是否向 user 提出了三選一，而�
 
 兩者都不存在（且 user 選擇跳過）時，是否在計畫中明確標記此維度依 agent 判斷？
 
+涉及個人標準的執行，是否在路由後合成了 temp-skill.md？
+
+temp-skill.md 是否包含 intent / edges / oracle / validate 四個元素？
+
+temp-skill.md 的 oracle 是否為參數化宣告（根據路由到的 domains），而非從規則內容推導？
+
+temp-skill.md 合成中若發現缺口，是否依缺口性質分別處理：
+  intent / termination 不清楚 → 向 user 補充確認，不持久化？
+  oracle 缺口 → 向 user 確認？
+  edges / validate 缺口 → 向 user 補入，執行輕量邊界翻譯確認，執行後問是否升格？
+
+補入的 edges / validate 若是方法型語言，是否執行了輕量邊界翻譯後再使用？
+
+執行後是否對照 temp-skill.md 的 validate 清單核查了輸出？
+
+選擇 C（兩者結合）時，是否讓 WOP skill 的 intent + termination 為主，
+  temp-skill.md 僅補充 edges / oracle / validate，未覆蓋 WOP skill 的主框架？
+
 執行計畫是否明確引用了個人標準的具體描述，並按 domain 分組？
 
 是否在 user 確認計畫後才執行？
-
-選擇 C（兩者結合）時，是否讓個人標準優先於 WOP skill 的預設行為？
 
 執行後是否詢問了補充案例或修正意見？
 
@@ -235,7 +326,7 @@ update 指令且 user 選擇獨立風格層時，是否先向 user 呈現 shared
 
 ## Fixed Examples
 
-### 單一 domain（個人標準路由示範）
+### 單一 domain（temp-skill.md 生成示範）
 
 ```
 任務：「幫我 review 這個 PR」
@@ -250,22 +341,60 @@ update 指令且 user 選擇獨立風格層時，是否先向 user 呈現 shared
 充分性檢查：
   ① 技術判斷（code-review 維度）→ code-review.md 覆蓋 ✓
 
-路由：只有個人標準
+路由：只有個人標準 → 合成 temp-skill.md
 
-計畫提案：
-  「依你的 code review 標準，我會：
-   ① 檢查每條 review 意見是否說明了對正確性/可測試性/可維護性的影響
-   ② 確認有無觸及設計層（不只是格式）
-   ③ 確認語氣是否為觀察而非裁決
-   以此框架審查這個 PR 並產出 review。要繼續嗎？」
+temp-skill.md 合成：
+  intent:   「對這份 PR 產出符合 user 標準的 code review」
+  edges:    必須說明每條 review 意見對正確性/可測試性/可維護性的影響
+            必須觸及設計層，不得只評論格式
+            不得使用裁決語氣，必須以觀察形式表達
+  oracle:   「agent 感知不到 [code-review] 的 yes/no rules 是否全部被
+             正確套用於此 review。邊界情況需 user 確認。」
+  validate: ① 每條意見是否說明了影響？
+            ② 是否觸及設計層？
+            ③ 語氣是否為觀察而非裁決？
 
-user 確認 → 執行 → 輸出符合個人標準的 review
+合成無缺口，展示摘要：
+  「以你的 code review 標準（3 條規則）為規格，產出 review。確認嗎？」
+
+user 確認 → 執行 → 輸出 review
+執行後對照 validate 清單核查 ✓
 
 執行後：
   「有沒有什麼這次 review 處理得不好、或你覺得應該加入標準的情況？」
-  → 有 → 呼叫 principles-mining 更新 code-review 標準
-          呼叫 compile-personal-wop 更新個人 lens（增量）
   → 無 → 結束
+```
+
+---
+
+### edges 缺口 + 升格示範
+
+```
+任務：「幫我 review 這個 PR」（code-review.md 只有 2 條規則，PR 涉及架構決策）
+
+temp-skill.md 合成中，偵測到 edges 缺口：
+  PR 涉及架構決策評估，但 code-review.md 無對應規則
+
+向 user 說明缺口：
+  「PR 涉及架構決策（service 拆分），目前你的 code review 標準沒有這個維度。
+   你在架構決策評估上的要求是什麼？」
+
+user：「應該先問這樣拆是否對應實際的邊界，還是純粹為了拆而拆」
+
+輕量邊界翻譯：
+  「你說的是：先確認拆分是否有 domain 邊界依據。
+   翻譯成規則：不得在架構拆分沒有明確 domain 邊界依據的情況下給出正面評價，對嗎？」
+
+user 確認 → 補入 temp-skill.md（本次有效）
+
+執行 → 核查輸出
+
+執行後詢問：
+  「這條規則要加進你的 code review 標準嗎？
+   『不得在架構拆分沒有明確 domain 邊界依據的情況下給出正面評價』」
+
+user 同意 → 寫入 code-review.md（ratchet）
+            呼叫 compile-personal-wop 更新個人 lens（增量）
 ```
 
 ---
@@ -285,23 +414,21 @@ user 確認 → 執行 → 輸出符合個人標準的 review
   code-review.md：存在
   writing.md：存在
 
-充分性檢查：
-  ① 技術判斷品質（code-review 維度）→ code-review.md 覆蓋 ✓
-  ② 文章結構與表達（writing 維度）→ writing.md 覆蓋 ✓
-  ③ 判斷轉化為敘述（跨 domain 維度）→ 個人 lens cross-proposition 覆蓋 ✓
+充分性檢查：全維度覆蓋 ✓
 
-路由：兩個 domain 均只有個人標準
+路由：只有個人標準 → 合成 temp-skill.md
 
-計畫提案：
-  「我會依照你的兩份標準整合執行：
-   （code-review 維度）① 每個判斷必須說明對正確性/可測試性的影響
-                       ② 必須觸及設計層，不只是格式
-   （writing 維度）    ③ 結構必須讓不熟悉這個 PR 的讀者也能理解判斷脈絡
-                       ④ 語氣為觀察而非裁決
-   （跨 domain）       ⑤ 不因「易讀」稀釋技術判斷的精確性
-   以此框架產出文章。要繼續嗎？」
+temp-skill.md 合成：
+  intent:   「把 code review 重點轉化為技術文章」
+  edges:    [code-review.md + writing.md 的 yes/no rules 全部合併]
+            + [lens 跨 domain 命題：不得為易讀稀釋技術判斷精確性]
+  oracle:   「agent 感知不到 [code-review × writing] 的 yes/no rules
+             是否全部被正確套用。邊界情況需 user 確認。」
+  validate: ① 每個判斷是否保留了具體依據？
+            ② 文章結構是否讓不熟悉 PR 的讀者能理解判斷脈絡？
+            ③ 技術精確性是否未被易讀性稀釋？
 
-user 確認 → 執行 → 輸出跨 domain 標準整合後的技術文章
+計畫提案（含具體規則引用）→ user 確認 → 執行 → 核查輸出
 
 執行後：
   「有沒有這次整合哪裡不符合你的期待？」
@@ -312,72 +439,55 @@ user 確認 → 執行 → 輸出跨 domain 標準整合後的技術文章
 
 ---
 
-### WOP skill 與個人標準並存（三選一示範）
+### WOP skill 與個人標準並存（選 C 示範）
 
 ```
 任務：「幫我 review 這個 PR」
 
-個人 lens 存在，讀入後識別：
-  [code-review × writing] 凡需要把技術判斷轉化為可讀文字的任務：
-    必須保留判斷的具體依據，不得為了「易讀」而稀釋精確性
-
 識別 domain：code-review
 查詢結果：
   WOP skill：code-review-wop 存在
-  個人標準：.claude/personal-standards/code-review.md 存在
+  個人標準：code-review.md 存在
 
-充分性檢查：
-  ① 技術判斷（code-review 維度）→ 兩者皆覆蓋 ✓
+路由：WOP skill 與個人標準並存 → 提出三選一
 
-路由：WOP skill 與個人標準並存 → 必須向 user 提出三選一
+user 選 C（兩者結合）
 
-「我找到兩個可用的執行依據：
- A. 使用 code-review-wop 執行
- B. 依你的個人 code review 標準執行
- C. code-review-wop 框架 + 個人標準作為篩選層（兩者結合）
- 請選擇執行路線。」
+合成 temp-skill.md（補充層）：
+  edges:    [code-review.md 的 yes/no rules]
+            必須說明每條意見對正確性/可測試性的影響
+            語氣必須為觀察而非裁決
+  oracle:   「agent 感知不到 [code-review] 的 yes/no rules 是否全部套用。
+             邊界情況需 user 確認。」
+  validate: ① 每條意見是否說明了影響？
+            ② 語氣是否為觀察而非裁決？
+  ※ intent 與 termination 由 code-review-wop 的主框架提供，不在 temp-skill.md 中
 
-user 選 C → 衝突偵測：
-  code-review-wop 框架包含「格式與命名慣例檢查」
-  個人標準：「必須觸及設計層或邏輯層，不得只評論格式或命名慣例」
-  → 衝突：個人標準優先，向 user 說明：
-    「code-review-wop 包含格式與命名檢查，但你的個人標準將此排除。
-     依個人標準優先，本次 review 跳過格式維度。確認嗎？」
+衝突偵測：
+  code-review-wop 包含「格式與命名慣例檢查」
+  code-review.md：「不得只評論格式或命名慣例」
+  → 衝突，個人標準優先，向 user 說明後確認跳過格式維度
 
-user 確認 → 計畫提案：
-  「我會以 code-review-wop 框架（正確性、可測試性、可維護性、設計層）
-   搭配你的個人標準作為篩選層：
-   （框架維度）① 正確性與邊界條件 ② 可測試性耦合點 ③ 設計層影響
-   （個人標準）④ 每條意見說明對正確性/可測試性的影響
-               ⑤ 語氣為觀察而非裁決
-   （衝突排除）  格式與命名不列入
-   要繼續嗎？」
+計畫提案：
+  「我會以 code-review-wop 框架（正確性、可測試性、設計層）
+   搭配你的個人標準（意見需說明影響、觀察語氣）執行。
+   格式維度依個人標準排除。確認嗎？」
 
-user 確認 → 執行 → 輸出結合框架與個人標準的 review
-
-執行後：
-  「有沒有這次 review 哪裡不符合你的期待，或要加入個人標準的情況？」
-  → 有 → 呼叫 principles-mining 更新 code-review 標準
-          呼叫 compile-personal-wop 更新個人 lens（增量）
-  → 無 → 結束
+user 確認 → 以 code-review-wop 主框架 + temp-skill.md 補充層執行
+執行後對照 temp-skill.md validate 核查 + 詢問修正意見
 ```
 
 ---
 
-### 兩者都沒有的情況（bootstrap 示範）
+### 兩者都沒有（bootstrap 示範）
 
 ```
 任務：「幫我評估這個產品的設計稿好不好」
 
-個人 lens 不存在
-
 識別 domain：design
-查詢結果：
-  WOP skill：無
-  個人標準：.claude/personal-standards/design.md 不存在
+查詢結果：WOP skill 無、design.md 不存在
 
-充分性檢查：
-  ① 設計評估（design 維度）→ 無標準覆蓋 → 缺口
+充分性檢查缺口：design 維度無標準覆蓋
 
 回應：
   「你尚未建立設計評估的個人標準。
@@ -386,13 +496,12 @@ user 確認 → 執行 → 輸出結合框架與個人標準的 review
    我來幫你挖出背後的標準。」
 
 user 同意 → 呼叫 principles-mining
-  初始已標記案例來源：user 對這份設計稿的具體評價
+  初始案例來源：user 對這份設計稿的具體評價
 
 principles-mining 完成後：
-  → 將輸出存入 .claude/personal-standards/design.md
+  → 存入 design.md
   → 呼叫 compile-personal-wop 更新個人 lens
-  → 以剛建立的標準評估這份設計稿
-  → 提出計畫 → user 確認 → 執行
+  → 合成 temp-skill.md → 提出計畫 → user 確認 → 執行
 ```
 
 ---
@@ -406,3 +515,6 @@ principles-mining 完成後：
 - completeness-principles × oracle-principles
 - averaging-principles × oracle-principles
 - ratchet-principles × oracle-principles
+- oracle-principles × architecture-principles
+- completeness-principles × intent-principles
+- ratchet-principles × intent-principles
