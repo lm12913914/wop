@@ -84,6 +84,13 @@ update 指令觸發時：
   shared 層提取時，哪些邊界型描述算「兩份都成立」（語義等同性判斷）
     → 屬於 user oracle：agent 可提出草稿，確認後才寫入 shared.md
 
+跨 domain 衝突時，哪個 domain 的規則優先
+  → 屬於 user oracle：優先序依任務情境與 user 的判斷，不得靜默選擇其中一條
+
+temp-skill 是否值得升格為正式 WOP skill
+  → 屬於 user oracle：是否重複性高、是否值得持久化，只有 user 知道
+  → 必須向 user 詢問，不得預設
+
 WOP skill 與個人標準之間的選擇
   → 屬於 user oracle：無優先序，必須讓 user 選擇執行路線
 
@@ -135,6 +142,20 @@ Step 1：Draft
             （根據路由結果自動生成，不從規則內容推導）
   validate: 對應每條 yes/no rule 的核查清單，
             加上 Step 0 反推出的 termination 驗收項
+
+Step 1.5：跨 domain 衝突偵測（多 domain 任務時）
+
+  若 edges 來自多個 domain（跨 domain 合併）：
+    → 掃描所有 edges，找出同一維度有不同要求的規則組合
+    → 發現衝突時，向 user 呈現並請決定優先序：
+      「以下規則在 [X] 維度有衝突：
+       [domain A]：必須 P
+       [domain B]：必須 Q（或不得 P）
+       這個任務以哪個標準為主？」
+    → user 決定後，以選定規則為準，另一條在本次執行中標記為次要
+    → 不修改原始標準檔案（優先序決定是 task-specific 的）
+
+  單一 domain 任務：跳過此步驟
 
 Step 2：缺口偵測與互動補完
 
@@ -295,7 +316,15 @@ update 指令（用法：「update {domain} {材料路徑或內容}」）：
     → 呼叫 principles-mining，以補充資料更新對應 domain 標準（ratchet）
        更新後的標準覆蓋舊版標準檔案
        呼叫 compile-personal-wop 更新個人 lens（增量）
-  無 → 結束
+  無 → 進入升格詢問
+
+升格詢問（user 確認輸出符合標準後執行）：
+  「這類任務你以後會重複做嗎？
+   要把這次的執行規格升格成正式 WOP skill 嗎？
+   升格後下次直接路由到這個 skill，不需要重新合成。」
+    是 → 呼叫 skill-creator-wop（Mode B），以本次 temp-skill.md 為 chat log
+          skill-creator-wop 補充 Fixed Examples、深度 oracle、完整 termination
+    否 → 結束
 
 存入個人標準檔案時
   若該 domain 檔案已存在（即更新）→ 新版標準必須在原有基礎上補充或修正
@@ -352,6 +381,10 @@ temp-skill.md 合成中若發現額外缺口，是否依缺口性質分別處理
 termination condition 未達成時，是否依缺口性質處理：
   tool oracle 內容 → 提出補充計畫給 user 確認後補入？
   user oracle 內容 → 向 user 說明缺口並請提供資訊後補入？
+
+跨 domain 任務時，是否執行了 Step 1.5 衝突偵測，並在發現衝突時向 user 確認優先序？
+
+執行完成且 user 確認輸出符合標準後，是否詢問了是否升格為正式 WOP skill？
 
 選擇 C（兩者結合）時，是否讓 WOP skill 的 intent + termination 為主，
   temp-skill.md 僅補充 edges / oracle / validate，未覆蓋 WOP skill 的主框架？
