@@ -1,8 +1,8 @@
 ---
 name: compile-personal-wop
 description: >
-  整合所有個人 domain 標準檔案，掃描跨 domain 的有效 edge，
-  產出個人 lens，使 proxy-wop 能在執行前以 [domain_A × domain_B] 標記路由到相關 domain。
+  整合所有品味 domain 標準檔案，掃描跨 domain 的有效 edge，
+  產出品味 lens，使 proxy-wop 能在執行前以 [domain_A × domain_B] 標記路由到相關 domain。
   跨 domain 都成立的結構性標準同時作為 WOP 候選掃描對象。
 ---
 
@@ -18,20 +18,20 @@ description: >
 
 ## Intent
 
-整合所有個人 domain 標準，掃描 domain 之間的有效 cross-proposition，
-產出個人 lens，使 proxy-wop 在執行前能識別哪些 domain 標準與任務相關，
+整合所有品味 domain 標準，掃描 domain 之間的有效 cross-proposition，
+產出品味 lens，使 proxy-wop 在執行前能識別哪些 domain 標準與任務相關，
 並浮現跨 domain 都成立的結構性邊界（潛在 WOP 候選）。
 
 完整性終止條件：
 所有 domain pair 均已掃描，user 已確認所有 cross-proposition，
-個人 lens 已更新，manifest 已同步，WOP 候選掃描已完成。
+品味 lens 已更新，manifest 已同步，WOP 候選掃描已完成。
 
 ---
 
 ## Oracle Decl
 
 ```
-所有個人 domain 標準檔案的完整內容
+所有品味 domain 標準檔案的完整內容
   → 依引用欄位的讀取流程取得
 
 每個 cross-proposition 是否真正捕捉到跨 domain 的共同判斷結構
@@ -57,7 +57,7 @@ cross-proposition 是否可作為 WOP 候選
 
 domain 標準被刪除時
   → manifest 中涉及已不存在 domain 的所有 edge 記錄必須清除
-  → 個人 lens 中對應 proposition 必須移除
+  → 品味 lens 中對應 proposition 必須移除
 
 manifest 不存在時，所有 pair 進入掃描佇列（全量 compile）
 
@@ -86,11 +86,11 @@ user 確認每個 cross-proposition 後，執行 WOP 候選掃描
       它是關於『如何評判』的結構性標準，而非『評判什麼』的內容標準？」
      是 → 列為 WOP 候選，向 user 提出每條候選並等待確認
           確認後 → 呼叫 wop-modifier 補入對應 principles
-     否 → 跳過（domain-specific 跨 domain 標準，留在個人 lens）
+     否 → 跳過（domain-specific 跨 domain 標準，留在品味 lens）
 
-個人 lens 的 routing 功能是 proxy-wop 執行前的 domain 枚舉要求
-  → 讀入個人 lens 使 proxy-wop 在執行前能識別所有相關 domain，而非執行中途才發現
-  → 查找表式個人 lens 讓 routing 在執行途中才發生，違反 averaging-principles 的枚舉優先要求
+品味 lens 的 routing 功能是 proxy-wop 執行前的 domain 枚舉要求
+  → 讀入品味 lens 使 proxy-wop 在執行前能識別所有相關 domain，而非執行中途才發現
+  → 查找表式品味 lens 讓 routing 在執行途中才發生，違反 averaging-principles 的枚舉優先要求
 
 lens 覆蓋是固化操作（solidify-principles），ratchet 的雙向比對在此完全適用
   → 比對維度（routing 覆蓋範圍、命題深度、edge 覆蓋範圍）必須在覆蓋前顯式確認
@@ -111,11 +111,11 @@ compile 完成後
 ## Validate
 
 ```
-個人 lens 通過 routing 測試？
+品味 lens 通過 routing 測試？
   移除任何一條 cross-proposition，proxy-wop 對該類型任務的 domain 識別改變
   → 否（移除後 routing 不變）→ 該 proposition 對路由無貢獻，移除或改寫
 
-個人 lens 的觸發條件通過具體性測試？
+品味 lens 的觸發條件通過具體性測試？
   改寫成抽象「此任務跨兩個 domain」後意義不變
   → 不改變 → 觸發條件未捕捉到具體的跨 domain 場景，重寫
 
@@ -143,7 +143,7 @@ manifest 已以本次 compile 後的最新 hash 更新？
 ## 完整性終止條件
 
 > 所有 domain pair 均已掃描，user 已確認所有 cross-proposition，
-> 個人 lens 已更新，WOP 候選掃描已完成？
+> 品味 lens 已更新，WOP 候選掃描已完成？
 
 否 → 繼續
 是 → compile 完畢，回報更新摘要（新增 / 修改 / 移除的 proposition 數量）

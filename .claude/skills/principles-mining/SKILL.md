@@ -129,12 +129,12 @@ user 宣告收斂後，執行 WOP 候選掃描
      「將 domain-specific 名詞替換為抽象等價物後，這條標準是否仍然成立？
       它是關於『如何評判』的結構性標準，而非『評判什麼』的內容標準？」
      是 → 列為 WOP 候選，並說明它可能對應哪個層面的 WOP 標準
-     否 → 跳過（domain-specific 個人標準，留在 user 端）
+     否 → 跳過（domain-specific 品味標準，留在 user 端）
   → 候選非空：向 user 提出每條候選，等待確認
      確認後 → 呼叫 wop-modifier 建立或補入對應 principles
-     wop-modifier 完成後 → 呼叫 compile-personal-wop 更新個人 lens（增量）
+     wop-modifier 完成後 → 呼叫 compile-personal-wop 更新品味 lens（增量）
      compile-personal-wop 完成後才算本次 principles-mining 執行完畢
-  → 候選為空：輸出最終描述集合 → 呼叫 compile-personal-wop 更新個人 lens（增量）
+  → 候選為空：輸出最終描述集合 → 呼叫 compile-personal-wop 更新品味 lens（增量）
               compile-personal-wop 完成後才算本次 principles-mining 執行完畢
 
 WOP 候選掃描的 oracle 邊界
@@ -194,7 +194,7 @@ user 宣告收斂後，是否執行了 WOP 候選掃描？
 
 候選非空時，是否向 user 提出並等待確認，而非自動寫入？
 
-完成後是否呼叫了 compile-personal-wop 更新個人 lens？
+完成後是否呼叫了 compile-personal-wop 更新品味 lens？
 （無論 WOP 候選是否存在，均須呼叫）
 ```
 
@@ -207,7 +207,7 @@ user 宣告收斂後，是否執行了 WOP 候選掃描？
 
 否 → 繼續：補充案例、探索未收斂假說維度、或二選一提問
 是 → 輸出最終邊界型描述集合，執行 WOP 候選掃描
-     → 呼叫 compile-personal-wop 更新個人 lens（增量）
+     → 呼叫 compile-personal-wop 更新品味 lens（增量）
 
 ---
 

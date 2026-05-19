@@ -101,32 +101,32 @@ python scripts/sync_skills.py link
   │
   └── proxy-wop（強制入口）
         │
-        ├── 讀入個人 lens → 識別相關 domain → 充分性檢查
+        ├── 讀入品味 lens → 識別相關 domain → 充分性檢查
         │
-        ├── 有 WOP skill + 個人標準 → 向你提出三選一（A / B / C）
+        ├── 有 WOP skill + 品味標準 → 向你提出三選一（A / B / C）
         ├── 只有 WOP skill          → 提計畫 → 執行
-        ├── 只有個人標準            → 合成 temp-skill → 提計畫 → 執行
+        ├── 只有品味標準            → 合成 temp-skill → 提計畫 → 執行
         ├── 兩者皆無                → 詢問是否先建立標準
         │
-        └── 執行後詢問補充案例 → 更新標準 → 更新個人 lens
+        └── 執行後詢問補充案例 → 更新標準 → 更新品味 lens
 ```
 
 ---
 
-## 個人判斷標準系統
+## 品味標準系統
 
 WOP 提供一套以**你自己的判斷標準**代替你執行任意任務的機制。proxy-wop 執行時自動讀入相關 domain 標準並套用。
 
 ```
 .claude/personal-standards/
-  ├── {domain}.md     ← 各領域的個人邊界型標準（principles-mining 產出）
+  ├── {domain}.md     ← 各領域的品味邊界型標準（principles-mining 產出）
   ├── lens.md         ← 跨 domain cross-proposition（compile-personal-wop 產出）
   └── .lens-manifest.json
 ```
 
-**跨 domain 組合：** 個人 lens 的 cross-proposition（如 `[code-review × writing]`）在任務需要時作為獨立標準進入執行計畫，而非只是兩份標準的並列引用。
+**跨 domain 組合：** 品味 lens 的 cross-proposition（如 `[code-review × writing]`）在任務需要時作為獨立標準進入執行計畫，而非只是兩份標準的並列引用。
 
-**尚無個人標準時：** proxy-wop 詢問是否先建立標準（`/principles-mining`），或直接依 agent 判斷執行並記錄此維度未覆蓋。這是設計預期行為，目的是系統性地暴露未覆蓋的 domain，引導個人標準庫成長。
+**尚無品味標準時：** proxy-wop 詢問是否先建立標準（`/principles-mining`），或直接依 agent 判斷執行並記錄此維度未覆蓋。這是設計預期行為，目的是系統性地暴露未覆蓋的 domain，引導品味標準庫成長。
 
 ---
 
@@ -141,10 +141,10 @@ WOP 提供一套以**你自己的判斷標準**代替你執行任意任務的機
 | 重新 compile Harness（lens） | `/compile-wop` |
 | 了解 WOP 系統 | `/wop` |
 
-**個人判斷標準工具：**
+**品味標準工具：**
 
 | 目標 | 呼叫 |
 |---|---|
-| 以個人標準代替你執行任務 | `/proxy-wop` |
-| 提取某領域的個人判斷標準 | `/principles-mining` |
-| 編譯跨 domain 個人 lens | `/compile-personal-wop` |
+| 以品味標準代替你執行任務 | `/proxy-wop` |
+| 提取某領域的品味標準 | `/principles-mining` |
+| 編譯跨 domain 品味 lens | `/compile-personal-wop` |

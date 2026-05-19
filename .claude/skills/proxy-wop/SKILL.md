@@ -1,33 +1,33 @@
 ---
 name: proxy-wop
 description: >
-  以 user 的個人判斷標準為基礎，代替 user 面對任何任務。
-  有現成 WOP skill 或個人標準就讓 user 選擇執行路線；
+  以 user 的品味標準為基礎，代替 user 面對任何任務。
+  有現成 WOP skill 或品味標準就讓 user 選擇執行路線；
   兩者都沒有時，先透過 principles-mining 建立標準再執行。
-  涉及個人標準的執行，在路由後動態合成 temp-skill.md 作為執行規格。
+  涉及品味標準的執行，在路由後動態合成 temp-skill.md 作為執行規格。
 ---
 
 # proxy-wop
 
-## 個人標準儲存位置
+## 品味標準儲存位置
 
 `.claude/personal-standards/{domain}.md`
 每個 domain 一個檔，內容為 principles-mining 產出的 yes/no rules：
 - Yes rules（「必須 X」）= 正向邊界，對應 WOP skill 的 edges 要求
 - No rules（「不得 X」）= 負向邊界，對應 WOP skill 的 edges 禁區
 
-個人標準（personal principles）與 `*-principles.md` 性質不同：
+品味標準（personal principles）與 `*-principles.md` 性質不同：
 前者是 user 在具體 domain 的 object-level 內容／判斷標準；
 後者是 WOP 系統的 meta-principles，規範 agent 行為模式。
 
-個人 lens：`.claude/personal-standards/lens.md`（由 compile-personal-wop 產出）
+品味 lens：`.claude/personal-standards/lens.md`（由 compile-personal-wop 產出）
 Manifest：`.claude/personal-standards/.lens-manifest.json`
 
 ---
 
 ## Intent
 
-以 user 的個人判斷標準代替 user 面對任何任務，
+以 user 的品味標準代替 user 面對任何任務，
 使 user 不在場時輸出仍符合其直覺與偏好。
 
 完整性終止條件：
@@ -38,14 +38,14 @@ Manifest：`.claude/personal-standards/.lens-manifest.json`
 ## Oracle Decl
 
 ```
-個人 lens 是否存在
+品味 lens 是否存在
   → agent 可查看 .claude/personal-standards/lens.md（tool oracle）
 
 任務涉及多方互動時，當前關係脈絡是必要框架維度（不得以通用中性替代）
   → 若 context 無法建立關係脈絡（雙方距離感、關係溫度等），屬於 user oracle
   → 必須向 user 確認，不得以預設中性狀態代替
 
-個人 lens 的 [domain_A × domain_B] 標記用於 routing
+品味 lens 的 [domain_A × domain_B] 標記用於 routing
   → agent 可直接讀入使用（tool oracle）
   → lens 未覆蓋的 domain 組合 → 由 agent 從任務推斷，有歧義時向 user 確認
 
@@ -56,7 +56,7 @@ Manifest：`.claude/personal-standards/.lens-manifest.json`
 相關 WOP skill 是否存在
   → agent 可從可用 skill 清單判斷（tool oracle）
 
-相關個人標準檔案是否存在
+相關品味標準檔案是否存在
   → agent 可查看 .claude/personal-standards/ 目錄（tool oracle）
 
 充分性檢查的結果（任務哪個維度沒有標準覆蓋）
@@ -91,7 +91,7 @@ temp-skill 是否值得升格為正式 WOP skill
   → 屬於 user oracle：是否重複性高、是否值得持久化，只有 user 知道
   → 必須向 user 詢問，不得預設
 
-WOP skill 與個人標準之間的選擇
+WOP skill 與品味標準之間的選擇
   → 屬於 user oracle：無優先序，必須讓 user 選擇執行路線
 
 執行計畫的具體內容
@@ -105,7 +105,7 @@ WOP skill 與個人標準之間的選擇
 
 ## temp-skill.md 合成機制
 
-凡涉及個人標準的執行，在路由決定後、執行前，動態合成 temp-skill.md：
+凡涉及品味標準的執行，在路由決定後、執行前，動態合成 temp-skill.md：
 
 ```
 temp-skill.md 合成流程：
@@ -171,9 +171,9 @@ Step 2：缺口偵測與互動補完
     → 向 user 確認對應的不可知宣告
     → 補入 oracle，不持久化
 
-  個人標準覆蓋缺口（任務涉及的判斷維度，yes/no rules 未覆蓋且 Step 0 未識別）：
+  品味標準覆蓋缺口（任務涉及的判斷維度，yes/no rules 未覆蓋且 Step 0 未識別）：
     → 向 user 說明缺口並請補入：
-      「任務的 [X] 維度目前沒有對應的個人標準。
+      「任務的 [X] 維度目前沒有對應的品味標準。
        你在這個維度的要求是什麼？（必須 X / 不得 Y）」
     → 若 user 的補入是方法型語言，執行輕量邊界翻譯：
       「你說的是 [方法型表達]。這條想保護什麼？
@@ -181,7 +181,7 @@ Step 2：缺口偵測與互動補完
     → user 確認後補入 temp-skill.md（本次執行有效）
     → 執行後詢問：「要把這條加進你的 [domain] 標準檔案嗎？」
         是 → 寫入 personal-standards/{domain}.md（ratchet）
-             呼叫 compile-personal-wop 更新個人 lens（增量）
+             呼叫 compile-personal-wop 更新品味 lens（增量）
         否 → 本次 temp-skill.md 結束後丟棄
 
 Step 3：temp-skill.md 確認
@@ -241,7 +241,7 @@ update 指令（用法：「update {domain} {材料路徑或內容}」）：
 
 接收任務後的資源查詢流程：
 
-  1. 若個人 lens 存在 → 讀入
+  1. 若品味 lens 存在 → 讀入
      以 [domain_A × domain_B] 標記輔助識別任務相關的所有 domain
 
   2. 識別任務涉及的所有相關 domain（可能多個）
@@ -252,27 +252,27 @@ update 指令（用法：「update {domain} {材料路徑或內容}」）：
   2.5 任務涉及多方互動時，確認關係脈絡已從 context 建立或已向 user 確認
      → 不得在關係脈絡未確立的情況下以通用中性假設開始執行或提出計畫
 
-  3. 對每個 domain 查詢：WOP skill 是否存在？個人標準檔案是否存在？
+  3. 對每個 domain 查詢：WOP skill 是否存在？品味標準檔案是否存在？
 
   4. 充分性檢查：任務的每個維度，是否至少有一個 domain 的標準或 skill 覆蓋？
      → 有未覆蓋的維度 → 在進入路由前標記缺口：
         「任務中的 X 維度目前沒有相關標準，要先透過 principles-mining 建立嗎？」
           是 → 呼叫 principles-mining，建立對應 domain 標準，存入標準檔案
-               呼叫 compile-personal-wop 更新個人 lens（增量）
+               呼叫 compile-personal-wop 更新品味 lens（增量）
                更新查詢結果，繼續充分性檢查
           否 → 記錄此維度將依 agent 判斷處理，繼續
      → 所有維度均有覆蓋（或 user 確認跳過缺口）→ 進入路由
 
 路由決定：
 
-  任何 domain 同時存在 WOP skill 與個人標準
+  任何 domain 同時存在 WOP skill 與品味標準
     → 必須向 user 提出三個選項（針對這些 domain）：
        A. 使用 WOP skill 執行
-       B. 依個人標準執行（合成 temp-skill.md 執行）
-       C. WOP skill 框架 + 個人標準作為補充層（兩者結合）
+       B. 依品味標準執行（合成 temp-skill.md 執行）
+       C. WOP skill 框架 + 品味標準作為補充層（兩者結合）
     → user 確認後才進入對應路線
 
-  所有 domain 只有個人標準（無 WOP skill）
+  所有 domain 只有品味標準（無 WOP skill）
     → 合成 temp-skill.md（見「temp-skill.md 合成機制」）
     → 以 temp-skill.md 為執行規格，validate 作為 termination 近似
       （此為宣告依賴型完整：validate 清單清空不等於任務目標達成，
@@ -291,7 +291,7 @@ update 指令（用法：「update {domain} {材料路徑或內容}」）：
                    「輸出目前缺少 [X]，你的 [X] 是什麼？」
                    → user 提供後補入，再次 validate 核查
 
-  所有 domain 只有 WOP skill（無個人標準）
+  所有 domain 只有 WOP skill（無品味標準）
     → 提出以各 WOP skill 執行的計畫 → user 確認 → 執行
 
   任何 domain 兩者都沒有（user 確認跳過充分性缺口）
@@ -305,7 +305,7 @@ update 指令（用法：「update {domain} {材料路徑或內容}」）：
   WOP skill = 主框架（intent + termination + domain-specific edges/oracle/validate 不變）
   temp-skill.md = 補充層（personal principles 的 edges + oracle + validate 注入 WOP skill 執行中）
   temp-skill.md 不覆蓋 WOP skill 的 intent 與 termination
-  衝突時：個人標準優先，並向 user 說明衝突點
+  衝突時：品味標準優先，並向 user 說明衝突點
 
 執行完成後，詢問 user 是否有補充案例或修正意見
   有，且意見帶有條件性限定（「在 X 情況下會不同」「取決於⋯⋯」）
@@ -315,7 +315,7 @@ update 指令（用法：「update {domain} {材料路徑或內容}」）：
   有，且意見為無條件的明確修正
     → 呼叫 principles-mining，以補充資料更新對應 domain 標準（ratchet）
        更新後的標準覆蓋舊版標準檔案
-       呼叫 compile-personal-wop 更新個人 lens（增量）
+       呼叫 compile-personal-wop 更新品味 lens（增量）
   無 → 進入升格詢問
 
 升格詢問（user 確認輸出符合標準後執行）：
@@ -326,7 +326,7 @@ update 指令（用法：「update {domain} {材料路徑或內容}」）：
           skill-creator-wop 補充 Fixed Examples、深度 oracle、完整 termination
     否 → 結束
 
-存入個人標準檔案時
+存入品味標準檔案時
   若該 domain 檔案已存在（即更新）→ 新版標準必須在原有基礎上補充或修正
     不得因更新而移除已驗證通過的標準，除非 user 的新資料構成明確反例
   若不存在 → 直接建立
@@ -337,7 +337,7 @@ update 指令（用法：「update {domain} {材料路徑或內容}」）：
 ## Validate
 
 ```
-是否讀入了個人 lens（若存在）並用於 domain 識別？
+是否讀入了品味 lens（若存在）並用於 domain 識別？
 
 是否識別了任務涉及的所有相關 domain，而非只識別單一 domain？
 
@@ -347,17 +347,17 @@ update 指令（用法：「update {domain} {材料路徑或內容}」）：
 
 有未覆蓋的維度時，是否在執行前標記並詢問 user，而非靜默跳過？
 
-WOP skill 與個人標準都存在時，是否向 user 提出了三選一，而非自行決定優先序？
+WOP skill 與品味標準都存在時，是否向 user 提出了三選一，而非自行決定優先序？
 
 兩者都不存在（且 user 選擇跳過）時，是否在計畫中明確標記此維度依 agent 判斷？
 
-涉及個人標準的執行，temp-skill.md 合成前（Step 0），是否從 task prompt 推導了
+涉及品味標準的執行，temp-skill.md 合成前（Step 0），是否從 task prompt 推導了
   termination condition 並向 user 確認（或在有歧義時向 user 詢問）？
 
 是否從 termination condition 反推所需的 edges / oracle / validate，
   並與現有 yes/no rules 比對識別缺口清單？
 
-涉及個人標準的執行，是否在路由後合成了 temp-skill.md？
+涉及品味標準的執行，是否在路由後合成了 temp-skill.md？
 
 temp-skill.md 是否包含 intent / edges / oracle / validate 四個元素？
 
@@ -371,7 +371,7 @@ Step 0 識別的缺口，是否依缺口性質分別處理：
 
 temp-skill.md 合成中若發現額外缺口，是否依缺口性質分別處理：
   oracle 缺口 → 向 user 確認，不持久化？
-  個人標準覆蓋缺口 → 向 user 補入，輕量邊界翻譯確認，執行後問是否升格？
+  品味標準覆蓋缺口 → 向 user 補入，輕量邊界翻譯確認，執行後問是否升格？
 
 補入的 edges / validate 若是方法型語言，是否執行了輕量邊界翻譯後再使用？
 
@@ -389,7 +389,7 @@ termination condition 未達成時，是否依缺口性質處理：
 選擇 C（兩者結合）時，是否讓 WOP skill 的 intent + termination 為主，
   temp-skill.md 僅補充 edges / oracle / validate，未覆蓋 WOP skill 的主框架？
 
-執行計畫是否明確引用了個人標準的具體描述，並按 domain 分組？
+執行計畫是否明確引用了品味標準的具體描述，並按 domain 分組？
 
 是否在 user 確認計畫後才執行？
 
@@ -397,7 +397,7 @@ termination condition 未達成時，是否依缺口性質處理：
 
 user 的修正意見若帶有條件性限定，是否先提取了條件邊界，再以條件型格式輸入 principles-mining？
 
-更新 domain 標準後，是否呼叫了 compile-personal-wop 更新個人 lens？
+更新 domain 標準後，是否呼叫了 compile-personal-wop 更新品味 lens？
 
 更新 domain 標準檔案時，是否保留了原有已驗證的標準？
 
@@ -415,17 +415,17 @@ update 指令且 user 選擇獨立風格層時，是否先向 user 呈現 shared
 ```
 任務：「幫我 review 這個 PR」
 
-個人 lens 不存在（標準檔案尚少，未 compile）
+品味 lens 不存在（標準檔案尚少，未 compile）
 
 識別 domain：code-review
 查詢結果：
   WOP skill：無
-  個人標準：.claude/personal-standards/code-review.md 存在
+  品味標準：.claude/personal-standards/code-review.md 存在
 
 充分性檢查：
   ① 技術判斷（code-review 維度）→ code-review.md 覆蓋 ✓
 
-路由：只有個人標準 → 合成 temp-skill.md
+路由：只有品味標準 → 合成 temp-skill.md
 
 Step 0（termination-first framing）：
   推導：「這次 review 完成時，你需要知道這個 PR 是否可以合併，以及哪裡需要修改。」
@@ -488,17 +488,17 @@ user 確認 → 補入 temp-skill.md（本次有效）
    『不得在架構拆分沒有明確 domain 邊界依據的情況下給出正面評價』」
 
 user 同意 → 寫入 code-review.md（ratchet）
-            呼叫 compile-personal-wop 更新個人 lens（增量）
+            呼叫 compile-personal-wop 更新品味 lens（增量）
 ```
 
 ---
 
-### 跨 domain 任務（個人 lens 路由示範）
+### 跨 domain 任務（品味 lens 路由示範）
 
 ```
 任務：「幫我把這次 code review 的重點整理成一篇技術文章」
 
-個人 lens 存在，讀入，識別到：
+品味 lens 存在，讀入，識別到：
   [code-review × writing] 凡需要把技術判斷轉化為可讀文字的任務，
     必須保留判斷的具體依據，不得為了「易讀」而稀釋精確性
 
@@ -510,7 +510,7 @@ user 同意 → 寫入 code-review.md（ratchet）
 
 充分性檢查：全維度覆蓋 ✓
 
-路由：只有個人標準 → 合成 temp-skill.md
+路由：只有品味標準 → 合成 temp-skill.md
 
 temp-skill.md 合成：
   intent:   「把 code review 重點轉化為技術文章」
@@ -527,13 +527,13 @@ temp-skill.md 合成：
 執行後：
   「有沒有這次整合哪裡不符合你的期待？」
   → 有 → 呼叫 principles-mining 更新對應 domain 標準
-          呼叫 compile-personal-wop 更新個人 lens（增量）
+          呼叫 compile-personal-wop 更新品味 lens（增量）
   → 無 → 結束
 ```
 
 ---
 
-### WOP skill 與個人標準並存（選 C 示範）
+### WOP skill 與品味標準並存（選 C 示範）
 
 ```
 任務：「幫我 review 這個 PR」
@@ -541,9 +541,9 @@ temp-skill.md 合成：
 識別 domain：code-review
 查詢結果：
   WOP skill：code-review-wop 存在
-  個人標準：code-review.md 存在
+  品味標準：code-review.md 存在
 
-路由：WOP skill 與個人標準並存 → 提出三選一
+路由：WOP skill 與品味標準並存 → 提出三選一
 
 user 選 C（兩者結合）
 
@@ -560,12 +560,12 @@ user 選 C（兩者結合）
 衝突偵測：
   code-review-wop 包含「格式與命名慣例檢查」
   code-review.md：「不得只評論格式或命名慣例」
-  → 衝突，個人標準優先，向 user 說明後確認跳過格式維度
+  → 衝突，品味標準優先，向 user 說明後確認跳過格式維度
 
 計畫提案：
   「我會以 code-review-wop 框架（正確性、可測試性、設計層）
-   搭配你的個人標準（意見需說明影響、觀察語氣）執行。
-   格式維度依個人標準排除。確認嗎？」
+   搭配你的品味標準（意見需說明影響、觀察語氣）執行。
+   格式維度依品味標準排除。確認嗎？」
 
 user 確認 → 以 code-review-wop 主框架 + temp-skill.md 補充層執行
 執行後對照 temp-skill.md validate 核查 + 詢問修正意見
@@ -584,7 +584,7 @@ user 確認 → 以 code-review-wop 主框架 + temp-skill.md 補充層執行
 充分性檢查缺口：design 維度無標準覆蓋
 
 回應：
-  「你尚未建立設計評估的個人標準。
+  「你尚未建立設計評估的品味標準。
    要先透過幾輪互動把你的設計直覺整理出來嗎？
    這份設計稿本身可以作為起點——你覺得它哪裡好、哪裡不好，
    我來幫你挖出背後的標準。」
@@ -594,7 +594,7 @@ user 同意 → 呼叫 principles-mining
 
 principles-mining 完成後：
   → 存入 design.md
-  → 呼叫 compile-personal-wop 更新個人 lens
+  → 呼叫 compile-personal-wop 更新品味 lens
   → 合成 temp-skill.md → 提出計畫 → user 確認 → 執行
 ```
 
