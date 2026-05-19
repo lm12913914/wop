@@ -90,9 +90,32 @@ python scripts/sync_skills.py link
 
 ---
 
+## 任務執行入口：proxy-wop
+
+所有任務執行以 `proxy-wop` 為強制入口。UserPromptSubmit hook 在每輪開始時自動注入此要求。
+
+**例外：** 任何以 WOP 系統本身為操作對象的任務（修改／讀取 skill、principles、hooks、CLAUDE.md 等 WOP 架構組件）可直呼對應 skill。
+
+```
+任意任務
+  │
+  └── proxy-wop（強制入口）
+        │
+        ├── 讀入個人 lens → 識別相關 domain → 充分性檢查
+        │
+        ├── 有 WOP skill + 個人標準 → 向你提出三選一（A / B / C）
+        ├── 只有 WOP skill          → 提計畫 → 執行
+        ├── 只有個人標準            → 合成 temp-skill → 提計畫 → 執行
+        ├── 兩者皆無                → 詢問是否先建立標準
+        │
+        └── 執行後詢問補充案例 → 更新標準 → 更新個人 lens
+```
+
+---
+
 ## 個人判斷標準系統
 
-除了設計 AI skill，WOP 也提供一套以**你自己的判斷標準**代替你執行任意任務的機制。
+WOP 提供一套以**你自己的判斷標準**代替你執行任意任務的機制。proxy-wop 執行時自動讀入相關 domain 標準並套用。
 
 ```
 .claude/personal-standards/
@@ -101,21 +124,9 @@ python scripts/sync_skills.py link
   └── .lens-manifest.json
 ```
 
-**運作方式：**
-
-```
-proxy-wop 接收任務
-  │
-  ├── 讀入個人 lens → 識別相關 domain → 充分性檢查
-  │
-  ├── 有 WOP skill + 個人標準 → 向你提出三選一（A / B / C）
-  ├── 只有個人標準 → 引用標準、提計畫、執行
-  ├── 兩者皆無 → 詢問是否先建立標準
-  │
-  └── 執行後詢問補充案例 → 更新標準 → 更新個人 lens
-```
-
 **跨 domain 組合：** 個人 lens 的 cross-proposition（如 `[code-review × writing]`）在任務需要時作為獨立標準進入執行計畫，而非只是兩份標準的並列引用。
+
+**尚無個人標準時：** proxy-wop 詢問是否先建立標準（`/principles-mining`），或直接依 agent 判斷執行並記錄此維度未覆蓋。這是設計預期行為，目的是系統性地暴露未覆蓋的 domain，引導個人標準庫成長。
 
 ---
 

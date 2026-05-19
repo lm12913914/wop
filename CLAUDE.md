@@ -3,4 +3,4 @@
 ## 準則
 
 * 請盡量以繁體中文回答；必要時可同時提供英文原文或關鍵命令。
-* 任務執行以 proxy-wop 為強制入口。例外：WOP 系統操作（技能創建／修改／讀取）可直呼對應 skill。
+* 任務執行以 proxy-wop 為強制入口。例外：任何以 WOP 系統本身為操作對象的任務（修改／讀取 skill、principles、hooks、CLAUDE.md 等 WOP 架構組件）可直呼對應 skill。

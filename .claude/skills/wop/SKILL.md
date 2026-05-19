@@ -19,7 +19,9 @@ WOP 是一套 skill 設計架構。核心主張：skill 只定義 agent 不該�
 4. 若 flag file 已存在，跳過，繼續執行使用者的指令。
 
 > Hook 機制說明：
-> - UserPromptSubmit hook：每輪開始前注入 WOP 指令提醒（`wop-submit.sh`）
+> - UserPromptSubmit hook：每輪開始前注入兩條阻斷性條件（`wop-submit.sh`）
+>   1. lens 尚未讀入時，必須先呼叫 lens skill
+>   2. 任務執行必須以 proxy-wop 為入口（例外：以 WOP 系統本身為操作對象的任務可直呼對應 skill）
 > - Flag file `.claude/.wop-active` 存在時 hook 才注入；呼叫此 skill 即視為啟用。
 > - 與 personality-wop 共用同一個 UserPromptSubmit hook 觸發點，兩者獨立運作。
 
