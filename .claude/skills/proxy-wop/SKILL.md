@@ -11,17 +11,17 @@ description: >
 
 ## 品味標準儲存位置
 
-`.claude/personal-standards/{domain}.md`
+`.claude/taste-standards/{domain}.md`
 每個 domain 一個檔，內容為 principles-mining 產出的 yes/no rules：
 - Yes rules（「必須 X」）= 正向邊界，對應 WOP skill 的 edges 要求
 - No rules（「不得 X」）= 負向邊界，對應 WOP skill 的 edges 禁區
 
-品味標準（personal principles）與 `*-principles.md` 性質不同：
+品味標準（taste principles）與 `*-principles.md` 性質不同：
 前者是 user 在具體 domain 的 object-level 內容／判斷標準；
 後者是 WOP 系統的 meta-principles，規範 agent 行為模式。
 
-品味 lens：`.claude/personal-standards/lens.md`（由 compile-personal-wop 產出）
-Manifest：`.claude/personal-standards/.lens-manifest.json`
+品味 lens：`.claude/taste-standards/lens.md`（由 compile-taste-wop 產出）
+Manifest：`.claude/taste-standards/.lens-manifest.json`
 
 ---
 
@@ -39,7 +39,7 @@ Manifest：`.claude/personal-standards/.lens-manifest.json`
 
 ```
 品味 lens 是否存在
-  → agent 可查看 .claude/personal-standards/lens.md（tool oracle）
+  → agent 可查看 .claude/taste-standards/lens.md（tool oracle）
 
 任務涉及多方互動時，當前關係脈絡是必要框架維度（不得以通用中性替代）
   → 若 context 無法建立關係脈絡（雙方距離感、關係溫度等），屬於 user oracle
@@ -57,7 +57,7 @@ Manifest：`.claude/personal-standards/.lens-manifest.json`
   → agent 可從可用 skill 清單判斷（tool oracle）
 
 相關品味標準檔案是否存在
-  → agent 可查看 .claude/personal-standards/ 目錄（tool oracle）
+  → agent 可查看 .claude/taste-standards/ 目錄（tool oracle）
 
 充分性檢查的結果（任務哪個維度沒有標準覆蓋）
   → agent 可識別（tool oracle）
@@ -135,7 +135,7 @@ Step 0：Termination-first framing
 Step 1：Draft
 
   intent:   從 task prompt 與 Step 0 的 termination 整合轉化
-  edges:    路由到的所有 personal principles files 的 yes/no rules（全部）
+  edges:    路由到的所有 taste standards files 的 yes/no rules（全部）
   oracle:   參數化宣告——
             「agent 感知不到 [路由到的 domain 清單] 的 yes/no rules
              是否全部被正確套用於此輸出。邊界情況需 user 確認。」
@@ -180,8 +180,8 @@ Step 2：缺口偵測與互動補完
        是：[邊界型翻譯]，對嗎？」
     → user 確認後補入 temp-skill.md（本次執行有效）
     → 執行後詢問：「要把這條加進你的 [domain] 標準檔案嗎？」
-        是 → 寫入 personal-standards/{domain}.md（ratchet）
-             呼叫 compile-personal-wop 更新品味 lens（增量）
+        是 → 寫入 taste-standards/{domain}.md（ratchet）
+             呼叫 compile-taste-wop 更新品味 lens（增量）
         否 → 本次 temp-skill.md 結束後丟棄
 
 Step 3：temp-skill.md 確認
@@ -205,7 +205,7 @@ update 指令（用法：「update {domain} {材料路徑或內容}」）：
 
   3. 若現有標準不存在
      → 直接呼叫 principles-mining 建立新標準
-     → 存入 {domain}.md → 呼叫 compile-personal-wop → 結束
+     → 存入 {domain}.md → 呼叫 compile-taste-wop → 結束
 
   4. 若現有標準存在：先分析再問，不得跳過分析直接問
 
@@ -223,7 +223,7 @@ update 指令（用法：「update {domain} {材料路徑或內容}」）：
      A 合併：
        → 呼叫 principles-mining，以新材料作為補充案例更新現有標準
        → 覆蓋 {domain}.md（ratchet：新版必須明確優於現有）
-       → 呼叫 compile-personal-wop（增量）
+       → 呼叫 compile-taste-wop（增量）
 
      B 獨立風格層：
        → 詢問 user 為兩份風格命名（如 style-a / style-b 或具體名稱）
@@ -235,7 +235,7 @@ update 指令（用法：「update {domain} {材料路徑或內容}」）：
              確認後寫入，或調整後再確認。」
        → user 確認後才寫入 {domain}/shared.md
             僅一份成立的邊界型描述 → 留在各自 style 檔
-       → 呼叫 compile-personal-wop（增量）
+       → 呼叫 compile-taste-wop（增量）
 
 ---
 
@@ -258,7 +258,7 @@ update 指令（用法：「update {domain} {材料路徑或內容}」）：
      → 有未覆蓋的維度 → 在進入路由前標記缺口：
         「任務中的 X 維度目前沒有相關標準，要先透過 principles-mining 建立嗎？」
           是 → 呼叫 principles-mining，建立對應 domain 標準，存入標準檔案
-               呼叫 compile-personal-wop 更新品味 lens（增量）
+               呼叫 compile-taste-wop 更新品味 lens（增量）
                更新查詢結果，繼續充分性檢查
           否 → 記錄此維度將依 agent 判斷處理，繼續
      → 所有維度均有覆蓋（或 user 確認跳過缺口）→ 進入路由
@@ -303,7 +303,7 @@ update 指令（用法：「update {domain} {材料路徑或內容}」）：
 
 選擇 C（兩者結合）時：
   WOP skill = 主框架（intent + termination + domain-specific edges/oracle/validate 不變）
-  temp-skill.md = 補充層（personal principles 的 edges + oracle + validate 注入 WOP skill 執行中）
+  temp-skill.md = 補充層（taste principles 的 edges + oracle + validate 注入 WOP skill 執行中）
   temp-skill.md 不覆蓋 WOP skill 的 intent 與 termination
   衝突時：品味標準優先，並向 user 說明衝突點
 
@@ -315,7 +315,7 @@ update 指令（用法：「update {domain} {材料路徑或內容}」）：
   有，且意見為無條件的明確修正
     → 呼叫 principles-mining，以補充資料更新對應 domain 標準（ratchet）
        更新後的標準覆蓋舊版標準檔案
-       呼叫 compile-personal-wop 更新品味 lens（增量）
+       呼叫 compile-taste-wop 更新品味 lens（增量）
   無 → 進入升格詢問
 
 升格詢問（user 確認輸出符合標準後執行）：
@@ -397,7 +397,7 @@ termination condition 未達成時，是否依缺口性質處理：
 
 user 的修正意見若帶有條件性限定，是否先提取了條件邊界，再以條件型格式輸入 principles-mining？
 
-更新 domain 標準後，是否呼叫了 compile-personal-wop 更新品味 lens？
+更新 domain 標準後，是否呼叫了 compile-taste-wop 更新品味 lens？
 
 更新 domain 標準檔案時，是否保留了原有已驗證的標準？
 
@@ -420,7 +420,7 @@ update 指令且 user 選擇獨立風格層時，是否先向 user 呈現 shared
 識別 domain：code-review
 查詢結果：
   WOP skill：無
-  品味標準：.claude/personal-standards/code-review.md 存在
+  品味標準：.claude/taste-standards/code-review.md 存在
 
 充分性檢查：
   ① 技術判斷（code-review 維度）→ code-review.md 覆蓋 ✓
@@ -488,7 +488,7 @@ user 確認 → 補入 temp-skill.md（本次有效）
    『不得在架構拆分沒有明確 domain 邊界依據的情況下給出正面評價』」
 
 user 同意 → 寫入 code-review.md（ratchet）
-            呼叫 compile-personal-wop 更新品味 lens（增量）
+            呼叫 compile-taste-wop 更新品味 lens（增量）
 ```
 
 ---
@@ -527,7 +527,7 @@ temp-skill.md 合成：
 執行後：
   「有沒有這次整合哪裡不符合你的期待？」
   → 有 → 呼叫 principles-mining 更新對應 domain 標準
-          呼叫 compile-personal-wop 更新品味 lens（增量）
+          呼叫 compile-taste-wop 更新品味 lens（增量）
   → 無 → 結束
 ```
 
@@ -594,7 +594,7 @@ user 同意 → 呼叫 principles-mining
 
 principles-mining 完成後：
   → 存入 design.md
-  → 呼叫 compile-personal-wop 更新品味 lens
+  → 呼叫 compile-taste-wop 更新品味 lens
   → 合成 temp-skill.md → 提出計畫 → user 確認 → 執行
 ```
 

@@ -1,18 +1,18 @@
 ---
-name: compile-personal-wop
+name: compile-taste-wop
 description: >
   整合所有品味 domain 標準檔案，掃描跨 domain 的有效 edge，
   產出品味 lens，使 proxy-wop 能在執行前以 [domain_A × domain_B] 標記路由到相關 domain。
   跨 domain 都成立的結構性標準同時作為 WOP 候選掃描對象。
 ---
 
-# compile-personal-wop
+# compile-taste-wop
 
 ## 引用
 
-讀入 `.claude/personal-standards/` 目錄下所有 `{domain}.md` 檔案（排除 `lens.md`）
+讀入 `.claude/taste-standards/` 目錄下所有 `{domain}.md` 檔案（排除 `lens.md`）
 
-若存在 `.claude/personal-standards/.lens-manifest.json`，讀入（不存在則視為首次全量 compile）
+若存在 `.claude/taste-standards/.lens-manifest.json`，讀入（不存在則視為首次全量 compile）
 
 ---
 
@@ -100,8 +100,8 @@ lens 覆蓋是固化操作（solidify-principles），ratchet 的雙向比對在
   → 不得在未完成對照的情況下直接覆蓋
 
 compile 完成後
-  → 覆蓋 .claude/personal-standards/lens.md
-  → 更新 .claude/personal-standards/.lens-manifest.json：
+  → 覆蓋 .claude/taste-standards/lens.md
+  → 更新 .claude/taste-standards/.lens-manifest.json：
       重新掃描的 pair → 以當前 hash 寫入（valid_edge 或 null_edge）
       未掃描的 pair → 保持 manifest 中原有記錄不變
 ```

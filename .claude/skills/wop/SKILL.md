@@ -118,7 +118,7 @@ wop-modifier       → 診斷和修改現有 principles 文件
 compile-wop        → 整合所有 principles，產出 lens
 principles-mining      → 提取 user 對指定領域的隱性判斷標準，輸出邊界型描述集合
 proxy-wop              → 以 user 的品味標準為基礎，代替 user 面對任何任務
-compile-personal-wop   → 整合所有品味 domain 標準，產出品味 lens 供 proxy-wop routing
+compile-taste-wop   → 整合所有品味 domain 標準，產出品味 lens 供 proxy-wop routing
 ```
 
 ---

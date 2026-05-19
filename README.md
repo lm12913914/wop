@@ -118,9 +118,9 @@ python scripts/sync_skills.py link
 WOP 提供一套以**你自己的判斷標準**代替你執行任意任務的機制。proxy-wop 執行時自動讀入相關 domain 標準並套用。
 
 ```
-.claude/personal-standards/
+.claude/taste-standards/
   ├── {domain}.md     ← 各領域的品味邊界型標準（principles-mining 產出）
-  ├── lens.md         ← 跨 domain cross-proposition（compile-personal-wop 產出）
+  ├── lens.md         ← 跨 domain cross-proposition（compile-taste-wop 產出）
   └── .lens-manifest.json
 ```
 
@@ -147,4 +147,4 @@ WOP 提供一套以**你自己的判斷標準**代替你執行任意任務的機
 |---|---|
 | 以品味標準代替你執行任務 | `/proxy-wop` |
 | 提取某領域的品味標準 | `/principles-mining` |
-| 編譯跨 domain 品味 lens | `/compile-personal-wop` |
+| 編譯跨 domain 品味 lens | `/compile-taste-wop` |
