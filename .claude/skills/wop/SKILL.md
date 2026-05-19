@@ -67,6 +67,8 @@ Layer 3 — Fixed Examples（深度錨點）
 
 WOP 的解法：寫約束清單，不寫步驟清單。約束清單只說 agent 不能去哪（邊界）、走到哪算完（終止條件），路徑由 agent 自己決定。
 
+完整運行的 WOP 系統（lens + proxy-wop + taste-standards + hooks）在結構上等價於 agent 架構。這個架構不是被設計出來的——它從「怎麼寫出好約束」這個問題出發，跟著原則走到底自然長出來。與手寫 agent 的根本差異：路由是推斷的，不是 hardcoded 的。新增 skill 不需要修改 orchestrator；退化時由 LLM 填空而非 exception。
+
 ---
 
 ## 系統組成

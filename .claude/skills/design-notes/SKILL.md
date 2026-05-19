@@ -13,6 +13,43 @@ description: >
 
 ---
 
+## WOP 是從約束長出來的 Agent
+
+對話日期：2026-05-19
+
+**觀察**：完整運行的 WOP 系統在結構上等價於一個 agent。
+
+| WOP 組件 | Agent 等價 |
+|---|---|
+| lens + CLAUDE.md | System prompt |
+| proxy-wop | Orchestrator |
+| taste-standards 檔案 | 記憶/狀態 |
+| skill 系統 | 工具集 |
+| hooks | 強制前置條件 |
+
+**與手寫 agent 的根本差異**：
+
+手寫 agent 把路由寫死在程式碼裡（`if task_type == X: invoke(tool_Y)`）。WOP 只定義邊界，路由由 LLM 推斷。後果：
+1. 新增 skill 不需要修改 orchestrator——proxy-wop 的路由是推斷的，不是枚舉的
+2. 退化模式不同：程式碼 agent 遇到未預期情況會 exception；WOP 退化為「LLM 用自己的判斷填空」
+3. Source code 是人類語言，任何人讀 markdown 就能理解整個系統在做什麼
+
+**最重要的觀察——架構的來源**：
+
+WOP 從未說「讓我們建一個 agent」。它從「怎麼寫出好的約束」這個問題出發，跟著原則走到底：
+- 約束要有記憶 → taste-standards 出現
+- 記憶要能跨 domain 路由 → lens 出現
+- 執行要有統一入口 → proxy-wop 出現
+- 入口要強制執行 → hooks 出現
+
+memory、routing、orchestration 從第一性原理裡長出來，不是被設計進去的。這說明 agent 架構的核心組件不是設計選擇——它們是任何足夠嚴格的約束系統的必然結果。
+
+**實踐意涵**：
+
+WOP 的擴展原則因此是：**加約束，不加配管**。新的能力需求（新 domain、新 skill）只需定義該能力的邊界，routing 和 orchestration 自動吸收，不需要動 orchestrator。
+
+---
+
 ## skill-design-principles｜發現缺失約束
 
 對應 skill：skill-design-principles
