@@ -359,3 +359,66 @@ think-wop 自身的兩件事是 domain-specific 的，不能上推：
 為何不放在 oracle-principles 或 perspective-principles：
 
 藏術語涉及視角（user 視角 vs agent 視角）也涉及 oracle（術語對 user 是否為內部標籤的判斷），但這條原則的核心是「skill 設計時必須宣告的對外行為邊界」，屬於架構性決定。oracle 和 perspective 提供判斷依據（agent 為什麼會感知不到、視角為何要顯式化），但具體規範屬於 architecture。
+
+---
+
+## proxy-wop 強制入口架構設計紀錄
+
+日期：2026-05-19
+
+### 設計決策
+
+以三層強制 proxy-wop 為所有任務執行入口：
+
+```
+Layer 1 — Hook（wop-submit.sh）
+  每個 user prompt 前觸發
+  注入兩條阻斷性條件：
+    1. lens 尚未讀入時，必須先呼叫 lens
+    2. 任務執行必須以 proxy-wop 為入口
+
+Layer 2 — CLAUDE.md
+  永久聲明：「任務執行以 proxy-wop 為強制入口」
+  WOP 系統操作（技能創建／修改／讀取）為例外
+
+Layer 3 — proxy-wop
+  路由層：讀入個人標準、合成 temp-skill、路由到對應 WOP skill
+```
+
+設計動機：解決「雙入口問題」——直呼 WOP skill 時，個人標準不會被套用。強制 proxy-wop 確保個人標準在任何任務執行中都不被繞過。
+
+### 驗證結果（2026-05-19）
+
+三個測試均通過：
+
+| 測試 | 任務 | 預期 | 結果 |
+|------|------|------|------|
+| 1 | Python 爬蟲（一般任務） | lens → proxy-wop → 充分性缺口詢問 | ✅ |
+| 2 | 建 code-review skill（WOP 系統操作） | 直呼 skill-creator-wop | ✅ |
+| 3 | 解釋 temp-skill 機制（WOP 讀取） | 直接回答，不過 proxy-wop | ✅ |
+
+### 已知風險與設計理由
+
+**風險 1：「任務執行」邊界靠 agent 語意判斷**
+
+hook 要求「任務執行必須以 proxy-wop 為入口」，但 task execution vs. conversational message 的區分沒有形式化定義。一致性是宣告依賴型，不是結構保證型。
+
+設計取捨：形式化定義會增加複雜度，且 agent 的語意判斷在測試中表現正確。接受此風險，不進一步形式化。
+
+**風險 2：例外分類靠枚舉而非原則**
+
+「WOP 系統操作（技能創建／修改／讀取）」是三個例子，不是定義。更精確的定義：「任何以 WOP 系統本身為操作對象的任務（修改／讀取 skill、principles、hooks、CLAUDE.md 等 WOP 架構組件）」。
+
+狀態：未修改，保留待後續觸發邊界案例時再決定是否補入。
+
+**Intentional friction 說明（非 bug）**
+
+當任務沒有對應的個人標準時，proxy-wop 執行到充分性缺口後停下詢問「要建立標準（A）還是跳過（B）？」這是設計預期行為，不是流程卡住。目的：系統性地把未覆蓋的 domain 暴露給 user，引導個人標準庫的成長。
+
+### 增強層的合法性
+
+hook 和 CLAUDE.md 說同一件事，不是冗餘：
+- hook = 時間性強制（每次 prompt 前觸發）
+- CLAUDE.md = 常駐聲明（永久在 context 中）
+
+兩者都是宣告依賴型強度，但雙重宣告顯著提高合規率。這是接受宣告依賴型強度上限、在此限制下最大化強制效果的合法設計。
