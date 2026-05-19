@@ -270,6 +270,7 @@ Step -1：多任務偵測（接收 prompt 後、所有其他步驟前）
        若有缺口，立即寫入 `.claude/tmp/proxy-gaps.md`：
          格式：每行一個 domain，附任務描述
          目的：防止多輪執行後 context compact 導致缺口遺忘
+         先確認 `.claude/tmp/` 目錄存在，不存在則建立（mkdir -p）
          此檔在步驟 4 讀取後刪除
 
     2. 呈現完整執行鏈給 user 一次性確認：
