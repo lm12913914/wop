@@ -3,6 +3,7 @@ __pycache__/
 
 # generated report files
 weekend-report.*
+wop-roadmap.*
 
 # personality-wop runtime state
 .claude/.personality-wop-active
