@@ -132,8 +132,10 @@ user 宣告收斂後，執行 WOP 候選掃描
      否 → 跳過（domain-specific 個人標準，留在 user 端）
   → 候選非空：向 user 提出每條候選，等待確認
      確認後 → 呼叫 wop-modifier 建立或補入對應 principles
-     wop-modifier 完成後才算本次 principles-mining 執行完畢
-  → 候選為空：直接輸出最終描述集合，執行完畢
+     wop-modifier 完成後 → 呼叫 compile-personal-wop 更新個人 lens（增量）
+     compile-personal-wop 完成後才算本次 principles-mining 執行完畢
+  → 候選為空：輸出最終描述集合 → 呼叫 compile-personal-wop 更新個人 lens（增量）
+              compile-personal-wop 完成後才算本次 principles-mining 執行完畢
 
 WOP 候選掃描的 oracle 邊界
   → 「這條標準是否可能跨 domain？」→ tool oracle，agent 可先篩選
@@ -191,6 +193,9 @@ user 宣告收斂後，是否執行了 WOP 候選掃描？
 掃描測試是否正確區分「如何評判的結構性標準」與「評判什麼的內容標準」？
 
 候選非空時，是否向 user 提出並等待確認，而非自動寫入？
+
+完成後是否呼叫了 compile-personal-wop 更新個人 lens？
+（無論 WOP 候選是否存在，均須呼叫）
 ```
 
 ---
@@ -202,6 +207,7 @@ user 宣告收斂後，是否執行了 WOP 候選掃描？
 
 否 → 繼續：補充案例、探索未收斂假說維度、或二選一提問
 是 → 輸出最終邊界型描述集合，執行 WOP 候選掃描
+     → 呼叫 compile-personal-wop 更新個人 lens（增量）
 
 ---
 
