@@ -579,3 +579,5 @@ principles-mining 完成後：
 - oracle-principles × architecture-principles
 - completeness-principles × intent-principles
 - ratchet-principles × intent-principles
+- framing-principles × execution-principles
+- layer-integrity-principles × oracle-principles
