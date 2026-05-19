@@ -103,30 +103,54 @@ WOP skill 與個人標準之間的選擇
 ```
 temp-skill.md 合成流程：
 
+Step 0：Termination-first framing
+
+  從 task prompt 推導 termination condition：
+    「這個任務完成時，user 或任務接收方需要獲得什麼才算成功？」
+
+  能從 context 推導：
+    → 宣告推導結果給 user 確認：
+      「這個任務的完成條件，我理解為：[termination]，對嗎？」
+    → user 確認或調整
+
+  有歧義、無法從 context 推導：
+    → 向 user 詢問：「這個任務，什麼樣的輸出算完成？」
+
+  termination 確認後，從 termination 反推需求：
+    ① intent 需要描述什麼？
+    ② 達成 termination 需要哪些 edges（除了現有 yes/no rules 以外）？
+    ③ agent 結構性感知不到哪些資訊（oracle 缺口）？
+    ④ validate 需要核查哪些才能驗收 termination？
+
+  比對現有 yes/no rules → 識別缺口清單
+  帶著缺口清單進入 Step 1
+
 Step 1：Draft
-  intent:   從 user 的 task prompt 轉化
+
+  intent:   從 task prompt 與 Step 0 的 termination 整合轉化
   edges:    路由到的所有 personal principles files 的 yes/no rules（全部）
   oracle:   參數化宣告——
             「agent 感知不到 [路由到的 domain 清單] 的 yes/no rules
              是否全部被正確套用於此輸出。邊界情況需 user 確認。」
             （根據路由結果自動生成，不從規則內容推導）
-  validate: 對應每條 yes/no rule 的核查清單
+  validate: 對應每條 yes/no rule 的核查清單，
+            加上 Step 0 反推出的 termination 驗收項
 
 Step 2：缺口偵測與互動補完
 
-  Intent 不清楚或 task prompt 含糊：
-    → 向 user 確認：「這個任務你期待的結果是什麼？」
-    → 補入 intent，不持久化
-
-  Termination 不清楚（無 WOP skill 時 validate 需近似 termination）：
-    → 向 user 確認：「這個任務，什麼樣的輸出算完成？」
-    → 補入 termination 描述，不持久化
+  Step 0 識別的缺口（達成 termination 所需但現有 yes/no rules 未覆蓋的維度）：
+    缺口內容可從 context 填補（tool oracle 內容）：
+      → 提出補充計畫給 user 確認後補入
+    缺口需要 user 才有的資訊（user oracle 內容）：
+      → 向 user 說明並請提供：
+        「達成這個任務需要 [X]，你的 [X] 是什麼？」
+      → user 提供後補入 temp-skill.md
 
   Oracle 缺口（執行涉及 agent 結構性感知不到的判斷）：
     → 向 user 確認對應的不可知宣告
     → 補入 oracle，不持久化
 
-  Edges／validate 缺口（任務涉及的判斷維度，現有 yes/no rules 未覆蓋）：
+  個人標準覆蓋缺口（任務涉及的判斷維度，yes/no rules 未覆蓋且 Step 0 未識別）：
     → 向 user 說明缺口並請補入：
       「任務的 [X] 維度目前沒有對應的個人標準。
        你在這個維度的要求是什麼？（必須 X / 不得 Y）」
@@ -140,7 +164,8 @@ Step 2：缺口偵測與互動補完
         否 → 本次 temp-skill.md 結束後丟棄
 
 Step 3：temp-skill.md 確認
-  展示合成結果摘要，user 確認無誤後進入執行
+  展示合成結果摘要（含 termination condition 與缺口補完結果），
+  user 確認無誤後進入執行
   （摘要即可，不必逐條展示每條 yes/no rule）
 ```
 
@@ -234,6 +259,16 @@ update 指令（用法：「update {domain} {材料路徑或內容}」）：
     → 提出執行計畫，明確說明哪個 domain 的哪幾條 yes/no rules 驅動哪些決策
     → user 確認後依 temp-skill.md 執行
     → 執行後對照 temp-skill.md 的 validate 清單核查輸出
+    → validate 清單核查完成後，額外驗收 termination condition：
+        「輸出是否達成了 Step 0 確認的完成條件，而非只清空了 validate 清單？」
+          是 → 詢問 user 修正意見，進入結束流程
+          否 → 識別 intent 缺口（agent 可自行診斷）
+               缺口可從現有 context 填補（tool oracle 內容）：
+                 → 提出補充計畫給 user 確認後補入，再次 validate 核查
+               缺口需要 user 才有的資訊（user oracle 內容）：
+                 → 向 user 說明並請提供：
+                   「輸出目前缺少 [X]，你的 [X] 是什麼？」
+                   → user 提供後補入，再次 validate 核查
 
   所有 domain 只有 WOP skill（無個人標準）
     → 提出以各 WOP skill 執行的計畫 → user 確認 → 執行
@@ -287,20 +322,36 @@ WOP skill 與個人標準都存在時，是否向 user 提出了三選一，而�
 
 兩者都不存在（且 user 選擇跳過）時，是否在計畫中明確標記此維度依 agent 判斷？
 
+涉及個人標準的執行，temp-skill.md 合成前（Step 0），是否從 task prompt 推導了
+  termination condition 並向 user 確認（或在有歧義時向 user 詢問）？
+
+是否從 termination condition 反推所需的 edges / oracle / validate，
+  並與現有 yes/no rules 比對識別缺口清單？
+
 涉及個人標準的執行，是否在路由後合成了 temp-skill.md？
 
 temp-skill.md 是否包含 intent / edges / oracle / validate 四個元素？
 
+temp-skill.md 的 validate 是否同時包含 yes/no rules 核查項與 termination 驗收項？
+
 temp-skill.md 的 oracle 是否為參數化宣告（根據路由到的 domains），而非從規則內容推導？
 
-temp-skill.md 合成中若發現缺口，是否依缺口性質分別處理：
-  intent / termination 不清楚 → 向 user 補充確認，不持久化？
-  oracle 缺口 → 向 user 確認？
-  edges / validate 缺口 → 向 user 補入，執行輕量邊界翻譯確認，執行後問是否升格？
+Step 0 識別的缺口，是否依缺口性質分別處理：
+  tool oracle 內容 → 提出補充計畫給 user 確認？
+  user oracle 內容 → 向 user 請提供資訊？
+
+temp-skill.md 合成中若發現額外缺口，是否依缺口性質分別處理：
+  oracle 缺口 → 向 user 確認，不持久化？
+  個人標準覆蓋缺口 → 向 user 補入，輕量邊界翻譯確認，執行後問是否升格？
 
 補入的 edges / validate 若是方法型語言，是否執行了輕量邊界翻譯後再使用？
 
-執行後是否對照 temp-skill.md 的 validate 清單核查了輸出？
+執行後是否先對照 validate 清單核查，再額外驗收 termination condition
+  （而非只確認規則未違反）？
+
+termination condition 未達成時，是否依缺口性質處理：
+  tool oracle 內容 → 提出補充計畫給 user 確認後補入？
+  user oracle 內容 → 向 user 說明缺口並請提供資訊後補入？
 
 選擇 C（兩者結合）時，是否讓 WOP skill 的 intent + termination 為主，
   temp-skill.md 僅補充 edges / oracle / validate，未覆蓋 WOP skill 的主框架？
@@ -343,8 +394,17 @@ update 指令且 user 選擇獨立風格層時，是否先向 user 呈現 shared
 
 路由：只有個人標準 → 合成 temp-skill.md
 
+Step 0（termination-first framing）：
+  推導：「這次 review 完成時，你需要知道這個 PR 是否可以合併，以及哪裡需要修改。」
+  宣告給 user 確認 → user 確認
+
+  從 termination 反推需求：
+    edges 需要：能讓 reviewer 判斷「可合併 vs 需修改」的維度
+    yes/no rules 已覆蓋：正確性/可測試性/可維護性、設計層、語氣
+    缺口：無（yes/no rules 已足夠支撐此 termination）
+
 temp-skill.md 合成：
-  intent:   「對這份 PR 產出符合 user 標準的 code review」
+  intent:   「對這份 PR 產出讓 user 能判斷合併可行性的 code review」
   edges:    必須說明每條 review 意見對正確性/可測試性/可維護性的影響
             必須觸及設計層，不得只評論格式
             不得使用裁決語氣，必須以觀察形式表達
@@ -353,8 +413,9 @@ temp-skill.md 合成：
   validate: ① 每條意見是否說明了影響？
             ② 是否觸及設計層？
             ③ 語氣是否為觀察而非裁決？
+            ④ review 整體是否讓 user 能判斷 PR 合併可行性？（termination 驗收）
 
-合成無缺口，展示摘要：
+合成摘要：
   「以你的 code review 標準（3 條規則）為規格，產出 review。確認嗎？」
 
 user 確認 → 執行 → 輸出 review
