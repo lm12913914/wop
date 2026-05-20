@@ -192,3 +192,13 @@ WOP 系統由三層組成，各層職責不同，不得越界：
 **Principles 之間的引用（全面禁止）**
 - 任何方向均禁止——compile 負責整合交叉
 - Principles 各自自足，不依賴其他 principles 的存在
+
+---
+
+## 失效條件
+
+本 principle 宣稱能防止：過度耦合、標準放錯位置、principles 互相引用。
+
+失效信號（即使此 principle 被正確遵循，若觀察到以下情況，代表 principle 本身可能需要修訂）：
+- 架構乾淨（無循環引用、位置正確），但 principles 每次更新仍需手動同步多個 skill → 去耦合的粒度可能定義錯誤
+- Skill 持續出現無法透過 principles 層表達的 workaround → Layer 1 / Layer 2 邊界可能劃錯位置

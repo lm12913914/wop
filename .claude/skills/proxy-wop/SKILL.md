@@ -153,6 +153,10 @@ phase 邊界的雙向驗收域歸屬
   → 哪些問題「從任務描述可確定需要」vs「只有路由中途才能發現」，是枚舉依賴型判斷
   → agent 結構性感知不到是否仍有可預先識別但尚未識別的 oracle 問題
   → 必須標示強度為枚舉依賴型（不得以「我認為問完了」宣告結構保證型完整）
+
+失效是否屬於 WOP 原則本身失效（而非品味標準覆蓋缺口）
+  → 屬於 user oracle：agent 無法從 context 判斷自身執行過程是否系統性偏錯
+  → 由原則失效問診浮現，不得靜默吸收為「未知原因失敗」
 ```
 
 ---
@@ -480,10 +484,13 @@ Step -1：多任務偵測（接收 prompt 後、所有其他步驟前）
     → 條件性意見是尚未分解的資料點，不得直接作為 principles-mining 的輸入
     → 必須先向 user 確認條件的邊界（使此標準成立與否的條件是什麼）
     → 確認條件後，以「在 X 條件下，必須 Y / 不得 Z」的形式輸入 principles-mining
-  有，且意見為無條件的明確修正
+  有，且意見為無條件的明確修正，且能歸因於品味標準的覆蓋缺口（某個維度未被現有規則涵蓋）
     → 呼叫 principles-mining，以補充資料更新對應 domain 標準（ratchet）
        更新後的標準覆蓋舊版標準檔案
        呼叫 compile-taste-wop 更新品味 lens（增量）
+  有，且修正意見無法歸因於品味標準的覆蓋缺口
+    （品味標準覆蓋充分、規則確實遵循，但結果仍然不對）
+    → 執行原則失效問診（見下方）
   無 → 進入升格詢問
 
 升格詢問（user 確認輸出符合標準後執行）：
@@ -493,6 +500,31 @@ Step -1：多任務偵測（接收 prompt 後、所有其他步驟前）
     是 → 呼叫 skill-creator-wop（Mode B），以本次 temp-skill.md 為 chat log
           skill-creator-wop 補充 Fixed Examples、深度 oracle、完整 termination
     否 → 結束
+
+原則失效問診：
+
+適用條件：
+  修正意見確認無法歸因於品味標準的覆蓋缺口——
+  品味標準充分覆蓋，且執行過程確實遵循規則，但輸出仍不符合 user 的真實標準。
+
+問診流程：
+  1. 向 user 確認失敗性質（雙向確認）：
+     「這個失敗，比較像哪一類？
+      A. 標準裡還缺某個維度的描述（這個情況尚未被現有規則涵蓋）→ 我來補入
+      B. 標準都在、過程也照走，但結果仍然不對（可能是 WOP 系統本身的問題）」
+     若 user 選 A 或確認屬於覆蓋缺口 → 回到 principles-mining 補入對應標準
+
+  2. User 確認選 B（過程性失敗，而非覆蓋缺口）：
+     → 邀請 user 對照各 principles 的 ## 失效條件 區塊：
+       「你描述的現象，跟哪份 principle 的失效信號最接近？
+        可以直接告訴我是哪個 principle，或描述你觀察到的模式。」
+     → user 確認有吻合的失效信號：
+         → 呼叫 wop-modifier，以 user 確認的失效信號為起點修訂對應 principle
+     → user 不確定，或描述的模式不吻合任何失效信號：
+         → 告知 user：「先記下這個觀察。若此模式在後續幾次執行中重複出現，
+            再對照失效信號診斷——單次觀察不足以確認 principle 層的失效。」
+           （雙向保護：正向確認吻合才呼叫 wop-modifier；
+            不吻合或單次觀察，不採取 principle 修訂行動）
 
 存入品味標準檔案時
   若該 domain 檔案已存在（即更新）→ 新版標準必須在原有基礎上補充或修正
@@ -553,6 +585,12 @@ termination condition 未達成時，是否依缺口性質處理：
 跨 domain 任務時，是否執行了 Step 1.5 衝突偵測，並在發現衝突時向 user 確認優先序？
 
 執行完成且 user 確認輸出符合標準後，是否詢問了是否升格為正式 WOP skill？
+
+任務失敗且 user 的修正意見無法歸因於品味標準覆蓋缺口時，是否執行了原則失效問診？
+
+原則失效問診中，是否引導 user 自行對照 ## 失效條件 區塊，而非替 user 判斷哪個 principle 失效？
+
+原則失效問診確認有吻合的失效信號，且 user 確認屬於過程性失敗（而非覆蓋缺口）時，是否呼叫了 wop-modifier？
 
 選擇 C（兩者結合）時，是否讓 WOP skill 的 intent + termination 為主，
   temp-skill.md 僅補充 edges / oracle / validate，未覆蓋 WOP skill 的主框架？
@@ -879,3 +917,4 @@ principles-mining 完成後：
 - phase-splitting-principles × perspective-principles
 - oracle-principles × sparse-principles
 - completeness-principles × averaging-principles
+- validation-principles × ratchet-principles

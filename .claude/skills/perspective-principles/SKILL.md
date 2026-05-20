@@ -27,6 +27,16 @@ description: >
 
 ---
 
+## 失效條件
+
+本 principle 宣稱能防止：intent 中隱含未顯式化的視角假設。
+
+失效信號（即使此 principle 被正確遵循，若觀察到以下情況，代表 principle 本身可能需要修訂）：
+- 視角假設已顯式化，但顯式化的假設持續指向錯誤的視角 → principle 確保透明度但沒有驗證視角選擇
+- User 看得到宣告的視角，但頻繁不同意卻無法有效介入 → 顯式化了但沒有真正打開修正缺口
+
+---
+
 ## 職責邊界
 
 perspective-principles 只定義 intent 指定的視角合法性。
