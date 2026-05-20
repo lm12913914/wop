@@ -8,6 +8,26 @@ description: >
 
 # compile-wop
 
+## 呼叫模式
+
+**模式一：Compile（預設）**
+適用：有新增或修改的 principles，需要重新掃描 edge。
+執行完整流程：引用 → pair 掃描 → lens 覆蓋 → Skill 更新掃描
+
+**模式二：獨立稽核（Audit）**
+適用：user 要求核查 skill 的 Lens Edges Used 是否實際反映在 skill 內容中。
+跳過：引用、pair 掃描、lens 覆蓋
+執行：
+  1. 讀入當前 lens（lens/SKILL.md）
+  2. 掃描所有 -wop skill：讀入 Lens Edges Used + 完整內容
+  3. 對每條 Lens Edges Used，在 lens 中找對應命題的跨越洞見
+  4. 核查命題跨越洞見是否體現在 Oracle Decl、Edges、Validate 任一區塊中
+     → 已體現 → 跳過
+     → 未體現 → 執行 Mode B 補入（按 Skill 更新掃描的 Mode B 完成條件執行）
+  5. 報告稽核結果（更新了哪些 skill、補入了什麼）
+
+---
+
 ## 引用
 
 逐一讀入 wop index 裡的所有 principles 完整內文

@@ -283,6 +283,10 @@ Step -2：任務類型型 WOP skill 評估（所有步驟之前）
   評估後根據適用 skill 的性質決定後續：
   - 全程委派型（如 explain-wop）：skill 執行後結束，若有後續執行需求則繼續 Step -1
   - 思考輔助型（如 think-wop）：skill 輸出作為後續執行依據，proxy-wop 繼續完整流程
+  - 稽核型（如 compile-wop 稽核模式）：適用於 WOP 系統結構完整性核查任務，執行後結束，不進入 Step -1
+
+  WOP 系統稽核類任務（例：核查所有 skill 的 Lens Edges Used 是否內嵌到 skill 內容中）
+    → 識別為稽核型，路由到 compile-wop（稽核模式），直接執行，不進入 Step -1
 
   無適用的任務類型型 skill → 跳過此步驟，進入 Step -1
 
