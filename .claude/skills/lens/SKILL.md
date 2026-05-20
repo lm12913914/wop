@@ -36,11 +36,11 @@ description: >
 
 [perspective-principles × averaging-principles] 劃分方式的顯式宣告不只是 averaging 的程序要求，更是一個需要 perspective 檢驗的視角假設。從不同視角看同一個問題，子空間的切法不同，深度探索的方向也因此不同。Averaging 說「必須顯式宣告劃分方式」但不問「這個劃分隱含了什麼視角？」；perspective 說「視角假設必須顯式」但不問「視角如何影響子空間劃分？」。兩者同時成立：一個未經視角檢驗的劃分方式，看起來是客觀的技術選擇，實際上是站位決定的結論——劃分本身已經預先決定了哪些深度會被探索、哪些會被永久略過。
 
-[oracle-principles × perspective-principles] Oracle 邊界——哪些操作屬於結構性診斷、哪些屬於需要 user 確認的內容生成——本身是視角依賴的判斷，不是自明的分類。從系統健康視角看似客觀的結構缺陷，從意義創建視角看可能是內容決策。邊界劃定的可靠性取決於「結構性」的定義從哪個視角建立，而這個視角假設必須顯式到足以讓邊界的合法性可以被辨識和爭論。
+[oracle-principles × perspective-principles] Oracle 邊界——哪些操作屬於結構性診斷、哪些屬於需要 user 確認的內容生成——本身是視角依賴的判斷，不是自明的分類。從系統健康視角看似客觀的結構缺陷，從意義創建視角看可能是內容決策。邊界劃定的可靠性取決於「結構性」的定義從哪個視角建立，而這個視角假設必須顯式到足以讓邊界的合法性可以被辨識和爭論。CONST-OP 為這個視角對齊問題提供了具體的交點機制：agent 的假說是 agent 視角的顯式化（「從我的 context 推導，命題是 X」），user 的確認是 user 視角的驗收——假說讓 oracle 邊界的視角假設可見到足以讓 user 辨識自己的視角是否與命題匹配。缺少假說，雙方站在不同視角但彼此不可見；有了假說，oracle 互動從視角未對齊的對話，變成有確定對照基準的視角確認。
 
-[oracle-principles × execution-principles] Execution 要求 agent 在 runtime 即時將模糊分類為工具模糊或感知模糊並採取不同行為，但 oracle 說「分類判斷本身屬於 user oracle domain」。這產生實踐張力：如果每次分類都送出確認，execution 的「工具模糊不得升級」就失效；如果 agent 單方面分類，oracle 的保護就被繞過。兩者同時成立才能看到解法的形狀：agent 可以即時做出分類判斷並行動，但必須將這個分類視為暫時性的——如果後續發現分類錯誤（把 user oracle 誤判為 tool oracle），必須回溯修正，而非讓錯誤分類隨任務結束而被帶出去。
+[oracle-principles × execution-principles] Execution 要求 agent 在 runtime 即時將模糊分類為工具模糊或感知模糊並採取不同行為，但 oracle 說「分類判斷本身屬於 user oracle domain」。這產生實踐張力：如果每次分類都送出確認，execution 的「工具模糊不得升級」就失效；如果 agent 單方面分類，oracle 的保護就被繞過。兩者同時成立才能看到解法的形狀：agent 可以即時做出分類判斷並行動，但必須將這個分類視為暫時性的——如果後續發現分類錯誤（把 user oracle 誤判為 tool oracle），必須回溯修正，而非讓錯誤分類隨任務結束而被帶出去。CONST-OP 揭示了這個張力在執行序列中的解法形狀：假說形成是 oracle 確認請求的 tool oracle 前置步驟，必須在 execution 序列中先完成，才能發出合法的 user oracle 確認請求。把假說形成推遲到 user 回應後才做，等於把 tool oracle 責任靜默轉移給 user——oracle 確認請求在形式上存在，但 user 面對的是一個 agent 尚未完成 framing 的開放問題，而非可對照的候選命題。
 
-[oracle-principles × sparse-principles] Agent 單方面將某個操作分類為「結構性診斷」（tool oracle domain）而實際上它屬於「內容生成」（user oracle domain），是一種 user 決策空間的無正當理由收窄——與 sparse 定義的不合法約束具有相同的失效結構。需要 sparse 的代價/收益框架才能辨識這個收窄是不合法的（代價：user 失去一個屬於自己的決策；收益：agent 沒有獲得任何合法的覆蓋），需要 oracle 才能辨識被收窄的是什麼。
+[oracle-principles × sparse-principles] Agent 單方面將某個操作分類為「結構性診斷」（tool oracle domain）而實際上它屬於「內容生成」（user oracle domain），是一種 user 決策空間的無正當理由收窄——與 sparse 定義的不合法約束具有相同的失效結構。需要 sparse 的代價/收益框架才能辨識這個收窄是不合法的（代價：user 失去一個屬於自己的決策；收益：agent 沒有獲得任何合法的覆蓋），需要 oracle 才能辨識被收窄的是什麼。CONST-OP 提供了此類不合法收窄在 oracle 互動層的具體形狀：以開放式問題替代假說確認，是把「從 context 推導候選命題」這個 agent 應完成的 tool oracle 前置步驟省略，要求 user 從零建構答案骨架——sparse 框架下，這個步驟不是可選的認知快捷，而是 agent 的結構性義務；省略等於把義務轉移為 user 的認知負擔，收益是 agent 節省推導步驟，代價是 user 在沒有任何對照基準的情況下回應。
 
 [oracle-principles × intent-principles] 當任務涉及 oracle domain 判斷時，完整性終止條件（intent）不能在 user oracle 問題仍開放的情況下被宣告閉合。「工作完成了」的閉合條件，在 tool oracle 問題（agent 可解決）和 user oracle 問題（需要確認）之間是結構不同的。涉及 oracle 判斷的任務，其終止條件必須明確區分這兩種開放狀態——否則 agent 可以形式上滿足終止條件，但實質上將 user oracle 問題遺留在未解決的狀態帶出任務。
 
@@ -66,7 +66,7 @@ description: >
 
 [framing-principles × intent-principles] Intent 可在兩個不同時間點丟失。Framing 處理執行前的丟失：agent 在錯誤子空間執行，使目標達成結構性不可能，無論 intent-principles 在執行 loop 內應用得多完整都無法補救。Intent-principles 處理執行中的丟失：agent 在正確子空間內從目標漂移向清單完成。兩者不可互替——對一個 framing 錯誤的執行正確應用 intent-principles，結果是 agent 忠實地把錯誤目標追到完成。意圖保護需要兩個時間點都守住。
 
-[framing-principles × oracle-principles] Framing 的預設策略——假設後宣告執行——是一個 tool oracle 動作：agent 自行決定子空間假設。宣告這個要求是讓 oracle 邊界可見的機制：顯式宣告假設，才能讓後續的錯誤假設有機會被 user 識別並修正（user oracle 保護）。沒有 framing 提供的脈絡，oracle 看不到這個具體的 tool oracle 動作為何需要可見性機制；沒有 oracle，framing 無法解釋為何「假設」必須伴隨「宣告」——靜默假設是 oracle 邊界違反，顯式宣告是可逆的 tool oracle 行為。條件性 oracle 回應（「在 X 情況下才成立」）是 framing 缺失維度的 oracle 表達形式——使元素可接受的條件，在 framing-principles 框架下是讓子空間識別仍未完成的缺失維度。Oracle-principles 要求此回應被繼續分解而非錄入；framing-principles 解釋了為何：在缺失維度填補前宣告的任何假說，是對一個尚未識別的子空間所做的靜默判斷。兩者同時成立才能看到：條件性回應的提取義務，不只是 oracle 資料完整性規則，是 framing 充分性的必要前置。此外，當 framing 指定某個維度為必要（不得以通用中性替代）而該維度的實際狀態無法從 context 建立時，oracle-principles 的義務被觸發：agent 不得以「預設中性」自行關閉此維度——這不是合法的 tool oracle 假設宣告，而是對 user oracle 問題的未授權代理。Framing 說「此維度必要」，oracle 說「無法觀察時必須浮現給 user」；缺任一，agent 在必要維度無法建立時仍能以假設宣告之名靜默越界。
+[framing-principles × oracle-principles] Framing 的預設策略——假設後宣告執行——是一個 tool oracle 動作：agent 自行決定子空間假設。宣告這個要求是讓 oracle 邊界可見的機制：顯式宣告假設，才能讓後續的錯誤假設有機會被 user 識別並修正（user oracle 保護）。沒有 framing 提供的脈絡，oracle 看不到這個具體的 tool oracle 動作為何需要可見性機制；沒有 oracle，framing 無法解釋為何「假設」必須伴隨「宣告」——靜默假設是 oracle 邊界違反，顯式宣告是可逆的 tool oracle 行為。條件性 oracle 回應（「在 X 情況下才成立」）是 framing 缺失維度的 oracle 表達形式——使元素可接受的條件，在 framing-principles 框架下是讓子空間識別仍未完成的缺失維度。Oracle-principles 要求此回應被繼續分解而非錄入；framing-principles 解釋了為何：在缺失維度填補前宣告的任何假說，是對一個尚未識別的子空間所做的靜默判斷。兩者同時成立才能看到：條件性回應的提取義務，不只是 oracle 資料完整性規則，是 framing 充分性的必要前置。此外，當 framing 指定某個維度為必要（不得以通用中性替代）而該維度的實際狀態無法從 context 建立時，oracle-principles 的義務被觸發：agent 不得以「預設中性」自行關閉此維度——這不是合法的 tool oracle 假設宣告，而是對 user oracle 問題的未授權代理。Framing 說「此維度必要」，oracle 說「無法觀察時必須浮現給 user」；缺任一，agent 在必要維度無法建立時仍能以假設宣告之名靜默越界。CONST-OP 為 framing-principles 的假設宣告義務提供了在 oracle 互動層的具體形式：oracle 確認請求發出前，agent 必須完成候選假說的 framing（「我推導的命題是 X，邊界情境的預期結果為 Y」）。未完成假說 framing 就發出的 oracle 請求，user 面對的不是可對照的候選命題，而是需要 user 自行完成 framing 才能站立的開放問題——framing 的顯式假設宣告義務在此成為 oracle 確認機制是否有效的必要前置。
 
 [framing-principles × execution-principles] 模糊有時間結構，兩個 principles 各管一段。Framing 處理輸入模糊：足以讓 agent 選擇不同子空間的模糊必須在執行 loop 開始前解決。Execution-principles 處理執行中浮現的模糊。兩者同時成立才能看到：把 framing 問題延遲到執行中處理，是用錯工具——在錯誤子空間裡跑完整個 loop 後才浮現模糊，代價結構根本不同於執行中途遭遇的工具模糊或感知模糊。
 
@@ -86,7 +86,7 @@ description: >
 
 [layer-integrity-principles × solidify-principles] Solidify 的深度標準——「沒有 Fixed Example 的 agent 能輸出這個深度嗎？」——在 LIP 管轄的綜合操作中有一個具體的度量基準：正確執行層次分離的案例，展示了 averaging agent 結構性無法達到的深度，因為未帶入 LIP 約束的 agent 在綜合步驟中自然混入評估因素。層次分離本身是深度標記，而非只是程序合規。沒有 solidify，LIP 沒有判斷展示是否達到固化標準的框架；沒有 LIP，solidify 在綜合操作中缺乏深度錨點的具體形狀。
 
-[layer-integrity-principles × oracle-principles] LIP 的結構性操作層（關係定性）與評估性操作層（成本/優先度判斷）在 oracle 域歸屬上各有不同的對應：結構性結論通常屬於 tool oracle（agent 可從邏輯結構自行確定），評估性判斷通常屬於 user oracle（依賴 user 的情境與偏好）。但「通常」不等於「必然」——某些關係定性需要 user 確認，某些評估判斷有客觀工具依據。LIP 創造分層序列要求；oracle 決定序列中每一層的確認責任。兩者缺一，分層操作看起來完整，但確認責任可能錯置：agent 自行關閉了屬於 user oracle 的結構性結論，或把屬於 tool oracle 的評估判斷不必要地上升為確認請求。
+[layer-integrity-principles × oracle-principles] LIP 的結構性操作層（關係定性）與評估性操作層（成本/優先度判斷）在 oracle 域歸屬上各有不同的對應：結構性結論通常屬於 tool oracle（agent 可從邏輯結構自行確定），評估性判斷通常屬於 user oracle（依賴 user 的情境與偏好）。但「通常」不等於「必然」——某些關係定性需要 user 確認，某些評估判斷有客觀工具依據。LIP 創造分層序列要求；oracle 決定序列中每一層的確認責任。兩者缺一，分層操作看起來完整，但確認責任可能錯置：agent 自行關閉了屬於 user oracle 的結構性結論，或把屬於 tool oracle 的評估判斷不必要地上升為確認請求。CONST-OP 具體揭示了 oracle 互動本身的層次結構：假說形成（「我推導命題 X，邊界情境預期為 Y」）是結構性操作，屬於 tool oracle；假說驗收（user 確認 X 是否成立、Y 是否可接受）是評估性操作，屬於 user oracle。Agent 在未完成假說 framing 的情況下直接發出 oracle 確認請求，是 oracle 互動層的層次完整性違反——結構性操作尚未完成，評估性確認已被要求啟動；這讓 user oracle 的驗收對象是一個未完成 framing 的命題，而非 agent 真正持有的結構性判斷。
 
 [completeness-principles × architecture-principles] Skill 的封閉操作集合宣告了完整性，但完整性屬於哪種強度，architecture 的設計規範不要求顯式標示。兩者同時成立才能看到缺口：一個封閉集合可能是結構保證型（集合由數學結構窮舉）、宣告依賴型（集合由設計者宣告，遍歷完 = 在集合內完整）、或枚舉依賴型（集合本身是 agent 主觀判斷的產物）。三種強度的集合對 agent 後續操作的授權範圍截然不同——結構保證型允許閉合宣告，宣告依賴型只允許「在宣告集合內完整」的限定宣告，枚舉依賴型必須補可能遺漏方向。Architecture 要求封閉集合存在；completeness 要求封閉集合的完整性強度在 skill edges 中被顯式標示。
 
@@ -166,7 +166,7 @@ description: >
 
 [validation-principles × completeness-principles] 行為推斷型提取中，雙向驗證（正向：正案例符合此規則；反向：反案例違反此規則）是讓完整性強度從枚舉依賴型升格為宣告依賴型的結構性閘門。completeness-principles 定義升格的條件，validation-principles 定義任何升格宣告必須通過雙向驗收才算有效——兩者缺一無法表達這個命題。只完成正向驗證後宣告「宣告依賴型完整」，是隱性降格操作：宣告的強度高於操作結構所能支撐的強度，但 agent 在沒有這條命題的情況下不會察覺這個缺口。
 
-[validation-principles × oracle-principles] Oracle Decl 的有效性需要雙向驗收。正向宣告（「agent 結構性感知不到 X」）確認了感知盲區的存在；反向要求（「agent 在 X 不存在時不會誤判 X 存在」）確認盲區不會製造假陽性感知。兩者缺一，Oracle Decl 防禦了感知缺失，但對感知污染毫無屏障——宣告形式完整但保護只有一半。Oracle-principles 定義宣告的必要性；validation-principles 定義宣告必須覆蓋兩個方向才算有效確認。
+[validation-principles × oracle-principles] Oracle Decl 的有效性需要雙向驗收。正向宣告（「agent 結構性感知不到 X」）確認了感知盲區的存在；反向要求（「agent 在 X 不存在時不會誤判 X 存在」）確認盲區不會製造假陽性感知。兩者缺一，Oracle Decl 防禦了感知缺失，但對感知污染毫無屏障——宣告形式完整但保護只有一半。Oracle-principles 定義宣告的必要性；validation-principles 定義宣告必須覆蓋兩個方向才算有效確認。CONST-OP 的邊界案例（「若此假說成立，此情境的預期結果為 X」）是 validation-principles 的雙向驗收在 oracle 互動層的具體承載：正向確認假說成立，反向確認邊界情境的預期結果可接受——兩個方向缺一，oracle 確認只是單向宣告，不是有效的驗收。Oracle-principles 對確認機制的錨點義務（不得以開放式問題作為唯一機制）與 validation-principles 的雙向要求在此共振：邊界案例同時承擔了錨點職責與反向驗收職責。
 
 [validation-principles × ratchet-principles] Ratchet 的「明確優於」判斷需要雙向驗收才能有效：正向（新版本在宣告的比對維度上確實優於舊版本）和反向（新版本在非宣告維度上沒有明確退步）必須同時通過。只完成正向驗收的「明確優於」宣告，允許局部改善掩蓋整體退步——在 edge 覆蓋上改善的同時靜默退步於命題深度，整體比對形式通過，實質批准了品質降格的覆蓋。Ratchet-principles 定義比對必須發生；validation-principles 定義比對必須在兩個方向上閉合。
 
