@@ -533,3 +533,5 @@ Step 4：切換 Mode B
 - phase-splitting-principles × framing-principles
 - phase-splitting-principles × oracle-principles
 - phase-splitting-principles × intent-principles
+- completeness-principles × averaging-principles
+- oracle-principles × sparse-principles
