@@ -174,6 +174,12 @@ lens 命題的路由信號品質要求
 更新佇列為空時：
   → 報告「所有受追蹤 skill 的依賴 edge 均未變動，無需更新」
 
+掃描結束後，必須輸出所有 -wop skill 的評估清單
+  → 格式：每個 skill 一行，標明評估結果：
+      加入更新佇列 → 列出觸發原因（哪條 edge 判斷相關）
+      無需更新 → 列出不需要的具體結構性理由（須指出哪個維度確認不相交，不得以「結構上不相關」概括帶過）
+  → 未出現在清單中的 -wop skill → 視同未評估，不得宣告掃描完成
+
 Skill 更新掃描僅在 lens 實際發生覆蓋時執行
   → 本次 compile 無變動（掃描佇列為空）→ 跳過 skill 更新掃描
 ```
@@ -223,6 +229,9 @@ manifest 是否已以本次 compile 後的最新 hash 更新？
   → 否 → 覆蓋 lens 前必須先更新 manifest
 
 產出的 lens edge 覆蓋是否被標示為枚舉依賴型完整，並指出可能系統性遺漏的 edge 類型（如高度不對稱的跨越結構、需要三方 principles 才能表達的命題）？
+
+Skill 更新掃描是否已輸出所有 -wop skill 的評估清單（含無需更新的 skill 及其具體的不相交理由）？
+  → 未逐一列出 → 掃描未完成，不得宣告本次 compile-wop 執行完畢
 ```
 
 ---
@@ -235,6 +244,7 @@ manifest 是否已以本次 compile 後的最新 hash 更新？
 是 → 輸出 Harness，覆蓋 `lens/SKILL.md`
      → 執行 Skill 更新掃描
      → 確認：Pass 1b 中對所有 valid edges 均無相關的未追蹤 skill 已列入提醒
+     → 確認：所有 -wop skill 的評估結果已逐一列出（含無需更新的 skill 及其具體不相交理由）
      → 以上完成後才算本次 compile-wop 執行完畢
 
 ---
