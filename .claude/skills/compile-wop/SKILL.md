@@ -267,3 +267,6 @@ Skill 更新掃描是否已輸出所有 -wop skill 的評估清單（含無需�
 - validation-principles × completeness-principles
 - validation-principles × oracle-principles
 - applicability-principles × harness-principles
+- grounding-principles × architecture-principles
+- grounding-principles × completeness-principles
+- grounding-principles × validation-principles
