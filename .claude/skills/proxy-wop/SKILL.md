@@ -121,6 +121,14 @@ prompt 是否包含多個獨立任務
     ② 後續相位是否僅依賴此移交產物（不依賴前置相位讀入的檔案或中間分析 context）
     ③ 前置相位是否涉及重量級 context 操作（讀取大量程式碼、多文件分析）
   → 三個條件均成立 → 記錄此判斷，在結束整理輸出移交提醒；不中斷任務流程
+
+task 是否屬於解釋型（核心意圖是對現有材料產出分層解釋）
+  → agent 可從任務描述判斷（tool oracle）
+  → 有歧義（「這算解釋任務還是執行任務？」）→ user oracle，向 user 確認後決定路由
+
+task 是否屬於深度思考型（輸出本身就是設計/分析/策略的產物，而非對既有內容執行操作）
+  → agent 可從任務描述判斷（tool oracle）
+  → 有歧義時 → 預設觸發 think-wop，think-wop 完成後繼續
 ```
 
 ---
@@ -258,6 +266,37 @@ update 指令（用法：「update {domain} {材料路徑或內容}」）：
        → user 確認後才寫入 {domain}/shared.md
             僅一份成立的邊界型描述 → 留在各自 style 檔
        → 呼叫 compile-taste-wop（增量）
+
+---
+
+Step -2：Skill 自動路由偵測（所有步驟之前）
+
+  優先於 Step -1 執行，判斷任務是否應路由到專用 skill。
+
+  路由一：explain-wop
+    觸發條件（同時成立）：
+      ① task 的核心意圖是對現有材料產出分層解釋
+      ② 存在可被解釋的材料（對話片段、設計、概念、文件等）
+    判斷信號：「解釋」、「說明」、「讓我理解」、「解釋清楚」、「怎麼理解」等
+    行為：
+      → 直接呼叫 explain-wop，帶入指定材料
+      → task 同時包含後續執行要求（如「解釋完後幫我 XX」）
+          → explain-wop 完成後繼續進入 Step -1
+      → 否則 → explain-wop 完成後結束
+
+  路由二：think-wop
+    觸發條件（同時成立）：
+      ① task 要求 proxy-wop 本身輸出實質性設計、分析或策略選擇
+      ② 任務輸出本身就是思考的產物（設計方案、分析報告、策略評估），而非對既有內容執行操作
+    判斷信號：「設計」、「規劃」、「分析」、「思考」、「評估」、
+              「該怎麼做」、「有什麼方案」、「怎麼設計」等，
+              且輸出本身就是分析或設計的結論
+    行為：
+      → 在執行前先呼叫 think-wop 探索問題空間
+      → think-wop 輸出作為後續執行的思考依據
+      → proxy-wop 繼續完整執行流程（think-wop 不接管執行，只負責思考階段）
+
+  兩個觸發條件均不成立 → 跳過此步驟，進入 Step -1
 
 ---
 
@@ -527,6 +566,11 @@ update 指令且 user 選擇獨立風格層時，是否先向 user 呈現 shared
 三個條件均滿足時，是否記錄並在結束整理中輸出移交提醒，而非打斷任務流程？
 
 條件未全部滿足時，是否繼續在當前 context 執行（而非嘗試強制分割）？
+
+task 核心意圖是對現有材料產出解釋時，是否在 Step -2 路由了 explain-wop（而非直接回答）？
+
+task 要求 proxy-wop 輸出實質性設計/分析/策略（輸出本身就是思考的產物）時，
+  是否在 Step -2 先呼叫了 think-wop，而非直接進入執行？
 ```
 
 ---
@@ -777,3 +821,5 @@ principles-mining 完成後：
 - ratchet-principles × intent-principles
 - framing-principles × execution-principles
 - layer-integrity-principles × oracle-principles
+- framing-principles × averaging-principles
+- averaging-principles × oracle-principles
