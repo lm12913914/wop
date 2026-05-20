@@ -133,6 +133,11 @@ agent 視角下「前置分析已完成、修改內容已明確」≈「目標 s
 失效是否屬於 WOP 原則本身失效（而非品味標準覆蓋缺口）
   → 屬於 user oracle：agent 無法從 context 判斷自身執行過程是否系統性偏錯
   → 由原則失效問診浮現，不得靜默吸收為「未知原因失敗」
+
+`.claude/failure-observations.md` 中的先前觀察記錄
+  → agent 可直接讀取（tool oracle）
+  → 與當前失敗模式的相似性評估 → agent 可從描述自行判斷（tool oracle）
+  → 是否為「同一模式」→ 屬於 user oracle，必須向 user 確認
 ```
 
 ---
@@ -470,6 +475,14 @@ Step -1：多任務偵測（接收 prompt 後、所有其他步驟前）
   品味標準充分覆蓋，且執行過程確實遵循規則，但輸出仍不符合 user 的真實標準。
 
 問診流程：
+  0. 載入先前觀察（問診前）：
+     若 `.claude/failure-observations.md` 存在：
+       → 讀入所有記錄
+       → 評估當前失效模式與先前觀察的相似性（tool oracle）
+       → 若有相似觀察：在步驟 1 的問診中呈現：
+           「[日期] 也出現過類似情況，當時描述是 [失敗模式]，是同一個模式嗎？」
+           （user 確認是同一模式 → 先前觀察作為支持證據呈現，確認門檻與第一次相同，不降低）
+
   1. 向 user 確認失敗性質（雙向確認）：
      「這個失敗，比較像哪一類？
       A. 標準裡還缺某個維度的描述（這個情況尚未被現有規則涵蓋）→ 我來補入
@@ -482,7 +495,16 @@ Step -1：多任務偵測（接收 prompt 後、所有其他步驟前）
         可以直接告訴我是哪個 principle，或描述你觀察到的模式。」
      → user 確認有吻合的失效信號：
          → 呼叫 wop-modifier，以 user 確認的失效信號為起點修訂對應 principle
+         → 呼叫 wop-modifier 後：從 `.claude/failure-observations.md` 移除對應觀察記錄
+             （若檔案為空，刪除檔案）
      → user 不確定，或描述的模式不吻合任何失效信號：
+         → 寫入觀察至 `.claude/failure-observations.md`（若不存在則建立）：
+             ---
+             日期：[YYYY-MM-DD]
+             失敗模式：[user 描述的現象]
+             可能相關 principle：[agent 猜測，若無則留空]
+             任務類型：[觸發問診的任務描述]
+             ---
          → 告知 user：「先記下這個觀察。若此模式在後續幾次執行中重複出現，
             再對照失效信號診斷——單次觀察不足以確認 principle 層的失效。」
            （雙向保護：正向確認吻合才呼叫 wop-modifier；
@@ -553,6 +575,12 @@ termination condition 未達成時，是否依缺口性質處理：
 原則失效問診中，是否引導 user 自行對照 ## 失效條件 區塊，而非替 user 判斷哪個 principle 失效？
 
 原則失效問診確認有吻合的失效信號，且 user 確認屬於過程性失敗（而非覆蓋缺口）時，是否呼叫了 wop-modifier？
+
+原則失效問診執行前，是否讀入了 `.claude/failure-observations.md`（若存在）並評估先前觀察與當前失效模式的相似性？
+
+問診結論為「不確定/不吻合」時，是否寫入觀察至 `.claude/failure-observations.md`，且包含日期、失敗模式、可能相關 principle、任務類型四個欄位？
+
+wop-modifier 呼叫後，是否從 `.claude/failure-observations.md` 移除對應觀察記錄（若檔案為空則刪除）？
 
 選擇 C（兩者結合）時，是否讓 WOP skill 的 intent + termination 為主，
   temp-skill.md 僅補充 edges / oracle / validate，未覆蓋 WOP skill 的主框架？
