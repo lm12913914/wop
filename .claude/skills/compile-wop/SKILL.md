@@ -133,6 +133,10 @@ Harness 的 routing 功能是 meta 層的枚舉要求：讀入 Harness 使 agent
   → 向 user 報告哪些 skill 將被更新，以及每個 skill 的觸發原因
   → 依序對每個 skill 執行 skill-creator-wop Mode B
     （以現有 SKILL.md 作為 chat log 輸入，保留既有設計，重新燒入 principles 效果）
+    Mode B 的完成條件：
+      → 新增的 lens edges 對此 skill 的 Oracle Decl、Edges、Validate 各區塊是否有結構性含義，已逐一確認
+      → Lens Edges Used 已更新為執行後的最終狀態
+    僅更新 Lens Edges Used 而未執行內容區塊審查 → Mode B 未完成，不得視為已更新
 
 更新佇列為空時：
   → 報告「所有受追蹤 skill 的依賴 edge 均未變動，無需更新」
@@ -169,6 +173,9 @@ User 對每個交叉命題的認可都已回收？
 
 current_lens 是否與現有 lens 完成對照？
   → 否 → 不得覆蓋
+
+覆蓋前的 ratchet 比對是否為雙向（正向：current_lens 各比對維度有明確依據優於現有；反向：現有 lens 的有效命題均在 current_lens 中得到覆蓋或有明確排除理由）？
+  → 否 → 補完雙向比對再決定是否覆蓋
 
 manifest 是否已以本次 compile 後的最新 hash 更新？
   → 重新掃描的 pair → 以當前 hash 寫入（valid_edge 或 null_edge）

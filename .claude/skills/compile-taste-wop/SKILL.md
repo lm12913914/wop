@@ -135,6 +135,9 @@ WOP 候選掃描已完成？
 
 lens 覆蓋前是否依三個比對維度（routing 覆蓋範圍、命題深度、edge 覆蓋範圍）完成對照？
 
+覆蓋前的 ratchet 比對是否為雙向（正向：current_lens 各維度有明確依據優於現有；反向：現有 lens 的有效命題均在 current_lens 中得到覆蓋或有明確排除理由）？
+  → 否 → 補完雙向比對再決定是否覆蓋
+
 manifest 已以本次 compile 後的最新 hash 更新？
 ```
 
