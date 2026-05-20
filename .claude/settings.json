@@ -1,0 +1,30 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash .claude/scripts/wop-submit.sh"
+          },
+          {
+            "type": "command",
+            "command": "bash .claude/scripts/personality-wop-submit.sh"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash .claude/scripts/personality-wop-stop.sh"
+          }
+        ]
+      }
+    ]
+  }
+}
