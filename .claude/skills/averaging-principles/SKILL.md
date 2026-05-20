@@ -81,6 +81,16 @@ description: >
 
 ---
 
+## 失效條件
+
+本 principle 宣稱能防止：agent 在整體空間取平均而非在子空間深探。
+
+失效信號（即使此 principle 被正確遵循，若觀察到以下情況，代表 principle 本身可能需要修訂）：
+- 子空間已枚舉、各自已操作，但子空間的切法本身持續錯誤（維度選錯）→ principle 確保了枚舉但沒有驗證切法品質；framing 失效偽裝成 averaging 合規
+- 各子空間分別操作後，綜合步驟重新引入 averaging → principle 覆蓋了前段但沒有覆蓋綜合步驟
+
+---
+
 ## 職責邊界
 
 averaging-principles 只定義子空間枚舉的合法性標準。

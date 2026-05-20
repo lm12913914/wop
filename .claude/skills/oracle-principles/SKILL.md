@@ -77,6 +77,16 @@ user 回應帶有條件性限定時（「在 X 情況下才成立」「取決於
 
 ---
 
+## 失效條件
+
+本 principle 宣稱能防止：agent 未授權地代替 user 做 oracle 決策。
+
+失效信號（即使此 principle 被正確遵循，若觀察到以下情況，代表 principle 本身可能需要修訂）：
+- Oracle 分類正確執行，但 user 頻繁覺得確認請求是多餘的，或感覺決策空間仍被預先收窄 → oracle 邊界分類本身可能系統性偏移
+- Tool oracle 決策由 agent 自行完成，但結果頻繁出錯且事後看應由 user 決定 → 分類標準可能不足以區分兩者
+
+---
+
 ## 職責邊界
 
 oracle-principles 只定義 oracle 域的歸屬標準。

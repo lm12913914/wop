@@ -121,6 +121,16 @@ Agent 執行後，應能說出參照了哪些 principles，但這是**事後重�
 
 ---
 
+## 失效條件
+
+本 principle 宣稱能防止：compile 產物成為查找表而非透鏡。
+
+失效信號（即使此 principle 被正確遵循，若觀察到以下情況，代表 principle 本身可能需要修訂）：
+- Harness 形式正確（透鏡而非查找表），但 agent 有 harness 與沒有 harness 的行為無可量測差異 → 透鏡形式正確但內容空洞，沒有提供真正的跨 principles 洞見
+- Agent 依標記正確路由，但實際載入的 principles 沒有改善執行 → 路由準確性不等於路由有效性
+
+---
+
 ## 職責邊界
 
 harness-principles 只定義 compile 產物的合法性。
