@@ -221,6 +221,9 @@ Step 3：temp-skill.md 確認
 ## Edges
 
 ```
+不得在未向 user 說明的情況下靜默使用任何 WOP skill。
+每次呼叫 WOP skill 前，必須明確告知 user：使用了哪個 skill、為什麼適用於當前任務。
+
 update 指令（用法：「update {domain} {材料路徑或內容}」）：
   目標：以新材料更新指定 domain 的標準，保留現有已驗證內容
 
@@ -545,6 +548,8 @@ update 指令且 user 選擇獨立風格層時，是否先向 user 呈現 shared
 三個條件均滿足時，是否記錄並在結束整理中輸出移交提醒，而非打斷任務流程？
 
 條件未全部滿足時，是否繼續在當前 context 執行（而非嘗試強制分割）？
+
+每次呼叫 WOP skill 前，是否明確向 user 說明了使用哪個 skill 及其適用理由？
 
 Step -2 中，是否評估了所有可用的任務類型型 WOP skill 的適用性（而非只依賴路由流程的顯式枚舉）？
 
