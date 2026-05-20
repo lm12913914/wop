@@ -536,3 +536,53 @@ Agent 在 framing 層的承擔可以無限擴張，但有一條結構性 floor �
 - proxy-wop 在路由前能否主動批次化同 frame oracle，避免 user 跨 frame 重建 context
 
 以上方向是否進入正式設計，留待 user 觸發。
+
+---
+
+## 下一個設計層：agent 主動 oracle 獲取（四層索引）
+
+對話日期：2026-05-20（補充）
+
+前述「後續可能的設計動作」的更細緻分解。下次開發時從這裡開始。
+
+**Layer A — Oracle gap detection + structured acquisition**
+
+Agent 在每次任務結束後，識別哪些判斷點是靠推斷而非有明確標準支撐的，主動觸發 principles-mining 填補缺口。核心是把跨 frame 的不確定性拆解成單 frame 問題（user 舉例：1 個問題 → 10 個問題）。
+
+- principles-mining 已有正確的 acquisition protocol
+- 缺的是：觸發機制（誰、什麼時候觸發）+ frame 設計能力（怎麼把跨 frame 的不確定性拆成單 frame）
+- 這是 CONST-OP 協議方向（Direction ②）的 domain 層具體化
+
+**Layer B — WOP 自我修改（agent 發起，不只 user 發起）**
+
+Agent 識別到 WOP 架構本身有問題時，主動觸發 wop-modifier 提出修改，不等 user 明確指示。User oracle 保留在最終確認，不在觸發點。
+
+- 現在：wop-modifier / skill-creator-wop 都是 user 發起
+- 這層：agent 在執行中遇到結構性問題時自行識別並提案
+- 注意：這個層觸碰元層 oracle，agent 仍無法自行確認「提案是否真為跨越結構」，只能提案等確認
+
+**Layer C — Oracle 作為審計（異步模型）**
+
+Oracle 關係的結構性重新定義：agent 帶最佳推斷繼續執行，把不確定點放進審計佇列，user 在集中時間點批次審計。
+
+- 現在：oracle = 執行中阻斷性確認（Direction ③ 是在執行前集中問，仍在執行路徑上）
+- 這層：oracle = 執行後異步批次審計，不在執行路徑上
+- 代價：agent 執行時可能帶著錯誤假設進行，審計前的輸出品質有風險
+- 適用域：domain 層 oracle。元層 oracle 不適用（元層每次都是新的結構性建構，必須打斷）
+
+**Layer D — Oracle 品質 / Frame 純粹性作為 principles**
+
+「跨 frame 的 oracle 問題學習效率差」是一個關於 oracle 品質的判斷標準，可以成為獨立的 principles 層（oracle-quality-principles 或補入現有 oracle-principles）。
+
+- 核心主張：oracle 問題的 frame 純粹性影響 agent 的學習效率，跨 frame 的 oracle 就算給了，對應情況的 agent 學習效果也差
+- 這是判斷「oracle 問題設計得好不好」的標準，與 Layer A「怎麼觸發」正交
+- 現有 oracle-principles 定義的是 oracle 歸屬（誰決定），不是 oracle 品質（問得好不好）
+
+**開發順序建議（從當前狀態出發）：**
+
+```
+Layer A（gap detection）先於 Layer B（自我修改）
+  → A 是 B 的前提：agent 需要先知道自己有缺口，才能提案修改
+Layer C（異步模型）可與 A/B 並行設計，但實作上是 Direction ③ 的延伸
+Layer D（oracle 品質 principles）優先：它是 A/B/C 的品質保證，不建立它，A 設計的問題可能仍是跨 frame 的
+```
