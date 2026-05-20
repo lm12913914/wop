@@ -56,6 +56,10 @@ description: >
 整合後的 Harness 是否形成透鏡而非查找表
   → 透鏡效果發生在 agent 讀入時的認知形成過程——生成者結構性無法自我驗證
   → 依 harness-principles 的驗收問題，最終交 user 判斷
+
+稽核模式中，判斷 Lens Edges Used 的跨越洞見是否確實體現在 skill 內容（而非表面提及）
+  → 找到或找不到相關表述屬於 tool oracle，agent 可自行掃描
+  → 體現是否充分的判斷屬於 user oracle：必須在稽核報告中呈現判斷依據，由 user 確認，不得單方面宣告「已體現」並跳過
 ```
 
 ---
