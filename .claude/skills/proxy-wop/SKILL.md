@@ -148,6 +148,11 @@ phase 邊界的雙向驗收域歸屬
   → 正向：後續 phase 確實可用此產物執行 → tool oracle（agent 從任務結構判斷）
   → 反向：後續 phase 確實不依賴前置執行 context → 有歧義時屬 user oracle，必須確認
   → 僅通過正向測試不構成 phase 邊界合法的充分條件
+
+路由前可預先識別的 user oracle 問題是否已枚舉完整
+  → 哪些問題「從任務描述可確定需要」vs「只有路由中途才能發現」，是枚舉依賴型判斷
+  → agent 結構性感知不到是否仍有可預先識別但尚未識別的 oracle 問題
+  → 必須標示強度為枚舉依賴型（不得以「我認為問完了」宣告結構保證型完整）
 ```
 
 ---
@@ -459,6 +464,11 @@ Step -1：多任務偵測（接收 prompt 後、所有其他步驟前）
   → 不得以「我判斷沒有更多 phase 了」作為結構保證型宣告
   → 計畫中應標示 phase 識別是 agent 的枚舉判斷，有歧義時向 user 確認
 
+路由前批次 oracle 義務：
+  可從任務描述預先識別的 user oracle 問題，不得在路由過程中逐一提出
+  → 從任務描述可確定需要的所有 user oracle 問題，必須在路由前合併為單一互動
+  → 只有路由中途才能發現的 oracle 問題，允許在路由過程中單獨提出（結構性必要例外，非放寬）
+
 選擇 C（兩者結合）時：
   WOP skill = 主框架（intent + termination + domain-specific edges/oracle/validate 不變）
   temp-skill.md = 補充層（taste principles 的 edges + oracle + validate 注入 WOP skill 執行中）
@@ -602,6 +612,9 @@ Step -2 中，是否評估了所有可用的任務類型型 WOP skill 的適用�
 識別為 WOP 系統稽核類任務時，是否路由到 compile-wop 稽核模式，而非進入 Step -1？
 
 路由到目標 WOP skill 後，是否執行了該 skill 的完整驗收階段（而非因前置分析已明確執行內容而縮短任何階段）？
+
+路由前 oracle 批次化是否達成？
+  → 若路由過程中存在可從任務描述預先識別的 user oracle 問題被逐一發出，批次化失效
 ```
 
 ---
@@ -864,3 +877,5 @@ principles-mining 完成後：
 - phase-splitting-principles × completeness-principles
 - phase-splitting-principles × validation-principles
 - phase-splitting-principles × perspective-principles
+- oracle-principles × sparse-principles
+- completeness-principles × averaging-principles
