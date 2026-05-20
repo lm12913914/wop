@@ -60,7 +60,7 @@ description: >
 
 [ratchet-principles × oracle-principles] Ratchet 的覆蓋比對包含兩種性質不同的子判斷，oracle 域歸屬不同。結構完整性（「輸出是否滿足所有必要的結構條件？」）屬於 agent 可自行判斷的域——agent 可自行判斷。內容品質（「輸出是否比現有版本更好地服務於意圖？」）屬於需要 user 確認的決策域——需要 user 確認。Ratchet 說比對必須發生；oracle 劃分哪些判斷 agent 可以單方面完成，哪些必須送出確認。忽略這個劃分，比對要麼錯誤自動通過了需要 user 確認的判斷，要麼錯誤地把 agent 可自行判斷的問題也上升為待確認事項。這個交叉還延伸到確認機制的形式：ratchet 要求必須宣告對照維度；oracle-principles 解釋了為什麼這是結構必要而非程序謹慎——需要 user 確認的完整性核查不得只以開放性問題（「你覺得哪版好？」）作為唯一機制，必須以具體的比對維度作為錨點，否則 user 在沒有確定感知的情況下無法有效判斷「明確優於」。oracle 說確認必須有錨點，ratchet 提供錨點的具體形式（對照維度）——缺任一，user oracle 確認機制形式存在但功能失效。
 
-[averaging-principles × solidify-principles] Solidify 的兩個必要條件——深度與完整性——的度量單位都由 averaging 提供。深度的基線是 averaging 定義的「在未劃分的整體空間取平均值」的輸出；完整性的結構是 averaging 定義的「劃分已宣告、所有子空間已操作、終止條件已確認」的完成模式。沒有 averaging，solidify 的兩個條件只是抽象要求，缺乏可操作的度量基準；沒有 solidify，averaging 的標準不知道自己在 Layer 3 中被用作固化合法性的判定框架。兩者互為對方在各自不足的層面上的具體化。
+[averaging-principles × solidify-principles] Solidify 的兩個必要條件——深度與完整性——的度量單位都由 averaging 提供。深度的基線是 averaging 定義的「在未劃分的整體空間取平均值」的輸出；完整性的結構是 averaging 定義的「劃分已宣告、所有子空間已操作、終止條件已確認」的完成模式。沒有 averaging，solidify 的兩個條件只是抽象要求，缺乏可操作的度量基準；沒有 solidify，averaging 的標準不知道自己在 Fixed Example 層（principles 與 skill 設計均無法直接提供的深度層）中被用作固化合法性的判定框架。兩者互為對方在各自不足的層面上的具體化。
 
 [framing-principles × averaging-principles] 兩者是序列關係但不可互替。Framing 決定哪個子空間對 user intent 是正確的；averaging 確保在那個子空間內的深度。失效模式正交：framing 失效產出的是不管多深都跟 user intent 無關的結果；averaging 失效產出的是切題但淺層的結果。兩者都沒有感知對方失效的機制——averaging 無法偵測子空間選錯了，framing 無法偵測子空間內執行太淺。只有同時成立才能在切題性與深度兩個維度上同時評估輸出品質。
 
@@ -72,21 +72,21 @@ description: >
 
 [framing-principles × perspective-principles] Framing 的「可從 context 推斷」是視角依賴的。哪些維度算是可合理推斷、哪些算是真正缺失，取決於評估者對 user context 的認識站位。Framing 提供測試問題，但沒有指定從哪個視角評估可推斷性。Perspective 說這個評估站位必須被顯式持有。兩者同時成立：從錯誤視角做 framing 判斷，會把真正缺失的維度誤判為可推斷——framing 問題看起來已解決，原始模糊仍在。
 
-[layer-integrity-principles × sparse-principles] LIP 的分層要求——結構性結論必須在評估性因素進入前完成——本身是需要通過 sparse 代價/收益框架才能確立合法性的約束。Sparse 問：移除這條，agent 的有效探索空間增加嗎？LIP 的回答是：增加的只有評估性因素提前混入結構性綜合的空間，但那個空間產出方向不穩定的結論，不是有效探索。兩者同時成立才能看到：層次分離不是路徑規格（代價大於收益），而是封閉系統性錯誤入口的邊界定義——代價等於封閉的是無效探索，不是有效路徑。
+[layer-integrity-principles × sparse-principles] 層次分離要求——結構性結論必須在評估性因素進入前完成——本身是需要通過 sparse 代價/收益框架才能確立合法性的約束。Sparse 問：移除這條，agent 的有效探索空間增加嗎？層次分離的回答是：增加的只有評估性因素提前混入結構性綜合的空間，但那個空間產出方向不穩定的結論，不是有效探索。兩者同時成立才能看到：層次分離不是路徑規格（代價大於收益），而是封閉系統性錯誤入口的邊界定義——代價等於封閉的是無效探索，不是有效路徑。
 
-[layer-integrity-principles × intent-principles] 層次污染（評估性因素進入結構性綜合）與目標污染（清單取代意圖）共享同一個失效特徵：agent 的可見輸出在形式上滿足某個操作的完成條件，但被執行的實質操作已被悄悄替換。一個被評估性因素污染的結構性結論，看起來是綜合輸出；一個被清單取代的意圖，看起來是目標追蹤。兩種失效都無法從被污染的操作內部被偵測到——這是為何兩者都需要外部約束（LIP 的分離要求、IP 的完整性終止條件）而非操作內的推理改進。兩個 principles 同時成立，才能辨識污染模式的共同結構，不把它們誤診為兩個獨立問題。
+[layer-integrity-principles × intent-principles] 層次污染（評估性因素進入結構性綜合）與目標污染（清單取代意圖）共享同一個失效特徵：agent 的可見輸出在形式上滿足某個操作的完成條件，但被執行的實質操作已被悄悄替換。一個被評估性因素污染的結構性結論，看起來是綜合輸出；一個被清單取代的意圖，看起來是目標追蹤。兩種失效都無法從被污染的操作內部被偵測到——這是為何兩者都需要外部約束（層次分離要求、意圖存活原則的完整性終止條件）而非操作內的推理改進。兩個 principles 同時成立，才能辨識污染模式的共同結構，不把它們誤診為兩個獨立問題。
 
-[layer-integrity-principles × averaging-principles] Averaging 的子空間優先約束與 LIP 的層次分離約束是正交的——agent 可以同時違反任意一個而不被另一個偵測到。一個 agent 可以正確枚舉子空間（滿足 averaging）而在各子空間的綜合步驟中混入評估性因素（違反 LIP）；也可以層次分離（滿足 LIP）而在未劃分的整體空間直接操作（違反 averaging）。確認輸出滿足深度要求，需要兩個正交約束同時成立，任一缺失讓另一個的存在不足夠。
+[layer-integrity-principles × averaging-principles] Averaging 的子空間優先約束與層次分離約束是正交的——agent 可以同時違反任意一個而不被另一個偵測到。一個 agent 可以正確枚舉子空間（滿足 averaging）而在各子空間的綜合步驟中混入評估性因素（違反層次分離要求）；也可以層次分離（滿足層次分離要求）而在未劃分的整體空間直接操作（違反 averaging）。確認輸出滿足深度要求，需要兩個正交約束同時成立，任一缺失讓另一個的存在不足夠。
 
-[layer-integrity-principles × architecture-principles] 當 skill 的綜合步驟混入了結構性結論與評估性操作，正確的診斷層次是 Layer 2（skill 的 edges 缺少分離約束），而非 Layer 3（model 在子空間內的推理品質）。補入 Layer 2 邊界恢復結構；Layer 3 的深度天花板不因此改善。Architecture 的三層正交診斷是必要工具；LIP 確定層次污染具體位於哪一層，以及修補應發生在哪裡。
+[layer-integrity-principles × architecture-principles] 當 skill 的綜合步驟混入了結構性結論與評估性操作，正確的診斷層次是 Layer 2（skill 的 edges 缺少分離約束），而非 Layer 3（model 在子空間內的推理品質）。補入 Layer 2 邊界恢復結構；Layer 3 的深度天花板不因此改善。Architecture 的三層正交診斷是必要工具；層次完整性分析確定層次污染具體位於哪一層，以及修補應發生在哪裡。
 
-[layer-integrity-principles × perspective-principles] 「哪些因素屬於結構性操作層，哪些屬於評估性操作層」——LIP 的核心分類——是視角依賴的判斷。從一個視角看是客觀關係定性的因素，從另一個視角看可能是嵌入了評估假設的結論。LIP 要求分層，但不問分類的視角是否被顯式化。Perspective 說視角假設必須顯式到足以讓缺口有機會被辨識。兩者同時成立：以隱性視角做層次分類的 LIP 執行，看起來在分離，實際上是把未顯式化的評估假設藏進了「結構性結論」的外殼中。
+[layer-integrity-principles × perspective-principles] 「哪些因素屬於結構性操作層，哪些屬於評估性操作層」——層次完整性的核心分類——是視角依賴的判斷。從一個視角看是客觀關係定性的因素，從另一個視角看可能是嵌入了評估假設的結論。層次分離要求分層，但不問分類的視角是否被顯式化。Perspective 說視角假設必須顯式到足以讓缺口有機會被辨識。兩者同時成立：以隱性視角做層次分類的 層次分類執行，看起來在分離，實際上是把未顯式化的評估假設藏進了「結構性結論」的外殼中。
 
-[layer-integrity-principles × ratchet-principles] Ratchet 的「明確優於」比對本身是一個兩層操作，受 LIP 的層次完整性標準約束。比對的第一層是結構性操作：新產出是否在 edge 覆蓋、命題強度等客觀維度上更好？第二層是評估性操作：結構性改善是否足夠合理化覆蓋的成本？混入評估性因素在結構比對尚未完成之前，產出情境相關而非結構依據的覆蓋決策。Ratchet 要求比對必須發生；LIP 要求比對本身的兩層操作分離，以確保決策的結構依據可被獨立驗證。
+[layer-integrity-principles × ratchet-principles] Ratchet 的「明確優於」比對本身是一個兩層操作，受層次完整性標準約束。比對的第一層是結構性操作：新產出是否在 edge 覆蓋、命題強度等客觀維度上更好？第二層是評估性操作：結構性改善是否足夠合理化覆蓋的成本？混入評估性因素在結構比對尚未完成之前，產出情境相關而非結構依據的覆蓋決策。Ratchet 要求比對必須發生；層次完整性要求比對本身的兩層操作分離，以確保決策的結構依據可被獨立驗證。
 
-[layer-integrity-principles × solidify-principles] Solidify 的深度標準——「沒有 Fixed Example 的 agent 能輸出這個深度嗎？」——在 LIP 管轄的綜合操作中有一個具體的度量基準：正確執行層次分離的案例，展示了 averaging agent 結構性無法達到的深度，因為未帶入 LIP 約束的 agent 在綜合步驟中自然混入評估因素。層次分離本身是深度標記，而非只是程序合規。沒有 solidify，LIP 沒有判斷展示是否達到固化標準的框架；沒有 LIP，solidify 在綜合操作中缺乏深度錨點的具體形狀。
+[layer-integrity-principles × solidify-principles] Solidify 的深度標準——「沒有 Fixed Example 的 agent 能輸出這個深度嗎？」——在層次分離約束管轄的綜合操作中有一個具體的度量基準：正確執行層次分離的案例，展示了未進行子空間劃分的 agent 結構性無法達到的深度，因為未帶入層次分離約束的 agent 在綜合步驟中自然混入評估因素。層次分離本身是深度標記，而非只是程序合規。沒有 solidify，層次分離沒有判斷展示是否達到固化標準的框架；沒有層次分離，solidify 在綜合操作中缺乏深度錨點的具體形狀。
 
-[layer-integrity-principles × oracle-principles] LIP 的結構性操作層（關係定性）與評估性操作層（成本/優先度判斷）在 oracle 域歸屬上各有不同的對應：結構性結論通常屬於 agent 可自行判斷的域，評估性判斷通常屬於需要 user 確認的決策域。但「通常」不等於「必然」——某些關係定性需要 user 確認，某些評估判斷有客觀工具依據。LIP 創造分層序列要求；oracle 決定序列中每一層的確認責任。兩者缺一，分層操作看起來完整，但確認責任可能錯置。以候選命題加邊界案例提出確認的互動形式，具體揭示了 oracle 互動本身的層次結構：候選命題的形成（「我推導命題 X，邊界情境預期為 Y」）是結構性操作，屬於 agent 可自行完成的域；候選命題的驗收（user 確認 X 是否成立、Y 是否可接受）是評估性操作，屬於需要 user 確認的域。Agent 在未完成候選命題 framing 的情況下直接發出確認請求，是 oracle 互動層的層次完整性違反——結構性操作尚未完成，評估性確認已被要求啟動。
+[layer-integrity-principles × oracle-principles] 層次完整性框架的結構性操作層（關係定性）與評估性操作層（成本/優先度判斷）在 oracle 域歸屬上各有不同的對應：結構性結論通常屬於 agent 可自行判斷的域，評估性判斷通常屬於需要 user 確認的決策域。但「通常」不等於「必然」——某些關係定性需要 user 確認，某些評估判斷有客觀工具依據。層次完整性分析創造分層序列要求；oracle 決定序列中每一層的確認責任。兩者缺一，分層操作看起來完整，但確認責任可能錯置。以候選命題加邊界案例提出確認的互動形式，具體揭示了 oracle 互動本身的層次結構：候選命題的形成（「我推導命題 X，邊界情境預期為 Y」）是結構性操作，屬於 agent 可自行完成的域；候選命題的驗收（user 確認 X 是否成立、Y 是否可接受）是評估性操作，屬於需要 user 確認的域。Agent 在未完成候選命題 framing 的情況下直接發出確認請求，是 oracle 互動層的層次完整性違反——結構性操作尚未完成，評估性確認已被要求啟動。
 
 [completeness-principles × architecture-principles] Skill 的封閉操作集合宣告了完整性，但完整性屬於哪種強度，architecture 的設計規範不要求顯式標示。兩者同時成立才能看到缺口：一個封閉集合可能是結構保證型（集合由數學結構窮舉）、宣告依賴型（集合由設計者宣告，遍歷完 = 在集合內完整）、或枚舉依賴型（集合本身是 agent 主觀判斷的產物）。三種強度的集合對 agent 後續操作的授權範圍截然不同。Architecture 要求封閉集合存在；completeness 要求封閉集合的完整性強度在 skill edges 中被顯式標示。
 
@@ -110,9 +110,9 @@ description: >
 
 [averaging-principles × intent-principles] 以主觀枚舉作為終止條件，在結構上封閉了 intent 要求的「否」的可能性。Intent 的完整性終止條件要求：完成清單後，目標是否達成的問題仍然可以答「否」——這是充分性的核心。但主觀枚舉的終止判斷是「agent 認為已無新元素」，這個判斷的邊界是 agent 的知識範圍，而 agent 的知識範圍就是它枚舉結果的來源。因此主觀枚舉的終止條件結構性地讓「否」消失：agent 永遠能在自己的知識邊界內找到「沒有更多了」的確認，無法從外部結構偵測到探索尚未完成。
 
-[averaging-principles × oracle-principles] 枚舉型操作中，需要閉合機制這件事的識別與閉合機制應採用何種形式，分屬兩個 oracle 域。識別「當前終止條件屬於主觀枚舉型，因此需要補入外部可驗證的閉合機制」——屬於 agent 可自行確定的域。決定閉合機制的具體形式——屬於需要 user 確認的決策域，依賴對問題領域的深度知識與 user 對精確度的要求，agent 無法單方面確定哪種外部結構構成「可驗證的閉合」。沒有 oracle，averaging 的「補入外部可驗證閉合機制」看起來是單一的 agent 任務；沒有 averaging，oracle 不知道這個特定的 oracle 域分裂點存在。兩者同時成立：agent 識別需要閉合機制後，閉合機制的形式選擇必須浮現給 user 確認，不是 agent 自行決定。
+[averaging-principles × oracle-principles] 枚舉型操作中，需要閉合機制這件事的識別與閉合機制應採用何種形式，分屬兩個 oracle 域。識別「當前終止條件屬於主觀枚舉型，因此需要補入外部可驗證的閉合機制」——屬於 agent 可自行確定的域。決定閉合機制的具體形式——屬於需要 user 確認的決策域，依賴對問題領域的深度知識與 user 對精確度的要求，agent 無法單方面確定哪種外部結構構成「可驗證的閉合」。沒有 oracle，averaging 的「補入外部可驗證閉合機制」看起來是單一的 agent 任務；沒有 averaging，oracle 不知道這個特定的判斷責任分割點存在（agent 識別到需要閉合機制後，閉合機制形式的確認責任歸屬）。兩者同時成立：agent 識別需要閉合機制後，閉合機制的形式選擇必須浮現給 user 確認，不是 agent 自行決定。
 
-[sparse-principles × solidify-principles] Fixed Example 的深度門檻本身是一條約束，它的合法性需要 sparse-principles 的框架來確立：門檻設太高關閉了合法的錨點（有效探索被移除）；設太低允許 averaging 水準的案例進入（無效雜訊固化為錨點）。Sparse 提供的校準問題（移除這條，開放的是有效還是無效探索空間？）需要 solidify 提供的領域語義（什麼是 Layer 3 的深度）才有對象可以問。兩者缺任一，深度門檻只是任意數字；兩者同時，它才有結構性依據。
+[sparse-principles × solidify-principles] Fixed Example 的深度門檻本身是一條約束，它的合法性需要 sparse-principles 的框架來確立：門檻設太高關閉了合法的錨點（有效探索被移除）；設太低允許 averaging 水準的案例進入（無效雜訊固化為錨點）。Sparse 提供的校準問題（移除這條，開放的是有效還是無效探索空間？）需要 solidify 提供的領域語義（什麼是 Fixed Example 層的深度（principles 和 skill 設計均無法直接提供的深度））才有對象可以問。兩者缺任一，深度門檻只是任意數字；兩者同時，它才有結構性依據。
 
 [sparse-principles × framing-principles] Framing 解析策略各自帶有約束代價，sparse-principles 的代價/收益框架是唯一能從外部識別其中不合法策略的工具。一個「規定 agent 進入哪個子空間」的策略，在 framing-principles 的視角內看起來是解析方案，在 sparse-principles 的視角看是路徑規格——兩者視角不同，診斷不同。缺少 framing，sparse 沒有評估對象；缺少 sparse，framing 無法自我診斷哪些策略本身就是它禁止的路徑約束。
 
@@ -120,7 +120,7 @@ description: >
 
 [architecture-principles × execution-principles] 執行中遭遇 skill edges 缺失的約束時，這個缺失的 oracle 域歸屬取決於 architecture-principles 的責任地圖：若缺失的約束在架構上屬於 principles 層（跨 skill 通用標準），agent 可從 principles 推導，是 agent 可自行解決的問題；若它屬於 skill 的需要 user 確認的內容決策域（輸出規格、意圖特定邊界），agent 無法從結構自行確定，需要 user 確認。Architecture 提供定位，execution 提供分類框架；缺少定位，分類沒有結構依據；缺少分類框架，定位沒有執行時後果。
 
-[architecture-principles × averaging-principles] Architecture-principles 要求 skill 在 edges 中定義領域特定的劃分方式（Layer 2 職責）；averaging-principles 要求在執行時顯式枚舉劃分並逐子空間操作。這是兩件獨立的事：skill 設計時定義了劃分，不等於 agent 執行時會自動顯式枚舉它；agent 執行時顯式枚舉的劃分，若偏離 skill 設計意圖，則在架構上不合法。設計責任（architecture）和執行責任（averaging）不可互相取代，且各自有各自的失效模式，只有兩者同時讀入才能看見這個落差。
+[architecture-principles × averaging-principles] Architecture-principles 要求 skill 在 edges 中定義領域特定的劃分方式（skill 設計層的職責）；averaging-principles 要求在執行時顯式枚舉劃分並逐子空間操作。這是兩件獨立的事：skill 設計時定義了劃分，不等於 agent 執行時會自動顯式枚舉它；agent 執行時顯式枚舉的劃分，若偏離 skill 設計意圖，則在架構上不合法。設計責任（architecture）和執行責任（averaging）不可互相取代，且各自有各自的失效模式，只有兩者同時讀入才能看見這個落差。
 
 [architecture-principles × solidify-principles] Fixed Example 的合法性需要兩個可以獨立失敗的測試：architecture 的測試問它是否補充了 Layer 1（principles）和 Layer 2（skill）管不到的深度層；solidify 的測試問案例本身是否夠深夠完整。案例可以通過架構測試（確實補了缺口）而不通過品質測試（補得太淺）；也可以通過品質測試（深且完整）而不通過架構測試（深度在 principles 或 skill 已覆蓋的區域）。兩個必要條件各自獨立，缺任一都無法確認 Fixed Example 的合法性。
 
@@ -130,7 +130,7 @@ description: >
 
 [harness-principles × averaging-principles] Harness 的 routing 功能在 principles 選擇的 meta 層履行了 averaging-principles 的枚舉要求：讀入 Harness 使 agent 在執行前能顯式識別哪些 principles 與當前任務相關，而不是對所有 principles 空間取平均。一個未提供有效 routing 的 Harness（提供可逐條對照條目的失效形態），強迫 agent 進入 meta 層的 averaging——對所有 principles 同等權重應用，或在執行中途才做 principles 識別，違反 averaging 的「枚舉優先」要求。Harness 的設計合法性（harness-principles）和 principles 選擇的枚舉結構（averaging-principles）互相定義：前者說明 routing 的形式，後者說明為何 routing 必須在執行前發生。
 
-[harness-principles × solidify-principles] Solidify-principles 要求 Fixed Example 展示的深度超越「沒有 Fixed Example 的 agent」的基線，但這個基線 agent 有一個被隱藏的參數：它是否配備了 Harness？一個 Harness 裝備完整的 agent，在 cross-principles 整合判斷上的基線深度，顯著高於裸 agent。Fixed Example 若只超越裸 agent 基線、未超越 Harness-equipped agent 的基線，在有 Harness 的系統裡不構成真正的 Layer 3 深度錨點。Harness-principles 定義的透鏡功能（agent 能力提升的結構性來源）改變了 solidify-principles 深度評估的有效基線；不同時讀入兩者，固化的深度門檻是錯位的。
+[harness-principles × solidify-principles] Solidify-principles 要求 Fixed Example 展示的深度超越「沒有 Fixed Example 的 agent」的基線，但這個基線 agent 有一個被隱藏的參數：它是否配備了 Harness？一個 Harness 裝備完整的 agent，在 cross-principles 整合判斷上的基線深度，顯著高於裸 agent。Fixed Example 若只超越裸 agent 基線、未超越 Harness-equipped agent 的基線，在有 Harness 的系統裡不構成有效的 Fixed Example 深度錨點。Harness-principles 定義的透鏡功能（agent 能力提升的結構性來源）改變了 solidify-principles 深度評估的有效基線；不同時讀入兩者，固化的深度門檻是錯位的。
 
 [harness-principles × layer-integrity-principles] Harness 的情境無關性（harness-principles 的核心要求）是 compile 過程遵守 layer-integrity-principles 的可觀測產物：結構性邊掃描（哪些 principles 對存在真正的結構性交叉？）必須在任何情境評估（這個交叉對當前任務相關嗎？）進入前完成。一份情境相關的 Harness，是 compile 過程中結構性分析被情境因素污染的直接証據——layer-integrity-principles 定義了違反的過程形態，harness-principles 定義了違反後產出的形態。兩者互相解釋彼此的存在原因。
 
