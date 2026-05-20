@@ -459,3 +459,80 @@ hook 和 CLAUDE.md 說同一件事，不是冗餘：
 - CLAUDE.md = 常駐聲明（永久在 context 中）
 
 兩者都是宣告依賴型強度，但雙重宣告顯著提高合規率。這是接受宣告依賴型強度上限、在此限制下最大化強制效果的合法設計。
+
+---
+
+## WOP 演化方向：agent 承擔擴張 vs user oracle floor
+
+對話日期：2026-05-20
+
+### 核心命題
+
+WOP 的下一步演化方向是 **agent 承擔越來越多的 framing 與問題設計成本，同時讓 user oracle 互動從「建構答案」翻轉為「確認假說」**——但 user 負擔不會趨向零，而是趨向一個結構性 floor。
+
+### 兩層結構（不可 collapse）
+
+**Domain 層**
+
+- agent 可承擔的擴張空間很大：框架選擇、子空間枚舉、強度識別、機制必要性判斷、phase 切分結構——這些都是 tool oracle，agent 從結構可自行確定。
+- 演化方向：agent 主動設計問題、批次化、單 frame 化，降低每次 user oracle 的認知成本（從 user 主導建構 → agent 主導校準）。
+- 失效信號：agent 把模糊靜默歸為 tool oracle，或反向把 tool oracle 不必要上升為確認請求。
+- 隨時間：user 負擔遞減。
+
+**元層（WOP 架構本身）**
+
+agent 結構性無法消化的部分：
+- `oracle_decl` 內容邊界（自身盲區範圍）
+- 跨越結構是否真為「交叉而非鄰近並列」的判斷
+- 「明確優於」的內容品質維度
+- 視角假設的選擇
+- 「對 user 充分嗎」的強度判斷
+
+理由（lens）：
+- [oracle-principles × architecture-principles]：oracle_decl 的內容邊界屬於 user 的知情權而非 agent 的推導能力。Agent 無法透過內省或讀入 principles 確定自身結構性盲區的完整範圍。
+- [oracle-principles × harness-principles]：判斷一個命題是否真正表達了跨越視角的結構，是內容品質判斷，屬於 user oracle domain——agent 無法透過結構分析確認。
+
+隨時間：user 負擔有 floor，不遞減，但每次互動的帶寬變高、頻率變低。
+
+### 兩層的關係（正交）
+
+兩層各自有獨立失效模式：
+- 元層 oracle 解決得好 ≠ domain 層 oracle 設計得好
+- domain 層 framing 機制升級不能消除元層的 user oracle floor
+- 把 phase-splitting 缺失等同於元層 oracle 缺失，是 layer collapse——會誤導出「framing 機制能解決一切」的過度承諾
+
+### User 角色的最終形狀
+
+不是「只提供 intent + oracle」這種扁平描述，而是分層：
+
+| 層 | User 提供 | Agent 承擔 | 演化方向 |
+|---|---|---|---|
+| Domain | 高頻率小粒度 oracle | framing、問題設計、子空間枚舉、強度識別 | user 互動成本遞減 |
+| 元層 | 低頻率高帶寬 oracle（架構決策、視角選擇、盲區範圍） | 提案、結構分析、提出可確認的假說 | user 互動頻率降低但每次密度提高 |
+
+### 信息洪流的解法
+
+不在減少 oracle 請求次數，在於：
+1. 降低每次認知成本：agent 提假說、給邊界案例、user 只需確認（CONST-OP 協議方向）
+2. 批次化同層問題：同一 frame 的 oracle 一次收集，避免 user 跨 frame 重建 context
+3. 元層 oracle 不適用上述優化：每次都是新的結構性建構，必須老實打斷 user
+
+### 對應的具體問題判斷
+
+- 「agent 自己從 intent 與 user oracle 修正出 edge/validate/termination」→ domain 層成立，這正是 agent 應該承擔的 framing 成本。
+- 「agent 甚至改變 WOP 架構」→ 元層受限，agent 可以提案架構修改，但「這是否是真正的跨越結構」「這個強度對 user 是否充分」必須回到 user oracle。
+- 「proxy-wop 切分 phase 隨機」→ domain 層問題，建立 phase-splitting principles 是合法路徑，且這是 agent 可自行從 principles 推導的方向。
+- 「總不能永遠都是 user 來指示」→ 正確的，但有限度：domain 層的 framing 機制 user 不需要永遠指示；元層的內容判斷 user 永遠無法完全卸下。
+
+### 一句話收束
+
+Agent 在 framing 層的承擔可以無限擴張，但有一條結構性 floor 它永遠跨不過去——那條 floor 不是能力問題，是 agent 無法看見自己看不見什麼。WOP 演化的成功標誌不是 user 不再被打擾，而是每次打擾都精準落在這條 floor 上。
+
+### 後續可能的設計動作
+
+此結論本身不直接觸發 principles 或 skill 修改，但指向幾個方向：
+- phase-splitting principles 的建立（domain 層 framing 機制升級的具體實例）
+- oracle 互動協議（CONST-OP）的具體形式化——讓「提假說 → 給案例 → user 確認」成為可重複的結構
+- proxy-wop 在路由前能否主動批次化同 frame oracle，避免 user 跨 frame 重建 context
+
+以上方向是否進入正式設計，留待 user 觸發。
