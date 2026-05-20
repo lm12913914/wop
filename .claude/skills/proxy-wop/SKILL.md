@@ -129,6 +129,25 @@ prompt 是否包含多個獨立任務
 agent 視角下「前置分析已完成、修改內容已明確」≈「目標 skill 的驗收流程可以跳過或縮短」
   → agent 結構性感知不到：skill 的驗收步驟不是為了「找出答案」，而是為了「驗收答案的完整性」
   → 前置分析（think-wop、explain-wop 等）確認的是方向，不取代目標 skill 的驗收完整性義務
+
+phase 識別的 framing 充分性（在任何 phase 執行之前）
+  → phase 識別必須在執行計畫確認時已完整，不得在 phase 執行途中新增原本應識別的邊界
+  → mid-execution 新增 phase 邊界 = meta 層 framing 失效，必須回到計畫確認流程
+  → 不得以「adaptive planning」為由合法化 mid-execution phase 識別
+
+識別到合法 phase 邊界後是否切分
+  → 找到合法邊界必須切分，不得以「太複雜」或「開銷太高」為由跳過
+  → 這是封閉無效 under-splitting 空間的邊界定義，不是可選的路徑規格
+
+「後續 phase 是否只需要移交產物」的視角假設
+  → 必須從接收 phase 的全新 agent 視角評估，而非生產 phase 的 agent 視角
+  → 生產 agent 視角下「足夠」的產物，從接收 agent 視角可能需要隱性的執行 context
+  → 有視角歧義時，屬於 user oracle，必須浮現確認
+
+phase 邊界的雙向驗收域歸屬
+  → 正向：後續 phase 確實可用此產物執行 → tool oracle（agent 從任務結構判斷）
+  → 反向：後續 phase 確實不依賴前置執行 context → 有歧義時屬 user oracle，必須確認
+  → 僅通過正向測試不構成 phase 邊界合法的充分條件
 ```
 
 ---
@@ -431,6 +450,15 @@ Step -1：多任務偵測（接收 prompt 後、所有其他步驟前）
   相位劃分正確性屬於 user oracle，必須在計畫確認時讓 user 驗收
   沒有相位清單的單一複合任務計畫 → sub-agent 移交評估無觸發點，不合法
 
+各 phase 的終止條件必須同時滿足兩個獨立要求：
+  ① 獨立性（不依賴後續 phase 是否可以開始）
+  ② 目標驗收（此 phase 的目標是否達成，而非步驟清單閉合）
+  僅滿足①而不滿足②——在 phase 結構意義上合法，但在 intent 意義上仍為清單取代目標
+
+執行計畫中的 phase 識別完整性屬於枚舉依賴型完整
+  → 不得以「我判斷沒有更多 phase 了」作為結構保證型宣告
+  → 計畫中應標示 phase 識別是 agent 的枚舉判斷，有歧義時向 user 確認
+
 選擇 C（兩者結合）時：
   WOP skill = 主框架（intent + termination + domain-specific edges/oracle/validate 不變）
   temp-skill.md = 補充層（taste principles 的 edges + oracle + validate 注入 WOP skill 執行中）
@@ -558,6 +586,12 @@ update 指令且 user 選擇獨立風格層時，是否先向 user 呈現 shared
 三個條件均滿足時，是否記錄並在結束整理中輸出移交提醒，而非打斷任務流程？
 
 條件未全部滿足時，是否繼續在當前 context 執行（而非嘗試強制分割）？
+
+各 phase 的終止條件是否同時滿足獨立性（不依賴後續 phase）和目標驗收（而非步驟清單閉合）？
+
+phase 邊界評估是否完成了雙向驗收（正向：後續可執行；反向：後續確實不依賴前置執行 context）？
+
+phase 識別完整性是否已標示為枚舉依賴型（而非隱性以結構保證型宣告）？
 
 每次呼叫 WOP skill 前，是否明確向 user 說明了使用哪個 skill 及其適用理由？
 
@@ -822,3 +856,11 @@ principles-mining 完成後：
 - validation-principles × oracle-principles
 - validation-principles × intent-principles
 - validation-principles × execution-principles
+- phase-splitting-principles × sparse-principles
+- phase-splitting-principles × framing-principles
+- phase-splitting-principles × intent-principles
+- phase-splitting-principles × oracle-principles
+- phase-splitting-principles × averaging-principles
+- phase-splitting-principles × completeness-principles
+- phase-splitting-principles × validation-principles
+- phase-splitting-principles × perspective-principles

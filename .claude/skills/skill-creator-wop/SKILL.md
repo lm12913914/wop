@@ -43,6 +43,11 @@ agent 在生成 skill 的路由或條件邏輯時，結構性感知不到「分�
 
 現有 WOP principles 的判斷框架
   → 依引用欄位的讀取流程取得，不在此重複宣告
+
+被建立或修改的 skill 若含有 phase 結構，評估某 phase 的移交產物是否「自包含」：
+  → 產物結構性完整性（後續 phase 執行所需資訊是否完整包含於產物中）→ tool oracle（agent 可從結構判斷）
+  → 後續 phase 是否真的只需要此產物（不依賴前置執行 context）→ 取決於 user 的任務意圖，屬於 user oracle
+  → 生產 agent 視角下「足夠」的產物，從接收 agent 視角可能仍需隱性執行 context；有視角歧義時必須浮現給 user 確認
 ```
 
 ---
@@ -62,6 +67,9 @@ skill 若產出持久化輸出，必須在 Edges 中加入持久化覆蓋對照�
 產出的 skill 不得包含：方法型描述、agent 自然會做的步驟、強制順序的多目標清單
 條件分支結構（if X then Y else Z / 枚舉型 case 匹配）出現在 skill 中時，必須先通過 WHAT/HOW 測試才可保留；未通過 → 必須轉換為邊界型約束
 WHAT/HOW 測試僅適用於 agent 當前正在生成的新內容；不得對 skill 中已存在的邊界型表達觸發轉換流程
+
+若被建立的 skill 含有 phase 結構，skill 的 framing 設計必須確保所有 phase 識別在計畫確認時已完整
+  → 不得允許 mid-execution 新增原本應識別的 phase 邊界（此為 framing 失效，非 adaptive planning）
 ```
 
 ---
@@ -90,6 +98,10 @@ skill 中是否存在條件分支結構（if-else / 枚舉匹配）？
 邊界案例通過？
   → 設計了「清單全部執行完但目標仍可能未達成」的場景
   → 模擬結果確認通過
+
+若被建立的 skill 含有 phase 結構：
+  → 各 phase 的終止條件是否同時滿足獨立性（不依賴後續 phase 是否可以開始）與目標驗收（而非步驟清單閉合）？
+  → phase 識別完整性強度是否已宣告為枚舉依賴型（而非隱性以結構保證型宣告）？
 ```
 
 ---
@@ -518,3 +530,6 @@ Step 4：切換 Mode B
 - validation-principles × oracle-principles
 - validation-principles × execution-principles
 - completeness-principles × harness-principles
+- phase-splitting-principles × framing-principles
+- phase-splitting-principles × oracle-principles
+- phase-splitting-principles × intent-principles

@@ -175,3 +175,19 @@ description: >
 [validation-principles × intent-principles] Intent 的完整性終止條件需要雙向驗收才能成為有效閘門：正向確認（清單完成後目標確實可以宣告達成）是必要的但不足夠；反向確認（目標不能在清單未完成的情況下被意外宣告達成）防止終止條件從充分條件退化為必要條件。只驗收正向的終止條件允許「過充足」路徑——若任何單一子空間的結果已足以觸發終止，終止條件在反向失效，但 agent 在沒有 validation-principles 的情況下不會察覺需要問這個方向的問題。
 
 [validation-principles × execution-principles] 執行中的 oracle 分類需要雙向驗收：正向確認（「這確實是 tool oracle，我能自行解決」）和反向確認（「這不是被我誤判為 tool oracle 的 user oracle」）必須同時通過。只確認正向，讓感覺能解決的 user oracle 問題有了不被偵測的通道——agent 把框架選擇、視角假設等 user oracle 問題靜默關閉為 tool oracle，execution-principles 的分類框架被形式滿足但實質繞過。Execution-principles 定義分類後的行為規範；validation-principles 定義分類本身的有效性需要雙向確認。
+
+[phase-splitting-principles × sparse-principles] Phase-splitting 的「充分細緻性」要求——識別到合法內部邊界就必須切分——需要通過 sparse 框架才能確立它是邊界定義而非路徑規格。Sparse 問：移除「必須切」，開放的是什麼探索空間？開放的是「選擇性忽略合法邊界」的空間，但這個空間的探索結果是錯誤的 phase 識別，不是有效探索。缺少 sparse，agent 可能把強制切分視為過度約束而跳過；缺少 phase-splitting，sparse 沒有具體域可以問這個問題。
+
+[phase-splitting-principles × framing-principles] Phase 識別是 meta 層的 framing 問題：在執行任何 phase 之前，input signal 必須足以識別所有合法的 phase 邊界——否則是在 meta 層犯了 framing 錯誤。Framing 說子空間識別失敗等於深度失效；phase-splitting 定義了 phase 子空間識別的充分性標準（自包含移交產物）。兩者同時成立才能看到：mid-execution 才識別出 phase 邊界，不是 adaptive planning，是 framing 失效在執行中途浮現。
+
+[phase-splitting-principles × intent-principles] Phase-splitting 要求每個 phase 的終止條件獨立；但獨立性是必要條件，不是充分條件——intent 要求終止條件必須是 phase 目標的驗收，不能是步驟完成的清單閉合。一個在 phase-splitting 意義上合法的終止條件（獨立於後續 phase），仍可能違反 intent-principles（清單勾完 = phase 完成，而非目標達成）。兩個閘各自防禦不同的失效，不可互替。
+
+[phase-splitting-principles × oracle-principles] Phase-splitting 的「自包含」判斷在 oracle 域上不對稱：產物結構性完整性（格式、內容是否完整）屬於 tool oracle；「後續 phase 是否真的只需要此產物、不依賴前置執行 context」取決於 user 對任務結構的意圖，屬於 user oracle。Phase-splitting 提供判斷標準，oracle 劃分標準內的兩個子判斷各自屬於哪個域。缺少這個交叉，agent 把整個 phase 邊界合法性判斷歸為 tool oracle，靜默越界。
+
+[phase-splitting-principles × averaging-principles] Phase 識別是 averaging 要求在任務規劃層的實例：執行任何 phase 之前，必須先完成所有 phase 的識別（枚舉），再逐一執行（操作）。Averaging 要求枚舉優先於操作；phase-splitting 定義了「合法 phase」的識別標準。兩者同時成立才能看到：「執行中途才識別下一個 phase」是對 averaging 枚舉優先要求的違反，在任務規劃層的具體形狀。
+
+[phase-splitting-principles × completeness-principles] 「所有合法 phase 邊界已識別」的宣告是枚舉依賴型完整——沒有數學結構保證所有邊界都被找到，閉合條件是「agent 判斷已無新的合法邊界」。Completeness 要求枚舉依賴型輸出必須顯式標示強度，並說明可能遺漏的方向；phase-splitting 的充分細緻性要求是這個完整性宣告的具體對象。缺少這個交叉，phase 識別「完成」的宣告看起來是結構保證型，實際上只是 agent 的主觀感知邊界。
+
+[phase-splitting-principles × validation-principles] 驗收 phase 邊界合法性需要雙向驗收：正向（後續 phase 確實可以用此產物執行）和反向（後續 phase 確實不需要前置執行 context）是兩個不同的測試，必須同時通過。只做正向確認的邊界，可能通過了「產物足夠」但沒有排除「context 也是隱性依賴」——後者是實質不同的失效方向。
+
+[phase-splitting-principles × perspective-principles] Phase-splitting 的「自包含移交產物」判斷是視角依賴的：從生產 phase 的 agent 視角看足夠的產物，從接收 phase 的全新 agent 視角可能不足夠——因為兩者對「需要什麼才能執行」的認識起點不同。Perspective 說這個視角假設必須被顯式持有；phase-splitting 提供了這個視角假設需要被問到的具體域。缺少這個交叉，「自包含性」判斷看起來是客觀標準，實際上是評估者站位決定的結論。

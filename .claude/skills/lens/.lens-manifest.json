@@ -504,6 +504,54 @@
         "validation-principles": "e3d98e0d52fb4dc3",
         "execution-principles": "b12f099ee8826636"
       }
+    },
+    "phase-splitting-principles × sparse-principles": {
+      "hashes": {
+        "phase-splitting-principles": "1d7cd76ebc343c8a",
+        "sparse-principles": "656b5d425da4dab9"
+      }
+    },
+    "phase-splitting-principles × framing-principles": {
+      "hashes": {
+        "phase-splitting-principles": "1d7cd76ebc343c8a",
+        "framing-principles": "ac4cf6542eb9f404"
+      }
+    },
+    "phase-splitting-principles × intent-principles": {
+      "hashes": {
+        "phase-splitting-principles": "1d7cd76ebc343c8a",
+        "intent-principles": "8573837593dc1b5e"
+      }
+    },
+    "phase-splitting-principles × oracle-principles": {
+      "hashes": {
+        "phase-splitting-principles": "1d7cd76ebc343c8a",
+        "oracle-principles": "bc7218eba042d3dd"
+      }
+    },
+    "phase-splitting-principles × averaging-principles": {
+      "hashes": {
+        "phase-splitting-principles": "1d7cd76ebc343c8a",
+        "averaging-principles": "7f496949ef8230ef"
+      }
+    },
+    "phase-splitting-principles × completeness-principles": {
+      "hashes": {
+        "phase-splitting-principles": "1d7cd76ebc343c8a",
+        "completeness-principles": "3dcaea7c716de8bd"
+      }
+    },
+    "phase-splitting-principles × validation-principles": {
+      "hashes": {
+        "phase-splitting-principles": "1d7cd76ebc343c8a",
+        "validation-principles": "e3d98e0d52fb4dc3"
+      }
+    },
+    "phase-splitting-principles × perspective-principles": {
+      "hashes": {
+        "phase-splitting-principles": "1d7cd76ebc343c8a",
+        "perspective-principles": "8aafb338fc90aa5b"
+      }
     }
   },
   "null_edges": {
@@ -547,6 +595,42 @@
       "hashes": {
         "validation-principles": "e3d98e0d52fb4dc3",
         "sparse-principles": "656b5d425da4dab9"
+      }
+    },
+    "phase-splitting-principles × architecture-principles": {
+      "hashes": {
+        "phase-splitting-principles": "1d7cd76ebc343c8a",
+        "architecture-principles": "7825d7f6d1134af5"
+      }
+    },
+    "phase-splitting-principles × harness-principles": {
+      "hashes": {
+        "phase-splitting-principles": "1d7cd76ebc343c8a",
+        "harness-principles": "30176a669389a5de"
+      }
+    },
+    "phase-splitting-principles × ratchet-principles": {
+      "hashes": {
+        "phase-splitting-principles": "1d7cd76ebc343c8a",
+        "ratchet-principles": "d322c740fe62c22a"
+      }
+    },
+    "phase-splitting-principles × solidify-principles": {
+      "hashes": {
+        "phase-splitting-principles": "1d7cd76ebc343c8a",
+        "solidify-principles": "fd7213b1ae619dca"
+      }
+    },
+    "phase-splitting-principles × execution-principles": {
+      "hashes": {
+        "phase-splitting-principles": "1d7cd76ebc343c8a",
+        "execution-principles": "b12f099ee8826636"
+      }
+    },
+    "phase-splitting-principles × layer-integrity-principles": {
+      "hashes": {
+        "phase-splitting-principles": "1d7cd76ebc343c8a",
+        "layer-integrity-principles": "ba1741d7809e38f9"
       }
     }
   }
