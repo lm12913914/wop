@@ -116,6 +116,15 @@ Harness 的 routing 功能是 meta 層的枚舉要求：讀入 Harness 使 agent
   → 查找表式 Harness 讓 routing 在執行中途才發生，違反 averaging-principles 的枚舉優先要求
   → 透鏡品質測試的附加維度：讀入後 agent 能否在執行前正確識別相關 principles？
 
+lens 命題的路由信號品質要求
+  → 每個命題的措辭，必須在未讀入任何 principles 檔案的前提下，
+    讓 agent 能判斷「這條命題對我當前任務是否相關」
+  → 不得使用 WOP 系統內部縮寫（如 LIP、IP 等 principles 文件縮寫）
+  → "Layer N" 形式的層次引用必須附括號說明其含義
+    （例：Layer 3 → Fixed Example 層（principles 與 skill 設計均無法提供的深度層））
+  → 違反上述條件的命題候選，在寫入 lens 前必須改寫
+    不得靠事後批次替換補救
+
 產出的 lens/SKILL.md 必須以 YAML frontmatter 開頭
   → frontmatter 包含 name（固定為 lens）與 description 欄位
   → frontmatter 之後才是 Harness 本文
@@ -193,6 +202,13 @@ Harness 的每個命題，在任一單一 principles 中都找不到完整依據
 
 每條命題候選是否已生成合成反案例，並向 user 確認失效樣貌確實值得防禦？
 
+每個命題的措辭是否通過路由信號測試？
+  → 未讀入任何 principles 文件的 agent，僅憑命題文字，
+    能否判斷「這條命題是否與當前任務相關」？
+  → 命題中是否含有 WOP 系統內部縮寫（如 LIP、IP）
+    或未附說明的 "Layer N" 引用？
+    是 → 改寫後才可通過此項
+
 User 對每個交叉命題的認可都已回收？
 
 current_lens 是否與現有 lens 完成對照？
@@ -240,3 +256,4 @@ manifest 是否已以本次 compile 後的最新 hash 更新？
 - validation-principles × ratchet-principles
 - validation-principles × completeness-principles
 - validation-principles × oracle-principles
+- applicability-principles × harness-principles

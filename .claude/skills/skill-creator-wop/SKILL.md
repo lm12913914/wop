@@ -95,6 +95,12 @@ User 對每條邊界措辭的認可都已回收？
 
 若產出的 skill 包含封閉操作集合（如 Mode C 的六種數學結構），是否在 skill 的 edges 或設計聲明中標示了完整性強度（結構保證型 / 宣告依賴型 / 枚舉依賴型）？
 
+skill 的 validate 步驟中，是否含有 Type B 核查（回答此步驟需要使用同一套判斷框架，且無外部可觀察錨點）？
+  → 存在 Type B 核查且無外部可觀察錨點
+    → 完整性強度上限為宣告依賴型，不得宣告為結構保證型
+  → 若 validate 設計已宣告結構保證型完整性，
+    但含有未外化的 Type B 步驟 → 違反，必須降級或補入外部錨點
+
 skill 中是否存在條件分支結構（if-else / 枚舉匹配）？
   存在 → 逐一執行 WHAT/HOW 測試：此結構規定的是「什麼不能發生」還是「如何做決定」？
   HOW → 方法型語言，必須轉換後才可通過此項
@@ -542,3 +548,4 @@ Step 4：切換 Mode B
 - phase-splitting-principles × intent-principles
 - completeness-principles × averaging-principles
 - oracle-principles × sparse-principles
+- grounding-principles × architecture-principles
