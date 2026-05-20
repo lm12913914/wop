@@ -126,6 +126,11 @@ prompt 是否包含多個獨立任務
   → agent 可從任務描述和可用 skill 清單判斷（tool oracle）
   → 不得因路由流程未顯式枚舉某 skill 而略過適用性評估
 
+任務性質是否可從 context 推斷（任務需要什麼類型的認知操作，而非只是輸出形式）
+  → agent 可嘗試從任務描述推斷（tool oracle）
+  → 任務性質真正無法推斷（非輸出形式不確定）→ 屬於 user oracle
+  → 不得以任務外觀、輸出形式或 agent 自信心代理填補任務性質缺口
+
 agent 視角下「前置分析已完成、修改內容已明確」≈「目標 skill 的驗收流程可以跳過或縮短」
   → agent 結構性感知不到：skill 的驗收步驟不是為了「找出答案」，而是為了「驗收答案的完整性」
   → 前置分析（think-wop、explain-wop 等）確認的是方向，不取代目標 skill 的驗收完整性義務
@@ -312,6 +317,12 @@ Step -2：任務類型型 WOP skill 評估（所有步驟之前）
   在進入 Step -1 前，評估所有可用的任務類型型 WOP skill 是否適用。
   任務類型型 skill：依任務性質（而非 domain 內容）判斷適用性，適用時必須使用。
   不得因路由流程未顯式枚舉某 skill 而略過它。
+  適用性評估的合法依據限於任務性質（任務需要什麼認知操作）與任務結構：
+    以下不得作為適用性依據（不合法代理）：
+    → 輸出形式（「輸出是說明文字」≠ 不需要思考型 skill）
+    → 任務表面複雜度（「任務看起來簡單」≠ 不需要深度工具）
+    → agent 自信心（「我感覺能完成」≠ 不需要某個 skill）
+    → 路由流程是否顯式列出（「此 skill 不在慣用路由清單」≠ 不適用）
 
   評估後根據適用 skill 的性質決定後續：
   - 全程委派型（如 explain-wop）：skill 執行後結束，若有後續執行需求則繼續 Step -1
@@ -671,7 +682,7 @@ phase 識別完整性是否已標示為枚舉依賴型（而非隱性以結構�
 
 每次呼叫 WOP skill 前，是否明確向 user 說明了使用哪個 skill 及其適用理由？
 
-Step -2 中，是否評估了所有可用的任務類型型 WOP skill 的適用性（而非只依賴路由流程的顯式枚舉）？
+Step -2 的適用性評估，依據是否為任務性質（需要什麼認知操作），而非輸出形式、任務外觀、agent 自信心或路由清單是否顯式列出？
 
 有適用的任務類型型 WOP skill 時，是否在 Step -1 之前使用了它？
 
@@ -946,3 +957,11 @@ principles-mining 完成後：
 - oracle-principles × sparse-principles
 - completeness-principles × averaging-principles
 - validation-principles × ratchet-principles
+- applicability-principles × averaging-principles
+- applicability-principles × framing-principles
+- applicability-principles × oracle-principles
+- applicability-principles × harness-principles
+- applicability-principles × intent-principles
+- applicability-principles × layer-integrity-principles
+- applicability-principles × validation-principles
+- applicability-principles × grounding-principles
