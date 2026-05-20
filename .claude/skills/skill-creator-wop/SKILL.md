@@ -78,6 +78,8 @@ User 對每條邊界措辭的認可都已回收？
 
 所有性質判斷（輸出規格 vs 執行路徑）都已回 user 確認？
 
+若產出的 skill 包含封閉操作集合（如 Mode C 的六種數學結構），是否在 skill 的 edges 或設計聲明中標示了完整性強度（結構保證型 / 宣告依賴型 / 枚舉依賴型）？
+
 skill 中是否存在條件分支結構（if-else / 枚舉匹配）？
   存在 → 逐一執行 WHAT/HOW 測試：此結構規定的是「什麼不能發生」還是「如何做決定」？
   HOW → 方法型語言，必須轉換後才可通過此項
@@ -340,7 +342,8 @@ User 確認後進入階段六。
 
 覆蓋合法性（ratchet，有現有 Fixed Example 時才觸發）：
   → 比對標準需在固化前顯式宣告，不得以整體印象替代維度化比對
-  → 比對結論（新案例明確優於現有）回 user 確認後才執行覆蓋
+  → 雙向比對：正向（新案例在宣告維度上明確優於現有）+ 反向（現有 Fixed Example 的有效深度特徵均在新案例中得到覆蓋或有明確排除理由）
+  → 比對結論（雙向均通過）回 user 確認後才執行覆蓋
 ```
 
 **固化寫入格式：**
@@ -514,3 +517,4 @@ Step 4：切換 Mode B
 - architecture-principles × solidify-principles
 - validation-principles × oracle-principles
 - validation-principles × execution-principles
+- completeness-principles × harness-principles

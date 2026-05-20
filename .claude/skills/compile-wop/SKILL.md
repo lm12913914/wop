@@ -205,6 +205,8 @@ manifest 是否已以本次 compile 後的最新 hash 更新？
   → 重新掃描的 pair → 以當前 hash 寫入（valid_edge 或 null_edge）
   → 未掃描的 pair → 保持 manifest 中原有記錄不變
   → 否 → 覆蓋 lens 前必須先更新 manifest
+
+產出的 lens edge 覆蓋是否被標示為枚舉依賴型完整，並指出可能系統性遺漏的 edge 類型（如高度不對稱的跨越結構、需要三方 principles 才能表達的命題）？
 ```
 
 ---

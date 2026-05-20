@@ -139,6 +139,8 @@ lens 覆蓋前是否依三個比對維度（routing 覆蓋範圍、命題深度�
   → 否 → 補完雙向比對再決定是否覆蓋
 
 manifest 已以本次 compile 後的最新 hash 更新？
+
+品味 lens 的 cross-proposition 覆蓋是否被標示為枚舉依賴型完整，並說明了可能系統性遺漏的 cross-proposition 類型？
 ```
 
 ---
