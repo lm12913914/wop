@@ -142,3 +142,5 @@ think-wop 回傳後是否執行了前沿更新與價值評估？
 - framing-principles × averaging-principles
 - architecture-principles × averaging-principles
 - layer-integrity-principles × completeness-principles
+- validation-principles × completeness-principles
+- validation-principles × intent-principles

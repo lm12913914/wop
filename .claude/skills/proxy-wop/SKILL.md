@@ -125,6 +125,10 @@ prompt 是否包含多個獨立任務
 任務是否有適用的任務類型型 WOP skill（依任務性質而非 domain 判斷的 skill）
   → agent 可從任務描述和可用 skill 清單判斷（tool oracle）
   → 不得因路由流程未顯式枚舉某 skill 而略過適用性評估
+
+agent 視角下「前置分析已完成、修改內容已明確」≈「目標 skill 的驗收流程可以跳過或縮短」
+  → agent 結構性感知不到：skill 的驗收步驟不是為了「找出答案」，而是為了「驗收答案的完整性」
+  → 前置分析（think-wop、explain-wop 等）確認的是方向，不取代目標 skill 的驗收完整性義務
 ```
 
 ---
@@ -223,6 +227,8 @@ Step 3：temp-skill.md 確認
 ```
 不得在未向 user 說明的情況下靜默使用任何 WOP skill。
 每次呼叫 WOP skill 前，必須明確告知 user：使用了哪個 skill、為什麼適用於當前任務。
+
+路由到目標 WOP skill 後，不得因前置分析（think-wop、explain-wop 等）已明確執行內容而縮短目標 skill 的任何驗收階段。
 
 update 指令（用法：「update {domain} {材料路徑或內容}」）：
   目標：以新材料更新指定 domain 的標準，保留現有已驗證內容
@@ -554,6 +560,8 @@ update 指令且 user 選擇獨立風格層時，是否先向 user 呈現 shared
 Step -2 中，是否評估了所有可用的任務類型型 WOP skill 的適用性（而非只依賴路由流程的顯式枚舉）？
 
 有適用的任務類型型 WOP skill 時，是否在 Step -1 之前使用了它？
+
+路由到目標 WOP skill 後，是否執行了該 skill 的完整驗收階段（而非因前置分析已明確執行內容而縮短任何階段）？
 ```
 
 ---
@@ -805,4 +813,6 @@ principles-mining 完成後：
 - framing-principles × execution-principles
 - layer-integrity-principles × oracle-principles
 - framing-principles × averaging-principles
-- averaging-principles × oracle-principles
+- validation-principles × oracle-principles
+- validation-principles × intent-principles
+- validation-principles × execution-principles

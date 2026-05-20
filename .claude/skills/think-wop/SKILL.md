@@ -662,3 +662,7 @@ argmax = 協商型 / 多輪迭代
 - layer-integrity-principles × framing-principles
 - completeness-principles × framing-principles
 - execution-principles × averaging-principles
+- validation-principles × completeness-principles
+- validation-principles × intent-principles
+- validation-principles × layer-integrity-principles
+- validation-principles × execution-principles

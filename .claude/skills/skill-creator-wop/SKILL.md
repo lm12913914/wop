@@ -61,6 +61,7 @@ agent 在生成 skill 的路由或條件邏輯時，結構性感知不到「分�
 skill 若產出持久化輸出，必須在 Edges 中加入持久化覆蓋對照步驟；邊界案例必須測試「此次產出比現有版本差」這個方向
 產出的 skill 不得包含：方法型描述、agent 自然會做的步驟、強制順序的多目標清單
 條件分支結構（if X then Y else Z / 枚舉型 case 匹配）出現在 skill 中時，必須先通過 WHAT/HOW 測試才可保留；未通過 → 必須轉換為邊界型約束
+WHAT/HOW 測試僅適用於 agent 當前正在生成的新內容；不得對 skill 中已存在的邊界型表達觸發轉換流程
 ```
 
 ---
@@ -80,6 +81,9 @@ User 對每條邊界措辭的認可都已回收？
 skill 中是否存在條件分支結構（if-else / 枚舉匹配）？
   存在 → 逐一執行 WHAT/HOW 測試：此結構規定的是「什麼不能發生」還是「如何做決定」？
   HOW → 方法型語言，必須轉換後才可通過此項
+  WHAT/HOW 測試判定為 HOW 並執行轉換後，轉換結果必須再次通過 WHAT 驗收：
+    「這條轉換後的表達規定的是『什麼不能發生』，而非『如何做決定』嗎？」
+    否 → 轉換不徹底，重新轉換
 
 邊界案例通過？
   → 設計了「清單全部執行完但目標仍可能未達成」的場景
@@ -508,3 +512,5 @@ Step 4：切換 Mode B
 - solidify-principles × framing-principles
 - ratchet-principles × solidify-principles
 - architecture-principles × solidify-principles
+- validation-principles × oracle-principles
+- validation-principles × execution-principles

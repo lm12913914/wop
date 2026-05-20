@@ -311,3 +311,5 @@ A-3 偵測內容層面的偏向，維度四偵測語氣層面的確定感。
 - sparse-principles × execution-principles
 - architecture-principles × sparse-principles
 - sparse-principles × framing-principles
+- validation-principles × execution-principles
+- validation-principles × intent-principles

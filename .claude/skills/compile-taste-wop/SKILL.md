@@ -160,3 +160,6 @@ manifest 已以本次 compile 後的最新 hash 更新？
 - oracle-principles × harness-principles
 - harness-principles × framing-principles
 - averaging-principles × harness-principles
+- validation-principles × ratchet-principles
+- validation-principles × completeness-principles
+- validation-principles × oracle-principles

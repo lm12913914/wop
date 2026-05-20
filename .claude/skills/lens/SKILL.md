@@ -163,3 +163,15 @@ description: >
 [layer-integrity-principles × framing-principles] 子空間識別（framing-principles 的核心要求）是一個在 layer-integrity-principles 要求下必須有二元閉合的結構性操作：子空間識別了或沒有識別，沒有「差不多識別了」的中間狀態。「差不多 framed 了」混合了結構性問題（子空間識別是否完成？）和評估性問題（識別的精確度是否對我們的目的足夠？），layer-integrity-principles 禁止這種混合——結構性問題必須以二元閉合完成，才能進入充分性的評估性判斷。Framing-principles 定義識別的內容；layer-integrity-principles 揭示識別是需要二元閉合的結構性操作，不是程度問題。
 
 [completeness-principles × framing-principles] Framing 充分性宣告（「我已識別正確的子空間」）是一種完整性宣告，必須繼承 completeness-principles 的強度顯式化要求。Framing 充分性可以是結構保證型（任務定義讓子空間無歧義）、宣告依賴型（agent 明確命名所採用的假設子空間）、或枚舉依賴型（agent 判斷已收斂到某個子空間）。未宣告強度時，user 採用最強假設（結構保證型），而 agent 可能只達到了枚舉依賴型識別——completeness-principles 防止的系統性高估問題，在 framing 充分性這個具體域裡的形狀。兩者同時成立才能看到：framing 的充分性宣告也需要強度誠實性。
+
+[validation-principles × completeness-principles] 行為推斷型提取中，雙向驗證（正向：正案例符合此規則；反向：反案例違反此規則）是讓完整性強度從枚舉依賴型升格為宣告依賴型的結構性閘門。completeness-principles 定義升格的條件，validation-principles 定義任何升格宣告必須通過雙向驗收才算有效——兩者缺一無法表達這個命題。只完成正向驗證後宣告「宣告依賴型完整」，是隱性降格操作：宣告的強度高於操作結構所能支撐的強度，但 agent 在沒有這條命題的情況下不會察覺這個缺口。
+
+[validation-principles × oracle-principles] Oracle Decl 的有效性需要雙向驗收。正向宣告（「agent 結構性感知不到 X」）確認了感知盲區的存在；反向要求（「agent 在 X 不存在時不會誤判 X 存在」）確認盲區不會製造假陽性感知。兩者缺一，Oracle Decl 防禦了感知缺失，但對感知污染毫無屏障——宣告形式完整但保護只有一半。Oracle-principles 定義宣告的必要性；validation-principles 定義宣告必須覆蓋兩個方向才算有效確認。
+
+[validation-principles × ratchet-principles] Ratchet 的「明確優於」判斷需要雙向驗收才能有效：正向（新版本在宣告的比對維度上確實優於舊版本）和反向（新版本在非宣告維度上沒有明確退步）必須同時通過。只完成正向驗收的「明確優於」宣告，允許局部改善掩蓋整體退步——在 edge 覆蓋上改善的同時靜默退步於命題深度，整體比對形式通過，實質批准了品質降格的覆蓋。Ratchet-principles 定義比對必須發生；validation-principles 定義比對必須在兩個方向上閉合。
+
+[validation-principles × layer-integrity-principles] 層次分離的有效性需要雙向驗收：正向確認（評估性因素在結構性結論閉合前確實未進入）和反向確認（結構性分析本身未嵌入隱性評估假設）必須同時通過。缺少反向，「結構性結論」可能是把評估假設以結構語言偽裝後的產物——agent 完成了層次分離的形式要求，但把評估假設藏進了結構性外殼，且不產生可見的失效信號。Layer-integrity-principles 定義分層要求；validation-principles 定義分層有效性的確認必須覆蓋兩個方向。
+
+[validation-principles × intent-principles] Intent 的完整性終止條件需要雙向驗收才能成為有效閘門：正向確認（清單完成後目標確實可以宣告達成）是必要的但不足夠；反向確認（目標不能在清單未完成的情況下被意外宣告達成）防止終止條件從充分條件退化為必要條件。只驗收正向的終止條件允許「過充足」路徑——若任何單一子空間的結果已足以觸發終止，終止條件在反向失效，但 agent 在沒有 validation-principles 的情況下不會察覺需要問這個方向的問題。
+
+[validation-principles × execution-principles] 執行中的 oracle 分類需要雙向驗收：正向確認（「這確實是 tool oracle，我能自行解決」）和反向確認（「這不是被我誤判為 tool oracle 的 user oracle」）必須同時通過。只確認正向，讓感覺能解決的 user oracle 問題有了不被偵測的通道——agent 把框架選擇、視角假設等 user oracle 問題靜默關閉為 tool oracle，execution-principles 的分類框架被形式滿足但實質繞過。Execution-principles 定義分類後的行為規範；validation-principles 定義分類本身的有效性需要雙向確認。

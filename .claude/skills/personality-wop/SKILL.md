@@ -152,3 +152,5 @@ description: >
 - ratchet-principles × perspective-principles
 - ratchet-principles × solidify-principles
 - oracle-principles × solidify-principles
+- validation-principles × ratchet-principles
+- validation-principles × oracle-principles

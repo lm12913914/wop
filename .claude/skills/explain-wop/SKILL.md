@@ -175,3 +175,14 @@ if (check_path != "/") {
 
 所有查詢全部來自本地資料庫快取。回傳 -1 代表資料庫查詢失敗，不代表「沒有權限」。
 
+---
+
+## Lens Edges Used
+
+- layer-integrity-principles × framing-principles
+- layer-integrity-principles × oracle-principles
+- completeness-principles × oracle-principles
+- framing-principles × intent-principles
+- validation-principles × layer-integrity-principles
+- validation-principles × oracle-principles
+

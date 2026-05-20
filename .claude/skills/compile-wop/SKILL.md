@@ -204,3 +204,6 @@ manifest 是否已以本次 compile 後的最新 hash 更新？
 - ratchet-principles × solidify-principles
 - execution-principles × solidify-principles
 - completeness-principles × oracle-principles
+- validation-principles × ratchet-principles
+- validation-principles × completeness-principles
+- validation-principles × oracle-principles

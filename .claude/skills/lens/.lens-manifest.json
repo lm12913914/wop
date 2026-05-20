@@ -69,67 +69,67 @@
     },
     "completeness-principles × architecture-principles": {
       "hashes": {
-        "completeness-principles": "06a2de6c6e6ee7b3",
+        "completeness-principles": "3dcaea7c716de8bd",
         "architecture-principles": "7825d7f6d1134af5"
       }
     },
     "completeness-principles × averaging-principles": {
       "hashes": {
-        "completeness-principles": "06a2de6c6e6ee7b3",
+        "completeness-principles": "3dcaea7c716de8bd",
         "averaging-principles": "7f496949ef8230ef"
       }
     },
     "completeness-principles × execution-principles": {
       "hashes": {
-        "completeness-principles": "06a2de6c6e6ee7b3",
+        "completeness-principles": "3dcaea7c716de8bd",
         "execution-principles": "b12f099ee8826636"
       }
     },
     "completeness-principles × framing-principles": {
       "hashes": {
-        "completeness-principles": "06a2de6c6e6ee7b3",
+        "completeness-principles": "3dcaea7c716de8bd",
         "framing-principles": "ac4cf6542eb9f404"
       }
     },
     "completeness-principles × harness-principles": {
       "hashes": {
-        "completeness-principles": "06a2de6c6e6ee7b3",
+        "completeness-principles": "3dcaea7c716de8bd",
         "harness-principles": "30176a669389a5de"
       }
     },
     "completeness-principles × intent-principles": {
       "hashes": {
-        "completeness-principles": "06a2de6c6e6ee7b3",
+        "completeness-principles": "3dcaea7c716de8bd",
         "intent-principles": "8573837593dc1b5e"
       }
     },
     "completeness-principles × oracle-principles": {
       "hashes": {
-        "completeness-principles": "06a2de6c6e6ee7b3",
+        "completeness-principles": "3dcaea7c716de8bd",
         "oracle-principles": "bc7218eba042d3dd"
       }
     },
     "completeness-principles × perspective-principles": {
       "hashes": {
-        "completeness-principles": "06a2de6c6e6ee7b3",
+        "completeness-principles": "3dcaea7c716de8bd",
         "perspective-principles": "8aafb338fc90aa5b"
       }
     },
     "completeness-principles × ratchet-principles": {
       "hashes": {
-        "completeness-principles": "06a2de6c6e6ee7b3",
+        "completeness-principles": "3dcaea7c716de8bd",
         "ratchet-principles": "d322c740fe62c22a"
       }
     },
     "completeness-principles × solidify-principles": {
       "hashes": {
-        "completeness-principles": "06a2de6c6e6ee7b3",
+        "completeness-principles": "3dcaea7c716de8bd",
         "solidify-principles": "fd7213b1ae619dca"
       }
     },
     "completeness-principles × sparse-principles": {
       "hashes": {
-        "completeness-principles": "06a2de6c6e6ee7b3",
+        "completeness-principles": "3dcaea7c716de8bd",
         "sparse-principles": "656b5d425da4dab9"
       }
     },
@@ -256,7 +256,7 @@
     "layer-integrity-principles × completeness-principles": {
       "hashes": {
         "layer-integrity-principles": "ba1741d7809e38f9",
-        "completeness-principles": "06a2de6c6e6ee7b3"
+        "completeness-principles": "3dcaea7c716de8bd"
       }
     },
     "layer-integrity-principles × framing-principles": {
@@ -468,7 +468,86 @@
         "sparse-principles": "656b5d425da4dab9",
         "solidify-principles": "fd7213b1ae619dca"
       }
+    },
+    "validation-principles × completeness-principles": {
+      "hashes": {
+        "validation-principles": "e3d98e0d52fb4dc3",
+        "completeness-principles": "3dcaea7c716de8bd"
+      }
+    },
+    "validation-principles × oracle-principles": {
+      "hashes": {
+        "validation-principles": "e3d98e0d52fb4dc3",
+        "oracle-principles": "bc7218eba042d3dd"
+      }
+    },
+    "validation-principles × ratchet-principles": {
+      "hashes": {
+        "validation-principles": "e3d98e0d52fb4dc3",
+        "ratchet-principles": "d322c740fe62c22a"
+      }
+    },
+    "validation-principles × layer-integrity-principles": {
+      "hashes": {
+        "validation-principles": "e3d98e0d52fb4dc3",
+        "layer-integrity-principles": "ba1741d7809e38f9"
+      }
+    },
+    "validation-principles × intent-principles": {
+      "hashes": {
+        "validation-principles": "e3d98e0d52fb4dc3",
+        "intent-principles": "8573837593dc1b5e"
+      }
+    },
+    "validation-principles × execution-principles": {
+      "hashes": {
+        "validation-principles": "e3d98e0d52fb4dc3",
+        "execution-principles": "b12f099ee8826636"
+      }
     }
   },
-  "null_edges": {}
+  "null_edges": {
+    "validation-principles × architecture-principles": {
+      "hashes": {
+        "validation-principles": "e3d98e0d52fb4dc3",
+        "architecture-principles": "7825d7f6d1134af5"
+      }
+    },
+    "validation-principles × averaging-principles": {
+      "hashes": {
+        "validation-principles": "e3d98e0d52fb4dc3",
+        "averaging-principles": "7f496949ef8230ef"
+      }
+    },
+    "validation-principles × framing-principles": {
+      "hashes": {
+        "validation-principles": "e3d98e0d52fb4dc3",
+        "framing-principles": "ac4cf6542eb9f404"
+      }
+    },
+    "validation-principles × harness-principles": {
+      "hashes": {
+        "validation-principles": "e3d98e0d52fb4dc3",
+        "harness-principles": "30176a669389a5de"
+      }
+    },
+    "validation-principles × perspective-principles": {
+      "hashes": {
+        "validation-principles": "e3d98e0d52fb4dc3",
+        "perspective-principles": "8aafb338fc90aa5b"
+      }
+    },
+    "validation-principles × solidify-principles": {
+      "hashes": {
+        "validation-principles": "e3d98e0d52fb4dc3",
+        "solidify-principles": "fd7213b1ae619dca"
+      }
+    },
+    "validation-principles × sparse-principles": {
+      "hashes": {
+        "validation-principles": "e3d98e0d52fb4dc3",
+        "sparse-principles": "656b5d425da4dab9"
+      }
+    }
+  }
 }
