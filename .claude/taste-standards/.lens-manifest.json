@@ -1,0 +1,34 @@
+{
+  "compiled_at": "2026-05-18",
+  "domains": {
+    "novel/shared": {
+      "hash": "7669a0ae62563e3c",
+      "path": "novel/shared.md"
+    },
+    "novel/文學性修仙": {
+      "hash": "a49edba003b561c6",
+      "path": "novel/文學性修仙.md"
+    },
+    "novel/系統流爽文": {
+      "hash": "4d162d2730222683",
+      "path": "novel/系統流爽文.md"
+    }
+  },
+  "edges": {
+    "novel/文學性修仙 × novel/系統流爽文": {
+      "type": "null_edge",
+      "note": "共同邊界已提取至 novel/shared.md",
+      "hashes": ["a49edba003b561c6", "4d162d2730222683"]
+    },
+    "novel/shared × novel/文學性修仙": {
+      "type": "null_edge",
+      "note": "結構性父子關係，非獨立跨 domain 命題",
+      "hashes": ["7669a0ae62563e3c", "a49edba003b561c6"]
+    },
+    "novel/shared × novel/系統流爽文": {
+      "type": "null_edge",
+      "note": "結構性父子關係，非獨立跨 domain 命題",
+      "hashes": ["7669a0ae62563e3c", "4d162d2730222683"]
+    }
+  }
+}

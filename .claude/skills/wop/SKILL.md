@@ -1,0 +1,151 @@
+---
+name: wop
+description: "WOP（Work On Principles）系統的入口文件與 principles index。 說明 WOP 是什麼、為什麼存在、系統組成與如何開始使用。 呼叫時自動啟用 WOP 常駐 hook 機制。"
+---
+
+# WOP — Work On Principles
+
+WOP 是一套 skill 設計架構。核心主張：skill 只定義 agent 不該進入的空間與任務完成的邊界，不規定路徑。
+
+---
+
+## 初始化
+
+呼叫 `/wop` 時，執行以下步驟：
+
+1. 建立 flag file：`touch .claude/.wop-active`（啟用 hook 機制）
+2. 確認 `.claude/scripts/wop-submit.sh` 存在且 `settings.json` 已設定 UserPromptSubmit hook
+3. 回報：「WOP 常駐機制已啟用。」
+4. 若 flag file 已存在，跳過，繼續執行使用者的指令。
+
+> Hook 機制說明：
+> - UserPromptSubmit hook：每輪開始前注入兩條阻斷性條件（`wop-submit.sh`）
+>   1. lens 尚未讀入時，必須先呼叫 lens skill
+>   2. 任務執行必須以 proxy-wop 為入口（例外：以 WOP 系統本身為操作對象的任務可直呼對應 skill）
+> - Flag file `.claude/.wop-active` 存在時 hook 才注入；呼叫此 skill 即視為啟用。
+> - 與 personality-wop 共用同一個 UserPromptSubmit hook 觸發點，兩者獨立運作。
+
+---
+
+## 三層架構
+
+```
+Layer 1 — Principles（外骨骼）
+  結構保證：定義合法標準、防止結構性失效
+  天花板：管不到子空間內的推理深度
+
+Layer 2 — Skills（操作編碼）
+  編碼 domain-specific 執行邊界：
+  劃分方式 + 綜合操作 + 終止條件
+  天花板：管不到 model 在子空間裡走多遠
+
+Layer 3 — Fixed Examples（深度錨點）
+  住在 skill 內部的高品質走透案例
+  補 Layer 1/2 都管不到的深度層
+  天花板：model capability
+```
+
+三層失效模式正交，各自可獨立診斷。詳細職責邊界見 architecture-principles。
+
+---
+
+## Harness（整合視角）
+
+`lens` 是所有 principles 的 compile 產物，包含任何單一 principles 都無法單獨呈現的跨越視角。透過 UserPromptSubmit hook 常駐注入，在所有判斷中持續使用。
+
+讀入 lens 後，以 `[A × B]` 標注做 context 路由——決定需要深讀哪些 principles——再執行任務。
+
+---
+
+## 為什麼需要 WOP
+
+傳統的 skill / prompt 設計有兩個失效模式：
+
+**路徑規格化**：把每一步都寫死——告訴 agent 先做 A、再做 B、然後 C。LLM 能力進步後，這些規格不只多餘，還會成為阻力。
+
+**清單取代目標**：把任務拆成步驟清單，但清單本身無法告訴你自己不完整——缺失的約束永遠不會自己浮現。
+
+WOP 的解法：寫約束清單，不寫步驟清單。約束清單只說 agent 不能去哪（邊界）、走到哪算完（終止條件），路徑由 agent 自己決定。
+
+完整運行的 WOP 系統（lens + proxy-wop + taste-standards + hooks）在結構上等價於 agent 架構。這個架構不是被設計出來的——它從「怎麼寫出好約束」這個問題出發，跟著原則走到底自然長出來。與手寫 agent 的根本差異：路由是推斷的，不是 hardcoded 的。新增 skill 不需要修改 orchestrator；退化時由 LLM 填空而非 exception。
+
+---
+
+## 系統組成
+
+**Principles**（設計標準，給 skill 設計工具讀入）
+
+```
+sparse-principles
+  → 約束合法性判斷
+
+intent-principles
+  → 目標存活與完整性終止條件
+
+architecture-principles
+  → WOP 整體設計規範、skill 結構定義
+
+harness-principles
+  → Harness 文件的合法設計標準
+
+perspective-principles
+  → intent 指定的視角合法性標準
+
+ratchet-principles
+  → 持久化輸出覆蓋的合法性標準
+
+oracle-principles
+  → oracle 域的歸屬標準與分類判斷規則
+
+execution-principles
+  → 執行中模糊與衝突的合法行為標準
+
+averaging-principles
+  → 需要深度輸出時，子空間枚舉的合法性標準
+
+solidify-principles
+  → Fixed Example 的固化合法性標準
+
+layer-integrity-principles
+  → 多層操作 skill 中，結構性結論與評估性操作的層次完整性標準
+```
+
+**新增 principles 時，在此處補上路徑——wop-modifier 負責維護這份清單。**
+
+**Skills**（可執行工具，以下僅供人類參考，不列入 principles index）
+
+```
+skill-creator-wop  → 從模糊意圖出發，引導建立 WOP 合規的 skill
+wop-modifier       → 診斷和修改現有 principles 文件
+compile-wop        → 整合所有 principles，產出 lens
+principles-mining      → 提取 user 對指定領域的隱性判斷標準，輸出邊界型描述集合
+proxy-wop              → 以 user 的品味標準為基礎，代替 user 面對任何任務
+compile-taste-wop   → 整合所有品味 domain 標準，產出品味 lens 供 proxy-wop routing
+```
+
+---
+
+## 如何開始
+
+**建立新 skill 或修改現有 skill：** 呼叫 `skill-creator-wop`
+
+**修改現有 principles：** 呼叫 `wop-modifier`（執行前需讀入所有現有文件）
+
+**重新 compile Harness：** 呼叫 `compile-wop`，產出覆蓋 `lens/SKILL.md`
+
+**判斷某條約束是否合法：** 用 sparse-principles 的核心問題：
+> 「移除這條，agent 的有效探索空間會變大嗎？」
+> 是 → 不合法（路徑規格）；否 → 合法（邊界定義）
+
+---
+
+## Skill 的基本結構
+
+每個 WOP 合規的 skill 包含四個欄位：
+
+```
+intent      → 以可驗收結果或通用問題表達，不以清單表達
+oracle_decl → agent 執行時結構性感知不到的事
+edges       → domain-specific 約束（禁區邊界）
+validate    → 判斷執行結果好不好的 domain-specific 標準
+```
