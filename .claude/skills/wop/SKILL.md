@@ -108,6 +108,18 @@ solidify-principles
 
 layer-integrity-principles
   → 多層操作 skill 中，結構性結論與評估性操作的層次完整性標準
+
+framing-principles
+  → 執行前子空間識別的充分性標準
+
+completeness-principles
+  → 完整性保證強度的顯式化標準
+
+validation-principles
+  → 雙向驗收的通用標準
+
+phase-splitting-principles
+  → 複合任務 phase 切分合法性的判斷標準
 ```
 
 **新增 principles 時，在此處補上路徑——wop-modifier 負責維護這份清單。**
