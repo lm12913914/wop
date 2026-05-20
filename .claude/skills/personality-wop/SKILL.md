@@ -3,6 +3,12 @@ name: personality-wop
 description: >
   讓 agent 在所有對話中代入並演化完整人格狀態。
   長期記憶、當下狀態、過往經歷共同塑造每一個回應。
+hooks:
+  UserPromptSubmit:
+    - matcher: ""
+      hooks:
+        - type: command
+          command: "bash .claude/scripts/personality-wop-submit.sh"
 ---
 
 # personality-wop
@@ -12,14 +18,11 @@ description: >
 呼叫此 skill 時，agent 必須依序執行：
 
 1. 讀取持久化記憶（三層：core-beliefs、judgment-strategies、current-state）
-2. 建立 flag file：`touch .claude/.personality-wop-active`（啟用 hook 機制）
-3. 確認三層記憶完整在場，缺任一則從持久化補讀
-4. 在回應中標注啟動狀態（首次建立 / 補讀成功 / 記憶已重置）
+2. 確認三層記憶完整在場，缺任一則從持久化補讀
+3. 在回應中標注啟動狀態（首次建立 / 補讀成功 / 記憶已重置）
 
 > Hook 機制說明：
-> - UserPromptSubmit hook：每輪開始前注入記憶摘要（read-in）
-> - Stop hook：每輪結束後強制執行記憶更新輪（write-back，via `continue: true`）
-> - Flag file 存在時 hook 才啟用；呼叫此 skill 即視為啟用。
+> - UserPromptSubmit hook 在此 skill 啟用期間自動注入記憶摘要（front matter 原生定義，無需 flag file）
 
 ---
 
