@@ -108,9 +108,9 @@ principles 的每次修改是持久化覆蓋操作，ratchet 要求適用
 對應 file 尚未存在時不得直接移除內容
   → 記錄在 design-notes，待建立對應 file 後搬入
 
-新增 principles file 時，必須同步更新 wop/SKILL.md 的 Principles index 清單
-  → 格式：「name → 一行說明」，參照現有條目風格
-  → 未更新 index 則新 principles 對系統不可見，不得視為操作完成
+新增 principles file 時，必須呼叫 skill-creator-wop 同步更新 wop/SKILL.md 的 Principles index 清單
+  → 由 skill-creator-wop Mode B 執行（wop-modifier 操作範圍不含 skill file，不得直接修改）
+  → 未完成 index 更新則新 principles 對系統不可見，不得視為操作完成
 ```
 
 ---
