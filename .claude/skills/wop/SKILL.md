@@ -120,6 +120,12 @@ validation-principles
 
 phase-splitting-principles
   → 複合任務 phase 切分合法性的判斷標準
+
+grounding-principles
+  → validate 步驟可靠性的結構性條件：區分 Type A（可觀察事實核查）與 Type B（依賴相同判斷框架的核查）
+
+applicability-principles
+  → 工具與原則適用性判斷的合法性標準：以任務性質為準，不得以表面特徵代理
 ```
 
 **新增 principles 時，在此處補上路徑——wop-modifier 負責維護這份清單。**

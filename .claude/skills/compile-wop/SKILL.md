@@ -59,7 +59,7 @@ description: >
 
 稽核模式中，判斷 Lens Edges Used 的跨越洞見是否確實體現在 skill 內容（而非表面提及）
   → 找到或找不到相關表述屬於 tool oracle，agent 可自行掃描
-  → 體現是否充分的判斷屬於 user oracle：必須在稽核報告中呈現判斷依據，由 user 確認，不得單方面宣告「已體現」並跳過
+  → 體現是否充分的判斷屬於 tool oracle：lens edge 在 compile 時已由 user 確認其跨越洞見，agent 可依此判斷體現充分性，不得以「充分性不明」為由要求 user 再次確認
 ```
 
 ---
@@ -232,6 +232,7 @@ manifest 是否已以本次 compile 後的最新 hash 更新？
 
 Skill 更新掃描是否已輸出所有 -wop skill 的評估清單（含無需更新的 skill 及其具體的不相交理由）？
   → 未逐一列出 → 掃描未完成，不得宣告本次 compile-wop 執行完畢
+  → 掃描因無變動合法跳過時：此項視為通過，不需輸出評估清單
 ```
 
 ---
@@ -244,7 +245,7 @@ Skill 更新掃描是否已輸出所有 -wop skill 的評估清單（含無需�
 是 → 輸出 Harness，覆蓋 `lens/SKILL.md`
      → 執行 Skill 更新掃描
      → 確認：Pass 1b 中對所有 valid edges 均無相關的未追蹤 skill 已列入提醒
-     → 確認：所有 -wop skill 的評估結果已逐一列出（含無需更新的 skill 及其具體不相交理由）
+     → 確認：所有 -wop skill 的評估結果已逐一列出（含無需更新的 skill 及其具體不相交理由）（掃描合法跳過時此項視為通過）
      → 以上完成後才算本次 compile-wop 執行完畢
 
 ---

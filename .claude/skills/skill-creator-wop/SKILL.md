@@ -73,7 +73,6 @@ agent 在生成 skill 的路由或條件邏輯時，結構性感知不到「分�
 skill 若產出持久化輸出，必須在 Edges 中加入持久化覆蓋對照步驟；邊界案例必須測試「此次產出比現有版本差」這個方向
 產出的 skill 不得包含：方法型描述、agent 自然會做的步驟、強制順序的多目標清單
 條件分支結構（if X then Y else Z / 枚舉型 case 匹配）出現在 skill 中時，必須先通過 WHAT/HOW 測試才可保留；未通過 → 必須轉換為邊界型約束
-WHAT/HOW 測試僅適用於 agent 當前正在生成的新內容；不得對 skill 中已存在的邊界型表達觸發轉換流程
 
 若被建立的 skill 含有 phase 結構，skill 的 framing 設計必須確保所有 phase 識別在計畫確認時已完整
   → 不得允許 mid-execution 新增原本應識別的 phase 邊界（此為 framing 失效，非 adaptive planning）
