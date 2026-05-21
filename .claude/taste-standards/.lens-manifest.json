@@ -6,7 +6,7 @@
       "path": "novel/shared.md"
     },
     "novel/文學性修仙": {
-      "hash": "24c1db3f194847e5",
+      "hash": "d87009a4bc128e06",
       "path": "novel/文學性修仙.md"
     },
     "novel/系統流爽文": {
@@ -17,13 +17,13 @@
   "edges": {
     "novel/文學性修仙 × novel/系統流爽文": {
       "type": "null_edge",
-      "note": "共同邊界已提取至 novel/shared.md；V-GG 新增後重掃描：Y vs B1（信息透明度衝突）、CC3/GG3 vs A4（最優路徑衝突）均為風格差異，非跨域共同命題",
-      "hashes": ["24c1db3f194847e5", "4d162d2730222683"]
+      "note": "共同邊界已提取至 novel/shared.md；D4+HH 新增後重掃描：D4 vs C2 各自自足（無需彼此）；HH2 vs E1 機制不同（爽感資訊差 vs 認知框架深度工具）；HH3 vs D1-D3 衝突（A3 允許主角知道被誤解，HH3 要求主角不感知）",
+      "hashes": ["d87009a4bc128e06", "4d162d2730222683"]
     },
     "novel/shared × novel/文學性修仙": {
       "type": "null_edge",
-      "note": "結構性父子關係，非獨立跨 domain 命題；V-GG 新增後確認無新 shared.md 候選",
-      "hashes": ["7669a0ae62563e3c", "24c1db3f194847e5"]
+      "note": "結構性父子關係，非獨立跨 domain 命題；D4 精神已被 S2 隱含；HH1-3 為條件觸發規則，無通用性，不是 shared 候選",
+      "hashes": ["7669a0ae62563e3c", "d87009a4bc128e06"]
     },
     "novel/shared × novel/系統流爽文": {
       "type": "null_edge",
