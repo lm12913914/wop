@@ -1,12 +1,12 @@
 {
-  "compiled_at": "2026-05-18",
+  "compiled_at": "2026-05-21",
   "domains": {
     "novel/shared": {
       "hash": "7669a0ae62563e3c",
       "path": "novel/shared.md"
     },
     "novel/文學性修仙": {
-      "hash": "a49edba003b561c6",
+      "hash": "24c1db3f194847e5",
       "path": "novel/文學性修仙.md"
     },
     "novel/系統流爽文": {
@@ -17,13 +17,13 @@
   "edges": {
     "novel/文學性修仙 × novel/系統流爽文": {
       "type": "null_edge",
-      "note": "共同邊界已提取至 novel/shared.md",
-      "hashes": ["a49edba003b561c6", "4d162d2730222683"]
+      "note": "共同邊界已提取至 novel/shared.md；V-GG 新增後重掃描：Y vs B1（信息透明度衝突）、CC3/GG3 vs A4（最優路徑衝突）均為風格差異，非跨域共同命題",
+      "hashes": ["24c1db3f194847e5", "4d162d2730222683"]
     },
     "novel/shared × novel/文學性修仙": {
       "type": "null_edge",
-      "note": "結構性父子關係，非獨立跨 domain 命題",
-      "hashes": ["7669a0ae62563e3c", "a49edba003b561c6"]
+      "note": "結構性父子關係，非獨立跨 domain 命題；V-GG 新增後確認無新 shared.md 候選",
+      "hashes": ["7669a0ae62563e3c", "24c1db3f194847e5"]
     },
     "novel/shared × novel/系統流爽文": {
       "type": "null_edge",
