@@ -126,6 +126,18 @@ grounding-principles
 
 applicability-principles
   → 工具與原則適用性判斷的合法性標準：以任務性質為準，不得以表面特徵代理
+
+ordering-principles
+  → WOP skill 中步驟與相位順序約束的合法性標準：步驟順序由信息可用性蘊含，非流程慣例
+
+abstraction-principles
+  → 遇到現有抽象無法覆蓋新案例時的處理標準：尋找更一般性抽象，不得追加例外條款
+
+mechanism-derivability-principles
+  → 引入新 WOP 機制的合法條件：結構性不變量或終止條件必須無法從現有機制推導
+
+evaluation-gated-principles
+  → 迭代流程推進合法條件：推進前必須顯式評估當前結果差距，盲目重複不合法
 ```
 
 **新增 principles 時，在此處補上路徑——wop-modifier 負責維護這份清單。**

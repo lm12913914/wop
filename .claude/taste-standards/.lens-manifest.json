@@ -1,12 +1,12 @@
 {
-  "compiled_at": "2026-05-18",
+  "compiled_at": "2026-05-21（II–LL 新增後重掃描）",
   "domains": {
     "novel/shared": {
       "hash": "7669a0ae62563e3c",
       "path": "novel/shared.md"
     },
     "novel/文學性修仙": {
-      "hash": "a49edba003b561c6",
+      "hash": "a45f6a2fd55535eb",
       "path": "novel/文學性修仙.md"
     },
     "novel/系統流爽文": {
@@ -17,13 +17,13 @@
   "edges": {
     "novel/文學性修仙 × novel/系統流爽文": {
       "type": "null_edge",
-      "note": "共同邊界已提取至 novel/shared.md",
-      "hashes": ["a49edba003b561c6", "4d162d2730222683"]
+      "note": "共同邊界已提取至 novel/shared.md；D4+HH 新增後重掃描：D4 vs C2 各自自足；HH2 vs E1 機制不同；HH3 vs D1-D3 衝突；II–LL 新增後重掃描：II/JJ 系統流爽文無對應機制；KK vs A4 直接衝突（無目標閒散 vs 每個選擇服務最優路徑）；LL vs B1 直接衝突（一句診斷上限 vs 完整推理要求）",
+      "hashes": ["a45f6a2fd55535eb", "4d162d2730222683"]
     },
     "novel/shared × novel/文學性修仙": {
       "type": "null_edge",
-      "note": "結構性父子關係，非獨立跨 domain 命題",
-      "hashes": ["7669a0ae62563e3c", "a49edba003b561c6"]
+      "note": "結構性父子關係，非獨立跨 domain 命題；D4 精神被 S2 隱含；HH1-3 為條件觸發規則；II–LL 新增後重掃描：JJ 是 S2 的子規則延伸（加入個人利益條件），屬父子關係；KK/LL 與 S1/S2 無交集；均非跨 domain 獨立命題",
+      "hashes": ["7669a0ae62563e3c", "a45f6a2fd55535eb"]
     },
     "novel/shared × novel/系統流爽文": {
       "type": "null_edge",

@@ -328,6 +328,11 @@ Step -2：任務類型型 WOP skill 評估（所有步驟之前）
   - 全程委派型（如 explain-wop）：skill 執行後結束，若有後續執行需求則繼續 Step -1
   - 思考輔助型（如 think-wop）：skill 輸出作為後續執行依據，proxy-wop 繼續完整流程
   - 稽核型（如 compile-wop 稽核模式）：適用於 WOP 系統結構完整性核查任務，執行後結束，不進入 Step -1
+  - 外層框架型（如 exhaust-wop）：管理探索循環、終止條件與跨方向合成；proxy-wop 繼續為內層提供品味標準路由，不在 Step -2 後終止
+
+  exhaust-wop 適用條件（以任務 intent 為依據）：
+    不得以關鍵字出現（「直到窮盡」「全面探索」「不遺漏任何方向」等）作為 exhaust-wop 適用性依據
+    不得在任務只需一個好的輸出時使用 exhaust-wop——exhaust-wop 的用途是耗盡所有高價值方向，而非提升輸出品質
 
   WOP 系統稽核類任務（例：核查所有 skill 的 Lens Edges Used 是否內嵌到 skill 內容中）
     → 識別為稽核型，路由到 compile-wop（稽核模式），直接執行，不進入 Step -1
@@ -687,6 +692,10 @@ Step -2 的適用性評估，依據是否為任務性質（需要什麼認知操
 有適用的任務類型型 WOP skill 時，是否在 Step -1 之前使用了它？
 
 識別為 WOP 系統稽核類任務時，是否路由到 compile-wop 稽核模式，而非進入 Step -1？
+
+exhaust-wop 適用性判斷時，是否以任務 intent 為依據（「此任務需要耗盡所有高價值方向，而非只需一個好的輸出」），而非以關鍵字或輸出形式為依據？
+
+外層框架型 skill 啟動後，proxy-wop 是否繼續為內層提供品味標準路由，而非在 Step -2 後終止？
 
 路由到目標 WOP skill 後，是否執行了該 skill 的完整驗收階段（而非因前置分析已明確執行內容而縮短任何階段）？
 

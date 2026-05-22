@@ -71,9 +71,10 @@ WOP 內所有現有文件及其內容
 ## Edges
 
 ```
-wop-modifier 的操作範圍僅限 principles files
-  → 不得對任何 skill file 進行修改
-  → 需要修改 skill 時，使用 skill-creator-wop
+wop-modifier 的操作範圍僅限目錄名稱以 `-principles` 結尾的 skill（如 `intent-principles`、`oracle-principles`）
+  → 判斷依據：目錄名稱，與文件內容的概念層（edges/oracle/intent 等）無關
+  → 目錄名稱不以 `-principles` 結尾（如 `proxy-wop`、`exhaust-wop`、`think-wop`）→ 屬於 skill，立即停止並改用 skill-creator-wop
+  → 不得以「此次修改的是 edges 或 oracle 等 principles 相關內容」作為使用 wop-modifier 的依據
 
 不得在未確認正確位置的情況下移除內容
   → 先判斷內容應該在哪裡，搬移優先於移除
