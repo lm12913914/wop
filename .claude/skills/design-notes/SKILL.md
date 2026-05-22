@@ -658,6 +658,25 @@ Oracle 邊界切分：相似性評估 → tool oracle；是否同一模式 → u
 
 ---
 
+## skill-creator-wop vs wop-modifier 的判斷依據
+
+日期：2026-05-21
+
+### 已知失效模式
+
+agent 在決定用哪個工具修改 WOP 文件時，有時以「這次改動的概念層」（edges / oracle / principles 等）作為判斷依據，而非「被改的是哪種文件」。這會導致：修改 skill 的 edges → 錯誤地選用 wop-modifier（因為 edges 聽起來像 principles 層）。
+
+### 正確判斷規則
+
+判斷依據只有一個：**被改的文件在哪個路徑下**。
+
+- `.claude/skills/` 下的任何文件 → **skill-creator-wop**
+- `.claude/principles/` 下的任何文件 → **wop-modifier**
+
+與改動的內容是什麼（edges、oracle、intent、validate）無關。與改動的概念層無關。
+
+---
+
 ## explain-wop 完全重建紀錄
 
 日期：2026-05-22

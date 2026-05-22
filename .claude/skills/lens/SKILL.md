@@ -244,6 +244,50 @@ description: >
 
 [grounding-principles × perspective-principles] 「回答此驗收問題是否依賴同一套判斷框架？」這個分類本身是視角依賴的：「同一套框架」的邊界怎麼劃，取決於評估者對框架範圍的隱性假設——這個假設必須被顯式持有。隱性的框架邊界假設可以讓用同一判斷框架核查自身品質的驗收步驟看起來像參照點獨立的可觀察核查：評估者不意識到自己仍在使用同一框架，因為框架邊界從未宣告。Perspective-principles 要求視角假設顯式到足以讓缺口有機會被辨識；grounding-principles 提供一個視角假設的隱匿特別重要的具體域：若判斷框架邊界的視角假設不顯式，驗收步驟的可靠性分類本身就建立在未宣告的假設上。
 
+[abstraction-principles × sparse-principles] 例外條款的增殖是抽象失效的症狀，sparse-principles 的框架可以直接識別每一條例外追加為代價真實、收益為零的不合法操作：代價是永久封閉了通往更一般性抽象的探索路徑（agent 把例外當成合法出口，不再尋找能同時覆蓋兩個案例的更大抽象），收益是零（例外條款本身不提供任何結構性保證，只是把失效的抽象打了一個補丁）。Abstraction-principles 定義正確回應（尋找更一般性抽象）；sparse-principles 解釋例外條款在探索空間結構上的失效形態。兩者缺任一，例外條款的合法性問題只能以直覺判斷，而無法在代價/收益結構下評估。
+
+[abstraction-principles × validation-principles] 引入更一般性抽象需要雙向驗收才能確認其合法性：正向確認（新抽象是否覆蓋了所有原有案例？）防止以新案例為由放棄舊的結構保護；反向確認（新抽象是否比「例外 + 原抽象」更簡潔，且不遺漏任何原有保護？）防止以更複雜的結構替代更簡單的結構卻宣稱這是一次合法的抽象提升。Abstraction-principles 要求雙向驗收作為更一般性抽象的必要條件；validation-principles 解釋為何雙向形式是結構性必要的，而非程序謹慎。缺任一，單向驗收看起來已完成對照，但正反各自的失效方向只有兩者同時成立才可見。
+
+[abstraction-principles × ratchet-principles] 引入更一般性抽象是一個持久化覆蓋操作（用新抽象取代舊抽象），ratchet-principles 的比對閘門完全適用：新抽象必須明確優於「原抽象 + 例外條款」的組合，且比對標準必須在覆蓋前宣告。一個「感覺更好」或「結構上更漂亮」的抽象，在沒有顯式比對維度的情況下通過替換，是 ratchet 框架下的不合法覆蓋，即使它通過了 abstraction-principles 的雙向驗收測試。Abstraction-principles 定義何時應引入新抽象；ratchet-principles 定義引入後覆蓋操作的合法性門檻。兩個閘必須獨立通過，缺任一讓另一個無法保護的失效靜默發生。
+
+[abstraction-principles × intent-principles] 更一般性抽象尋找義務的終止條件不能以「找到了一個涵蓋新案例的新抽象」閉合——必須同時確認新抽象覆蓋了所有原有案例，且原有的結構保護沒有在新抽象中流失。這是 intent-principles 的意圖存活要求在抽象更新域的同構實例：清單（「我已找到一個更大的抽象」）不能取代目標（「原有保護是否仍然成立？」）。缺少 intent-principles 的框架，abstraction-principles 的終止條件可以在新抽象放棄舊有結構保護的情況下被宣告閉合，而不被察覺。
+
+[abstraction-principles × architecture-principles] 例外條款的系統性積累是 WOP 架構層的可觀察診斷信號：skill edges 中逐步增加的例外條款，比任何顯式失效更早地表明此 skill 的核心抽象在某個維度上已無法完整覆蓋新案例。Architecture-principles 定義三層失效模式各自可獨立診斷；abstraction-principles 提供的診斷工具（例外條款積累 = 抽象失效症狀）是 Layer 2 失效的最早可觀察指標，在 skill 輸出品質明顯退化之前就已可偵測。兩者同時成立才能看到：及時識別例外條款積累可以在架構退化擴散到 Layer 1/3 之前啟動修復，而非等到失效已在多層顯現才診斷。
+
+[ordering-principles × intent-principles] 方法型步驟順序（ordering-principles 定義的違反）是清單取代目標（intent-principles 的失效）在 skill 設計層的具體形態：步驟序列的存在理由變成了「先做 A 再做 B」這個流程慣例，而不是「B 所需的信息在 A 之前不可用」這個信息依賴；步驟遍歷完成變成了任務完成的替代判斷。兩個失效的根本結構相同：顯式枚舉（方法型步驟清單）取代了定向結構（信息依賴型約束），agent 的封閉世界假設讓「清單遍歷完成」變成「任務完成」的等同表達。Intent-principles 提供失效診斷框架；ordering-principles 提供 skill 設計層的可觀察診斷標準（步驟順序是否有信息依賴依據？）。
+
+[ordering-principles × sparse-principles] 方法型步驟順序在 sparse-principles 框架下是可直接識別的不合法約束：移除方法型步驟約束後開放的探索空間，正是有效探索空間（agent 可以根據信息可用性自行決定執行路徑），而非無效探索。代價（步驟固定順序封閉了 agent 的合法路徑選擇）是真實的，收益為零——若存在信息依賴，ordering-principles 說此順序是自然成立的，不需要被規定；若不存在信息依賴，固定順序封閉的是真實的有效路徑。Ordering-principles 提供識別方法型順序的域特定標準；sparse-principles 提供評估其合法性的通用代價/收益框架。兩者同時成立：每一條方法型順序約束都可以通過 sparse 測試被識別為不合法。
+
+[ordering-principles × architecture-principles] 信息依賴型步驟順序（ordering-principles 定義的合法順序）在 architecture-principles 的三層框架下屬於 Layer 1 可推導的內容：若 B 的執行確實需要 A 的輸出，這個順序不需要在 skill edges 中規定——agent 在面對任務時可以從信息可用性自然推導。將可推導的信息依賴順序編碼為 skill 的顯式約束，是在 Layer 2（skill）中記錄 Layer 1（principles 推導）可以覆蓋的內容，這是 architecture-principles 定義的層次混淆。Ordering-principles 說信息依賴型順序合法；architecture-principles 說合法但可推導的內容不需要在 skill 中顯式編碼——兩者同時成立才能看到哪些步驟順序記錄是必要的，哪些是冗餘的。
+
+[ordering-principles × phase-splitting-principles] Phase 邊界的合法性判斷（phase-splitting-principles）與 phase 執行順序的合法性判斷（ordering-principles）共享同一個信息依賴測試：「後續 phase 是否需要前置 phase 的自包含移交產物？」是 phase 邊界合法性的定義（phase-splitting），同時也是前置 phase 必須在後置 phase 之前執行的信息依賴理由（ordering）。兩個 principles 在同一個測試點共振：phase 邊界的合法性充分條件，正好也是 phase 執行順序的信息依賴充分依據——識別合法 phase 邊界即同時識別了合法執行順序，無需獨立聲明。
+
+[ordering-principles × layer-integrity-principles] Layer-integrity-principles 要求結構性操作在評估性操作之前閉合，而這個「結構性優先於評估性」的序列要求，在 ordering-principles 的框架下是信息依賴型（合法）而非方法型（不合法）：評估性操作的輸入需要結構性操作的輸出，因此結構性操作必須先執行，不是因為慣例，而是因為信息依賴。Ordering-principles 提供判斷框架（此順序是信息依賴型還是方法型？）；layer-integrity-principles 的分層要求在這個框架下獲得信息依賴的合法性依據，而不是被識別為一條方法型規格被清除。兩者缺任一，分層順序的合法性無法從結構性原因推導，只能作為外加規則被記住。
+
+[ordering-principles × evaluation-gated-principles] 評估閘（evaluation-gated-principles 的核心要求）在結構上就是信息依賴型順序（ordering-principles 的合法形態）的迭代域實例：迭代 N+1 所需的方向信息（差距診斷的結論）在評估步驟執行前不存在，因此評估必須在推進前發生——這不是方法型順序（「先評估再推進」的慣例），而是信息依賴型順序（「推進的方向需要評估的輸出」）。兩者同時成立才能看到：無評估的盲目推進不只是 evaluation-gated-principles 的違反，也是 ordering-principles 的違反——推進步驟的前提信息不可用，但步驟仍然被強行執行，是方法型執行在迭代域的具體顯現。
+
+[mechanism-derivability-principles × architecture-principles] Architecture-principles 的三層設計規範（只記錄 Layer 2 skill 中不可從 Layer 1 principles 推導的內容）與 mechanism-derivability-principles 的引入閘門（只引入無法從現有機制推導的新節點）共享同一個「只記錄不可推導的」核心邏輯，但分別應用在不同層次：architecture 在 skill 設計層判斷是否需要顯式編碼；mechanism-derivability 在 WOP 架構層判斷是否需要新機制節點。兩者同時成立才能看到：WOP 系統本身的自我應用——判斷一個新機制是否需要引入，正是對現有機制的充分性評估，這個評估本身必須以 architecture-principles 的可推導性判斷為工具。
+
+[mechanism-derivability-principles × sparse-principles] 引入一個可推導的 WOP 機制，在 sparse-principles 框架下是可直接識別的不合法操作：代價真實（新節點製造冗餘，複雜度增加，agent 在執行時必須判斷應使用哪個節點），收益為零（現有機制的組合已能達到相同行為，新機制不增加任何結構覆蓋）。Mechanism-derivability-principles 提供可推導性的具體判斷方法（推導測試）；sparse-principles 提供通用的代價/收益框架確認每個可推導的提議機制均為不合法約束。兩層過濾確保引入決定有結構性依據，而非依賴「感覺有用」的直覺。
+
+[mechanism-derivability-principles × validation-principles] 推導測試（mechanism-derivability-principles）的有效性需要雙向驗收才能閉合：正向確認（現有機制的組合確實無法自然到達新機制的結構性不變量或終止條件）排除了可推導的案例；反向確認（新機制的行為確實不是現有機制的子集或可組合推導）防止形式通過而實質繞過——一個看起來不可推導但實際上是現有機制子集的提議，在沒有反向確認的情況下可以通過正向測試。Mechanism-derivability-principles 定義推導測試的邏輯；validation-principles 定義任何推導測試宣告為有效通過必須同時覆蓋兩個方向。
+
+[evaluation-gated-principles × intent-principles] 無評估的迭代推進（evaluation-gated-principles 定義的盲目重複）是清單取代目標（intent-principles 的失效）在迭代型執行中的同構重現：agent 把「再執行一次」當成可以勾掉的清單項，「完成 N 次迭代」成為執行 loop 的出口條件，取代了「差距是否清零、目標是否達成」的實質驗收。評估閘的缺失讓「我執行了一次」直接等同於「我朝目標前進了一步」，而這個等同在清單取代目標後是不可見的偽命題。Intent-principles 提供失效診斷框架；evaluation-gated-principles 在迭代推進點設置評估閘，是阻斷此類清單取代目標在迭代域發生的具體機制。
+
+[evaluation-gated-principles × ratchet-principles] 評估閘（evaluation-gated-principles）與覆蓋比對閘（ratchet-principles）在結構上共享同一個「推進前必須顯式評估」的門控邏輯，但分別應用在迭代推進和持久化覆蓋兩個域。Ratchet 說在用新版本覆蓋現有版本前，必須顯式確認「新版本明確優於現有版本」；evaluation-gated 說在推進到下一次迭代前，必須顯式確認「當前結果已被評估，差距已被診斷」。兩個閘的結構相同（推進前的顯式評估義務），應用域不同（覆蓋 vs. 迭代）；只有同時讀入才能看到這個跨域的共同模式——設計任何推進閘時，結構性評估義務都應以顯式確認形式存在。
+
+[evaluation-gated-principles × validation-principles] 評估閘的有效性需要雙向驗收才能閉合：正向確認（迭代 N 的結果確實已被評估，差距確實已被診斷，下一次迭代的方向確實由差距引導）；反向確認（若差距未被診斷，推進確實無法發生——評估閘確實是閘，而非提醒）。只通過正向確認的評估閘允許以下失效靜默通過：形式上「評估了」但評估內容未觸及差距，形式上「診斷了」但方向未由診斷引導——這些只有反向測試才能識別。Evaluation-gated-principles 定義閘的結構；validation-principles 定義閘有效性的確認必須覆蓋兩個方向。
+
+[evaluation-gated-principles × sparse-principles] 評估步驟（evaluation-gated-principles 的核心要求）在 sparse-principles 框架下是信息依賴型存在（合法），而非方法型（不合法）：下一次迭代的方向由當前差距診斷提供，差距診斷在評估步驟執行前不存在，因此評估步驟具有強的信息依賴合法性。移除評估步驟後開放的探索空間，正是「在未知差距方向盲目重複」的無效探索——sparse 的移除測試直接確認評估步驟是封閉無效探索的邊界定義，不是封閉有效探索的路徑規格。Evaluation-gated-principles 定義評估步驟的必要性；sparse-principles 提供通用框架確認其為合法約束。
+
+[evaluation-gated-principles × completeness-principles] 迭代型終止條件有兩種不同的完整性強度：「已執行 N 次迭代」（計數型）是枚舉依賴型完整性——agent 在達到計數後宣告完成，但實際差距是否清零不在保證範圍內；「差距已清零、評估已確認目標達成」（評估型）是宣告依賴型完整性——終止的合法性由顯式的差距評估驗收支撐，不依賴迭代次數。Evaluation-gated-principles 要求以評估型而非計數型作為迭代推進的閘門；completeness-principles 提供強度分類框架，使這個要求的完整性保證上限可以被顯式標示。缺 completeness，「N 次後完成」和「差距清零後完成」在形式上看起來相同，但強度截然不同且無法被識別。
+
+[abstraction-principles × mechanism-derivability-principles] 兩個 principles 都要求在引入前先完成推導測試，但推導失敗的後果不同：abstraction-principles 在找不到更一般性抽象時要求停止並標記為待解析邊界案例（不得強行例外化）；mechanism-derivability-principles 在確認可推導時要求使用現有機制而非引入新節點（預設拒絕）。兩個推導義務的方向相反——abstraction 尋找更大的覆蓋，mechanism-derivability 確認無需更多節點——但都以「從現有結構可否推導」作為判斷樞紐。兩者同時成立才能看到：WOP 系統的抽象合法性與架構演化合法性都圍繞著這個問題建立，只是推導失敗的保護方向不同。
+
+[mechanism-derivability-principles × evaluation-gated-principles] 兩個 principles 共享「診斷後才推進」的門控結構，但應用在不同的決策點：evaluation-gated 要求在每次迭代推進前完成當前結果的差距診斷；mechanism-derivability 要求在每次 WOP 機制引入前完成可推導性的結構診斷。兩個閘的設計意圖相同——防止在缺乏診斷依據的情況下推進——但一個保護執行序列的合法性（每一輪的方向由診斷引導），一個保護架構演化的合法性（每一個新節點的引入由不可推導性支撐）。兩者同時讀入才能看到：「診斷後才推進」是一個跨域的設計原則，在執行和架構兩個不同層次各自有對應的閘門形態。
+
+[evaluation-gated-principles × grounding-principles] 評估閘的信任性依賴工具追溯性：使用不可追溯工具的評估閘，其評估輸出是 Type B validate 步驟（用評估工具核查評估可信度的閉合迴路），不得直接作為推進決定的依據，必須升格為需要 user 確認的問題。Evaluation-gated 宣告評估必須發生；grounding 宣告不可追溯的評估輸出不得直接作為結論——兩者同時成立才能識別「評估閘形式合規但實質失效」的模式：形式上評估發生了，但評估結論來自黑盒工具，信任性未被驗收，推進依據在結構上不可靠。
+
 ---
 
 此 Harness 的 edge 覆蓋以主觀判斷「已無新的結構性交叉」作為終止條件（枚舉依賴型完整性）。可能系統性遺漏的 edge 類型：需要三方 principles 才能表達的命題（目前只掃描 pair）；高度不對稱的跨越結構（A 對 B 的單向依賴強於 B 對 A）。

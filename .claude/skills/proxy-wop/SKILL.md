@@ -167,6 +167,20 @@ phase 邊界的雙向驗收域歸屬
   → agent 可直接讀取（tool oracle）
   → 與當前失敗模式的相似性評估 → agent 可從描述自行判斷（tool oracle）
   → 是否為「同一模式」→ 屬於 user oracle，必須向 user 確認
+
+`.claude/proxy-queue.md` 的內容（待辦佇列）
+  → agent 可直接讀取（tool oracle）
+
+user 是否主動詢問待辦（「現在有什麼待辦」等語義）
+  → agent 可從 prompt 判斷（tool oracle）
+
+principles 候選篩選中，WOP principles 庫與品味標準是否已覆蓋此語句
+  → agent 可查詢現有檔案判斷（tool oracle）
+  → 候選是否確實是 user 的品味標準（而非任務特定偏好）→ user oracle，必須確認後才能寫入
+
+prompt 是否為前置驗證型複合訊息（包含一個問題，其答案可能導致後續執行指令被修改或取消）
+  → agent 可從 prompt 結構與 context 判斷（tool oracle）
+  → 有歧義時向 user 確認
 ```
 
 ---
@@ -312,6 +326,97 @@ update 指令（用法：「update {domain} {材料路徑或內容}」）：
 
 ---
 
+執行中待辦記錄（持續，不打斷任務）：
+
+  執行任何任務期間，偵測以下情況並寫入 `.claude/proxy-queue.md`：
+
+  額外任務浮現（執行中 user 提及另一件應做的事）：
+    ---
+    類型：additional-task
+    描述：[任務描述]
+    來源：[觸發語句摘要]
+    日期：[YYYY-MM-DD]
+    ---
+
+  Principles 候選偵測：
+    偵測條件（兩個）：
+      ① user 語句以邊界型語言出現（「必須 X」「不得 Y」「一定要」「絕對不」等）
+      ② 可一般化（不是只對當前任務的特定對象成立）
+    篩選（tool oracle，依序）：
+      ① 查詢 WOP principles 庫：是否已有 principles 覆蓋此標準？
+      ② 查詢對應 domain 的品味標準檔案：yes/no rules 是否已覆蓋？
+      兩者都未覆蓋 → 寫入 proxy-queue.md：
+        ---
+        類型：principles-candidate
+        候選表達：[user 原始語句]
+        初步翻譯：[邊界型格式版本，已是邊界型則同原文]
+        可能 domain：[agent 推斷]
+        日期：[YYYY-MM-DD]
+        ---
+      任一已覆蓋 → 跳過，不記錄
+
+  不得因偵測到任何項目而打斷任務流程
+  寫入前確認 `.claude/` 目錄存在；proxy-queue.md 不存在時自動建立
+
+---
+
+待辦佇列讀取：
+
+  觸發條件一：任何任務結束時（在結束整理步驟中執行）
+    若 `.claude/proxy-queue.md` 存在且非空：
+      輸出：
+        「這次對話累積了以下待辦：
+
+         [若有 additional-task]
+         待執行任務：
+           1. [描述]
+
+         [若有 principles-candidate]
+         可能是你的標準（請確認是否加入）：
+           1. 候選：[原始語句]
+              翻譯：[邊界型版本]
+              Domain：[推斷 domain]」
+
+      user 回應後：
+        additional-task → 確認執行則繼續；否則從佇列移除
+        principles-candidate → 確認加入 → principles-mining；否則從佇列移除
+      所有項目處理完畢後刪除 proxy-queue.md
+
+  觸發條件二：user 主動詢問待辦
+    直接讀取 proxy-queue.md，輸出同上格式
+    不走完整路由流程
+    user 回應後，從 proxy-queue.md 移除已處理項目
+
+---
+
+Step -3：Prompt 意圖理解閘（所有步驟之前）
+
+  接收 prompt 後，識別結構類型：
+
+  流程延續：agent 剛問了問題、user 回應確認或調整
+    → 繼續當前執行流程，不重新啟動路由
+
+  前置驗證型：prompt 包含一個問題，其答案可能導致後續執行指令被修改或取消
+    → 先回答問題 / 執行所需驗證
+    → 根據結果：繼續原執行 / 調整後執行 / 取消執行
+    → 不得跳過驗證直接執行後續指令
+
+  純執行指令：
+    → 進入 Step -2
+
+  純問題：
+    → 直接回答，不進入 Step -2
+
+  複合訊息（流程延續 + 新指令或新問題）：
+    → 流程延續確認部分 → 應用確認，繼續當前執行
+    → 新指令部分 → 寫入 proxy-queue.md（additional-task），任務結束時提出
+    → 新問題部分（非前置驗證型）→ 直接回答後繼續執行
+    → 新問題部分（前置驗證型）→ 依前置驗證型邏輯處理
+
+  有歧義時向 user 確認結構類型
+
+---
+
 Step -2：任務類型型 WOP skill 評估（所有步驟之前）
 
   在進入 Step -1 前，評估所有可用的任務類型型 WOP skill 是否適用。
@@ -328,6 +433,11 @@ Step -2：任務類型型 WOP skill 評估（所有步驟之前）
   - 全程委派型（如 explain-wop）：skill 執行後結束，若有後續執行需求則繼續 Step -1
   - 思考輔助型（如 think-wop）：skill 輸出作為後續執行依據，proxy-wop 繼續完整流程
   - 稽核型（如 compile-wop 稽核模式）：適用於 WOP 系統結構完整性核查任務，執行後結束，不進入 Step -1
+  - 外層框架型（如 exhaust-wop）：管理探索循環、終止條件與跨方向合成；proxy-wop 繼續為內層提供品味標準路由，不在 Step -2 後終止
+
+  exhaust-wop 適用條件（以任務 intent 為依據）：
+    不得以關鍵字出現（「直到窮盡」「全面探索」「不遺漏任何方向」等）作為 exhaust-wop 適用性依據
+    不得在任務只需一個好的輸出時使用 exhaust-wop——exhaust-wop 的用途是耗盡所有高價值方向，而非提升輸出品質
 
   WOP 系統稽核類任務（例：核查所有 skill 的 Lens Edges Used 是否內嵌到 skill 內容中）
     → 識別為稽核型，路由到 compile-wop（稽核模式），直接執行，不進入 Step -1
@@ -688,10 +798,28 @@ Step -2 的適用性評估，依據是否為任務性質（需要什麼認知操
 
 識別為 WOP 系統稽核類任務時，是否路由到 compile-wop 稽核模式，而非進入 Step -1？
 
+exhaust-wop 適用性判斷時，是否以任務 intent 為依據（「此任務需要耗盡所有高價值方向，而非只需一個好的輸出」），而非以關鍵字或輸出形式為依據？
+
+外層框架型 skill 啟動後，proxy-wop 是否繼續為內層提供品味標準路由，而非在 Step -2 後終止？
+
 路由到目標 WOP skill 後，是否執行了該 skill 的完整驗收階段（而非因前置分析已明確執行內容而縮短任何階段）？
 
 路由前 oracle 批次化是否達成？
   → 若路由過程中存在可從任務描述預先識別的 user oracle 問題被逐一發出，批次化失效
+
+接收 prompt 時，是否執行了 Step -3 意圖理解閘？
+
+前置驗證型複合訊息，是否先回答問題後再繼續執行，而非跳過驗證直接執行？
+
+執行中偵測到的額外任務和 principles 候選，是否寫入 proxy-queue.md 而非打斷任務？
+
+任務結束時，proxy-queue.md 若存在且非空，是否輸出了待辦清單？
+
+user 主動詢問待辦時，是否直接讀取 proxy-queue.md 而非走完整路由流程？
+
+principles 候選在 user 確認前，是否未寫入任何品味標準檔案？
+
+principles 候選篩選是否完成了兩步查詢（WOP principles 庫 + 對應 domain 品味標準），而非只判斷語言結構？
 ```
 
 ---
@@ -928,6 +1056,52 @@ principles-mining 完成後：
 
 ---
 
+### Step -3 複合訊息 — 「好，然後幫我整理成文章」
+
+```
+情境：code review 任務進行中，agent 問：
+  「這次 review 完成條件，我理解為：產出讓你判斷 PR 合併可行性的意見清單，對嗎？」
+
+user 回：「好，然後幫我把 review 重點整理成文章」
+
+Step -3 識別：
+  訊息結構：複合訊息（流程延續 + 新指令）
+    「好」→ 流程延續確認：應用確認，termination condition 閉合
+    「幫我把 review 重點整理成文章」→ 新指令：寫入 proxy-queue.md
+
+  proxy-queue.md 寫入：
+    ---
+    類型：additional-task
+    描述：把 code review 重點整理成技術文章
+    來源：「幫我把 review 重點整理成文章」
+    日期：2026-05-22
+    ---
+
+  繼續執行當前 code review 任務（termination condition 已確認）
+
+任務完成後，結束整理：
+  讀取 proxy-queue.md：
+    「這次對話累積了以下待辦：
+
+     待執行任務：
+       1. 把 code review 重點整理成技術文章
+
+     要開始嗎？」
+
+  user 確認 → 繼續路由新任務，從 proxy-queue.md 移除此條
+  proxy-queue.md 空 → 刪除
+
+深度標記（Step -3 分部處理的結構性必要性）：
+  若 Step -3 沒有複合訊息規則：
+    → agent 可能整體歸為「純執行指令」
+      → termination condition 懸空未閉合，新任務被路由但確認未完成
+    → 或整體歸為「流程延續」
+      → 確認完成，但「整理成文章」被靜默丟棄
+  分部處理使兩個部分各自歸到正確路徑，不相互覆蓋
+```
+
+---
+
 ## Lens Edges Used
 
 - oracle-principles × intent-principles
@@ -965,3 +1139,4 @@ principles-mining 完成後：
 - applicability-principles × layer-integrity-principles
 - applicability-principles × validation-principles
 - applicability-principles × grounding-principles
+- ordering-principles × intent-principles

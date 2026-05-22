@@ -271,3 +271,4 @@ Skill 更新掃描是否已輸出所有 -wop skill 的評估清單（含無需�
 - grounding-principles × architecture-principles
 - grounding-principles × completeness-principles
 - grounding-principles × validation-principles
+- evaluation-gated-principles × grounding-principles

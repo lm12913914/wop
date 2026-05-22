@@ -62,6 +62,10 @@ agent 在生成 skill 的路由或條件邏輯時，結構性感知不到「分�
 ## Edges
 
 ```
+skill-creator-wop 的操作範圍僅限目錄名稱不以 `-principles` 結尾的 skill
+  → 目錄名稱以 `-principles` 結尾（如 `intent-principles`、`oracle-principles`）→ 屬於 principles file，立即停止並改用 wop-modifier
+  → 不得以「此次修改的是 skill 相關內容」作為操作 principles file 的依據
+
 不得在未攔截方法型語言的情況下直接接受 user 的規格
 不得單方面決定任何邊界措辭——翻譯後必須回 user 確認
 不得跳過階段六的邊界案例驗證
@@ -548,3 +552,4 @@ Step 4：切換 Mode B
 - completeness-principles × averaging-principles
 - oracle-principles × sparse-principles
 - grounding-principles × architecture-principles
+- evaluation-gated-principles × grounding-principles
