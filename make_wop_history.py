@@ -1,7 +1,7 @@
 from PIL import Image, ImageDraw, ImageFont
 
-FONT_REGULAR = "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"
-FONT_BOLD    = "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"
+FONT_REGULAR = "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc"
+FONT_BOLD    = "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc"
 
 W      = 700
 BG     = (250, 250, 250)
