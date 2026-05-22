@@ -552,3 +552,4 @@ Step 4：切換 Mode B
 - completeness-principles × averaging-principles
 - oracle-principles × sparse-principles
 - grounding-principles × architecture-principles
+- evaluation-gated-principles × grounding-principles
