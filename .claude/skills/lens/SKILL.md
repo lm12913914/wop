@@ -282,6 +282,8 @@ description: >
 
 [mechanism-derivability-principles × evaluation-gated-principles] 兩個 principles 共享「診斷後才推進」的門控結構，但應用在不同的決策點：evaluation-gated 要求在每次迭代推進前完成當前結果的差距診斷；mechanism-derivability 要求在每次 WOP 機制引入前完成可推導性的結構診斷。兩個閘的設計意圖相同——防止在缺乏診斷依據的情況下推進——但一個保護執行序列的合法性（每一輪的方向由診斷引導），一個保護架構演化的合法性（每一個新節點的引入由不可推導性支撐）。兩者同時讀入才能看到：「診斷後才推進」是一個跨域的設計原則，在執行和架構兩個不同層次各自有對應的閘門形態。
 
+[evaluation-gated-principles × grounding-principles] 評估閘的信任性依賴工具追溯性：使用不可追溯工具的評估閘，其評估輸出是 Type B validate 步驟（用評估工具核查評估可信度的閉合迴路），不得直接作為推進決定的依據，必須升格為需要 user 確認的問題。Evaluation-gated 宣告評估必須發生；grounding 宣告不可追溯的評估輸出不得直接作為結論——兩者同時成立才能識別「評估閘形式合規但實質失效」的模式：形式上評估發生了，但評估結論來自黑盒工具，信任性未被驗收，推進依據在結構上不可靠。
+
 ---
 
 此 Harness 的 edge 覆蓋以主觀判斷「已無新的結構性交叉」作為終止條件（枚舉依賴型完整性）。可能系統性遺漏的 edge 類型：需要三方 principles 才能表達的命題（目前只掃描 pair）；高度不對稱的跨越結構（A 對 B 的單向依賴強於 B 對 A）。
