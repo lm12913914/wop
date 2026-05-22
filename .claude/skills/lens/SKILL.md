@@ -108,7 +108,7 @@ description: >
 
 [completeness-principles × sparse-principles] 完整性強度顯式化的要求，在 sparse 框架下是代價最低、收益最高的合法約束形式。代價：在輸出或終止條件中附加一個強度標示。收益：消除 user 在強度未標示時系統性地採用最強假設的認知偏移——這個偏移影響所有後續基於此輸出的決策。Sparse 問移除這條約束是否讓有效探索空間增大；completeness 的回答是：移除後增大的是「以錯誤強度假設做決策」的空間，不是有效探索空間。
 
-[averaging-principles × intent-principles] 以主觀枚舉作為終止條件，在結構上封閉了 intent 要求的「否」的可能性。Intent 的完整性終止條件要求：完成清單後，目標是否達成的問題仍然可以答「否」——這是充分性的核心。但主觀枚舉的終止判斷是「agent 認為已無新元素」，這個判斷的邊界是 agent 的知識範圍，而 agent 的知識範圍就是它枚舉結果的來源。因此主觀枚舉的終止條件結構性地讓「否」消失：agent 永遠能在自己的知識邊界內找到「沒有更多了」的確認，無法從外部結構偵測到探索尚未完成。
+[averaging-principles × intent-principles] 以主觀枚舉作為終止條件，在結構上封閉了 intent 要求的「否」的可能性。Intent 的完整性終止條件要求：完成清單後，目標是否達成的問題仍然可以答「否」——這是充分性的核心。但主觀枚舉的終止判斷是「agent 認為已無新元素」，這個判斷的邊界是 agent 的知識範圍，而 agent 的知識範圍就是它枚舉結果的來源。因此主觀枚舉的終止條件結構性地讓「否」消失：agent 永遠能在自己的知識邊界內找到「沒有更多了」的確認，無法從外部結構偵測到探索尚未完成。此外，子空間操作完成但未通過綜合步驟品質驗收（統一框架 vs 串接），是 intent 終止條件允許的第二個「否」方向：所有子空間已操作不等於目標已達成，若綜合步驟產出串接而非統一框架，清單完成與目標達成在此點分叉。Averaging 定義綜合步驟的合法性；intent 要求目標達成是終止的必要條件——兩者同時成立才能看到綜合步驟品質是終止條件的必要驗收維度，不只是執行細節。
 
 [averaging-principles × oracle-principles] 枚舉型操作中，需要閉合機制這件事的識別與閉合機制應採用何種形式，分屬兩個 oracle 域。識別「當前終止條件屬於主觀枚舉型，因此需要補入外部可驗證的閉合機制」——屬於 agent 可自行確定的域。決定閉合機制的具體形式——屬於需要 user 確認的決策域，依賴對問題領域的深度知識與 user 對精確度的要求，agent 無法單方面確定哪種外部結構構成「可驗證的閉合」。沒有 oracle，averaging 的「補入外部可驗證閉合機制」看起來是單一的 agent 任務；沒有 averaging，oracle 不知道這個特定的判斷責任分割點存在（agent 識別到需要閉合機制後，閉合機制形式的確認責任歸屬）。兩者同時成立：agent 識別需要閉合機制後，閉合機制的形式選擇必須浮現給 user 確認，不是 agent 自行決定。
 
@@ -160,7 +160,7 @@ description: >
 
 [layer-integrity-principles × completeness-principles] 識別完整性類型（completeness-principles 的三種：結構保證型、宣告依賴型、枚舉依賴型）是一個結構性操作，layer-integrity-principles 要求它必須在任何評估性判斷（「這個強度對我們的目的足夠嗎？」）進入前先閉合。評估性問題預設了「哪種類型」已被確認；在類型未閉合時進入充分性評估，等同於以隱性假設（通常是最強類型）替代了結構性確認。缺少 layer-integrity-principles，completeness 的三種類型看起來是可以同時被考量的選項；加入 layer-integrity-principles，類型識別被確立為必須先閉合的結構性操作。
 
-[layer-integrity-principles × framing-principles] 子空間識別（framing-principles 的核心要求）是一個在 layer-integrity-principles 要求下必須有二元閉合的結構性操作：子空間識別了或沒有識別，沒有「差不多識別了」的中間狀態。「差不多 framed 了」混合了結構性問題（子空間識別是否完成？）和評估性問題（識別的精確度是否對我們的目的足夠？），layer-integrity-principles 禁止這種混合——結構性問題必須以二元閉合完成，才能進入充分性的評估性判斷。Framing-principles 定義識別的內容；layer-integrity-principles 揭示識別是需要二元閉合的結構性操作，不是程度問題。
+[layer-integrity-principles × framing-principles] 子空間識別（framing-principles 的核心要求）是一個在 layer-integrity-principles 要求下必須有二元閉合的結構性操作：子空間識別了或沒有識別，沒有「差不多識別了」的中間狀態。「差不多 framed 了」混合了結構性問題（子空間識別是否完成？）和評估性問題（識別的精確度是否對我們的目的足夠？），layer-integrity-principles 禁止這種混合——結構性問題必須以二元閉合完成，才能進入充分性的評估性判斷。Framing-principles 定義識別的內容；layer-integrity-principles 揭示識別是需要二元閉合的結構性操作，不是程度問題。此外，子空間活躍性判斷（此類問題是否存在）是結構性操作層；輸入可答性判斷（材料是否有答案）是評估性操作層。以可答性替代活躍性，讓評估性因素在結構性操作尚未完成前提前閉合——跨層污染在子空間識別步驟中的第二個具體形狀（第一個是程度問題取代二元閉合）。兩個 principles 缺任一，見不到：oracle gap 靜默略過不是 framing 充分性問題，而是評估性因素污染了結構性活躍性確認。
 
 [completeness-principles × framing-principles] Framing 充分性宣告（「我已識別正確的子空間」）是一種完整性宣告，必須繼承 completeness-principles 的強度顯式化要求。Framing 充分性可以是結構保證型（任務定義讓子空間無歧義）、宣告依賴型（agent 明確命名所採用的假設子空間）、或枚舉依賴型（agent 判斷已收斂到某個子空間）。未宣告強度時，user 採用最強假設（結構保證型），而 agent 可能只達到了枚舉依賴型識別。兩者同時成立才能看到：framing 的充分性宣告也需要強度誠實性。
 
@@ -175,6 +175,10 @@ description: >
 [validation-principles × intent-principles] Intent 的完整性終止條件需要雙向驗收才能成為有效閘門：正向確認（清單完成後目標確實可以宣告達成）是必要的但不足夠；反向確認（目標不能在清單未完成的情況下被意外宣告達成）防止終止條件從充分條件退化為必要條件。只驗收正向的終止條件允許「過充足」路徑——若任何單一子空間的結果已足以觸發終止，終止條件在反向失效，但 agent 在沒有 validation-principles 的情況下不會察覺需要問這個方向的問題。
 
 [validation-principles × execution-principles] 執行中的 oracle 分類需要雙向驗收：正向確認（「這確實是 agent 可自行解決的問題，我能解決」）和反向確認（「這不是被我誤判為 agent 可自行解決的需要 user 確認的問題」）必須同時通過。只確認正向，讓感覺能解決的需要 user 確認的問題有了不被偵測的通道——agent 把框架選擇、視角假設等屬於需要 user 確認的問題靜默關閉，execution-principles 的分類框架被形式滿足但實質繞過。Execution-principles 定義分類後的行為規範；validation-principles 定義分類本身的有效性需要雙向確認。
+
+[validation-principles × averaging-principles] 合法的綜合輸出（統一框架）與不合法的串接輸出在形式上可以非常相似——加了連接詞的串接在表面上涵蓋所有子空間。正向驗收（這是統一框架嗎？）無法偵測外觀整合的串接；反向方向才能捕捉它：若這個輸出實際上是串接，驗收應當失敗。Averaging 定義統一框架 vs 串接的判斷問題；validation 定義品質驗收必須雙向。兩者缺任一，見不到：綜合步驟的 validate 必須包含反向測試，且反向方向是專門針對外觀整合的串接設計的。
+
+[validation-principles × framing-principles] 活躍判斷的失效有兩個方向：假陽性（不活躍誤判為活躍）和假陰性（活躍以可答性為由被靜默略過）。正向驗收只能偵測前者，偵測不到後者。反向測試才能捕捉：是否有活躍但因材料不可答而被靜默略過的子空間？Framing 定義活躍判斷的正確基準（問題存在性，非可答性）；validation 定義驗收必須雙向。兩者缺任一，見不到：活躍判斷的 validate 必須加入反向方向，且反向是專門針對 oracle gap 靜默略過的具體失效形狀。
 
 [phase-splitting-principles × sparse-principles] Phase-splitting 的「充分細緻性」要求——識別到合法內部邊界就必須切分——需要通過 sparse 框架才能確立它是邊界定義而非路徑規格。Sparse 問：移除「必須切」，開放的是什麼探索空間？開放的是「選擇性忽略合法邊界」的空間，但這個空間的探索結果是錯誤的 phase 識別，不是有效探索。缺少 sparse，agent 可能把強制切分視為過度約束而跳過；缺少 phase-splitting，sparse 沒有具體域可以問這個問題。
 

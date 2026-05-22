@@ -15,7 +15,9 @@ description: >
 
 完整性終止條件：
 所有在材料中有實質內容的困惑類型，都有能獨立產生定向感的「喔」輸出了嗎？
-否 → 繼續；是 → 完成。
+否 → 繼續
+整合段落是統一框架（而非各類型結論的串接）嗎？
+否 → 繼續；兩者皆是 → 完成。
 
 ---
 
@@ -241,3 +243,7 @@ Monad 是一種讓你安全地把有副作用的操作串起來的容器機制�
 - framing-principles × oracle-principles
 - grounding-principles × oracle-principles
 - oracle-principles × sparse-principles
+- averaging-principles × intent-principles
+- layer-integrity-principles × framing-principles
+- validation-principles × averaging-principles
+- validation-principles × framing-principles

@@ -374,6 +374,7 @@ partition 識別模糊且屬於 user oracle（不同模式對 user 意義截然�
 - 串接或升級的觸發條件成立時有自動進入下一個模式？
 - 每個模式輸出末尾是否有可辨識的「當前結論」區塊？
 - 串接情境下，當前結論是否累積整合了所有已執行模式？
+- 串接情境下，當前結論是否為統一框架（而非各模式結論的串接）？
 - 當前結論的內容與該模式的綜合操作形狀是否一致？
 - 若無法完成綜合操作，是否明確標示為「未完成」而非偽裝為結論？
 - 輸出是否避免了模式名稱與路由語言？
@@ -648,6 +649,7 @@ argmax = 協商型 / 多輪迭代
 - layer-integrity-principles × completeness-principles
 - layer-integrity-principles × framing-principles
 - completeness-principles × framing-principles
+- averaging-principles × intent-principles
 - execution-principles × averaging-principles
 - validation-principles × completeness-principles
 - validation-principles × intent-principles

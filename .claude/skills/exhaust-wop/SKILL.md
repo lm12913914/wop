@@ -71,15 +71,19 @@ think-wop 回傳後是否執行了前沿更新與價值評估？
 前沿耗盡後是否執行了完整性終止條件驗收？
 完整性終止條件驗收時是否對所有結論做了交叉比對？
 完整性終止條件驗收是否雙向（正向：交叉比對確實找不到新高價值方向；反向：若有未探索的高價值方向，現有的交叉比對機制能識別到）？
+最終報告的整合品質是否通過雙向驗收：
+  正向：整合報告是否有一個能讓所有方向結論同時就位的核心主幹？
+  反向：若以連接詞串接各方向結論，是否明確無法通過此驗收？
 ```
 
 ## 完整性終止條件
 
 > 重新看過所有已產出的結論，並對所有結論做交叉比對後，
 > 找不到任何新的高價值方向了嗎？
+> 最終報告是統一框架（而非各方向結論的串接）嗎？
 
-否 → 將新發現的方向加入前沿，繼續探索
-是 → 整合所有結論，輸出最終報告
+探索未完 → 將新發現的方向加入前沿，繼續探索
+整合未達標 → 重新整合；兩者皆是 → 輸出最終報告
 
 **完整性強度聲明（必要）：**
 此終止條件屬於枚舉依賴型完整——「找不到更多高價值方向」依賴 agent 的主觀評估，
@@ -145,3 +149,5 @@ think-wop 回傳後是否執行了前沿更新與價值評估？
 - layer-integrity-principles × completeness-principles
 - validation-principles × completeness-principles
 - validation-principles × intent-principles
+- averaging-principles × intent-principles
+- validation-principles × averaging-principles
