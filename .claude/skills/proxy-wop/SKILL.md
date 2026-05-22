@@ -1056,6 +1056,52 @@ principles-mining 完成後：
 
 ---
 
+### Step -3 複合訊息 — 「好，然後幫我整理成文章」
+
+```
+情境：code review 任務進行中，agent 問：
+  「這次 review 完成條件，我理解為：產出讓你判斷 PR 合併可行性的意見清單，對嗎？」
+
+user 回：「好，然後幫我把 review 重點整理成文章」
+
+Step -3 識別：
+  訊息結構：複合訊息（流程延續 + 新指令）
+    「好」→ 流程延續確認：應用確認，termination condition 閉合
+    「幫我把 review 重點整理成文章」→ 新指令：寫入 proxy-queue.md
+
+  proxy-queue.md 寫入：
+    ---
+    類型：additional-task
+    描述：把 code review 重點整理成技術文章
+    來源：「幫我把 review 重點整理成文章」
+    日期：2026-05-22
+    ---
+
+  繼續執行當前 code review 任務（termination condition 已確認）
+
+任務完成後，結束整理：
+  讀取 proxy-queue.md：
+    「這次對話累積了以下待辦：
+
+     待執行任務：
+       1. 把 code review 重點整理成技術文章
+
+     要開始嗎？」
+
+  user 確認 → 繼續路由新任務，從 proxy-queue.md 移除此條
+  proxy-queue.md 空 → 刪除
+
+深度標記（Step -3 分部處理的結構性必要性）：
+  若 Step -3 沒有複合訊息規則：
+    → agent 可能整體歸為「純執行指令」
+      → termination condition 懸空未閉合，新任務被路由但確認未完成
+    → 或整體歸為「流程延續」
+      → 確認完成，但「整理成文章」被靜默丟棄
+  分部處理使兩個部分各自歸到正確路徑，不相互覆蓋
+```
+
+---
+
 ## Lens Edges Used
 
 - oracle-principles × intent-principles
