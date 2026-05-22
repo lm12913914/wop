@@ -86,9 +86,27 @@ Type B validate 步驟的完整性宣告，最高只能達到宣告依賴型：
 
 ---
 
+## 工具輸出的可追溯性要求
+
+agent 使用的工具或方法，其推理必須逐步可追溯：
+
+```
+推理可追溯
+  → agent 能向 user 解釋計算過程
+  → 輸出可直接作為結論的基礎
+
+推理不可追溯（黑盒輸出）
+  → agent 無法解釋推理過程
+  → 此類輸出不得直接作為結論呈現
+  → 必須升格為需要 user 確認的問題，說明結論來自不可追溯的推理
+```
+
+---
+
 ## 職責邊界
 
-grounding-principles 只定義 validate 步驟的可靠性條件（Type A / Type B 的區分及其含義）。
+grounding-principles 定義 validate 步驟的可靠性條件（Type A / Type B 的區分及其含義）
+與工具輸出作為結論的可追溯性前提。
 
 雙向核查的形式要求（正向與反向都必須驗收）不在本 principles 的範圍內。
 具體核查項目的設計由各 skill 的 validate 欄位決定。
