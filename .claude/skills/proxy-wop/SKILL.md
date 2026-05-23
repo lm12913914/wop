@@ -100,28 +100,6 @@ WOP skill 與品味標準之間的選擇
 執行結果是否符合 user 的真實標準
   → 屬於 user oracle：只有 user 能驗收輸出品質
 
-prompt 是否包含多個獨立任務
-  → agent 可從任務描述判斷（tool oracle）
-  → 有歧義時（「這算一個任務還是多個」）→ 屬於 user oracle，必須確認
-  → 分解計畫的正確性（每個子任務的邊界是否正確）→ 屬於 user oracle，必須讓 user 確認才能開始執行
-
-多任務執行結束時缺口清單是否仍可追溯
-  → agent 結構性感知不到（多輪執行後 context 可能 compact）
-  → 必須在 Step -1 時寫入 .claude/tmp/proxy-gaps.md，結尾從檔案讀取
-  → 不得依賴 context 記憶
-
-單一複合任務的相位邊界（有哪幾個相位、各相位的移交產物是什麼）
-  → 相位是否存在、各相位的結構 → agent 可從任務描述推斷（tool oracle）
-  → 相位劃分是否正確捕捉了 user 的任務意圖 → user oracle，必須在計畫確認時讓 user 驗收
-  → 未顯式宣告相位 → sub-agent 移交評估沒有觸發點，必然遺漏
-
-單一複合任務各相位的移交點，後續相位是否只需要移交產物而非前置相位工作 context
-  → agent 可從任務結構判斷（tool oracle）：
-    ① 前置相位是否已產出自包含移交產物（設計文件、分析報告等可單獨作為輸入的產物）
-    ② 後續相位是否僅依賴此移交產物（不依賴前置相位讀入的檔案或中間分析 context）
-    ③ 前置相位是否涉及重量級 context 操作（讀取大量程式碼、多文件分析）
-  → 三個條件均成立 → 記錄此判斷，在結束整理輸出移交提醒；不中斷任務流程
-
 任務是否有適用的任務類型型 WOP skill（依任務性質而非 domain 判斷的 skill）
   → agent 可從任務描述和可用 skill 清單判斷（tool oracle）
   → 不得因路由流程未顯式枚舉某 skill 而略過適用性評估
@@ -134,25 +112,6 @@ prompt 是否包含多個獨立任務
 agent 視角下「前置分析已完成、修改內容已明確」≈「目標 skill 的驗收流程可以跳過或縮短」
   → agent 結構性感知不到：skill 的驗收步驟不是為了「找出答案」，而是為了「驗收答案的完整性」
   → 前置分析（think-wop、explain-wop 等）確認的是方向，不取代目標 skill 的驗收完整性義務
-
-phase 識別的 framing 充分性（在任何 phase 執行之前）
-  → phase 識別必須在執行計畫確認時已完整，不得在 phase 執行途中新增原本應識別的邊界
-  → mid-execution 新增 phase 邊界 = meta 層 framing 失效，必須回到計畫確認流程
-  → 不得以「adaptive planning」為由合法化 mid-execution phase 識別
-
-識別到合法 phase 邊界後是否切分
-  → 找到合法邊界必須切分，不得以「太複雜」或「開銷太高」為由跳過
-  → 這是封閉無效 under-splitting 空間的邊界定義，不是可選的路徑規格
-
-「後續 phase 是否只需要移交產物」的視角假設
-  → 必須從接收 phase 的全新 agent 視角評估，而非生產 phase 的 agent 視角
-  → 生產 agent 視角下「足夠」的產物，從接收 agent 視角可能需要隱性的執行 context
-  → 有視角歧義時，屬於 user oracle，必須浮現確認
-
-phase 邊界的雙向驗收域歸屬
-  → 正向：後續 phase 確實可用此產物執行 → tool oracle（agent 從任務結構判斷）
-  → 反向：後續 phase 確實不依賴前置執行 context → 有歧義時屬 user oracle，必須確認
-  → 僅通過正向測試不構成 phase 邊界合法的充分條件
 
 路由前可預先識別的 user oracle 問題是否已枚舉完整
   → 哪些問題「從任務描述可確定需要」vs「只有路由中途才能發現」，是枚舉依賴型判斷
@@ -181,6 +140,18 @@ principles 候選篩選中，WOP principles 庫與品味標準是否已覆蓋此
 prompt 是否為前置驗證型複合訊息（包含一個問題，其答案可能導致後續執行指令被修改或取消）
   → agent 可從 prompt 結構與 context 判斷（tool oracle）
   → 有歧義時向 user 確認
+
+task 節點是否為原子節點（Step -1 分解判斷）
+  → agent 從任務結構判斷（tool oracle）：
+    ① 節點的子空間是否明確，且各子空間可各自產出獨立移交產物？
+  → 子空間邊界不清、分解粒度有歧義時 → 屬於 user oracle，必須向 user 確認
+
+任務拓撲樹的結構是否正確捕捉了 user 的任務意圖
+  → 屬於 user oracle：必須在拓撲樹呈現時讓 user 驗收
+  → 標示為枚舉依賴型完整（agent 的分解判斷，不得宣告為結構保證型）
+
+父節點的統合責任範圍（子節點覆蓋了什麼、父節點需要補充什麼）
+  → 屬於 user oracle：必須在拓撲確認時向 user 說明，由 user 驗收統合範圍的完整性
 ```
 
 ---
@@ -446,71 +417,85 @@ Step -2：任務類型型 WOP skill 評估（所有步驟之前）
 
 ---
 
-Step -1：多任務偵測（接收 prompt 後、所有其他步驟前）
+Step -1：動態任務拓撲（Step -2 後，任何資源查詢前）
 
-  判斷：「這個 prompt 包含多個獨立任務嗎？」
-    獨立任務判斷標準：移除任一子任務，其他子任務仍完整且可獨立執行
-    子任務之間有目標依賴（A 的輸出是 B 的必要前提）→ 視為單一複合任務，正常流程
-    有歧義 → 向 user 確認後決定
+接收 current task（初始為 user 的原始 prompt 或 Step -2 通過後的任務）
 
-  單一任務 → 跳過此步驟，進入下方資源查詢流程
+遞迴分解：
+  問：「這個 task 存在不同子空間嗎？可以分解為哪些 next level tasks？」
 
-  多個獨立任務 → 執行分解：
+  可分解（非原子）：task 內部存在不同子空間，各子空間可各自產出獨立移交產物
+  不可分解（原子）：task 在單一子空間操作，或分解後子任務無法各自產出獨立移交產物
 
-    1. 對每個子任務做實際 resource 查詢：
-       - 識別 domain
-       - 查詢 WOP skill 是否存在
-       - 查詢品味標準檔案是否存在
-       - 判斷路由（WOP skill / 品味標準 / 兩者並存 / 無標準→依 agent 判斷）
-       - 記錄無標準覆蓋的 domain（缺口清單）
+  對每個非原子子任務遞迴執行同樣判斷，直到全部為原子節點
 
-       若有缺口，立即寫入 `.claude/tmp/proxy-gaps.md`：
-         格式：每行一個 domain，附任務描述
-         目的：防止多輪執行後 context compact 導致缺口遺忘
-         先確認 `.claude/tmp/` 目錄存在，不存在則建立（mkdir -p）
-         此檔在步驟 4 讀取後刪除
+為每個原子節點（葉節點）執行資源查詢：
+  - 識別 domain
+  - 查詢 WOP skill 是否存在
+  - 查詢品味標準是否存在
+  - 確定路由（WOP skill / temp-skill / 兩者結合 / 無標準）
+  - 記錄充分性缺口
 
-    2. 呈現完整執行鏈給 user 一次性確認：
-       「我識別到以下任務，確認後依序完成，任務切換不再打斷：
-        1. [子任務描述] → [實際路由]
-        2. [子任務描述] → [實際路由]
+為每個父節點確定統合責任範圍：
+  - 哪些工作不由任何子節點覆蓋（歸此父節點負責）
+  - 統合工作本身也是一個任務節點，識別其 domain 與路由
+  - 統合工作可能有自己的品味標準（如：整合多角度評估 → 評論 domain）
 
-        無標準的 domain（將依 agent 判斷執行）：[缺口清單，若無則不顯示]
+呈現任務拓撲樹給 user 一次性確認：
+  格式：
+    [Initial Task]
+    ├── Node A（葉）→ [domain] → [路由]
+    ├── Node B（葉）→ [domain] → [路由]
+    └── Node C（父）→ 統合 A+B + [統合範圍]
+        ├── Node C.1（葉）→ [domain] → [路由]
+        └── Node C.2（葉）→ [domain] → [路由]
 
-        需要調整嗎？」
+    無標準的節點（將依 agent 判斷）：[列出，若無則不顯示]
+    拓撲樹識別屬於枚舉依賴型完整，有歧義時請確認。
+    需要調整嗎？
 
-    3. user 確認後，依序對每個子任務執行完整的 proxy-wop 流程
-       （充分性缺口已在計畫確認時標注為「依 agent 判斷」，不再個別詢問）
-       前一任務的輸出若與後一任務相關，作為 context 自動攜帶
+user 確認後，自下而上執行：
+  葉節點先執行（各節點走完 temp-skill 合成 → 執行 → validate）
+  父節點在所有子節點完成後統合子節點結果（統合工作也走 temp-skill 合成）
+  聚合至根節點
 
-    4. 所有子任務完成後：
-       a. 統一執行一次升格詢問
-       b. 讀取 `.claude/tmp/proxy-gaps.md`（若存在），輸出缺口提醒：
-          「以下 domain 在本次執行中依 agent 判斷（無品味標準）：
-           [從檔案讀取的缺口清單]
-           要為這些 domain 建立品味標準嗎？」
-          讀取後刪除此檔
+整棵樹執行完成後：
+  升格詢問（針對有重複利用價值的節點 temp-skill）
+  讀取 proxy-queue.md，輸出待辦清單
+
+任務為原子節點時：
+  直接進入下方資源查詢流程，不產生樹結構，不需要 user 確認拓撲
 
 ---
 
-子 agent 移交評估（單一複合任務，在每個已宣告相位的移交點執行）：
+task 節點原子性定義（用於 Step -1 分解判斷）：
 
-  觸發條件：執行計畫中宣告的相位邊界（Phase X 完成、進入 Phase X+1 之前）
-  未在計畫中宣告相位 → 此評估無觸發點，不執行
+  原子節點（不再分解）：
+    ① 節點在單一明確子空間操作（一個 domain，一種認知操作類型）
+    ② 或由單一 WOP skill 完整覆蓋
+    ③ 或分解後的子任務無法各自產出獨立移交產物
 
-  判斷是否同時滿足：
-    ① 前置相位已產出自包含移交產物（設計文件、分析報告——可單獨作為後置相位的完整輸入）
-    ② 後續相位只需要此移交產物，不依賴前置相位的工作 context（讀入的檔案、中間分析過程）
-    ③ 前置相位涉及重量級 context 操作（讀取大量程式碼、多文件分析）
+  非原子節點（必須分解）：
+    ① 節點內部存在不同子空間，直接執行會對整體空間取平均（違反 averaging-principles）
+    ② 或節點內部有順序相依段落，各段落有自己的移交產物
 
-  預設：跳過分割，在當前 context 繼續執行後續相位
-  不得因此評估中斷任務流程或重新詢問 user
+  不得以下列理由判定為原子：
+    - 「任務看起來簡單」
+    - 「我認為我可以直接完成」
+    - 「分解開銷太高」
+    - 「這步驟很短」
 
-  三個條件均滿足時 → 記錄此判斷，繼續執行，在任務結束整理提醒中輸出：
-    「此任務中，[前置階段] 產出了「[移交產物名稱]」——一份可單獨作為輸入的自包含產物。
-     [後續階段] 只需要此產物，不依賴讀 codebase 的工作 context。
-     下次執行此類任務時可考慮：確認移交產物後，以新對話（乾淨 context）執行後續階段，
-     後置階段的輸出不會受前置階段大量 context 操作的噪音影響。」
+---
+
+節點邊界移交評估（任意節點完成、準備將結果傳給父節點時自動執行）：
+
+  評估三個條件：
+    ① 節點已產出自包含移交產物（可單獨作為父節點工作的完整輸入）
+    ② 父節點只需此移交產物，不依賴此節點的執行 context（讀入的檔案、中間過程）
+    ③ 此節點涉及重量級 context 操作（讀取大量程式碼、多文件分析）
+
+  三個條件均滿足 → 記錄此判斷，在整棵樹完成後輸出移交提醒（不打斷執行）
+  未全部滿足 → 繼續在當前 context 執行後續節點
 
 ---
 
@@ -575,24 +560,6 @@ Step -1：多任務偵測（接收 prompt 後、所有其他步驟前）
 執行計畫必須說明：依據哪個 domain 標準的哪幾條描述，預計做什麼
   計畫不得含糊；不可只說「我會按你的標準來」而不列出具體對應
   跨 domain 任務：計畫必須說明各 domain 標準在任務中分別負責的維度
-
-單一複合任務若有多個順序相依的執行段落，執行計畫必須額外列出相位清單：
-  相位 = 產出明確移交產物的執行單元（分析報告、設計文件、評估結論等）
-  格式：
-    Phase A：[任務描述] → 移交產物：[產物名稱]
-    Phase B：[任務描述] → 依賴：Phase A 的 [產物名稱]
-    （可有多個後置相位並行依賴同一個前置相位）
-  相位劃分正確性屬於 user oracle，必須在計畫確認時讓 user 驗收
-  沒有相位清單的單一複合任務計畫 → sub-agent 移交評估無觸發點，不合法
-
-各 phase 的終止條件必須同時滿足兩個獨立要求：
-  ① 獨立性（不依賴後續 phase 是否可以開始）
-  ② 目標驗收（此 phase 的目標是否達成，而非步驟清單閉合）
-  僅滿足①而不滿足②——在 phase 結構意義上合法，但在 intent 意義上仍為清單取代目標
-
-執行計畫中的 phase 識別完整性屬於枚舉依賴型完整
-  → 不得以「我判斷沒有更多 phase 了」作為結構保證型宣告
-  → 計畫中應標示 phase 識別是 agent 的枚舉判斷，有歧義時向 user 確認
 
 路由前批次 oracle 義務：
   可從任務描述預先識別的 user oracle 問題，不得在路由過程中逐一提出
@@ -752,20 +719,6 @@ wop-modifier 呼叫後，是否從 `.claude/failure-observations.md` 移除對�
 
 user 的修正意見若帶有條件性限定，是否先提取了條件邊界，再以條件型格式輸入 principles-mining？
 
-多任務偵測時，是否先判斷了各子任務之間的獨立性（移除任一，其他仍可獨立執行）？
-
-確認為多個獨立任務後，是否對每個子任務做了實際 resource 查詢（非猜測），並在計畫中標注真實路由？
-
-缺口清單（無標準的 domain）是否在 user 確認計畫前就寫入 `.claude/tmp/proxy-gaps.md`？
-
-計畫確認時，是否已將缺口標注為「依 agent 判斷」並不再個別詢問？
-
-多任務執行時，前一任務的相關輸出是否作為 context 攜帶進入後一任務？
-
-所有子任務完成後，是否讀取 proxy-gaps.md 輸出缺口提醒（若有），並在讀取後刪除此檔？
-
-所有子任務完成後，是否統一執行了一次升格詢問（而非每個子任務後各問一次）？
-
 更新 domain 標準後，是否呼叫了 compile-taste-wop 更新品味 lens？
 
 更新 domain 標準檔案時，是否保留了原有已驗證的標準？
@@ -774,23 +727,19 @@ update 指令且現有標準存在時，是否先呈現分析（共同 / 新材�
 
 update 指令且 user 選擇獨立風格層時，是否先向 user 呈現 shared 層草稿並確認，才寫入 shared.md？
 
-單一複合任務有多個順序相依段落時，執行計畫中是否顯式列出相位清單（Phase A → 移交產物，Phase B → 依賴）？
-
-相位劃分是否已讓 user 在計畫確認時驗收（user oracle）？
-
-每個已宣告的相位移交點，是否執行了子 agent 移交的三個條件評估（自包含移交產物 / 後置僅需產物 / 前置重量級 context 操作）？
-
-三個條件均滿足時，是否記錄並在結束整理中輸出移交提醒，而非打斷任務流程？
-
-條件未全部滿足時，是否繼續在當前 context 執行（而非嘗試強制分割）？
-
-各 phase 的終止條件是否同時滿足獨立性（不依賴後續 phase）和目標驗收（而非步驟清單閉合）？
-
-phase 邊界評估是否完成了雙向驗收（正向：後續可執行；反向：後續確實不依賴前置執行 context）？
-
-phase 識別完整性是否已標示為枚舉依賴型（而非隱性以結構保證型宣告）？
-
 每次呼叫 WOP skill 前，是否明確向 user 說明了使用哪個 skill 及其適用理由？
+
+Step -1 任務拓撲識別中，原子性判斷依據是否合法（單一子空間 / 單一 WOP skill 覆蓋 / 無法產出獨立移交產物），而非「任務簡單」「可直接完成」「開銷高」「步驟短」？
+
+任務拓撲樹是否呈現給 user 確認，且明確標示為枚舉依賴型完整？
+
+每個節點（葉節點與父節點）是否獨立走完 temp-skill 合成流程（intent / edges / oracle / validate 各自完整，不與其他節點共用）？
+
+父節點的統合工作，是否有自己獨立的 temp-skill 規格（而非直接繼承子節點的規格）？
+
+任意節點完成後，是否執行了節點邊界移交評估（三個條件：自包含移交產物 / 父節點只需移交產物 / 重量級 context 操作）？
+
+節點移交三條件均滿足時，是否記錄並在整棵樹完成後輸出移交提醒，而非打斷執行？
 
 Step -2 的適用性評估，依據是否為任務性質（需要什麼認知操作），而非輸出形式、任務外觀、agent 自信心或路由清單是否顯式列出？
 
@@ -989,46 +938,6 @@ user 確認 → 以 code-review-wop 主框架 + temp-skill.md 補充層執行
 
 ---
 
-### 子 agent 移交提醒（單一複合任務示範）
-
-```
-任務：「幫我閱讀支援多平台的 codebase，從 C++ 抓出 XXX 功能的相關邏輯整理成設計文件，
-       然後在 Swift 部分重新設計 XXX 以適配 Swift 架構」
-
-Step -1 判斷：
-  「C++ 邏輯分析 + 整理設計文件」與「Swift 重新設計」之間有目標依賴
-  （C++ 分析的輸出是 Swift 設計的必要前提）
-  → 視為單一複合任務，不觸發 Step -1
-
-識別 domain：codebase-analysis、software-design
-查詢結果：...（省略資源查詢與路由細節）
-
-計畫確認後執行：
-
-Phase A：讀取 C++ codebase，分析 XXX 相關邏輯，產出「XXX 功能設計文件」
-
-Phase A 完成後，子 agent 移交評估：
-  ① 移交產物：「XXX 功能設計文件」→ 自包含，可單獨作為 Phase B 的完整輸入 ✓
-  ② Phase B（Swift 重新設計）只需要此設計文件，不需要讀 C++ codebase 的工作 context ✓
-  ③ Phase A 涉及重量級 context 操作（讀取完整 C++ codebase）✓
-  → 三個條件均滿足，記錄此判斷，繼續執行 Phase B（不打斷）
-
-Phase B：依設計文件重新設計 Swift 的 XXX，產出 Swift 設計方案
-
-任務完成後，結束整理：
-  （升格詢問）...
-
-  【子 agent 移交提醒】
-  此任務中，Phase A（讀 C++ codebase）產出了「XXX 功能設計文件」——
-  一份可單獨作為輸入的自包含產物。
-  Phase B（Swift 設計）只需要此設計文件，不依賴讀 codebase 的工作 context。
-  下次執行此類任務時可考慮：完成 Phase A 並確認設計文件後，
-  以新對話（乾淨 context）執行 Phase B，
-  後置階段的輸出不會受 Phase A 讀了大量 C++ 程式碼的 context 噪音影響。
-```
-
----
-
 ### 兩者都沒有（bootstrap 示範）
 
 ```
@@ -1102,6 +1011,41 @@ Step -3 識別：
 
 ---
 
+### 節點邊界移交提醒（拓撲執行示範）
+
+```
+任務：「幫我閱讀支援多平台的 codebase，從 C++ 抓出 XXX 功能的相關邏輯整理成設計文件，
+       然後在 Swift 部分重新設計 XXX 以適配 Swift 架構」
+
+Step -1 動態任務拓撲識別：
+  Node A（葉）：C++ 邏輯分析 + 整理設計文件 → codebase-analysis domain → [路由]
+  Node B（葉）：Swift 重新設計 → software-design domain → [路由]
+  Root（父）：B 依賴 A 的移交產物，統合工作無需額外執行（根節點無統合任務）
+
+  Node A 和 Node B 均為葉節點，各自有獨立移交產物
+  拓撲樹呈現給 user 確認（枚舉依賴型完整）
+
+user 確認後，自下而上執行：
+
+Node A 執行完畢，節點邊界移交評估：
+  ① 移交產物：「XXX 功能設計文件」→ 自包含，可單獨作為 Node B 的完整輸入 ✓
+  ② Node B（Swift 重新設計）只需要此設計文件，不依賴讀 C++ codebase 的執行 context ✓
+  ③ Node A 涉及重量級 context 操作（讀取完整 C++ codebase）✓
+  → 三個條件均滿足，記錄此判斷，繼續執行 Node B（不打斷）
+
+Node B 執行完畢 → 整棵樹執行完成
+
+結束整理（升格詢問後）：
+  【節點移交提醒】
+  此任務中，Node A（讀 C++ codebase）產出了「XXX 功能設計文件」——
+  一份可單獨作為輸入的自包含產物。
+  Node B（Swift 設計）只需要此設計文件，不依賴讀 codebase 的執行 context。
+  下次執行此類任務時可考慮：確認設計文件後，以新對話（乾淨 context）執行 Node B，
+  後置節點的輸出不會受前置節點讀了大量 C++ 程式碼的 context 噪音影響。
+```
+
+---
+
 ## Lens Edges Used
 
 - oracle-principles × intent-principles
@@ -1120,14 +1064,6 @@ Step -3 識別：
 - validation-principles × oracle-principles
 - validation-principles × intent-principles
 - validation-principles × execution-principles
-- phase-splitting-principles × sparse-principles
-- phase-splitting-principles × framing-principles
-- phase-splitting-principles × intent-principles
-- phase-splitting-principles × oracle-principles
-- phase-splitting-principles × averaging-principles
-- phase-splitting-principles × completeness-principles
-- phase-splitting-principles × validation-principles
-- phase-splitting-principles × perspective-principles
 - oracle-principles × sparse-principles
 - completeness-principles × averaging-principles
 - validation-principles × ratchet-principles
@@ -1139,4 +1075,6 @@ Step -3 識別：
 - applicability-principles × layer-integrity-principles
 - applicability-principles × validation-principles
 - applicability-principles × grounding-principles
+- ordering-principles × framing-principles
+- completeness-principles × framing-principles
 - ordering-principles × intent-principles
