@@ -1225,3 +1225,6 @@ Validate 核查：
 - completeness-principles × framing-principles
 - ordering-principles × intent-principles
 - validation-principles × framing-principles
+- phase-splitting-principles × completeness-principles
+- phase-splitting-principles × sparse-principles
+- phase-splitting-principles × averaging-principles
