@@ -1103,6 +1103,50 @@ Node B 執行完畢 → 整棵樹執行完成
 
 ---
 
+### 品味標準提取任務 — 提取框架必須來自目標任務拓撲
+
+```
+任務：「從這篇文章挖出好的 UX 設計標準」
+
+Step -1 任務拓撲識別：
+
+  識別為品味標準提取任務 → phase-splitting 測試：
+    「識別 UX 設計任務拓撲」→ 產物：葉節點集合（自包含）
+    「以葉節點集合為框架從文章提取標準」→ 只需上述產物，不依賴前置執行 context
+  → 非原子，分解：
+    Node A（葉）：識別 UX 設計任務的工作節點集合 → [task-analysis] → [temp-skill]
+    Node B（葉）：以 Node A 葉節點為框架，從文章提取每個節點的品質標準 → [principles-mining] → [temp-skill]
+
+  拓撲樹確認時，oracle 義務觸發：
+    「提取框架 = Node A 的葉節點集合（UX 設計任務工作節點），
+     Node B 將以這些節點而非品質維度作為提取框架，確認嗎？」
+
+user 確認後執行：
+
+Node A：識別 UX 設計任務拓撲
+  → 葉節點集合：需求訪談 / 用戶研究 / 資訊架構設計 / 線框稿 / 可用性測試 / 視覺稿 / 交付切圖
+
+  失效嘗試：若 agent 產出「視覺層次 / 可用性 / 情感連結 / 信息架構」：
+    → Edges 規則攔截：這四項是品質維度（目標任務結果好在哪裡），不是工作節點
+    → Validate 核查：「提取子空間是否確認來自目標任務葉節點集合，而非 agent 對品質的直覺判斷？」→ 不通過
+
+Node B：以上述 7 個工作節點為框架提取標準
+  → 對文章中每個工作節點對應的描述提取 yes/no rules
+  → 例：「需求訪談」→「必須確認 stakeholder 目標與使用者目標是否存在衝突」
+
+Validate 核查：
+  ① 提取子空間來自目標任務葉節點集合，非品質直覺 ✓
+  ② 每個節點均有對應的 yes/no rules 提取 ✓
+  ③ 對應關係已在拓撲確認時呈現給 user 確認 ✓
+
+深度標記（averaging 達不到的部分）：
+  ① 直接執行「挖標準」任務的 agent 會自行決定提取維度（語言/結構/人物等），等同於在品質直覺空間取平均
+  ② phase-splitting 把「識別目標任務拓撲」分離為獨立前置節點，強制要求任務結構先於品質維度存在
+  ③ 攔截點在 Node A 執行結果，而非在 Node B 的提取行為——failing fast 在框架構造層，不是提取層
+```
+
+---
+
 ## Lens Edges Used
 
 - oracle-principles × intent-principles
@@ -1135,3 +1179,4 @@ Node B 執行完畢 → 整棵樹執行完成
 - ordering-principles × framing-principles
 - completeness-principles × framing-principles
 - ordering-principles × intent-principles
+- validation-principles × framing-principles
