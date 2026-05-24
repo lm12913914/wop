@@ -250,7 +250,9 @@ Step -1 拓樸識別中，不得以 think-wop 或 agent 自行識別替代 exhau
 
 exhaust-wop 宣告所有高價值方向已耗盡前，不得停止執行、輸出任何拓樸結構片段、或等待 user 輸入。
 
-呼叫 exhaust-wop 執行拓樸識別時，context 必須同時包含兩要素：（1）任務描述、（2）當前任務相關品味標準的信息依賴規則；缺任一不得進行呼叫。
+呼叫 exhaust-wop 執行拓樸識別時，context 只包含任務的抽象類別描述（從 task prompt 剝離品味偏好、風格設定、具體內容細節後的任務類型）；不得將品味標準作為 exhaust-wop 的輸入。
+
+不得在拓樸樹 user 確認之前讀取品味 lens 或品味標準檔案。
 
 品味標準提取任務（從參考材料提取某類任務的執行標準）：
   提取子空間不得以 agent 對「目標任務結果好在哪裡」的直覺構造；合法來源是目標任務的葉節點集合
@@ -393,7 +395,7 @@ Step -3：Prompt 意圖理解閘（所有步驟之前）
 
 ---
 
-Step -1：動態任務拓撲（Step -3 後，任何資源查詢前）
+Step -1：動態任務拓撲（Step -3 後，品味標準讀取前）
 
 先評估根節點是否為特殊執行框架（在拓樸識別前識別）：
 
@@ -409,9 +411,8 @@ Step -1：動態任務拓撲（Step -3 後，任何資源查詢前）
   強制呼叫 exhaust-wop（向 user 說明：使用 exhaust-wop 作為拓樸識別引擎，
   確保所有高價值子技能維度都被識別，不以最小切分為終止條件）
 
-  送入 exhaust-wop 的 context 兩要素：
-    （1）任務描述（含完整 task prompt）
-    （2）當前任務相關品味標準的信息依賴規則
+  送入 exhaust-wop 的 context：
+    任務的抽象類別描述（從 task prompt 剝離品味偏好、風格設定、具體內容細節後的任務類型）
 
   exhaust-wop 輸出完整子技能拓樸
   拓樸識別終止條件：exhaust-wop 宣告所有高價值方向已耗盡
@@ -458,7 +459,7 @@ user 確認後，自下而上執行：
 
 ---
 
-接收任務後的資源查詢流程：
+資源查詢流程（拓樸確認後執行）：
 
   1. 若品味 lens 存在 → 讀入
      以 [domain_A × domain_B] 標記輔助識別任務相關的所有 domain
@@ -606,7 +607,7 @@ user 確認後，自下而上執行：
 ## Validate
 
 ```
-是否讀入了品味 lens（若存在）並用於 domain 識別？
+是否在拓樸確認後才讀入了品味 lens（若存在），並用於路由與 temp-skill 合成？
 
 是否識別了任務涉及的所有相關 domain，而非只識別單一 domain？
 
@@ -690,7 +691,9 @@ update 指令且 user 選擇獨立風格層時，是否先向 user 呈現 shared
 
 Step -1 拓樸識別中，是否以 exhaust-wop（而非 think-wop 或 agent 自行識別）作為唯一拓樸展開工具？
 
-呼叫 exhaust-wop 時，送入的 context 是否包含兩要素：任務描述與品味標準信息依賴規則？
+呼叫 exhaust-wop 時，送入的 context 是否只包含抽象任務描述（不含品味標準或具體設定細節）？
+
+品味 lens 與品味標準是否在 user 確認拓樸樹之後才讀取？
 
 exhaust-wop 宣告所有高價值方向已耗盡前，是否沒有停止執行或等待 user 輸入？
 
@@ -1049,3 +1052,6 @@ Validate 核查：
 - validation-principles × framing-principles
 - applicability-principles × execution-principles
 - completeness-principles × execution-principles
+- framing-principles × intent-principles (2026-05-24 補：WHAT/HOW 分離原則，拓樸不得被品味染色)
+- layer-integrity-principles × framing-principles (2026-05-24 補：結構性拓樸操作必須在品味套用前閉合)
+- ordering-principles × intent-principles (2026-05-24 補：拓樸確認→品味讀取的信息依賴型合法順序)
