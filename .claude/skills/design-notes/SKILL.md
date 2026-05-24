@@ -751,3 +751,32 @@ Layer D 不是被取代，而是變成「有了任務拓撲之後才能被正確
 任務拓撲對此有幫助：拆解後的任務節點有清晰的責任邊界，失效發生時可以明確歸因到哪個節點、哪個 principles 管轄的域出了問題，降低反思的 framing 成本。
 
 **狀態**：設計方向記錄，尚未觸發具體 principles 或 skill 修改。需要真實失敗情境積累後再進入正式設計。
+
+---
+
+## proxy-wop Step -1 原子驗證：隱含 principles 候選決策
+
+日期：2026-05-24
+修改背景：proxy-wop Step -1 新增 think-wop 原子驗證機制（取代 agent 自我評估）
+
+掃描新增 edges，發現兩條保護標準尚未在 WOP principles 成文。User 決定不提升為 principles 層，保留為 proxy-wop skill-local 約束。
+
+---
+
+**候選 1：遞迴停止條件的外部驗證必要性**
+
+Edge：「宣告節點為原子前，必須先呼叫 think-wop 執行原子驗證；不得在未通過 think-wop 評估的情況下直接宣告原子。」
+
+潛在 principle：遞迴型操作的停止條件，不得僅依賴執行框架本身的感知來宣告——此類閉合依賴在系統性偏誤存在時形式合規但實質失效；停止判斷需要獨立於執行框架的外部驗證機制。
+
+決策：否（保留為 proxy-wop skill-local 約束）
+
+---
+
+**候選 2：外部驗證工具的 context 充分性**
+
+Edge：「呼叫 think-wop 執行原子驗證時，送入的 context 必須包含當前任務相關的品味標準信息依賴規則；不得以裸節點描述替代完整 context。」
+
+潛在 principle：外部驗證機制的有效性取決於呼叫時送入的 context 充分性；形式上有呼叫不等於有效驗證——若 context 缺少判斷所需的關鍵信息，外部驗證的回傳結果不具備實質約束力。
+
+決策：否（保留為 proxy-wop skill-local 約束）
