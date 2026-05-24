@@ -137,9 +137,12 @@ prompt 是否為前置驗證型複合訊息（包含一個問題，其答案可�
   → 有歧義時（intent 不清楚是「要一個好輸出」還是「要耗盡所有方向」）→ 屬於 user oracle，必須確認
 
 task 節點是否為原子節點（Step -1 分解判斷）
-  → agent 從任務性質判斷（tool oracle）：
-    切分後獨立執行，是否改善整體輸出品質？
-    是 → 非原子；否（或損失品質）→ 原子
+  → 初步品質判斷：agent 評估切分後整體輸出品質是否提升（tool oracle 範疇）
+    切分提升品質 → 非原子，執行切分
+    傾向原子（切分無益或損失品質）→ 不得自行宣告；進入 think-wop 原子驗證
+  → think-wop 原子驗證（必要閘，非 agent 自行決定的 tool oracle）：
+    think-wop 確認原子 → 宣告原子
+    think-wop 否定原子 → 依切分建議執行切分，遞迴
   → 切分判斷有歧義時 → 屬於 user oracle，必須向 user 確認
 
 任務拓撲樹的結構是否正確捕捉了 user 的任務意圖
@@ -250,9 +253,11 @@ Step 3：temp-skill.md 確認
 
 路由到目標 WOP skill 後，不得因前置分析（think-wop、explain-wop 等）已明確執行內容而縮短目標 skill 的任何驗收階段。
 
-Step -1 遞迴展開中，不得以形式性標準（移交產物是否自包含、principles 集合是否重疊）替代品質判斷作為切分依據；不得在未說明品質理由的情況下宣告切分或不切分。
+Step -1 遞迴展開中，不得以形式性標準（移交產物是否自包含、principles 集合是否重疊）替代品質判斷作為切分依據；不得在未說明品質理由的情況下宣告切分。（原子宣告的品質驗證由 think-wop 負責）
 
-宣告原子前，必須說明已考慮過至少一種可能的橫向或縱向切分，並說明為何不切分不損失品質。
+宣告節點為原子前，必須先呼叫 think-wop 執行原子驗證；不得在未通過 think-wop 評估的情況下直接宣告原子。
+
+呼叫 think-wop 執行原子驗證時，送入的 context 必須包含當前任務相關的品味標準信息依賴規則；不得以裸節點描述替代完整 context。
 
 品味標準提取任務（從參考材料提取某類任務的執行標準）：
   提取子空間不得以 agent 對「目標任務結果好在哪裡」的直覺構造；合法來源是目標任務的葉節點集合
@@ -420,8 +425,15 @@ Step -1：動態任務拓撲（Step -3 後，任何資源查詢前）
     說明切法與品質提升理由，宣告各子節點職責（含父節點統合責任）
     遞迴對每個子節點執行相同判斷
 
-  品質不提升，或獨立執行損失品質 → 宣告原子
-    說明原因
+  品質不提升，或獨立執行損失品質 → 擬宣告原子
+    → 呼叫 think-wop 執行原子驗證（向 user 說明：使用 think-wop 挑戰此原子宣告，
+       原因是宣告停止切分的判斷不得依賴 agent 自我評估）
+    → 送入 think-wop 的問題：「節點『[節點描述]』是否真的不應再切分？
+       切分後整體輸出品質是否可提升？」
+       附帶 context：父任務描述、當前任務相關品味標準的信息依賴規則
+    → think-wop 確認原子 → 宣告原子，說明 think-wop 的評估理由
+    → think-wop 否定原子 → 依 think-wop 的切分建議執行切分，
+       遞迴對各子節點執行相同判斷流程
 
   宣告格式（每個節點）：
     [節點名稱]
@@ -704,9 +716,13 @@ update 指令且 user 選擇獨立風格層時，是否先向 user 呈現 shared
 
 每次呼叫 WOP skill 前，是否明確向 user 說明了使用哪個 skill 及其適用理由？
 
-Step -1 遞迴展開中，每個節點的切/不切判斷，是否說明了品質理由（而非形式性理由）？
+Step -1 遞迴展開中，切分決定是否說明了品質理由（而非形式性理由）？
 
-宣告原子的節點，是否明確說明了（1）考慮過哪種切分方式（橫向或縱向），以及（2）為何不切分不損失品質？
+宣告為原子的每個節點，是否都通過了 think-wop 的原子驗證，並依其結論（確認原子 / 否定並切分）處理？
+
+是否在每次呼叫 think-wop 前向 user 說明了使用原因？
+
+呼叫 think-wop 執行原子驗證時，送入的 context 是否包含相關品味標準的信息依賴規則？
 
 任務拓撲樹是否呈現給 user 確認？
 
@@ -1062,6 +1078,7 @@ Validate 核查：
 - applicability-principles × validation-principles
 - applicability-principles × grounding-principles
 - ordering-principles × framing-principles
+- averaging-principles × oracle-principles
 - completeness-principles × framing-principles
 - ordering-principles × intent-principles
 - validation-principles × framing-principles
