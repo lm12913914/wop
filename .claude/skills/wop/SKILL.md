@@ -7,6 +7,7 @@ description: "WOP（Warrant Output Properties）系統的入口文件與 princip
 
 WOP（Warrant Output Properties）——在執行前宣告輸出不變量的承諾。
 每個 skill 的核心是 commits：結構性承諾先於執行，可驗收、帶義務、依類型有對應格式。
+WOP 不是執行流程，是輸出空間的結構設計。
 
 WOP 是一套 skill 設計架構。核心主張：skill 只定義 agent 不該進入的空間與任務完成的邊界，不規定路徑。
 
