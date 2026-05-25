@@ -128,6 +128,12 @@ intent / oracle_decl / commits / edges 四欄位齊全；
 每條 commit 有可識別的結構類型與不變量對象；
 Lens Edges Used 反映建造過程實際路由到的 edges。
 
+### 原則約束型
+以下類型的輸出不得出現：
+方法型描述（描述 agent 如何執行而非 commit 對象）；
+agent 自然會做的步驟；
+強制順序的多目標清單。
+
 ---
 
 ## Edges
