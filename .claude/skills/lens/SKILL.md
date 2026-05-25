@@ -180,6 +180,8 @@ description: >
 
 [validation-principles × framing-principles] 活躍判斷的失效有兩個方向：假陽性（不活躍誤判為活躍）和假陰性（活躍以可答性為由被靜默略過）。正向驗收只能偵測前者，偵測不到後者。反向測試才能捕捉：是否有活躍但因材料不可答而被靜默略過的子空間？Framing 定義活躍判斷的正確基準（問題存在性，非可答性）；validation 定義驗收必須雙向。兩者缺任一，見不到：活躍判斷的 validate 必須加入反向方向，且反向是專門針對 oracle gap 靜默略過的具體失效形狀。
 
+[validation-principles × architecture-principles] Commits（skill 的結構性承諾）宣告輸出的不變量，而任何宣告需要通過雙向驗收才算有效確認（validation-principles）。正向驗收（輸出確實具備宣告的不變量）在設計時通常被意識到；反向驗收（宣告的不變量沒有意外排除合法的輸出）卻在 commits 措辭過窄時 silent 失效——architecture 掃描確認 commits 欄位存在且以結構類型分組，但無法偵測宣告本身是否排除了應通過的輸出類型。Architecture-principles 定義 commits 欄位的結構性承諾角色；validation-principles 要求這些宣告必須通過雙向測試才算有效設計。缺任一，commits 設計的合法性只以單向形式確認，反向失效不可見。
+
 [phase-splitting-principles × sparse-principles] Phase-splitting 的「充分細緻性」要求——識別到合法內部邊界就必須切分——需要通過 sparse 框架才能確立它是邊界定義而非路徑規格。Sparse 問：移除「必須切」，開放的是什麼探索空間？開放的是「選擇性忽略合法邊界」的空間，但這個空間的探索結果是錯誤的 phase 識別，不是有效探索。缺少 sparse，agent 可能把強制切分視為過度約束而跳過；缺少 phase-splitting，sparse 沒有具體域可以問這個問題。
 
 [phase-splitting-principles × framing-principles] Phase 識別是 meta 層的 framing 問題：在執行任何 phase 之前，input signal 必須足以識別所有合法的 phase 邊界——否則是在 meta 層犯了 framing 錯誤。Framing 說子空間識別失敗等於深度失效；phase-splitting 定義了 phase 子空間識別的充分性標準（自包含移交產物）。兩者同時成立才能看到：mid-execution 才識別出 phase 邊界，不是 adaptive planning，是 framing 失效在執行中途浮現。
@@ -238,7 +240,7 @@ description: >
 
 [grounding-principles × solidify-principles] 「此案例的輸出深度是否超過未配備 Fixed Example 的 agent 的輸出基線？」是用同一深度估計核查自身深度是否充分的自我參照驗收：系統性低估深度充分性標準的 agent，允許淺層案例通過固化門檻而不產生矛盾信號。解法路徑：在固化評估前將深度標準外化為可觀察的認知操作清單（此案例是否展示了未配備 Fixed Example 的 agent 結構性無法產出的具體操作？），使深度核查的參照點獨立於評估者的深度直覺。Solidify-principles 要求深度超越 averaging 基線；grounding-principles 揭示此要求的驗證是自我參照問題，需要外化標準才可靠。
 
-[grounding-principles × architecture-principles] Skill 的 validate 欄位可以通過 architecture-principles 的結構掃描（欄位存在、格式正確、包含完整性終止條件）同時包含全部「用被核查的判斷框架核查判斷品質」的自我參照驗收步驟而無外部錨點——architecture 合規在形式上，validate 在結構可靠性上失效。Architecture-principles 保證 validate 欄位的形式；grounding-principles 定義一個與形式合規正交的可靠性維度：validate 步驟的參照點是否獨立於被核查的判斷過程。Skill 設計的完整架構審查需要兩個獨立維度，缺任一只能看見問題的一半。
+[grounding-principles × architecture-principles] Skill 的核查設計可以通過 architecture-principles 的結構掃描（欄位存在、格式正確、commits 以結構類型分組宣告）同時包含全部「用被核查的判斷框架核查判斷品質」的自我參照核查步驟而無外部錨點——architecture 合規在形式上，核查設計在結構可靠性上失效。Architecture-principles 保證 skill 欄位的形式；grounding-principles 定義一個與形式合規正交的可靠性維度：核查步驟的參照點是否獨立於被核查的判斷過程。Skill 設計的完整架構審查需要兩個獨立維度，缺任一只能看見問題的一半。
 
 [grounding-principles × harness-principles] Harness 透鏡品質的驗證——「讀完後 agent 的判斷空間改變了嗎？而非步驟數減少了？」——是用 agent 的判斷能力評估 agent 判斷能力是否改變的自我參照驗收：具備有限判斷能力的 agent 在評估 Harness 是否提升了自己的判斷能力時，不可靠地得到肯定答案。這是 compile-wop 要求 user 確認每個命題候選的結構性原因——不只是 oracle 域的程序謹慎，更是自我參照核查不可靠性的直接後果。Harness-principles 建立 user 確認的程序必要性；grounding-principles 說明此確認是結構性必要（自我參照核查不可靠），不得因執行謹慎而省略。
 
@@ -286,7 +288,7 @@ description: >
 
 [mechanism-derivability-principles × evaluation-gated-principles] 兩個 principles 共享「診斷後才推進」的門控結構，但應用在不同的決策點：evaluation-gated 要求在每次迭代推進前完成當前結果的差距診斷；mechanism-derivability 要求在每次 WOP 機制引入前完成可推導性的結構診斷。兩個閘的設計意圖相同——防止在缺乏診斷依據的情況下推進——但一個保護執行序列的合法性（每一輪的方向由診斷引導），一個保護架構演化的合法性（每一個新節點的引入由不可推導性支撐）。兩者同時讀入才能看到：「診斷後才推進」是一個跨域的設計原則，在執行和架構兩個不同層次各自有對應的閘門形態。
 
-[evaluation-gated-principles × grounding-principles] 評估閘的信任性依賴工具追溯性：使用不可追溯工具的評估閘，其評估輸出是 Type B validate 步驟（用評估工具核查評估可信度的閉合迴路），不得直接作為推進決定的依據，必須升格為需要 user 確認的問題。Evaluation-gated 宣告評估必須發生；grounding 宣告不可追溯的評估輸出不得直接作為結論——兩者同時成立才能識別「評估閘形式合規但實質失效」的模式：形式上評估發生了，但評估結論來自黑盒工具，信任性未被驗收，推進依據在結構上不可靠。
+[evaluation-gated-principles × grounding-principles] 評估閘的信任性依賴工具追溯性：使用不可追溯工具的評估閘，其評估輸出是 Type B 核查步驟（用評估工具核查評估可信度的閉合迴路），不得直接作為推進決定的依據，必須升格為需要 user 確認的問題。Evaluation-gated 宣告評估必須發生；grounding 宣告不可追溯的評估輸出不得直接作為結論——兩者同時成立才能識別「評估閘形式合規但實質失效」的模式：形式上評估發生了，但評估結論來自黑盒工具，信任性未被驗收，推進依據在結構上不可靠。
 
 ---
 
