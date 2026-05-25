@@ -16,31 +16,37 @@ lens
 
 ---
 
-## 啟動掃描
+## Commits
 
-讀入所有 principles 後，執行一次健康檢查，輸出診斷報告再繼續：
+### 保存型
+每次修改後，所有被觸及的 principles files 必須保留以下屬性：
+只含標準宣告（無行為描述）、無 file 間引用（任何方向）、無跨 file 冗餘宣告
 
-```
-A. Principles 之間有沒有重複的標準宣告？
-   → 同一條標準散落在兩份 principles 裡
+### 序列完整型
+每次修改操作必須按序通過 [健康檢查（S₁）→ 修改執行（S₂）→ 架構一致性驗收（S₃）]，
+且每個狀態都必須出現，不得跳過
 
-B. 任何 principles 有沒有包含行為描述？
-   → principles 只能有標準宣告，不能有步驟或話術
-
-C. 任何 principles 之間有沒有引用關係？
-   → Principles 之間完全禁止引用（任何方向）
-   → compile 負責整合交叉，principles 各自自足
-   → 發現任何 principles 引用其他 principles → 標記為違規
-```
-
-發現問題 → 輸出診斷報告，等待確認後再繼續。
-無問題 → 直接進入使用者的修改任務。
+### 原則約束型
+以下類型的輸出不得出現：
+principles files 之間含有任何引用（任何方向）；
+principles file 含有行為描述；
+user oracle 域的具體措辭在未經 user 確認前被寫入；
+content 在未確認正確目標位置前被移除
 
 ---
 
 ## Intent
 
-確保 WOP 的每次修改後，WOP 仍然符合架構標準——每個 file 只包含標準宣告、去耦合、無禁止的結構模式。
+確保 WOP 的每次修改後，WOP 架構合法性仍然存活——
+每個 principles file 只包含標準宣告、完全去耦、無跨 file 冗餘。
+
+完整性終止條件：
+> 此次操作涉及的所有 principles files 通過三條 commits 的驗收，
+> 且架構一致性已恢復？
+
+否 → 繼續修正
+是 → 自動呼叫 compile-wop（完整流程，含 skill 更新掃描）
+     compile-wop 完成後才算本次 wop-modifier 執行完畢
 
 ---
 
@@ -71,9 +77,9 @@ WOP 內所有現有文件及其內容
 ## Edges
 
 ```
-wop-modifier 的操作範圍僅限目錄名稱以 `-principles` 結尾的 skill（如 `intent-principles`、`oracle-principles`）
+wop-modifier 的操作範圍僅限目錄名稱以 -principles 結尾的 skill（如 intent-principles、oracle-principles）
   → 判斷依據：目錄名稱，與文件內容的概念層（edges/oracle/intent 等）無關
-  → 目錄名稱不以 `-principles` 結尾（如 `proxy-wop`、`exhaust-wop`、`think-wop`）→ 屬於 skill，立即停止並改用 skill-creator-wop
+  → 目錄名稱不以 -principles 結尾（如 proxy-wop、exhaust-wop）→ 屬於 skill，立即停止並改用 skill-creator-wop
   → 不得以「此次修改的是 edges 或 oracle 等 principles 相關內容」作為使用 wop-modifier 的依據
 
 不得在未確認正確位置的情況下移除內容
@@ -116,41 +122,6 @@ principles 的每次修改是持久化覆蓋操作，ratchet 要求適用
 
 ---
 
-## Validate
-
-```
-被觸及的每個 file 通過 architecture-principles 的掃描？
-  → 只包含標準宣告、無行為描述、無禁止的結構模式
-
-修改是否製造新的耦合？
-  → 移除某個 file 後，其他 file 不需要同步更新
-
-被移動的內容是否到達正確位置？
-  → 符合「標準放在最近共同祖先」的放置規則
-
-所有 user oracle 域的內容是否經過確認？
-  → 無任何未經 user 確認的具體措辭被寫入
-  → 無任何未經 user 確認的性質判斷被執行
-
-邊界案例設計是否合格？
-  → 選擇「清單全部執行完，但目標仍可能未達成」的場景
-  → 不選擇「清單根本無法執行」的場景（那是觸發條件問題，不是約束缺失）
-
-修改是否通過雙向 ratchet 驗收（正向：新版本在宣告的比對維度上明確優於現有；反向：現有版本中的有效標準宣告均在新版本中得到覆蓋或有明確排除理由）？
-```
-
----
-
-## 完整性終止條件
-
-> 此次操作涉及的所有 file 都通過 Validate，且架構一致性已恢復？
-
-否 → 繼續修正
-是 → 自動呼叫 compile-wop（完整流程，含 skill 更新掃描）
-     compile-wop 完成後才算本次 wop-modifier 執行完畢
-
----
-
 ## Lens Edges Used
 
 - architecture-principles × intent-principles
@@ -160,3 +131,6 @@ principles 的每次修改是持久化覆蓋操作，ratchet 要求適用
 - harness-principles × framing-principles
 - harness-principles × layer-integrity-principles
 - ratchet-principles × solidify-principles
+- ordering-principles × framing-principles
+- commit-principles × architecture-principles
+- abstraction-principles × architecture-principles
