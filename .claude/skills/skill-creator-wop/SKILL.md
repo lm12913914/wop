@@ -108,7 +108,25 @@ agent 在生成 skill 的條件邏輯時，結構性感知不到「分支型條�
 邊界案例的設計是否對應 skill 的真實失效模式：
   → 只有 user 能驗收（user oracle）
   → 案例有效性確認必須在執行模擬前發生
+
+skill 的 framing 是否正確定義了 commits 不變量所相對的有效執行路徑範疇
+  → 屬於 user oracle：framing 範疇邊界只有 user 能最終確認
+  → Stage 0 的 framing 充分性確認是收集此 oracle 的時機，不得跳過
 ```
+
+---
+
+## Commits
+
+### 保存型
+每次建造結束，產出的 skill 必須保留 user 意圖中每一個已確認的不變量對象，
+不得在建造過程中替換為方法型描述或 agent 的路徑推斷。
+
+### 幾何設計型
+產出的 skill 必須具備以下結構屬性：
+intent / oracle_decl / commits / edges 四欄位齊全；
+每條 commit 有可識別的結構類型與不變量對象；
+Lens Edges Used 反映建造過程實際路由到的 edges。
 
 ---
 
@@ -266,6 +284,13 @@ Mode A／B／C 完成後，執行確認：
  進入 commit 定義時將按此格式引導。確認嗎？」
 ```
 
+確認後，執行 framing 充分性確認：
+```
+「這些 commits 的不變量，是在什麼執行路徑範疇下宣告路徑獨立的？
+ framing 是否正確定義了此範疇？
+ 有歧義 → 先釐清 framing 邊界再進入 Stage 1」
+```
+
 確認後進入 Stage 1。
 
 ---
@@ -329,6 +354,15 @@ Mode A／B／C 完成後，執行確認：
 攔截提示：「這條約束想保護什麼？移除它，你怕發生什麼？」
   能說出具體的怕 → 翻譯成對應格式的 commit，回 user 確認後再加入
   說不出來 → 建議移除
+
+翻譯後的 commit 必須通過可觀察性測試：
+  「這條 commit 能否僅憑觀察輸出本身來驗收？
+   能 → 合法；不能 → 仍為路徑描述，重新翻譯」
+
+方法型 commit 診斷：
+  方法型 commit 的本質是 framing 錯誤——
+  它把執行路徑的特徵當作不變量，
+  代表 framing 尚未正確識別此 skill 的有效執行路徑範疇。
 ```
 
 所有 commits 確認後進入 Stage 3。
@@ -363,6 +397,8 @@ User 確認或調整後進入 Stage 4。
 ④ 是否有任何方法型描述殘留？
 ⑤ 各 commit 的不變量對象是否清晰到可以在輸出中直接驗收？
    模糊的 commit（「輸出必須很好」）等同於沒有 commit，必須要求 user 具體化
+⑥ 每條 commit 是否通過可觀察性測試（僅憑輸出本身可驗收）？
+   不通過 → 此 commit 為路徑描述，必須移除或改為 edge
 ```
 
 輸出審查報告：
@@ -432,7 +468,13 @@ User 確認後進入 Stage 6。
   否 → 記錄排除理由，繼續下一種
 ```
 
-所有 12 種類型核查完畢且無新 commit 需要加入 → Stage 6 通過，進入 Stage 7。
+所有 12 種類型核查完畢且無新 commit 需要加入 → 執行最終橋樑測試：
+```
+「假設所有 commits 都通過，intent 一定達成嗎？
+ 有 'commits 全通過但 intent 仍可能未達成' 的場景
+   → 缺少連結 commits 與 intent 的不變量，詢問 user 是否需要補充」
+沒有此場景 → Stage 6 通過，進入 Stage 7。
+```
 
 ---
 
@@ -652,3 +694,7 @@ Step 3：有新 principles 被加入時，自動呼叫 compile-wop
 - abstraction-principles × architecture-principles
 - mechanism-derivability-principles × architecture-principles
 - ordering-principles × framing-principles
+- commit-principles × architecture-principles
+- invariance-principles × framing-principles
+- invariance-principles × intent-principles
+- commit-principles × framing-principles
