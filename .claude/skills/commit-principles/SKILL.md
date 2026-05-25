@@ -34,6 +34,20 @@ description: >
 
 ---
 
+## 不變量視角
+
+**合法的 commit 保護的是不變量**——輸出中不得消失的結構性屬性。
+可觀察性測試確認該屬性可被論證；「不得消失」的宣告本身就是不變量的定義。
+
+不同 commit 所保護的不變量對象在性質上根本不同：
+覆蓋完整性、輸出形狀、轉化保存屬性、連結圖結構、狀態遍歷序列、
+跨層垂直一致性、對抗覆蓋、邊界條件⋯⋯屬於不同類型的不變量對象。
+
+識別「這個 commit 保護的是哪種不變量對象」，是確認宣告是否捕捉到意圖的設計問題——
+與「commit 是否合法」（output property test）是兩個獨立的判斷。
+
+---
+
 ## 承諾的正向宣告形式
 
 Commits 宣告必須是正向的（output MUST have P），而非負向禁止。
@@ -64,5 +78,4 @@ Commits 宣告必須是正向的（output MUST have P），而非負向禁止。
 
 ## 職責邊界
 
-commit-principles 只定義 commits 宣告是否描述輸出屬性（合法性判斷）。
-承諾的完整性強度（結構保證型/宣告依賴型/枚舉依賴型）由 completeness-principles 負責。
+commit-principles 只定義 commits 宣告是否描述輸出屬性（合法性判斷）。不變量對象的類型識別（這個 commit 保護的是哪種不變量）屬於 skill 設計層的問題。承諾的完整性強度（結構保證型/宣告依賴型/枚舉依賴型）由 completeness-principles 負責。
