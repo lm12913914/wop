@@ -1,4 +1,4 @@
-# WOP — Work On Principles
+# WOP — Warrant Output Properties
 
 一套以「邊界定義」取代「步驟規格」的 AI Agent skill 設計架構。
 
@@ -43,7 +43,7 @@ Layer 3 — Fixed Examples（深度錨點）
 intent      → 以可驗收結果表達，不以清單表達
 oracle_decl → agent 執行時結構性感知不到的事
 edges       → domain-specific 約束（禁區邊界）
-validate    → 判斷執行結果好不好的標準
+commits     → 對輸出不變量的結構性承諾（正向宣告，依結構類型分組）
 ```
 
 ---
@@ -121,14 +121,14 @@ WOP 提供一套以**你自己的判斷標準**代替你執行任意任務的機
 
 ```
 .claude/taste-standards/
-  ├── {domain}.md     ← 各領域的品味邊界型標準（principles-mining 產出）
+  ├── {domain}.md     ← 各領域的品味邊界型標準（taste-mining 產出）
   ├── lens.md         ← 跨 domain cross-proposition（compile-taste-wop 產出）
   └── .lens-manifest.json
 ```
 
 **跨 domain 組合：** 品味 lens 的 cross-proposition（如 `[code-review × writing]`）在任務需要時作為獨立標準進入執行計畫，而非只是兩份標準的並列引用。
 
-**尚無品味標準時：** proxy-wop 詢問是否先建立標準（`/principles-mining`），或直接依 agent 判斷執行並記錄此維度未覆蓋。這是設計預期行為，目的是系統性地暴露未覆蓋的 domain，引導品味標準庫成長。
+**尚無品味標準時：** proxy-wop 詢問是否先建立標準（`/taste-mining`），或直接依 agent 判斷執行並記錄此維度未覆蓋。這是設計預期行為，目的是系統性地暴露未覆蓋的 domain，引導品味標準庫成長。
 
 ---
 
@@ -148,5 +148,5 @@ WOP 提供一套以**你自己的判斷標準**代替你執行任意任務的機
 | 目標 | 呼叫 |
 |---|---|
 | 以品味標準代替你執行任務 | `/proxy-wop` |
-| 提取某領域的品味標準 | `/principles-mining` |
+| 提取某領域的品味標準 | `/taste-mining` |
 | 編譯跨 domain 品味 lens | `/compile-taste-wop` |

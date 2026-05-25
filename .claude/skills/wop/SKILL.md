@@ -1,9 +1,9 @@
 ---
 name: wop
-description: "WOP（Work On Principles）系統的入口文件與 principles index。 說明 WOP 是什麼、為什麼存在、系統組成與如何開始使用。 呼叫時自動啟用 WOP 常駐 hook 機制。"
+description: "WOP（Warrant Output Properties）系統的入口文件與 principles index。 說明 WOP 是什麼、為什麼存在、系統組成與如何開始使用。 呼叫時自動啟用 WOP 常駐 hook 機制。"
 ---
 
-# WOP — Work On Principles
+# WOP — Warrant Output Properties
 
 WOP 是一套 skill 設計架構。核心主張：skill 只定義 agent 不該進入的空間與任務完成的邊界，不規定路徑。
 
@@ -154,7 +154,7 @@ invariance-principles
 skill-creator-wop  → 從模糊意圖出發，引導建立 WOP 合規的 skill
 wop-modifier       → 診斷和修改現有 principles 文件
 compile-wop        → 整合所有 principles，產出 lens
-principles-mining      → 提取 user 對指定領域的隱性判斷標準，輸出邊界型描述集合
+taste-mining           → 提取 user 對指定 domain 的隱性品味標準，供 proxy-wop 的 commit 推導使用
 proxy-wop              → 以 user 的品味標準為基礎，代替 user 面對任何任務
 compile-taste-wop   → 整合所有品味 domain 標準，產出品味 lens 供 proxy-wop routing
 ```
