@@ -27,15 +27,15 @@ Manifest：`.claude/taste-standards/.lens-manifest.json`
 ## Commits
 
 ### 保存型
-輸出必須保留品味標準所定義的不變量；
-品味標準的覆蓋範圍不得因路由決定、拓樸切分、或執行縮短而靜默縮減。
+品味標準所定義的不變量必須在執行輸出中存活；
+不得因路由決定、拓樸切分、或執行縮短而靜默縮減。
 
 ### 序列完整型
 任務拓樸識別（S₁）必須在品味標準讀取（S₂）之前完成，序列不得顛倒；
 不變量：拓樸識別不受品味染色。
 
 ### 領域分割型
-任務涉及的每個認知維度 {D₁, D₂, ..., Dₙ} 必須有對應標準覆蓋（品味標準或 WOP skill），
+任務涉及的每個認知維度必須有對應標準覆蓋（品味標準或 WOP skill），
 或以顯式缺口標記呈現給 user；不得有靜默未覆蓋的維度。
 
 ### 原則約束型
@@ -72,16 +72,15 @@ Manifest：`.claude/taste-standards/.lens-manifest.json`
 
 WOP skill 與品味標準並存時的執行路線（A/B/C）→ user oracle，必須讓 user 選擇
 
-temp-skill.md 合成時，yes/no rules 是否全部被正確套用
+任務 commits 是否正確捕捉了品味標準的不變量意圖
   → agent 結構性感知不到（user oracle）
-  → 由 temp-skill.md 的 oracle 宣告顯式化，不得靜默帶過
-  → oracle 宣告根據路由到的 domain 清單參數化生成，不從規則內容推導
+  → 由 Step 4 摘要確認顯式化，不得靜默帶過
 
 task prompt 的 termination condition
   → 能從 context 推導時，宣告給 user 確認；不能推導時向 user 詢問（user oracle）
 
-validate 是否足以作為 termination 的近似
-  → 不確定時向 user 確認（user oracle）；補充的 termination 描述為任務特定，不持久化
+任務輸出的結構類型
+  → agent 可從任務描述推斷（tool oracle），推斷結果必須向 user 確認（user oracle）
 
 跨 domain 衝突時哪個 domain 優先 → user oracle，不得靜默選擇
 
@@ -105,8 +104,8 @@ temp-skill 是否值得升格為正式 WOP skill → user oracle，必須詢問
 品味標準提取任務中，提取子空間與目標任務葉節點的對應關係
   → user oracle，必須在拓樸樹確認時顯式呈現並等待確認
 
-前置分析（think-wop、explain-wop 等）確認的是方向，不取代目標 skill 的驗收完整性義務
-  → agent 結構性感知不到「前置分析完成 ≈ 可縮短驗收階段」
+前置分析（think-wop、explain-wop 等）確認的是方向，不取代目標 skill 的執行完整性義務
+  → agent 結構性感知不到「前置分析完成 ≈ 可縮短 skill 執行」
 
 路由前可預先識別的 user oracle 問題是否已枚舉完整
   → 枚舉依賴型完整強度；不得以「我認為問完了」宣告結構保證型
@@ -124,55 +123,66 @@ prompt 是否為前置驗證型複合訊息
 
 ---
 
-## temp-skill.md 合成機制
+## 任務 Commit 推導機制
 
-凡涉及品味標準的執行，在路由確認後、執行前，動態合成 temp-skill.md：
+凡涉及品味標準的執行，在路由確認後、執行前，推導任務特定 commits 並合成 temp-skill.md：
 
 ```
-Step 0：Termination-first framing
+Step 0：識別任務輸出的結構類型
+
+  問：「這個任務的輸出，如果結果完全錯了但符合所有表面描述，
+       你看到的第一個壞掉的跡象是什麼？」
+  根據識別信號對應到 WOP 結構類型（參照 skill-creator-wop 的結構類型速查）
+  向 user 確認主類型（可能有補充類型）
+
+Step 1：Termination-first framing
 
   從 task prompt 推導 termination condition：
-    「這個任務完成時，user 或任務接收方需要獲得什麼才算成功？」
+    「這個任務完成時，輸出必須對什麼不變量負責？」
 
-  能從 context 推導：
-    → 宣告推導結果給 user 確認：「這個任務的完成條件，我理解為：[termination]，對嗎？」
-  有歧義、無法推導：
-    → 向 user 詢問：「這個任務，什麼樣的輸出算完成？」
+  能從 context 推導 → 宣告給 user 確認：「這個任務的完成條件，我理解為：[termination]，對嗎？」
+  有歧義、無法推導 → 向 user 詢問
 
-  termination 確認後，反推需求：
-    ① edges 缺口：達成 termination 所需但 yes/no rules 未覆蓋的維度
-    ② oracle 缺口：執行涉及 agent 結構性感知不到的判斷
-    ③ validate 需要核查哪些才能驗收 termination
+Step 2：把品味標準映射為 commits
 
-Step 1：Draft
+  對每條相關品味標準，問：「這條規則保護的不變量是什麼？」
+  → 用 Step 0 確認的結構類型對應格式表達
 
-  intent:   從 task prompt 與 Step 0 的 termination 整合轉化
-  edges:    路由到的所有品味標準 yes/no rules（全部）
-  oracle:   參數化宣告——
-            「agent 感知不到 [路由到的 domain 清單] 的 yes/no rules
-             是否全部被正確套用於此輸出。邊界情況需 user 確認。」
-            （根據路由結果自動生成，不從規則內容推導）
-  validate: 對應每條 yes/no rule 的核查項 + Step 0 反推的 termination 驗收項
+  示例映射：
+    舊：「不得使用裁決語氣」（規則）
+    新：「輸出的每條意見必須以觀察形式表達，不得陳述裁決」（原則約束型 commit）
 
-Step 1.5：跨 domain 衝突偵測（多 domain 任務時）
+    舊：「必須觸及設計層」（規則）
+    新：「輸出必須包含以下維度：正確性影響 / 可測試性影響 / 設計層意涵」（領域分割型 commit）
 
-  掃描所有 edges，找出同一維度有不同要求的規則組合
+Step 2.5：跨 domain 衝突偵測（多 domain 任務時）
+
+  掃描所有推導出的 commits，找出同一維度有不同要求的組合
   發現衝突 → 向 user 呈現並請決定優先序（不修改原始標準檔案）
 
-Step 2：缺口補完
+Step 3：缺口補完
 
-  tool oracle 缺口 → 提出補充計畫給 user 確認後補入
-  user oracle 缺口 → 向 user 說明並請提供資訊後補入（不持久化）
-  品味標準覆蓋缺口 → 向 user 說明缺口，輕量邊界翻譯確認後補入
-    執行後詢問：「要把這條加進你的 [domain] 標準嗎？」
-      是 → 寫入 taste-standards/{domain}.md（ratchet）→ compile-taste-wop
-      否 → 本次 temp-skill 結束後丟棄
+  品味標準未覆蓋但 termination 所需的維度
+    → 向 user 說明缺口，引導以 commit 格式補入
+    → 執行後詢問：「要把這條加進你的 [domain] 標準嗎？」
+        是 → 寫入 taste-standards/{domain}.md（ratchet）→ compile-taste-wop
+        否 → 本次有效，結束後丟棄
+  oracle 缺口 → 向 user 確認，不持久化
 
-Step 3：摘要確認
+Step 4：摘要確認
 
-  展示合成結果摘要（含 termination condition 與缺口補完結果）
-  （摘要即可，不必逐條展示每條 yes/no rule）
+  展示：任務輸出結構類型 + 推導出的 commits + termination condition
+  （摘要即可，不必逐條展示原始品味標準）
   user 確認後進入執行
+```
+
+temp-skill.md 格式（依上述流程產出）：
+```
+intent:   從 task prompt 與 termination 整合轉化
+commits:  各條 commit（依步驟 2 推導，使用對應結構類型的措辭格式）
+oracle:   「agent 感知不到 [路由到的 domain 清單] 的不變量意圖是否被正確捕捉。
+           邊界情況需 user 確認。」（根據路由結果參數化生成）
+完整性終止條件：「輸出是否滿足 [termination] 且 user 確認無需調整？」
 ```
 
 ---
@@ -204,16 +214,16 @@ Step 3：摘要確認
 
   WOP skill 與品味標準並存 → 必須向 user 提出三選一（A/B/C），不得自行決定優先序
     A. 使用 WOP skill 執行
-    B. 依品味標準執行（合成 temp-skill.md）
+    B. 依品味標準執行（推導任務 commits，合成 temp-skill.md）
     C. WOP skill 框架 + 品味標準補充層（兩者結合）
 
   選 C（兩者結合）→
-    WOP skill 的 intent + termination 為主框架，不得被 temp-skill 覆蓋
-    temp-skill 僅補充 edges / oracle / validate
+    WOP skill 的 intent + 完整性終止條件為主框架，不得被 temp-skill 覆蓋
+    temp-skill 僅補充 commits（品味標準派生的）+ oracle 缺口
     衝突時品味標準優先，且必須向 user 說明衝突點
 
   任何 WOP skill 呼叫前，必須明確向 user 說明使用了哪個 skill 及其適用理由
-  路由到目標 WOP skill 後，不得因前置分析已明確執行內容而縮短該 skill 的任何驗收階段
+  路由到目標 WOP skill 後，不得因前置分析已明確執行內容而縮短該 skill 的任何執行義務
 
   可從任務描述預先識別的 user oracle 問題，必須在路由前合併為單一互動；
   只有路由中途才能發現的 oracle 問題，才允許在路由過程中單獨提出
@@ -222,19 +232,22 @@ Step 3：摘要確認
 
 執行後處理
 
-  temp-skill 執行後：
-    先對照 validate 清單核查，再額外驗收 termination condition（不得只清空 validate 清單）
-    termination 未達成時，依缺口性質分別處理：
-      tool oracle 內容 → 提出補充計畫給 user 確認後補入，再次核查
-      user oracle 內容 → 向 user 說明並請提供資訊後補入，再次核查
+  執行後逐 commit 驗收：
+    agent 可機械核查的 commit → 自我驗收
+    需要 user 感知判斷的 commit（幾何設計型、共振回聲型、知識提取型等）
+      → 浮現給 user 確認，不得以 agent 自判取代
 
-  執行完成後，詢問 user 是否有補充案例或修正意見：
+  termination condition 未達成時，識別缺口性質：
+    可從現有 context 補入 → 提出補充計畫給 user 確認後補入
+    需要 user 才有的資訊 → 向 user 說明並請提供
+
+  執行完成且 user 確認輸出符合意圖後，詢問修正意見：
     意見帶有條件性限定 → 先確認條件邊界，再以條件型格式輸入 principles-mining
     意見為明確修正且能歸因於覆蓋缺口 → 呼叫 principles-mining 更新對應 domain 標準
       → 呼叫 compile-taste-wop 更新品味 lens（增量）
     意見無法歸因於覆蓋缺口 → 執行原則失效問診
 
-  user 確認輸出符合標準後 → 升格詢問：
+  user 確認輸出符合意圖後 → 升格詢問：
     「這類任務你以後會重複做嗎？要把這次的執行規格升格成正式 WOP skill 嗎？」
     是 → 呼叫 skill-creator-wop（Mode B），以本次 temp-skill.md 為 chat log
 
@@ -242,15 +255,15 @@ Step 3：摘要確認
 
 原則失效問診
 
-  適用條件：品味標準充分覆蓋，執行確實遵循規則，但輸出仍不符合 user 真實標準
+  適用條件：品味標準充分覆蓋，執行確實 honoring commits，但輸出仍不符合 user 真實意圖
 
   0. 讀入 `.claude/failure-observations.md`（若存在）
      評估當前失效模式與先前觀察的相似性；有相似觀察時在問診中呈現
      （user 確認是同一模式時，確認門檻與第一次相同，不降低）
 
   1. 向 user 確認失敗性質：
-     A. 標準覆蓋缺口 → 回到 principles-mining 補入對應標準
-     B. 過程性失敗（標準充分、過程照走、但結果仍不對）→ 繼續
+     A. 品味標準覆蓋缺口（某個維度未被 commit 涵蓋）→ 回到 principles-mining 補入
+     B. 過程性失敗（commits 充分、執行正確、但結果仍不對）→ 繼續
 
   2. 邀請 user 對照各 principles 的失效條件區塊，描述觀察到的模式
      有吻合的失效信號且 user 確認 → 呼叫 wop-modifier
@@ -296,7 +309,6 @@ Step 3：摘要確認
     所有項目處理完畢後刪除 proxy-queue.md
 
   user 主動詢問待辦 → 直接讀取 proxy-queue.md，不走路由流程
-    user 回應後，從 proxy-queue.md 移除已處理項目
 
 ---
 
@@ -347,146 +359,87 @@ Step 3：摘要確認
 
 ---
 
-## Validate
-
-```
-保存型 commit
-
-執行輸出中，品味標準定義的不變量是否存活？
-是否有任何維度被靜默縮減而未通知 user？
-temp-skill.md 是否包含所有路由到的 domain 的 yes/no rules（而非部分）？
-temp-skill.md 的 validate 是否同時包含 yes/no rules 核查項與 termination 驗收項？
-執行後是否先對照 validate 清單核查，再額外驗收 termination condition？
-
----
-
-序列完整型 commit
-
-品味 lens 與品味標準是否在拓樸樹 user 確認之後才讀取？
-exhaust-wop 是否在品味讀取前完成了拓樸識別？
-exhaust-wop 宣告所有高價值方向已耗盡前，是否沒有向 user 呈現任何拓樸結構？
-品味標準提取任務中，提取子空間是否確認來自目標任務葉節點，而非品質直覺？
-
----
-
-領域分割型 commit
-
-任務的每個認知維度是否都有對應覆蓋或顯式缺口標記？
-有未覆蓋的維度時，是否在執行前標記並詢問 user？
-是否識別了任務涉及的所有相關 domain，而非只識別單一 domain？
-
----
-
-原則約束型 commit
-
-所有 user oracle 問題是否在執行前確認？
-是否有任何靜默假設替代了 user 確認？
-temp-skill.md 的 oracle 是否為參數化宣告（根據路由到的 domains），而非從規則內容推導？
-可從任務描述預先識別的 user oracle 問題，是否在路由前合併為單一互動？
-
----
-
-機制完整性
-
-拓樸識別是否以 exhaust-wop（而非 think-wop 或 agent 自行識別）作為唯一拓樸展開工具？
-任何節點的路由依據是否為任務性質（認知操作類型），而非輸出形式或 agent 自信心？
-WOP skill 與品味標準並存時，是否向 user 提出了三選一，而非自行決定？
-選 C（兩者結合）時，WOP skill 的 intent + termination 是否為主框架？
-呼叫任何 WOP skill 前，是否說明了使用理由？
-路由到目標 WOP skill 後，是否執行了該 skill 的完整驗收階段？
-termination condition 未達成時，是否依缺口性質分別處理（tool oracle / user oracle）？
-update 指令且現有標準存在時，是否先呈現分析再詢問 user？
-update 指令且 user 選擇獨立風格層時，是否先向 user 確認 shared 層草稿才寫入？
-user 的修正意見若帶有條件性限定，是否先確認條件邊界再輸入 principles-mining？
-任務失敗且意見無法歸因於覆蓋缺口時，是否執行了原則失效問診？
-原則失效問診中，是否引導 user 自行對照失效條件區塊，而非替 user 判斷哪個 principle 失效？
-問診前是否讀入 failure-observations.md（若存在）並評估相似性？
-問診確認有吻合且 user 確認後，是否呼叫了 wop-modifier，並移除對應觀察記錄？
-前置驗證型複合訊息，是否先回答問題再繼續執行？
-執行中偵測到的額外任務和 principles 候選，是否寫入 proxy-queue.md 而非打斷任務？
-任務結束時，proxy-queue.md 若存在且非空，是否輸出了待辦清單？
-principles 候選篩選是否完成兩步查詢（WOP principles 庫 + 對應 domain 品味標準）？
-user 確認輸出符合標準後，是否詢問了升格意願？
-```
-
----
-
 ## 完整性終止條件
 
-> 任務完成，且 user 確認輸出符合其品味標準，或表示無需調整？
+> 任務完成，且 user 確認輸出 honoring 了所有品味標準派生的 commits，或表示無需調整？
 
-否 → 繼續修正（識別是品味標準覆蓋缺口、oracle 缺口、還是 WOP 系統失效）
+否 → 繼續（識別是 commit 定義缺口、oracle 缺口、還是 WOP 系統失效）
 是 → 升格詢問 → 待辦清單 → 結束
 
 ---
 
 ## Fixed Examples
 
-### 單一 domain（temp-skill.md 生成示範）
+### 單一 domain（commit 推導示範）
 
 ```
 任務：「幫我 review 這個 PR」
 
-品味 lens 不存在（標準檔案尚少，未 compile）
+Step -1（拓樸識別）：exhaust-wop 輸出單一葉節點（code-review）
+拓樸確認後讀入品味標準：code-review.md 存在，WOP skill 無
 
-Step -1：拓樸識別
-  exhaust-wop 輸出：單一葉節點（code-review 技術判斷）
-  拓樸樹呈現給 user 確認
+Step 0：識別任務輸出結構類型
+  問：「code review 輸出完全錯了但符合表面描述，第一個壞掉的是什麼？」
+  → 「某個應存在的審查維度消失了」→ 領域分割型（主）
+  + 「裁決型語氣出現了」→ 原則約束型（補充）
+  向 user 確認 → 確認
 
-拓樸確認後讀入品味標準：
-  domain：code-review
-  WOP skill：無
-  品味標準：code-review.md 存在
+Step 1：termination
+  推導：「這次 review 完成時，你需要能判斷這個 PR 是否可以合併。」
+  向 user 確認 → 確認
 
-充分性檢查：code-review 維度 → 覆蓋 ✓
+Step 2：品味標準映射為 commits
+  品味標準「必須說明每條意見對正確性/可測試性/可維護性的影響」
+    → commit 1（領域分割型）：「輸出必須包含以下所有維度：
+       正確性影響 / 可測試性影響 / 設計層意涵，不得遺漏」
+  品味標準「不得使用裁決語氣，必須以觀察形式表達」
+    → commit 2（原則約束型）：「裁決型表達（直接陳述好壞）不得出現；
+       必須以可觀察的信號描述意見」
 
-路由：只有品味標準 → 合成 temp-skill.md
+Step 4：摘要確認
+  「結構類型：領域分割型 + 原則約束型
+   Commit 1：[...]
+   Commit 2：[...]
+   Termination：能判斷 PR 合併可行性
+   確認嗎？」
+  user 確認 → 執行
 
-Step 0：termination-first framing
-  推導：「review 完成時，你需要知道這個 PR 是否可合併，以及哪裡需要修改。」
-  宣告給 user 確認 → 確認
-  反推缺口：無（yes/no rules 已足夠支撐此 termination）
-
-temp-skill.md 合成：
-  intent:   「對這份 PR 產出讓 user 能判斷合併可行性的 code review」
-  edges:    必須說明每條意見對正確性/可測試性/可維護性的影響
-            必須觸及設計層，不得只評論格式
-            不得使用裁決語氣，必須以觀察形式表達
-  oracle:   「agent 感知不到 [code-review] 的 yes/no rules 是否全部被
-             正確套用於此 review。邊界情況需 user 確認。」
-  validate: ① 每條意見是否說明了影響？
-            ② 是否觸及設計層？
-            ③ 語氣是否為觀察而非裁決？
-            ④ review 整體是否讓 user 能判斷 PR 合併可行性？（termination 驗收）
-
-摘要確認 → user 確認 → 執行 → validate 核查 ✓ → termination 驗收 ✓
-
-執行後：
-  「有沒有這次 review 哪裡不符合期待，或應該加入標準的情況？」→ 無 → 結束
+執行後 commit 驗收：
+  ✓ commit 1（領域分割型，可機械核查）：
+    每條意見是否覆蓋了正確性影響？可測試性影響？設計層？→ 自我驗收
+  ✓ commit 2（原則約束型，可機械核查）：
+    是否無裁決型表達？每條是否為觀察信號形式？→ 自我驗收
+  termination（需 user 判斷）：
+    「review 整體是否讓你能判斷 PR 合併可行性？」→ 向 user 確認
 ```
 
 ---
 
-### edges 缺口 + 升格示範
+### 品味標準缺口 + 升格示範
 
 ```
-任務：「幫我 review 這個 PR」（code-review.md 只有 2 條規則，PR 涉及架構決策）
+任務：「幫我 review 這個 PR」（PR 涉及架構決策，但 code-review.md 無此維度）
 
-temp-skill.md 合成中，Step 0 識別缺口：
-  PR 涉及架構決策評估，但 code-review.md 無對應規則
+Step 0：識別結構類型（同上：領域分割型 + 原則約束型）
 
-向 user 說明缺口：
-  「PR 涉及架構決策（service 拆分），目前你的 code review 標準沒有這個維度。
-   你在架構決策評估上的要求是什麼？」
+Step 2：品味標準映射為 commits → 發現缺口
+  PR 涉及架構決策，但 code-review.md 無對應標準
 
-user：「應該先問這樣拆是否對應實際的邊界，還是純粹為了拆而拆」
+Step 3：缺口補完
+  「PR 涉及架構決策（service 拆分），你的 code review 標準目前無此維度。
+   這個維度的不變量是什麼——這個 review 輸出必須對架構決策保護什麼？」
 
-輕量邊界翻譯：
-  「翻譯成規則：不得在架構拆分沒有明確 domain 邊界依據的情況下給出正面評價，對嗎？」
+  user：「應該確認拆分是否有真實的 domain 邊界依據，不是為拆而拆」
 
-user 確認 → 補入 temp-skill.md（本次有效）
+  映射為 commit：
+    commit 3（原則約束型）：「對架構拆分的正面評價不得在缺乏明確 domain 邊界依據時出現」
 
-執行 → validate 核查
+  補入 temp-skill.md，本次有效
+
+執行後 commit 驗收：
+  ✓ commit 1, 2（同上）
+  ✓ commit 3：評價是否確認有邊界依據？→ 自我驗收
+  termination → user 確認
 
 執行後詢問：
   「這條規則要加進你的 code review 標準嗎？」
@@ -495,34 +448,31 @@ user 確認 → 補入 temp-skill.md（本次有效）
 
 ---
 
-### 跨 domain 任務（品味 lens 路由示範）
+### 跨 domain 任務（commit 映射示範）
 
 ```
 任務：「幫我把這次 code review 的重點整理成一篇技術文章」
 
-Step -1：exhaust-wop 識別兩個葉節點：
-  Node A：技術判斷提取 → [code-review]
-  Node B：技術文章撰寫 → [writing]
-  父節點：判斷轉化為文章（統合 A+B）
+Step -1：exhaust-wop 識別兩個葉節點（code-review 提取 / writing 撰寫）+ 父節點（判斷轉化為文章）
+拓樸確認後讀入品味 lens
 
-拓樸確認後讀入品味 lens，識別到：
-  [code-review × writing] 凡需要把技術判斷轉化為可讀文字的任務，
-    必須保留判斷的具體依據，不得為了「易讀」而稀釋精確性
+品味 lens 識別到 [code-review × writing]：
+  「凡需要把技術判斷轉化為可讀文字的任務，必須保留判斷的具體依據，不得為易讀而稀釋精確性」
 
-充分性檢查：全維度覆蓋 ✓
+父節點 Step 0：識別輸出結構類型
+  → 「轉化後判斷消失了」→ 保存型（主）
+  + 「文章缺少某個關鍵審查維度」→ 領域分割型（補充）
 
-路由：只有品味標準 → 各節點合成 temp-skill.md
+父節點 commit 推導：
+  commit 1（保存型）：「技術判斷的具體依據必須在文章輸出中保留，不得為易讀性稀釋」
+  commit 2（領域分割型）：「文章必須覆蓋 review 中的所有關鍵維度，不得遺漏」
+  + lens 跨 domain 命題直接派生為 commit 1 的確認
 
-父節點 temp-skill.md（統合層）：
-  intent:   「把 code review 重點轉化為技術文章」
-  edges:    [code-review.md + writing.md 的 yes/no rules]
-            + [lens 跨 domain 命題：不得為易讀稀釋技術判斷精確性]
-  oracle:   「agent 感知不到 [code-review × writing] 的 yes/no rules
-             是否全部被正確套用。邊界情況需 user 確認。」
-  validate: ① 每個判斷是否保留了具體依據？
-            ② 技術精確性是否未被易讀性稀釋？
-
-計畫提案（含具體規則引用）→ user 確認 → 執行 → validate 核查 + 詢問修正意見
+執行後 commit 驗收：
+  ✓ commit 1（保存型，需 user 感知判斷）：
+    「每個技術判斷在文章中是否保留了具體依據，而非被概括模糊？」→ 向 user 確認
+  ✓ commit 2（領域分割型，可機械核查）：
+    所有 review 關鍵維度是否都出現在文章？→ 自我驗收
 ```
 
 ---
@@ -531,26 +481,22 @@ Step -1：exhaust-wop 識別兩個葉節點：
 
 ```
 任務：「幫我 review 這個 PR」
-
-識別 domain：code-review
-查詢結果：WOP skill：code-review-wop 存在 / 品味標準：code-review.md 存在
-
-路由：WOP skill 與品味標準並存 → 提出三選一
+查詢：code-review-wop 存在，code-review.md 存在 → 三選一
 user 選 C（兩者結合）
 
-合成 temp-skill.md（補充層）：
-  edges:    [code-review.md 的 yes/no rules]
-  oracle:   「agent 感知不到 [code-review] 的 yes/no rules 是否全部套用。」
-  validate: ① 每條意見是否說明了影響？ ② 語氣是否為觀察而非裁決？
-  ※ intent 與 termination 由 code-review-wop 的主框架提供
+WOP skill 主框架：code-review-wop（intent + 完整性終止條件 不變）
+
+品味標準補充 commits（Step 0-4 同前）：
+  commit A（原則約束型）：「裁決型表達不得出現」
+  commit B（領域分割型）：「每條意見必須說明影響」
 
 衝突偵測：
   code-review-wop：「格式與命名慣例檢查」
-  code-review.md：「不得只評論格式或命名慣例」→ 衝突
-  品味標準優先，向 user 說明後確認跳過格式維度
+  品味標準：「不得只評論格式或命名慣例」→ 衝突
+  → 品味標準優先，向 user 說明後確認跳過格式維度
 
-計畫提案 → user 確認 → 以 WOP skill 主框架 + temp-skill 補充層執行
-執行後：validate 核查 + 詢問修正意見
+計畫提案 → user 確認 → 以 WOP skill 主框架 + 品味 commits 執行
+執行後：WOP skill 的完整性終止條件 + 品味 commits 驗收
 ```
 
 ---
@@ -558,22 +504,12 @@ user 選 C（兩者結合）
 ### 複合 prompt — 「好，然後幫我整理成文章」
 
 ```
-情境：code review 任務進行中，agent 問：
-  「termination condition 我理解為：產出讓你判斷 PR 合併可行性的意見清單，對嗎？」
-
+情境：agent 問：「termination condition 我理解為：讓你能判斷 PR 合併可行性，對嗎？」
 user 回：「好，然後幫我把 review 重點整理成文章」
 
 複合 prompt 識別：
-  「好」→ 流程延續確認：應用確認，termination condition 閉合
+  「好」→ 流程延續確認：termination condition 閉合
   「幫我把 review 重點整理成文章」→ 新指令：寫入 proxy-queue.md
-
-  proxy-queue.md 寫入：
-    ---
-    類型：additional-task
-    描述：把 code review 重點整理成技術文章
-    來源：「幫我把 review 重點整理成文章」
-    日期：2026-05-25
-    ---
 
 繼續執行 code review 任務
 
@@ -581,12 +517,6 @@ user 回：「好，然後幫我把 review 重點整理成文章」
   「這次對話累積了以下待辦：
    待執行任務：1. 把 code review 重點整理成技術文章
    要開始嗎？」
-
-深度標記：
-  若沒有複合 prompt 規則：
-    → agent 可能整體歸為「純執行指令」→ termination condition 懸空未閉合
-    → 或整體歸為「流程延續」→ 「整理成文章」被靜默丟棄
-  分部處理讓兩個部分各自歸到正確路徑
 ```
 
 ---
@@ -596,34 +526,24 @@ user 回：「好，然後幫我把 review 重點整理成文章」
 ```
 任務：「從這篇文章挖出好的 UX 設計標準」
 
-Step -1：exhaust-wop 識別兩個高價值葉節點：
-  Node A：識別 UX 設計任務的工作節點集合 → [task-analysis]
-  Node B：以 Node A 葉節點為框架提取品質標準 → [principles-mining]
+Step -1：exhaust-wop 識別兩個葉節點：
+  Node A：識別 UX 設計任務的工作節點集合
+  Node B：以 Node A 葉節點為框架提取品質標準
 
-拓樸樹確認時，顯式呈現對應關係：
-  「提取框架 = Node A 的葉節點集合（UX 設計任務工作節點），
-   Node B 將以這些節點而非品質維度作為提取框架，確認嗎？」
+拓樸確認時顯式呈現對應關係：
+  「提取框架 = Node A 的葉節點集合，Node B 以這些工作節點而非品質維度作為框架，確認嗎？」
 
-user 確認後執行：
+user 確認後執行
 
-Node A：識別 UX 設計任務拓樸
-  → 葉節點集合：需求訪談 / 用戶研究 / 資訊架構設計 / 線框稿 / 可用性測試 / 視覺稿 / 交付切圖
+Node A：葉節點集合 = 需求訪談 / 用戶研究 / 資訊架構設計 / 線框稿 / 可用性測試 / 視覺稿 / 交付切圖
 
-  失效嘗試：若 agent 產出「視覺層次 / 可用性 / 情感連結 / 資訊架構」（品質維度）：
-    → Edges 攔截：這四項是品質維度，不是工作節點，不得作為提取框架
+  攔截嘗試：若 agent 產出「視覺層次 / 可用性 / 情感連結」（品質維度）
+    → Edges 攔截：這是品質直覺，不是工作節點，不得作為提取框架
 
-Node B：以上述 7 個工作節點為框架提取標準
-  → 對文章中每個工作節點的描述提取 yes/no rules
+Node B：以 7 個工作節點為框架提取 yes/no rules，輸入 principles-mining
 
-Validate 核查：
-  ① 提取子空間來自目標任務葉節點集合，非品質直覺 ✓
-  ② 每個節點均有對應 yes/no rules 提取 ✓
-  ③ 對應關係已在拓樸確認時呈現給 user 確認 ✓
-
-深度標記：
-  ① 直接執行「挖標準」的 agent 會自行決定提取維度，等同於在品質直覺空間取平均
-  ② exhaust-wop 把「識別目標任務拓樸」識別為高價值前置方向，強制任務結構先於品質維度存在
-  ③ 攔截點在 Node A 執行結果，而非 Node B 的提取行為——failing fast 在框架構造層
+Commit 驗收（Node B 輸出後）：
+  提取子空間是否來自 Node A 葉節點？→ 自我核查
 ```
 
 ---
@@ -643,28 +563,20 @@ Validate 核查：
 - framing-principles × execution-principles
 - layer-integrity-principles × oracle-principles
 - framing-principles × averaging-principles
-- validation-principles × oracle-principles
-- validation-principles × intent-principles
-- validation-principles × execution-principles
-- oracle-principles × sparse-principles
-- completeness-principles × averaging-principles
-- validation-principles × ratchet-principles
 - applicability-principles × averaging-principles
 - applicability-principles × framing-principles
 - applicability-principles × oracle-principles
 - applicability-principles × harness-principles
 - applicability-principles × intent-principles
 - applicability-principles × layer-integrity-principles
-- applicability-principles × validation-principles
-- applicability-principles × grounding-principles
+- applicability-principles × execution-principles
 - ordering-principles × framing-principles
 - ordering-principles × intent-principles
 - completeness-principles × framing-principles
 - completeness-principles × execution-principles
-- validation-principles × framing-principles
-- applicability-principles × execution-principles
 - layer-integrity-principles × framing-principles
 - mechanism-derivability-principles × architecture-principles
 - commit-principles × architecture-principles
 - commit-principles × intent-principles
 - invariance-principles × framing-principles
+- abstraction-principles × architecture-principles
