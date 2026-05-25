@@ -503,7 +503,7 @@ Step 1：列出建造過程中實際路由到的 principles
 Step 2：逐一檢查效果存活
   對每條被用到的 principle，問：
     「這條 principle 的效果，是否仍可在最終 skill 的
-     edges / oracle_decl / validate 中辨識？」
+     commits / edges / oracle_decl 中辨識？」
     可辨識 → 通過
     辨識不到 → 回溯補入，回到 Stage 4 重新審查
 
