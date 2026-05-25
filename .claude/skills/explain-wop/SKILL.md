@@ -57,6 +57,22 @@ Type 5（邊界不清）的對照物
 
 ---
 
+## Commits
+
+### 領域分割型
+輸出必須包含材料中所有有實質內容的困惑類型的「喔」輸出，
+且每種類型的輸出能獨立產生定向感。
+
+### 幾何設計型
+輸出必須具備以下結構屬性：
+整合段落存在，且以統一框架使所有活躍類型的定向感同時就位（而非以連接詞串接）；
+超出材料的定向感缺口在整合段落末尾顯式標注。
+
+### 原則約束型
+以下類型的輸出不得出現：
+解釋超出材料本身範圍的設計決策；
+Type 1 或 Type 5 使用同域未知術語作為主要錨點（若無法迴避，必須明確標注前提）。
+
 ## Edges
 
 ```
@@ -247,3 +263,4 @@ Monad 是一種讓你安全地把有副作用的操作串起來的容器機制�
 - layer-integrity-principles × framing-principles
 - validation-principles × averaging-principles
 - validation-principles × framing-principles
+- commit-principles × architecture-principles

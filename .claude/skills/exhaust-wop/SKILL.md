@@ -34,6 +34,12 @@ agent 結構性感知不到「前沿耗盡」與「任務完成」的分界
   → 不得以「沒有新方向可加入前沿」直接等同於「任務完成」
 ```
 
+## Commits
+
+### 幾何設計型
+最終報告必須具備以下結構屬性：
+以統一框架使所有探索方向結論同時就位（而非以連接詞串接各方向結論）。
+
 ## Edges
 
 ```
@@ -154,3 +160,4 @@ agent 結構性感知不到「前沿耗盡」與「任務完成」的分界
 - validation-principles × intent-principles
 - averaging-principles × intent-principles
 - validation-principles × averaging-principles
+- commit-principles × architecture-principles

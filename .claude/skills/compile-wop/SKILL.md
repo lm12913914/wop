@@ -64,6 +64,23 @@ description: >
 
 ---
 
+## Commits
+
+### 幾何設計型
+產出的 Harness 必須具備以下結構屬性：
+移除任一命題，agent 的判斷空間改變（而非步驟數減少）；
+命題以敘述式呈現（改為清單後意義改變）；
+以 YAML frontmatter 開頭。
+
+### 原則約束型
+以下類型的命題不得出現：
+在任一單一 principles 中已完整成立的命題（重複而非交叉）；
+含 WOP 系統內部縮寫或未附說明的 "Layer N" 引用。
+
+### 領域分割型
+Skill 更新掃描的輸出必須包含所有 -wop skill 的評估結果，
+且無需更新的 skill 必須列出具體的不相交理由（不得以「結構上不相關」概括帶過）。
+
 ## Edges
 
 ```
@@ -272,3 +289,4 @@ Skill 更新掃描是否已輸出所有 -wop skill 的評估清單（含無需�
 - grounding-principles × completeness-principles
 - grounding-principles × validation-principles
 - evaluation-gated-principles × grounding-principles
+- commit-principles × architecture-principles
