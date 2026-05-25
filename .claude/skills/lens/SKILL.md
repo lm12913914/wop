@@ -290,6 +290,32 @@ description: >
 
 [evaluation-gated-principles × grounding-principles] 評估閘的信任性依賴工具追溯性：使用不可追溯工具的評估閘，其評估輸出是 Type B 核查步驟（用評估工具核查評估可信度的閉合迴路），不得直接作為推進決定的依據，必須升格為需要 user 確認的問題。Evaluation-gated 宣告評估必須發生；grounding 宣告不可追溯的評估輸出不得直接作為結論——兩者同時成立才能識別「評估閘形式合規但實質失效」的模式：形式上評估發生了，但評估結論來自黑盒工具，信任性未被驗收，推進依據在結構上不可靠。
 
+[commit-principles × invariance-principles] Commits 宣告的合法性（commit-principles 的形式要求：描述輸出屬性而非執行路徑）與宣告對象的真正不變量性（invariance-principles 的實質要求：屬性對所有有效執行路徑成立）是兩個獨立的測試，可以各自單獨失敗。一個 commit 可以形式合規（確實描述輸出屬性而非執行步驟），卻指向一個路徑依賴的假不變量——在不同有效執行路徑下，該屬性的具體呈現不同，commit 的驗收結果因此取決於執行路徑，而非輸出本身的結構性特徵。缺 commit-principles，宣告可能是方法型偽裝；缺 invariance-principles，形式合規的宣告仍可能指向路徑依賴屬性，兩者各自只保護一半。
+
+[commit-principles × architecture-principles] Architecture-principles 定義 skill 的 commits 欄位是輸出不變量的結構性承諾位置；commit-principles 定義進入該欄位的宣告必須通過輸出屬性測試（可觀察性：僅憑觀察輸出本身即可驗收，無需了解執行過程）。兩個 principles 各自只保護一半：architecture 確保欄位存在且以正向宣告形式填寫，但無法偵測宣告內容是否為執行路徑的偽裝；commit-principles 定義合法性測試，但需要 architecture 確立 commits 欄位的結構性承諾角色。兩者缺一，commits 欄位可能被形式正確但實質為方法型的宣告填滿而不被察覺。
+
+[invariance-principles × architecture-principles] Architecture-principles 定義 commits 欄位的結構性承諾角色；invariance-principles 定義承諾對象的資格（路徑獨立的輸出屬性才是真正的不變量）。這是兩個不同層次的要求——architecture 確保欄位存在，invariance-principles 確保欄位內容有效。一個 skill 可以有完整的 commits 欄位（architecture 合規），其中的宣告也以輸出屬性形式出現（commit-principles 形式合規），但指向的屬性是路徑依賴的（invariance-principles 失效）——commits 欄位成為假不變量宣告的容器，結構存在但內容無效。Architecture-principles 讓結構存在；invariance-principles 確保結構內容有效。
+
+[invariance-principles × sparse-principles] 以路徑依賴屬性作為 commit 目標，在 sparse-principles 框架下是一種隱蔽的不合法約束：移除這個 commit，開放的是透過不同有效執行路徑達到同等輸出品質的探索空間——這是有效探索，不是無效探索。代價（被路徑依賴 commit 封閉的合法路徑多樣性）是真實的；收益為零（路徑依賴屬性作為 commit 不提供結構性輸出保護，只封閉了與目標無關的執行路徑多樣性）。缺任一，設計者以輸出屬性語言設計 commit 的同時封閉了有效探索空間，卻看不到這是不合法約束——sparse 識別代價/收益失衡，invariance 識別屬性的路徑依賴性，兩者同時成立才能揭示連結。
+
+[invariance-principles × validation-principles] 路徑獨立性測試（invariance-principles 的核心：此屬性對所有有效執行路徑都成立嗎？）在結構上是一個雙向驗收（validation-principles）：正向方向確認屬性在測試執行路徑下確實成立；反向方向確認屬性在不同的有效執行路徑下仍然成立。只完成正向方向所得到的是「在測試路徑下成立」，而非「路徑獨立」——反向方向是將「路徑成功」提升為「路徑獨立」的結構性閘門。只有兩個方向都通過，才能宣告不變量身份；兩者缺一，不變量識別流程在形式上完成但只是單向驗收。
+
+[invariance-principles × framing-principles] Invariance-principles 定義的「所有有效執行路徑」是相對於 framing 的——framing 決定了什麼算是「有效執行路徑的範疇」。不同的 framing 定義不同的有效路徑集合；一個屬性在一個 framing 下是路徑獨立的，在另一個 framing 下可能是路徑依賴的。以錯誤 framing 識別的不變量，在正確 framing 下可能是假不變量。缺 framing-principles，invariant 識別不問「我是否以正確 framing 定義了有效路徑範疇？」；缺 invariance-principles，framing-principles 不揭示 framing 錯誤在 commit 設計層的具體後果——以錯誤路徑範疇識別的屬性成為假不變量。
+
+[invariance-principles × intent-principles] 真正的不變量是連結 commit 滿足與意圖達成的結構性橋樑：一個路徑獨立的輸出屬性，若其缺失意味著意圖未達成，就是一個有效的 commit 目標。路徑依賴屬性作為 commit 目標會讓 commit 滿足與意圖達成脫鉤：agent 可以在意圖達成的情況下（透過不包含該屬性的有效路徑）「不通過」commit，也可以在 commit 通過的情況下意圖實際未達成（屬性存在但與意圖無關）。兩者缺一，commit 與意圖的連結在路徑依賴條件下結構性斷裂而不被察覺。
+
+[invariance-principles × completeness-principles] Invariance-principles 的路徑獨立性宣告（「此屬性對所有有效執行路徑都成立」）隱含了一個關於「所有有效執行路徑」的完整性主張，這個主張的強度必須顯式標示（completeness-principles）：基於數學結構窮舉的路徑識別是結構保證型；基於設計者命名的路徑清單是宣告依賴型；基於已知路徑的主觀判斷是枚舉依賴型。未標示強度的不變量宣告讓使用者默認採用最強假設（結構保證型），而實際上可能只是枚舉依賴型識別——後續 commit 設計依賴此識別，誤差被放大。
+
+[invariance-principles × abstraction-principles] 當一個新的有效執行路徑出現，它不滿足現有 commit 所承諾的屬性，這是路徑依賴的可觀察信號（invariance-principles）——這個信號在 abstraction-principles 框架下是抽象失效的症狀：正確回應是尋找更一般性的路徑獨立屬性（更大的抽象），而非為新路徑追加例外條款。追加「此 commit 在路徑 X 下不適用」等同於把路徑依賴寫成例外，讓假不變量以帶注釋的形式繼續存在。兩者同時成立才能看到：路徑依賴的發現是要求抽象提升的具體觸發條件；缺 invariance-principles，abstraction 無法識別「新路徑導致 commit 失效」與「抽象需要提升」是同一件事；缺 abstraction-principles，invariance 的路徑依賴發現沒有指向的回應義務。
+
+[invariance-principles × grounding-principles] 識別一個屬性是否路徑獨立，通常以設計者能想到的執行路徑進行測試。但「設計者能想到的路徑」往往是產生該屬性的路徑——同一個框架同時生成了屬性候選和測試路徑，使路徑獨立性測試成為自我參照的核查：系統性遺漏的路徑（那些不產生此屬性的有效路徑）在測試中不出現，路徑依賴屬性被確認為不變量。解法路徑是外化可觀察錨點——從不同框架或使用情境生成測試路徑，使測試參照點獨立於屬性識別的生成框架。缺 grounding，invariant 識別的可靠性問題看起來是測試數量問題；加入 grounding，它被識別為測試路徑生成與屬性候選生成的框架耦合問題。
+
+[commit-principles × framing-principles] 方法型 commits（commit-principles 的違反）在 framing-principles 的框架下是一種框架錯誤：它把 agent 的執行任務框定為「遵循特定方法」，而非「達成特定輸出品質」。agent 在方法合規子空間而非輸出目標子空間中執行，framing 指向了一個錯誤的子空間——不是因為 agent 無法識別正確子空間，而是因為 commits 本身提供了方法而非目標作為框定依據。確保 commits 描述輸出屬性（commit-principles）是讓執行 framing 指向輸出目標子空間的結構性機制；缺 framing-principles，方法型 commit 被視為格式問題；缺 commit-principles，framing 不知道 commits 本身是 framing 信號的來源之一。
+
+[commit-principles × evaluation-gated-principles] 評估閘（evaluation-gated-principles）以「當前 commits 是否通過」作為是否推進迭代的判斷依據。若 commits 描述執行路徑而非輸出屬性（commit-principles 違反），評估閘測量的是「方法是否被遵循」而非「輸出品質是否改善」——閘門形式存在，但推進條件是路徑合規性，不是品質收斂。盲目重複（evaluation-gated-principles 的核心失效）以隱蔽形式發生：每一輪都通過了評估閘，每一輪都推進了，但輸出從未朝目標品質改善。兩者缺一，方法型 commits 讓評估閘退化為合規核查而不被察覺。
+
+[invariance-principles × evaluation-gated-principles] 評估閘（evaluation-gated-principles）若以路徑依賴屬性 commit 作為推進標準，測量的是「當前執行路徑下屬性是否出現」，而非「輸出品質是否朝意圖收斂」。agent 選擇合規路徑（產出該屬性的路徑），每輪都通過閘門，但輸出品質可能毫無進展——閘門測量的是路徑選擇合規性，不是輸出質量。盲目重複（evaluation-gated violation）以「每輪都有評估」的形式隱蔽發生。缺 invariance-principles，evaluation-gated 無法識別 commit 目標的路徑依賴性讓閘門功能失效；缺 evaluation-gated-principles，invariance 不揭示路徑依賴屬性在迭代型執行中的具體代價形態。
+
 ---
 
 此 Harness 的 edge 覆蓋以主觀判斷「已無新的結構性交叉」作為終止條件（枚舉依賴型完整性）。可能系統性遺漏的 edge 類型：需要三方 principles 才能表達的命題（目前只掃描 pair）；高度不對稱的跨越結構（A 對 B 的單向依賴強於 B 對 A）。
