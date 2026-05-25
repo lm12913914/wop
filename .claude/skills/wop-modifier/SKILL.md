@@ -18,6 +18,8 @@ lens
 
 ## Commits
 
+**主類型：保存型**（修改後 principles 的架構屬性存活，是此 skill 的核心保證）
+
 ### 保存型
 每次修改後，所有被觸及的 principles files 必須保留以下屬性：
 只含標準宣告（無行為描述）、無 file 間引用（任何方向）、無跨 file 冗餘宣告

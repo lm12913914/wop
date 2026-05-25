@@ -26,6 +26,8 @@ Manifest：`.claude/taste-standards/.lens-manifest.json`
 
 ## Commits
 
+**主類型：保存型**（品味標準不變量必須在所有執行輸出中存活，是此 skill 的核心保證）
+
 ### 保存型
 品味標準所定義的不變量必須在執行輸出中存活；
 不得因路由決定、拓樸切分、或執行縮短而靜默縮減。
