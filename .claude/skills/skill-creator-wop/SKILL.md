@@ -3,7 +3,7 @@ name: skill-creator-wop
 description: >
   從 user 意圖出發，強制完成 domain 探索後，引導建立 WOP 合規的 skill。
   核心能力：domain 探索（exhaust-wop / think-wop）、不變量對象識別、
-  方法型語言攔截、commits 雙測試驗證、6 層層次枚舉、固化、principles 效果驗證。
+  方法型語言攔截、commits 雙測試驗證、6 層層次枚舉、principles 效果驗證。
   觸發方式：user 想建立新的 WOP skill、或修改現有 skill 時主動呼叫。
 ---
 
@@ -16,14 +16,13 @@ description: >
 再沿 6 層層次優先序系統確認每個層次的失效風險，
 為每個確認的類型寫出通過雙測試的 commit，
 產出四欄位齊全的 skill 文件，
-完成固化（Fixed Examples）、principles 效果驗證、隱含 principles 偵測。
+完成 principles 效果驗證、隱含 principles 偵測。
 
 完整性終止條件：
 > 產出的 skill 讓 user 看完後能認出自己的原始意圖，
 > 每條 commit 對應 user 確認的結構類型與不變量對象，
 > 不包含任何 user 沒確認過的設計規格，
-> 建造中路由到的每條 lens edge 效果可在 skill 內容中辨識，
-> 且需要 Fixed Example 的深度層已被固化？
+> 建造中路由到的每條 lens edge 效果可在 skill 內容中辨識？
 
 否 → 回到對應階段補完
 是 → 輸出最終版
@@ -59,9 +58,6 @@ Framing：commits 在什麼執行路徑範疇下宣告路徑獨立
   → agent 可識別候選（tool oracle），user 最終確認（user oracle）
   → 未確認不得單方面移除任何 user 提供的規格
 
-Fixed Example 深度是否超越無 Fixed Example 的 agent 基線
-  → user oracle：深度判斷必須浮現給 user 確認，不得靜默通過
-
 產出 skill 的 edge 保護的標準是否已在 WOP principles 中成立
   → agent 可掃描判斷（tool oracle）
   → 是否值得升格為 principles → user oracle，必須確認
@@ -95,8 +91,7 @@ Oracle_decl 欄位的邊界
 - 每條 commit 有可識別的結構類型與不變量對象；
 - 每條 commit 通過可觀察性測試（僅憑觀察輸出本身可驗收）且通過路徑獨立性測試（對所有有效執行路徑都成立）；
 - commits 的組合語義為 AND（不得有 OR 組合）；
-- Lens Edges Used 反映建造過程實際路由到的 edges；
-- 若 Phase 5 深度評估確認 Layer 3 需求存在，skill 必須包含通過三測試（完整性 + 深度 + 架構合法性）的 Fixed Example。
+- Lens Edges Used 反映建造過程實際路由到的 edges。
 
 ### 原則約束型
 以下類型的輸出不得出現：
@@ -140,8 +135,7 @@ Oracle_decl 欄位的邊界
     2. 路徑獨立性測試：「用不同的有效執行路徑達成同一意圖，這條屬性仍然成立嗎？」
        成立 → 合法；不成立 → 假不變量，不得寫入 commits
 
-  Phase 5（固化）、Phase 6（效果驗證）、Phase 7（隱含 principles 偵測）必須按序執行，不得跳過
-    → Phase 5 跳過 = 深度層未評估，不得宣告最終版
+  Phase 6（效果驗證）、Phase 7（隱含 principles 偵測）必須按序執行，不得跳過
     → Phase 6 跳過 = Lens Edges Used 未驗證，不得宣告最終版
     → Phase 7 跳過 = 隱含 principles 未掃描，不得宣告最終版
 
@@ -166,22 +160,6 @@ Oracle_decl 欄位的邊界
   數學保證型 + 知識提取型組合時
     → 邏輯窮盡覆蓋所有情況，但樣本可能不含極端情況
     → 需明確哪個類型優先，向 user 確認
-
----
-
-固化（Phase 5）
-
-  三個測試，缺任一不固化：
-    ① 完整性（tool oracle）：案例的劃分方式、操作、終止條件是否完整走透
-    ② 深度（user oracle）：案例深度是否超越無 Fixed Example 的 agent 基線
-       → 必須浮現給 user 確認；不得靜默通過
-    ③ 架構合法性（tool oracle）：深度是否屬於 principles 和 skill edges 均管不到的 Layer 3
-       → Layer 1 或 Layer 2 已覆蓋 → 不固化
-
-  有現有 Fixed Example 時，覆蓋前執行雙向 ratchet 比對：
-    正向：新案例在宣告維度上明確優於現有
-    反向：現有 Fixed Example 的有效深度特徵均在新案例中覆蓋或有明確排除理由
-    雙向均通過後回 user 確認才執行覆蓋
 
 ---
 
@@ -297,29 +275,6 @@ agent 結構性感知不到的邊界：
   e. 若有持久化輸出 → ratchet 對照步驟
 ```
 
-### Phase 5：固化（不可跳過）
-
-```
-Step 1：深度評估
-  問：「這個 skill 是否存在 Layer 3 深度需求——
-       principles 和 skill edges 均無法提供的執行錨點？」
-  無 → Phase 5 通過，進入 Phase 6
-  有 → 執行固化
-
-Step 2：選取固化候選
-  從 Phase 0 探索結果或 Phase 2 commit 定義過程中，識別最具代表性的走透案例
-
-Step 3：三測試驗收
-  ① 完整性：案例走透了嗎？
-  ② 深度（user oracle）：超越無 Fixed Example 的 agent 基線？→ 回 user 確認
-  ③ 架構合法性：深度屬於 Layer 3？
-
-Step 4：ratchet 比對（有現有 Fixed Example 時）
-  雙向比對後回 user 確認才覆蓋
-
-Step 5：寫入 ## Fixed Examples 區塊
-```
-
 ### Phase 6：Principles 效果驗證（不可跳過）
 
 ```
@@ -370,8 +325,5 @@ Step 3：有新 principles 被加入時，呼叫 compile-wop
 - completeness-principles × architecture-principles
 - abstraction-principles × architecture-principles
 - sparse-principles × architecture-principles
-- solidify-principles × architecture-principles
-- ratchet-principles × solidify-principles
-- oracle-principles × solidify-principles
 - harness-principles × architecture-principles
 - averaging-principles × intent-principles
