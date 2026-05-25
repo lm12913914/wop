@@ -22,10 +22,6 @@ lens
 每次修改後，所有被觸及的 principles files 必須保留以下屬性：
 只含標準宣告（無行為描述）、無 file 間引用（任何方向）、無跨 file 冗餘宣告
 
-### 序列完整型
-每次修改操作必須按序通過 [健康檢查（S₁）→ 修改執行（S₂）→ 架構一致性驗收（S₃）]，
-且每個狀態都必須出現，不得跳過
-
 ### 原則約束型
 以下類型的輸出不得出現：
 principles files 之間含有任何引用（任何方向）；
@@ -41,7 +37,7 @@ content 在未確認正確目標位置前被移除
 每個 principles file 只包含標準宣告、完全去耦、無跨 file 冗餘。
 
 完整性終止條件：
-> 此次操作涉及的所有 principles files 通過三條 commits 的驗收，
+> 此次操作涉及的所有 principles files 通過兩條 commits 的驗收，
 > 且架構一致性已恢復？
 
 否 → 繼續修正
@@ -77,6 +73,9 @@ WOP 內所有現有文件及其內容
 ## Edges
 
 ```
+每次修改操作必須按序執行 [健康檢查（S₁）→ 修改執行（S₂）→ 架構一致性驗收（S₃）]，
+且每個階段都必須執行，不得跳過
+
 wop-modifier 的操作範圍僅限目錄名稱以 -principles 結尾的 skill（如 intent-principles、oracle-principles）
   → 判斷依據：目錄名稱，與文件內容的概念層（edges/oracle/intent 等）無關
   → 目錄名稱不以 -principles 結尾（如 proxy-wop、exhaust-wop）→ 屬於 skill，立即停止並改用 skill-creator-wop
