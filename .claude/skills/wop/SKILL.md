@@ -122,7 +122,7 @@ phase-splitting-principles
   → 複合任務 phase 切分合法性的判斷標準
 
 grounding-principles
-  → validate 步驟可靠性的結構性條件：區分 Type A（可觀察事實核查）與 Type B（依賴相同判斷框架的核查）
+  → 核查步驟可靠性的結構性條件：區分 Type A（可觀察事實核查）與 Type B（依賴相同判斷框架的核查）
 
 applicability-principles
   → 工具與原則適用性判斷的合法性標準：以任務性質為準，不得以表面特徵代理
@@ -138,6 +138,12 @@ mechanism-derivability-principles
 
 evaluation-gated-principles
   → 迭代流程推進合法條件：推進前必須顯式評估當前結果差距，盲目重複不合法
+
+commit-principles
+  → commits 宣告合法性標準：描述輸出屬性的宣告合法，描述執行路徑的宣告不合法
+
+invariance-principles
+  → 輸出不變量識別標準：對所有有效執行路徑都成立的輸出屬性才是真正的不變量
 ```
 
 **新增 principles 時，在此處補上路徑——wop-modifier 負責維護這份清單。**
@@ -174,8 +180,8 @@ compile-taste-wop   → 整合所有品味 domain 標準，產出品味 lens 供
 每個 WOP 合規的 skill 包含四個欄位：
 
 ```
-intent      → 以可驗收結果或通用問題表達，不以清單表達
+intent      → 以可驗收結果或通用問題表達，不以清單表達（含完整性終止條件）
 oracle_decl → agent 執行時結構性感知不到的事
-edges       → domain-specific 約束（禁區邊界）
-validate    → 判斷執行結果好不好的 domain-specific 標準
+commits     → 對輸出不變量的結構性承諾（正向宣告，依結構類型分組）
+edges       → domain-specific 約束（禁區邊界 + 補充性約束）
 ```
