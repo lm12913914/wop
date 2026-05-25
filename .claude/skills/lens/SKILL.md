@@ -316,6 +316,14 @@ description: >
 
 [invariance-principles × evaluation-gated-principles] 評估閘（evaluation-gated-principles）若以路徑依賴屬性 commit 作為推進標準，測量的是「當前執行路徑下屬性是否出現」，而非「輸出品質是否朝意圖收斂」。agent 選擇合規路徑（產出該屬性的路徑），每輪都通過閘門，但輸出品質可能毫無進展——閘門測量的是路徑選擇合規性，不是輸出質量。盲目重複（evaluation-gated violation）以「每輪都有評估」的形式隱蔽發生。缺 invariance-principles，evaluation-gated 無法識別 commit 目標的路徑依賴性讓閘門功能失效；缺 evaluation-gated-principles，invariance 不揭示路徑依賴屬性在迭代型執行中的具體代價形態。
 
+[commit-principles × completeness-principles] 宣告輸出「完整覆蓋所有子空間」的 commit，在 commit-principles 框架下看起來是合法的輸出屬性宣告——格式符合可觀察性測試（能從輸出本身驗收）；但若未標示完整性強度，它在 completeness-principles 框架下隱含了最強假設（結構保證型）而未宣告。兩個框架各自只看到自己的問題：commit-principles 確認格式合法，completeness-principles 確認強度誠實，兩者缺一，「完整」宣告通過格式審查的同時植入了未宣告的強度假設，且不產生可見的失效信號。
+
+[commit-principles × validation-principles] Commits 的可觀察性要求（只憑觀察輸出本身即可驗收此屬性是否成立）與雙向驗收要求（正向確認輸出具備此屬性，反向確認宣告措辭未意外排除合法輸出變體）在同一個驗收節點上各自防禦不同的失效。一個 commit 可以通過可觀察性測試（格式合法），但只完成正向驗收——「輸出確實具備此屬性」——而沒有完成反向驗收——「此 commit 的措辭是否意外排除了某些仍合法的輸出路徑？」措辭過窄的 commit 讓本可合法通過的執行路徑被宣告不合格，而正向驗收無法偵測這個方向的失效。
+
+[framing-principles × ordering-principles] Framing 的前置義務（執行前必須完成子空間識別）在 ordering-principles 的框架下是信息依賴型順序（合法），而非方法型順序（不合法）——執行步驟的目標子空間在 framing 完成前不可知，執行步驟的前提信息缺失，因此 framing 必須先完成，不是因為流程慣例，而是因為信息可用性蘊含。缺少這個交叉，agent 可能把「先 framing 後執行」的前置義務識別為可疑的方法型約束而放棄，或把它當成方法型規格在 skill 中顯式編碼而後被 ordering-principles 清除——兩種方向的錯誤各自只有同時讀入兩個 principles 才可見。
+
+[oracle-principles × ordering-principles] Oracle 確認請求的時機有信息依賴約束：agent 必須先完成候選命題的形成（邊界壓測、候選假說推導），才能發出合法的 user oracle 確認請求——因為確認請求的有效性取決於 user 有可對照的候選命題作為錨點，而候選命題在形成步驟執行前不存在。Ordering-principles 說步驟順序應由信息依賴蘊含；oracle-principles 說有效確認請求需要候選命題作為錨點。兩者缺一，oracle 確認請求的時機看起來是程序慣例（「先推導再確認」），實際上是信息依賴型強制約束——在候選命題未形成的情況下發出確認請求，user 面對的是一個需要自行完成 framing 的開放問題，oracle 互動形式存在但功能失效。
+
 ---
 
 此 Harness 的 edge 覆蓋以主觀判斷「已無新的結構性交叉」作為終止條件（枚舉依賴型完整性）。可能系統性遺漏的 edge 類型：需要三方 principles 才能表達的命題（目前只掃描 pair）；高度不對稱的跨越結構（A 對 B 的單向依賴強於 B 對 A）。
