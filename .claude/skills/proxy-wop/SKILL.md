@@ -20,7 +20,7 @@ description: >
 > 每個判斷節點的終止條件來源已回溯至品味標準，
 > Oracle 缺口與品味缺口已前置分流（不依賴後置補救），
 > 執行路徑終止條件在執行前已推導完整（Step 0 通過），
-> WOP skill 存在時已完成三選一路由且以輸出特性差異描述；WOP skill 不存在時 draft skill 已合成且 user 已確認，執行後升格提示已呈現，
+> WOP skill 存在時已完成三選一路由且以輸出特性差異描述；WOP skill 不存在時 temp skill 已建立（skill-creator-wop 輕量模式）且 user 已確認，執行後升格提示已呈現，
 > 所有新補入規則均通過雙向驗收，
 > 升格操作符合「≥2 情境 + user 確認 + domain 標記」三重條件，
 > 規則集健康狀態已確認（無方法型漂移、格式降級或靜默填補）？
@@ -92,10 +92,10 @@ Temp Skill 充分性（skill-creator-wop 輕量模式產出）
 
 ### 幾何設計型
 每次執行的輸出必須具備以下結構區塊，缺任一即形狀錯誤：
-1. **Step 0 推導記錄**：執行前反推的終止條件清單，每條對應到品味標準的哪條規則
+1. **前置推導記錄**：執行前反推的終止條件清單，每條對應到品味標準的哪條規則
 2. **缺口分流記錄**：遇到的 oracle 缺口或品味缺口，各自如何處置（停止向 user 確認 / 標記待補規則）
 3. **路由決策記錄**：是否觸發 WOP skill 路由，三選一結果及 user 確認；
-   若無 WOP skill：draft skill 合成摘要（core edges + 省略項目清單）及 user 確認記錄
+   若無 WOP skill：temp skill 建立摘要（core commits + 省略項目清單）及 user 確認記錄
 4. **規則遵循狀態**：執行結束時，所有生效規則的 yes/no 遵循記錄
 
 ### 領域分割型
@@ -189,7 +189,8 @@ Draft Skill 合成（WOP skill 不存在時）
   合成方式：呼叫 skill-creator-wop（輕量模式，temp=true）
     → skill-creator-wop 在輕量模式下產出四欄位 temp skill（詳見 skill-creator-wop 的輕量模式定義）
     → 產出摘要呈現給 user 確認（core commits + 省略項目清單）
-    → user 確認後，以 temp skill 為執行規格走完缺口分流 + 雙向驗收
+    → user 確認 → 以 temp skill 為執行規格走完缺口分流 + 雙向驗收
+    → user 拒絕 → 放棄建立 temp skill，直接以品味標準執行（不使用 temp skill 框架）
 
   雙向驗收通過後，呈現升格提示：
     「這次使用了為 [domain] 建立的 temp skill。
