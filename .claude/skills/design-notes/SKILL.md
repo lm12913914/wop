@@ -780,3 +780,35 @@ Edge：「呼叫 think-wop 執行原子驗證時，送入的 context 必須包�
 潛在 principle：外部驗證機制的有效性取決於呼叫時送入的 context 充分性；形式上有呼叫不等於有效驗證——若 context 缺少判斷所需的關鍵信息，外部驗證的回傳結果不具備實質約束力。
 
 決策：否（保留為 proxy-wop skill-local 約束）
+
+---
+
+## 待辦：Fixed Examples 在 6 層 12 型架構下的設計方向
+
+對話日期：2026-05-26
+
+### 背景
+
+討論確認：目前系統內沒有任何實際固化的 Fixed Examples（唯一的舊版 FE 已因架構演化被排除）。現有 principles 討論與架構定義均指向 Fixed Examples 的必要性，但尚未有合格案例。
+
+### 核心結論
+
+廣泛大題目的案例在新架構下**不合格**，不是「不夠好」。
+
+原因：有了完整 lens 之後，Harness-equipped agent 的基線已顯著提升。固化的 Fixed Example 必須超越這個基線，而不只是超越裸 agent 基線。「完整走完一個 skill 建造流程」這種廣度示範，lens 本身就能覆蓋——固化了是雜訊。
+
+### 新架構下 Fixed Examples 的合格條件
+
+Layer 1 + Layer 2 管不到的深度失效點，發生在以下細緻決策：
+
+1. **6 層枚舉的邊界判斷**：某層「幾乎適用但不適用」的辨識；同一 domain 中相近類型（如序列完整型 vs 領域分割型）的區分
+2. **commit 路徑獨立性的邊界案例**：看起來像不變量但實際是特定執行順序副產品的屬性識別
+3. **oracle_decl 的非顯然邊界**：agent 識別到候選但邊界不明確的感知盲區
+
+合格的 Fixed Example 應為：一個具體 domain，其中至少有 2 個層次有非顯然的適用 / 不適用決策、至少 1 條 commit 有路徑獨立性邊界案例、oracle_decl 捕捉到非顯然的感知盲區。
+
+### 行動條件
+
+等待 skill-creator-wop 在真實案例中積累執行記錄。當某個案例在上述決策點展示了顯著超越 Harness-equipped agent 基線的判斷，且通過 solidify-principles 雙測試（完整性 + 深度），才進入固化流程。
+
+**不要提前設計 Fixed Examples。沒有真實執行案例作為來源，任何固化都是在 averaging 水準上製造雜訊。**
