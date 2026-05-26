@@ -1,5 +1,19 @@
 # proxy-wop design notes
 
+## 2026-05-26 — 架構重構：移除執行引擎，改為 WOP 合規結構
+
+### 背景
+SKILL.md 從 v0（執行引擎型）重構為當前版本（WOP 合規結構型）。
+
+v0 包含完整的執行引擎：Step -3 prompt 意圖閘、Step -1 動態任務拓樸、proxy-queue.md 待辦追蹤、update 指令、原則失效問診、compile-taste-wop 整合、Validate 核查清單、Fixed Examples。
+
+當前版本移除這些執行細節，改以 commits / edges / oracle_decl 結構描述不變量與約束，執行流程由 agent 從 principles 推導。
+
+### 移除決策
+以下兩則 design notes（2026-05-23、2026-05-24）記錄的是 v0 的 Step -1 修補歷程。Step -1（動態任務拓樸遞迴分解）在當前版本中已不存在。這些記錄保留作為歷史背景，不反映當前 SKILL.md 的執行邏輯。
+
+---
+
 ## 2026-05-23 — Step -1 遞迴分解漏洞修補
 
 ### 觸發背景
