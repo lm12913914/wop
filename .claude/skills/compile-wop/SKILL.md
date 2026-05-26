@@ -287,9 +287,6 @@ Null edge 合法性
 - [completeness-principles × harness-principles] — Harness completeness declaration commit 要求顯式標示覆蓋強度類型並說明系統性遺漏方向
 - [ratchet-principles × oracle-principles] — Phase 4 退步時的「向 user 呈現衝突」規則體現：內容品質的「明確優於」判斷屬於 user oracle 域
 - [oracle-principles × harness-principles] — Oracle Decl 第 2 條（命題抽象層次）體現：判斷命題是否表達了真正的跨越視角屬於 user oracle 域
-- [sparse-principles × execution-principles] — 領域分割型 commit + region 處理規則體現：重掃 stable pair 是零收益真代價操作
 - [architecture-principles × harness-principles] — Intent 說明 Harness 是 principles 禁止互相引用架構規則的結構性必然產物
 - [validation-principles × ratchet-principles] — Phase 4 反向檢查（新版本是否在任何維度退步）是 Ratchet 比對的雙向驗收要求
-- [grounding-principles × harness-principles] — Oracle Decl 第 2 條接地於 grounding 原因：命題抽象層次的驗收是自我參照問題，結構性不可靠
 - [averaging-principles × intent-principles] — Phase 0 的三個 region 識別是子空間枚舉先行於操作的實例；pair 不被一視同仁處理
-- [ordering-principles × intent-principles] — Phase 序列約束基於信息依賴（Phase 1 需要 Phase 0 的 region 分類），不是方法型慣例

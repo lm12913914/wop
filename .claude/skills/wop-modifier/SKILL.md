@@ -198,7 +198,6 @@ Ratchet 對照
 - oracle-principles × architecture-principles（內容性質判斷歸屬 user oracle，結構性診斷歸屬 tool oracle；此邊界由 oracle-principles 定義、由 architecture-principles 的兩種節點性質支撐）
 - invariance-principles × commit-principles（每條 commit 保護的不變量通過路徑獨立性測試：不同修改路徑下，有效標準不遺失、去耦合性不破壞，屬性仍成立）
 - sparse-principles × architecture-principles（edges 中只編碼 principles 無法推導的約束；「搬移優先於移除」由此 edge 合法化——agent 在不知道正確位置的情況下自然不會搬移，需顯式約束）
-- framing-principles × ordering-principles（前置健康診斷在修改之前由信息依賴型蘊含：跨檔案影響信息在診斷前不存在，修改步驟的前提信息尚不可用）
 - abstraction-principles × architecture-principles（principles 設計問題應更新抽象而非追加例外；wop-modifier 修改時須偵測「例外條款增殖」模式並標記為抽象失效症狀）
 - intent-principles × ratchet-principles（ratchet 對照標準必須量測正確維度，即意圖而非代理指標；否則對照形式存在但意圖不存活，ratchet 通過品質仍可能退步）
 - harness-principles × architecture-principles（建造過程中路由到的 lens edges 效果燒入 commits / edges / oracle_decl；wop-modifier 本身依此設計）

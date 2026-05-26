@@ -314,20 +314,11 @@ ratchet-principles
 oracle-principles
   → oracle 域的歸屬標準與分類判斷規則
 
-execution-principles
-  → 執行中模糊與衝突的合法行為標準
-
 averaging-principles
   → 需要深度輸出時，子空間枚舉的合法性標準
 
 solidify-principles
   → Fixed Example 的固化合法性標準
-
-layer-integrity-principles
-  → 多層操作 skill 中，結構性結論與評估性操作的層次完整性標準
-
-framing-principles
-  → 執行前子空間識別的充分性標準
 
 completeness-principles
   → 完整性保證強度的顯式化標準
@@ -335,26 +326,14 @@ completeness-principles
 validation-principles
   → 雙向驗收的通用標準
 
-phase-splitting-principles
-  → 複合任務 phase 切分合法性的判斷標準
-
-grounding-principles
-  → 核查步驟可靠性的結構性條件：區分 Type A（可觀察事實核查）與 Type B（依賴相同判斷框架的核查）
-
 applicability-principles
   → 工具與原則適用性判斷的合法性標準：以任務性質為準，不得以表面特徵代理
-
-ordering-principles
-  → WOP skill 中步驟與相位順序約束的合法性標準：步驟順序由信息可用性蘊含，非流程慣例
 
 abstraction-principles
   → 遇到現有抽象無法覆蓋新案例時的處理標準：尋找更一般性抽象，不得追加例外條款
 
 mechanism-derivability-principles
   → 引入新 WOP 機制的合法條件：結構性不變量或終止條件必須無法從現有機制推導
-
-evaluation-gated-principles
-  → 迭代流程推進合法條件：推進前必須顯式評估當前結果差距，盲目重複不合法
 
 commit-principles
   → commits 宣告合法性標準：描述輸出屬性的宣告合法，描述執行路徑的宣告不合法

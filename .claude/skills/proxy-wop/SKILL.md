@@ -269,15 +269,11 @@ Draft Skill 合成（WOP skill 不存在時）
 ## Lens Edges Used
 
 - commit-principles × invariance-principles（每條 commit 通過可觀察性測試：保存型「回溯至品味標準」是可觀察行為；路徑獨立性測試：無論執行路徑如何，品味標準的可回溯性不得改變）
-- oracle-principles × framing-principles（分流義務作為 framing 的一部分：oracle 缺口 vs 品味缺口的判斷必須在進入執行前完成，否則 framing 錯誤）
 - invariance-principles × intent-principles（品味標準的可回溯性是 proxy-wop 的核心不變量；intent 在規格傳遞過程中不被「agent 認為合理的替代」取代）
-- ordering-principles × framing-principles（Step 0 → 路由確認 → 執行的信息依賴型順序，由此 edge 確立合法性；順序是信息可用性蘊含，非方法型）
 - validation-principles × commit-principles（雙向驗收的 AND 關係：維度 1 + 維度 2 各自對應一個不同的失效路徑，缺一不算通過）
-- oracle-principles × execution-principles（oracle 缺口必須停下：這是執行中止的合法條件，不是可選行為；品味缺口不停下但必須標記）
 - sparse-principles × architecture-principles（edges 中只編碼無法從 principles 推導的信息依賴型約束；三選一路由描述形式、缺口閾值、升格三重鎖均為此 skill 特有的非推導性結構）
 - completeness-principles × commit-principles（幾何設計型的四個結構區塊是完整性宣告；完整性強度顯式化要求每個區塊必須有顯式記錄，不得以「已完成」籠統代替）
 - averaging-principles × intent-principles（各 domain 獨立檢查：不得跨 domain 靜默合併；子空間操作後不得以「agent 整合判斷」取代 user oracle 的衝突裁決）
-- grounding-principles × validation-principles（規則集健康檢查的可靠性條件：自我核查的有效性依賴格式驗證標準；維度 2 不可自評是由 grounding 限制推導的）
 - harness-principles × architecture-principles（建造過程中路由到的 lens edges 效果燒入 commits / edges / oracle_decl；三選一路由描述形式是 harness 燒入的輸出特性約束）
 - abstraction-principles × architecture-principles（靜默填補是抽象失效症狀；原則約束型攔截六種具體失效形態，而非追加「填補例外」）
 
@@ -291,7 +287,6 @@ Draft Skill 合成（WOP skill 不存在時）
 **發現來源**：方向 B（Oracle 缺口 vs 品味缺口分流）
 
 現有 principles 中 oracle-principles 定義了「什麼屬於 user oracle」，
-execution-principles 定義了「中止條件」，
 但未有 principle 明確定義：**分流必須在進入執行前完成（前置義務），後置補救不可替代前置義務**。
 
 「前置判斷義務」是一個結構性標準：不是時序上的先後，而是「後置無法消除前置缺失造成的不可逆結果」這一不可推導的結構性事實。
@@ -311,7 +306,7 @@ execution-principles 定義了「中止條件」，
 現有 principles 中無 principle 明確定義：
 **向 user 呈現選項時，選項描述必須以輸出特性差異呈現，禁止以機制名稱描述**。
 
-這不是 framing-principles（子空間識別充分性），也不是 averaging-principles（子空間枚舉），
+這不是 averaging-principles（子空間枚舉），
 而是「user 做決策所需的信息格式」——機制名稱無法讓 user 預測自己關心的輸出後果，輸出特性才能。
 
 ### 7.4 三重鎖升格條件（多條件有序 AND）
@@ -321,5 +316,4 @@ execution-principles 定義了「中止條件」，
 但未覆蓋：**升格操作的三重條件具有順序依賴性** — 必須先有 ≥2 情境，才能有意義地向 user 確認；
 user 確認後，domain 標記才合法確認。若條件本身有先決關係，AND 還不夠——需要「有序 AND」。
 
-這是 ordering-principles 的延伸，但 ordering-principles 目前定義的是執行步驟的信息依賴順序，
-不包含「條件本身的有序成立性」。
+現有 principles 未覆蓋「條件本身的有序成立性」這個維度。

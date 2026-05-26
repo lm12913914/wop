@@ -201,9 +201,5 @@ WOP 候選掃描（在 lens 覆蓋決定後執行）
 - completeness-principles × harness-principles
 - validation-principles × completeness-principles
 - oracle-principles × harness-principles
-- sparse-principles × execution-principles
-- framing-principles × intent-principles
 - averaging-principles × intent-principles
 - ratchet-principles × intent-principles
-- ordering-principles × framing-principles
-- harness-principles × framing-principles

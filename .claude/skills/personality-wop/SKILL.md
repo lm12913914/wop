@@ -157,12 +157,9 @@ Context 擠壓保護
 ## Lens Edges Used
 
 - `ratchet-principles × architecture-principles`：持久化記憶的覆蓋合法性（比對維度顯式宣告在 edges，oracle_decl 確認格式屬於 user 確認域）
-- `invariance-principles × framing-principles`：framing 確立「所有具備讀取記憶能力的有效執行路徑」為路徑獨立性範疇；commits 中每個屬性對此範疇內的所有路徑成立
 - `commit-principles × invariance-principles`：每條 commit 通過可觀察性測試（output property）和路徑獨立性測試（不變量），兩個測試分別獨立驗收
 - `oracle-principles × architecture-principles`：oracle_decl 列出 agent 結構性感知不到的邊界（模式密度門檻、信念內容、人格深度），確認這些屬於 user oracle 域而非 agent 推導域
 - `intent-principles × architecture-principles`：intent 頂部宣告（每步參照點）+ 完整性終止條件（執行 loop 出口），各自防禦不同時間點的意圖丟失
-- `framing-principles × intent-principles`：framing 在 edges 執行序列前完成（有效路徑範疇確認），intent-principles 在執行中防止目標漂移
-- `ordering-principles × framing-principles`：edges 中所有執行序列約束均有信息依賴理由（回應需要記憶在前，更新在事件後），無純方法型約束
 - `ratchet-principles × intent-principles`：記憶更新 ratchet 閘（關係拓樸型 commit + edges 對照步驟）與完整性終止條件（三層整合確認）是結構獨立的兩個閘，各自防禦不同失效
 - `completeness-principles × architecture-principles`：6 層枚舉每層有顯式結論，覆蓋完整性以枚舉依賴型強度宣告（主觀判斷已無遺漏層次）
 - `sparse-principles × architecture-principles`：edges 中每條約束均有信息依賴理由或結構性失效防護依據，無純路徑封閉的方法型約束

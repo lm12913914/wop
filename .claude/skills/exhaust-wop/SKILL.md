@@ -183,12 +183,9 @@ description: >
 ## Lens Edges Used
 
 - commit-principles × invariance-principles（每條 commit 通過可觀察性測試 + 路徑獨立性測試雙測試驗證）
-- invariance-principles × framing-principles（原始任務意圖作為 framing 決定「有效路徑範疇」，保存型 commit 保護此 framing）
 - completeness-principles × architecture-principles（完整性強度顯式化是幾何設計型第三區塊的結構性依據）
 - averaging-principles × intent-principles（前沿耗盡 ≠ 完成：子空間操作完成後仍需統一框架整合，原則約束型禁止串接）
 - oracle-principles × architecture-principles（oracle_decl 欄位的高價值定義歸屬於 user oracle，由此 edge 支撐）
-- framing-principles × intent-principles（意圖在探索前必須鎖定為 framing，否則深探在錯誤子空間無論多深都不達成目標）
-- ordering-principles × framing-principles（序列約束：信息依賴型順序而非方法型順序，由此 edge 確立合法性）
 - completeness-principles × averaging-principles（枚舉依賴型強度必須附可能遺漏方向清單，否則強度標示無行動意義）
 - abstraction-principles × architecture-principles（提前終止模式是抽象失效症狀，原則約束型攔截此症狀的具體形態）
 - sparse-principles × architecture-principles（edges 中只編碼不可從 principles 推導的信息依賴型約束，去除方法型規格）

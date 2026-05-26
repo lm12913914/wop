@@ -171,10 +171,7 @@ description: >
 
 ## Lens Edges Used
 
-- [framing-principles × intent-principles] — 活躍判斷與可答判斷的分離，對應數學保證型 commit 和執行序列約束
 - [averaging-principles × intent-principles] — 綜合步驟必須是統一框架（主幹命題）而非串接，對應原則約束型 commit
-- [layer-integrity-principles × framing-principles] — 子空間活躍判斷（結構性操作）與可答性判斷（評估性操作）分開是層次完整性的具體應用，對應數學保證型 commit
 - [validation-principles × averaging-principles] — 整合段落的正向驗收（是主幹命題）與反向驗收（不是串接）雙向確認，對應原則約束型 commit 和禁區邊界
-- [framing-principles × averaging-principles] — 六類困惑類型是 framing 決定的子空間，各類型定向感達成條件是 averaging 的深探要求，對應領域分割型 commit 和 edges 六類錨點
 - [oracle-principles × architecture-principles] — oracle_decl 欄位的 oracle gap 標注義務設計，對應保存型 commit 和 oracle_decl 欄位
 - [completeness-principles × architecture-principles] — 六類掃描的完整性強度（宣告依賴型），對應領域分割型 commit（宣告了六類且完成掃描即視為完整）

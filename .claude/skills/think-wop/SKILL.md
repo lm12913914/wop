@@ -366,14 +366,7 @@ Anti-averaging 輸出閘
 ## Lens Edges Used
 
 - averaging-principles × intent-principles（核心：anti-averaging invariant 的 intent 直接對應 commits）
-- framing-principles × averaging-principles（子空間識別先於子空間操作的信息依賴順序）
-- layer-integrity-principles × averaging-principles（跨子空間綜合在結構性操作完成後執行）
-- framing-principles × intent-principles（問題結構保存在子空間選取中——保存型 commit 的來源）
-- oracle-principles × framing-principles（子空間選取的適切性為 user oracle，agent 提出候選不自行閉合）
 - commit-principles × invariance-principles（每條 commit 通過可觀察性測試 + 路徑獨立性測試）
 - sparse-principles × averaging-principles（原則約束型 commits 是邊界定義，封閉的是無效探索空間）
 - validation-principles × averaging-principles（anti-averaging 輸出閘是雙向測試）
-- ordering-principles × averaging-principles（邊界中的序列約束由信息依賴蘊含，非方法型順序）
-- layer-integrity-principles × oracle-principles（結構性結論與評估性操作層次分離的確認責任分屬不同域）
 - completeness-principles × averaging-principles（完整性強度識別先於充分性評估的層次分離約束）
-- grounding-principles × averaging-principles（子空間標籤移除測試的閉合迴路風險 → oracle_decl 設計依據）

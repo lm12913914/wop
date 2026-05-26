@@ -339,12 +339,9 @@ Step 3：有新 principles 被加入時，呼叫 compile-wop
 ## Lens Edges Used
 
 - commit-principles × architecture-principles
-- invariance-principles × framing-principles
 - commit-principles × invariance-principles
 - oracle-principles × architecture-principles
 - intent-principles × architecture-principles
-- framing-principles × intent-principles
-- ordering-principles × framing-principles
 - ratchet-principles × architecture-principles
 - completeness-principles × architecture-principles
 - abstraction-principles × architecture-principles

@@ -241,17 +241,12 @@ Domain 歸屬判斷
 
 ## Lens Edges Used
 
-- oracle-principles × framing-principles（品味 domain 的框架決定探測範疇；框架由 user 確認屬 user oracle，不可由 agent 單方面選定）
 - invariance-principles × commit-principles（判斷模式語言 / 泛化有效性 / 邊界操作性三屬性對所有有效提取路徑均成立，通過路徑獨立性測試確認為不變量）
 - oracle-principles × averaging-principles（品味標準需要 user 的個人判斷而非 agent 的「一般好品味」推斷；averaging 錯誤在此 domain 表現為以通識代替個人標準）
 - completeness-principles × intent-principles（三層完整性終止條件是意圖存活的操作性展開；任何一層缺失均代表意圖未完整捕捉）
-- framing-principles × ordering-principles（domain 維度探測必須先於候選標準形成；信息依賴型順序，非流程慣例）
 - sparse-principles × architecture-principles（七種失效模式僅在其 tool/user oracle 分工邊界無法從 oracle-principles 直接推導時才獨立編碼）
 - validation-principles × commit-principles（幾何設計型三屬性的驗收：泛化測試 + 邊界測試雙向驗收，缺一不構成完整驗收）
-- oracle-principles × ordering-principles（邊界壓測在 user 確認之前；信息依賴——確認需要邊界已知作為前提）
 - abstraction-principles × invariance-principles（描述型語言是表面特徵固化失效的抽象失效症狀；正確回應是追問底層判斷，而非對描述型案例追加例外）
-- intent-principles × execution-principles（user 宣告終止是必要條件但非充分條件；agent 必須確保 user 在知情狀態下宣告，否則終止宣告不合法）
-- averaging-principles × grounding-principles（衝突偵測後的解決路徑不得 averaging——邏輯矛盾 / 張力 / 條件性遺失是三個不同子空間，各有不同處理機制）
 - harness-principles × architecture-principles（建造過程中路由到的 lens edges 效果燒入 commits / edges / oracle_decl）
 
 ---
@@ -273,7 +268,7 @@ agent 的 tool oracle 能力（偵測語言形式問題、識別邏輯結構）
 - agent 工作越好（候選假說越精確），user oracle 確認越有效率
 - 但 agent 無法繞過 user oracle 直接宣告標準成立
 
-此原則目前散落於 oracle-principles 和 framing-principles 中，
+此原則在 oracle-principles 中有部分覆蓋，
 但其「依賴結構的方向性」（agent 先行 → user 確認 → 標準合法）
 作為不變量，在現有 principles 中無獨立的顯式表達。
 
