@@ -3,7 +3,7 @@ name: proxy-wop
 description: >
   以 user 的品味標準代替 user 面對任何任務，
   使 user 不在場時輸出仍符合其直覺與偏好。
-  品味標準存於 .claude/taste-standards/，由 principles-mining 產出。
+  品味標準存於 .claude/taste-standards/，由 taste-mining 產出。
 ---
 
 # proxy-wop

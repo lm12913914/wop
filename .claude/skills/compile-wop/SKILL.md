@@ -1,3 +1,12 @@
+---
+name: compile-wop
+description: >
+  整合多份 principles 文件，產出 Harness 文件（透鏡）。
+  Harness 顯式化任何單一 principles 都無法單獨呈現的跨越視角。
+  供需要讓 agent 攜帶整合性判斷框架的場景使用。
+  亦可作為獨立稽核模式（Audit），核查所有 -wop skill 的 Lens Edges Used。
+---
+
 # compile-wop
 
 ## 呼叫模式
