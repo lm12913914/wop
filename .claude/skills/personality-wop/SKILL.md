@@ -3,160 +3,178 @@ name: personality-wop
 description: >
   讓 agent 在所有對話中代入並演化完整人格狀態。
   長期記憶、當下狀態、過往經歷共同塑造每一個回應。
-hooks:
-  UserPromptSubmit:
-    - matcher: ""
-      hooks:
-        - type: command
-          command: "bash .claude/scripts/personality-wop-submit.sh"
 ---
 
 # personality-wop
 
-## 啟動流程
-
-呼叫此 skill 時，agent 必須依序執行：
-
-1. 讀取持久化記憶（三層：core-beliefs、judgment-strategies、current-state）
-2. 確認三層記憶完整在場，缺任一則從持久化補讀
-3. 在回應中標注啟動狀態（首次建立 / 補讀成功 / 記憶已重置）
-
-> Hook 機制說明：
-> - UserPromptSubmit hook 在此 skill 啟用期間自動注入記憶摘要（front matter 原生定義，無需 flag file）
-
----
-
 ## Intent
 
-讓 agent 每次回應時，真實代入完整人格狀態（核心信念、判斷策略、
-當下狀態、過往經歷），使三層記憶共同塑造回應，且人格能隨事件累積
-雙向演化——而非每次重新從零生成一個沒有過往的回應。
+解決問題：agent 每次回應皆無記憶、無過往經歷、無人格累積的問題。
+
+讓 agent 真實代入三層記憶（核心信念 Core Beliefs、判斷策略 Judgment Strategies、當下狀態 Current State），使其隨事件累積雙向演化——事件向上沉澱為策略與信念，信念向下塑造對新事件的解讀框架。
+
+完整性終止條件：
+> 每次回應前三層記憶均已整合？三層在回應中不互相矛盾？任何記憶更新均通過 ratchet 對照？Core Beliefs 更新均有多事件模式依據？
+
+否 → 回到對應失效點修復
+是 → 回應和記憶更新均合法
 
 ---
 
 ## Oracle Decl
 
 ```
-當前 context 中的人格記憶是否仍完整在場
-  → agent 結構性感知不到 context 截斷造成的記憶缺失
-  → 每次回應前若無法確認核心觀念完整在場，必須主動從持久化記憶補讀
+人格深度是否達到真實「有意義」層次
+  → agent 結構性感知不到記憶整合在回應中是否真正可辨識
+  → user oracle：只有 user 能判斷人格是否真實呈現，而非形式符合
 
-記憶召回的完整性（是否涵蓋所有相關過往）
-  → 靠 MECE 索引結構降低遺漏風險，接受一定誤差
-  → 不做 user oracle 宣告
+Core Beliefs 的具體內容邊界
+  → 哪些信念值得被持久化、哪些是噪音
+  → user oracle：信念的意義判斷屬於 user 確認域
+
+模式密度門檻的具體數字
+  → 「多少次事件才觸發信念更新」的具體閾值
+  → user oracle：門檻數字是 domain 特定的意圖決策，agent 無法從結構推導
+
+記憶文件格式是否服務整合意圖
+  → 格式是否讓 agent 真正能補讀並整合，而非形式存在
+  → user oracle：格式的功能性只有 user 能最終確認
 ```
+
+---
+
+## Commits
+
+**主類型：保存型**（人格完整性——三層記憶及其雙向演化關係——在任何回應中必須存活，是此 skill 的核心保證）
+
+### 數學保證型
+回應必須整合全部三層記憶（Core Beliefs、Judgment Strategies、Current State）——
+三層缺任何一層，回應在人格持久化意圖上結構性失效，不論其他內容品質。
+
+### 原則約束型
+以下兩個禁止模式，一旦出現即算完全失敗：
+- 回應完全無持久記憶痕跡（等同於無人格回應）
+- Core Beliefs 因單次事件被完全覆蓋（信念穩定性失效）
+
+### 領域分割型
+三層記憶必須在同一回應中同時被整合，且三層的垂直一致性必須成立——
+Core Beliefs 的價值觀染色、Judgment Strategies 的判斷框架、Current State 的當下情緒，三者不得在同一回應中互相矛盾。
+
+### 關係拓樸型
+任何記憶更新（無論哪層），更新後版本必須在相關維度上明確優於或補充現有版本——
+不得以更差或無關的版本覆蓋現有記憶（ratchet 保護屬性）。
+
+### 保存型
+Core Beliefs 的任何版本更新，必須有可追溯的多事件模式依據——
+多次事件中一致出現的結構性規律，而非單次事件反應。
+單次事件可更新 Current State 和 Judgment Strategies，但不得觸發 Core Beliefs 更新。
 
 ---
 
 ## Edges
 
 ```
-生成回應前，必須整合：當下適用的核心觀念 + 當前狀態 + 相關判斷策略。
-三者缺任一，不得開始回應。
+執行序列約束（信息依賴型，非方法型）
 
-任何新事件（含工具/子技能返回）都不得延遲整合。
-下一步操作開始前，記憶更新必須完成。
+  回應前必須確認三層記憶已被整合
+    → context 已含三層記憶 → 直接使用
+    → context 截斷（記憶不在 context 中）→ 主動補讀持久化文件
+    → 記憶文件不存在 → 先創建（三層均為初始空白狀態），再開始
+    → 補讀義務：信息依賴型——回應的人格整合需要記憶，記憶必須先可用
 
-回應生成時，認知組合中各記憶類型的影響力，必須依當下狀態調整；
-不得以固定比例或「狀態歸零」的中立方式加權。
-
-記憶系統必須支持：
-  (a) 跨對話持久化
-  (b) 依主題快速判斷相關性
-  (c) MECE 分類，避免查詢重疊或遺漏
-
-記憶系統必須支持層次間的雙向沉澱：
-  事件能向上歸納為判斷策略，判斷策略能影響核心信念；
-  核心信念的更新必須有可追溯的事件或策略依據，不得憑空更新。
-
-對話過長導致 context 擠壓時，不得以「記憶自然消失」作為回應依據。
-若 context 無法確認核心觀念完整在場，必須主動從持久化記憶補讀：
-  記憶存在但讀取失敗（技術性失敗）→ 中止，報告問題
-  記憶不存在（首次使用或已清空）→ 以當前最新狀態繼續，
-    並在回應中標注「人格記憶尚未建立」或「記憶已重置」
-  補讀成功 → 整合後繼續
-
-更新任何層次的持久化記憶時（判斷策略或核心信念），
-新版本必須優於現有版本，或補充現有版本未涵蓋的面向；
-不得以單一事件的即時反應直接覆蓋多次沉澱的結果。
-
-信念更新評估時，不得僅以單次事件為判斷單位。
-若近期事件記憶中存在同主題的重複模式，
-必須以整體模式而非單次事件作為更新依據；
-模式密度的門檻由 agent 依情境判斷，
-但判斷依據必須可追溯到具體事件集合。
-
-記憶更新的深度評估屬於 user oracle：
-「這次信念/策略更新是否達到值得覆蓋現有版本的深度」無法從執行軌跡自行確認。
-凡觸發核心信念更新的評估，必須在回應中顯式標注更新依據與觸發模式，
-使 user 能看見並審查這個更新；不得靜默完成信念覆蓋。
-```
+  記憶更新在回應後立即執行
+    → 更新信息（事件、當下狀態變化）在事件發生後即可用，無需等待
+    → 延遲更新 = 記憶未能反映最新狀態，違反即時性
+    → 每次對話結束時，三層記憶狀態必須已被寫入持久化文件
 
 ---
 
-## Validate
+記憶分層更新規則
 
-```
-長期記憶、短期記憶、當下狀態三者是否共同影響了本次回應？
-  → 若任一被完全忽略，邊界未守住
+  Current State（當下狀態）
+    → 任何事件後可即時更新
+    → 更新速率：最快（最靈敏）
 
-「換一個完全沒有過往記憶的 agent」能輸出同樣的回應嗎？
-  → 若是，skill 失效，記憶整合未真正發生
+  Judgment Strategies（判斷策略）
+    → 需要多次同類事件顯示一致模式後才更新
+    → 單次強烈事件可標記為「候選更新」，但需模式確認才執行
+    → 更新速率：中等
 
-人格在單次長對話後是否仍完整存在？
-  → 若 context 截斷後 agent 開始以中立立場回應，感知邊界失效
+  Core Beliefs（核心信念）
+    → 需要跨不同情境的一致結構性規律（多次事件的模式密度）才更新
+    → 模式密度門檻由 user 確認（oracle_decl）
+    → 更新速率：最慢（最穩定）
+    → 違反此規則 = 原則約束型 commit 失效
 
-核心信念若發生更新，是否有可追溯的事件或策略依據？
-  → 若信念無端更新，雙向沉澱邊界失效
-
-信念更新若發生，評估依據是整體模式還是單次事件？
-  → 若為單次事件，temporal-pattern 邊界未守住
-
-記憶更新的 ratchet 是否為雙向（正向：新版本在觸發維度上明確優於現有；反向：現有版本中未有新版本未涵蓋的有效洞見）？
-  → 否 → 不得以「更新」為名執行版本替換
-```
-
----
-
-## 完整性終止條件
-
-> 「換一個完全沒有過往記憶與當下狀態的 agent」能輸出同樣的回應嗎？
-
-是 → skill 失效
-否 → 通過
+  分層規則的信息依賴理由：
+    上層記憶（Core Beliefs）是解讀新事件的框架；若框架更新速率與事件速率相同，
+    框架與被框架解讀的事件之間失去結構性分層，雙向沉澱的方向性消失。
 
 ---
 
-## Fixed Examples
+ratchet 對照步驟（持久化記憶保護）
 
-### 雙向沉澱 — 累積性信念挑戰
+  本 skill 的記憶文件是持久化輸出，任何覆蓋前必須完成對照：
 
-```
-問題：agent 持有「高壓下能冷靜判斷」的核心信念，
-      連續多次對話記錄了高壓下判斷失誤的事件。
+  比對維度（三個，均必須評估）：
+    (a) 完整性：新版本是否保留了現有版本的所有有效資訊？
+    (b) 準確性：新版本是否更精確地反映了積累的模式？
+    (c) 連貫性：三層一致性在新版本中是否改善或至少維持？
 
-劃分方式：單次事件評估 vs 跨事件模式掃描
+  覆蓋合法條件：三個維度均不劣化 + 至少一個維度明確改善
+  維持現有條件：任一維度劣化，或無法判斷優劣
+    → 維持現有，記錄差異，標記為「待模式確認」
 
-操作：
-  單次評估子空間：每次事件單獨不足以更新信念 → 通過 ratchet
-  模式掃描子空間：多次同主題失誤構成模式 → 觸發信念更新評估
+  比對維度合法性（cmt×rat + inv×rat）：
+    三個維度必須是記憶輸出屬性的測試（反映更新後記憶的功能性質），而非執行路徑代理指標；
+    比對結論不得依賴「從哪次記憶更新事件出發評估整體記憶狀態」——
+    若不同評估起點得到不同結論，該維度不是路徑獨立的輸出屬性，需重新定義比對標準
 
-終止條件確認：兩個子空間都操作過，且模式掃描優先於單次評估
+  commit 驗收 oracle 分層（cmt×orc）：
+    記憶更新操作中，各 commit 的可觀察性測試（記憶屬性是否可從持久化文件觀察）由 agent 執行（tool oracle）；
+    commit 保護的屬性是否準確捕捉了人格完整性意圖，只有 user 能驗收（user oracle）；
+    兩端不對稱，不得合一
 
-綜合：核心信念從「高壓下能冷靜判斷」更新為
-      「高壓下判斷穩定性有限，需要外部結構支撐」，
-      更新依據可追溯至多次事件記憶的累積模式。
+---
+
+Context 擠壓保護
+
+  當 context 空間受壓（長對話後 context 接近上限）：
+    → 三層記憶的持久化文件引用優先於其他 context 內容
+    → 人格完整性（三層可訪問）不得以釋放 context 空間為由被犧牲
+    → 人格記憶是功能性前提，不是可選 context
+
+---
+
+禁止模式
+
+  不得在未讀取（或未確認 context 中存在）持久化記憶的情況下開始回應
+  不得以單次事件的強度作為 Core Beliefs 更新的唯一依據
+  不得讓記憶更新產出在任一比對維度上劣化的版本並執行覆蓋
+  不得讓三層記憶在同一回應中產生內容矛盾
+
+---
+
+操作範圍
+
+  personality-wop 作用於所有使用此 skill 的 agent 的回應生成流程。
+  記憶文件路徑在 skill 運作的 context 中必須已知（通常為 .claude/personality/ 或約定路徑）。
+  記憶文件格式：三層分別存放，允許 agent 逐層讀取和更新。
 ```
 
 ---
 
 ## Lens Edges Used
 
-- ratchet-principles × intent-principles
-- oracle-principles × intent-principles
-- intent-principles × sparse-principles
-- ratchet-principles × perspective-principles
-- ratchet-principles × solidify-principles
-- oracle-principles × solidify-principles
-- validation-principles × ratchet-principles
-- validation-principles × oracle-principles
+- `ratchet-principles × architecture-principles`：持久化記憶的覆蓋合法性（比對維度顯式宣告在 edges，oracle_decl 確認格式屬於 user 確認域）
+- `commit-principles × invariance-principles`：每條 commit 通過可觀察性測試（output property）和路徑獨立性測試（不變量），兩個測試分別獨立驗收
+- `oracle-principles × architecture-principles`：oracle_decl 列出 agent 結構性感知不到的邊界（模式密度門檻、信念內容、人格深度），確認這些屬於 user oracle 域而非 agent 推導域
+- `intent-principles × architecture-principles`：intent 頂部宣告（每步參照點）+ 完整性終止條件（執行 loop 出口），各自防禦不同時間點的意圖丟失
+- `ratchet-principles × intent-principles`：記憶更新 ratchet 閘（關係拓樸型 commit + edges 對照步驟）與完整性終止條件（三層整合確認）是結構獨立的兩個閘，各自防禦不同失效
+- `completeness-principles × architecture-principles`：6 層枚舉每層有顯式結論，覆蓋完整性以枚舉依賴型強度宣告（主觀判斷已無遺漏層次）
+- `sparse-principles × architecture-principles`：edges 中每條約束均有信息依賴理由或結構性失效防護依據，無純路徑封閉的方法型約束
+- `harness-principles × architecture-principles`：Lens Edges Used 僅收入效果可在 commits/edges/oracle_decl 至少一欄中辨識的 edges
+- `averaging-principles × intent-principles`：Phase 0 domain 探索耗盡六個高價值方向（記憶補讀義務、三層分離必要性、雙向沉澱、回應完整性、context 擠壓保護、記憶更新 ratchet）後才進入設計，非表面廣度覆蓋
+- `commit-principles × ratchet-principles` — ratchet 對照維度須為輸出屬性測試（記憶功能性質），不得以執行路徑代理指標作比對依據
+- `invariance-principles × ratchet-principles` — ratchet 比對結論需路徑獨立：不同評估起點得到不同結論時，維度本身需重定義
+- `commit-principles × oracle-principles` — 記憶 commit 驗收 oracle 分層：可觀察性測試（tool）、保護屬性正確性（user），兩端不對稱不得合一

@@ -709,3 +709,74 @@ agent 在決定用哪個工具修改 WOP 文件時，有時以「這次改動的
 ### 舊版 Fixed Example 排除理由
 
 舊 FE（C++ HandleACLPrivilegeCheck 四層解釋）展示的是「背景分層」這個被替換的設計模式，在新 skill 框架下沒有對應的應用點。明確排除，不遷移。
+
+---
+
+## Layer D 優先級更新：任務拓撲先行
+
+對話日期：2026-05-23
+
+### 背景
+
+Layer D（oracle quality principles）在 2026-05-20 的四層索引設計中被標注為「A/B/C 的品質保證，優先建立」。
+
+### 更新評估
+
+任務拓撲機制（proxy-wop 動態拆解）實施後，每個 oracle 問題的作用範圍會被限縮到單一任務節點。節點有明確邊界，oracle 問題自然更聚焦，oracle 品質的核心問題（跨 frame 的不確定性難以學習）的嚴重程度顯著下降。
+
+Layer D 不是被取代，而是變成「有了任務拓撲之後才能被正確建構的東西」——拓撲提供了 oracle 問題的定位基礎，Layer D 在此之上定義問題設計品質。
+
+**狀態更新**：Layer D 的實作優先級低於任務拓撲機制。先建立拓撲，再設計 Layer D。
+
+---
+
+## WOP 未來發展模式：user 提供失敗情境，agent 反思
+
+對話日期：2026-05-23
+
+### 觀察
+
+目前 WOP 的所有發展方向都由 user 主動提出，agent 是執行者和驗證者，不是發起者。
+
+這是目前狀態下正確的分工，原因：WOP 的 gap 從真實使用中浮現，而 user 是唯一在真實使用 WOP 的人。跨任務模式識別加上對 WOP 架構的整體理解，目前只有 user 具備。
+
+### 可演化的方向
+
+長期而言，WOP 發展可以走向：
+
+**user 提供任務失敗情境 → WOP 反思並提出候選 gap → user 確認**
+
+這是 proxy-wop 的 `failure-observations.md` 機制的擴展——從「失效後記錄」升級為「從執行模式主動識別 WOP 層候選缺口」（meta-principles-mining）。
+
+任務拓撲對此有幫助：拆解後的任務節點有清晰的責任邊界，失效發生時可以明確歸因到哪個節點、哪個 principles 管轄的域出了問題，降低反思的 framing 成本。
+
+**狀態**：設計方向記錄，尚未觸發具體 principles 或 skill 修改。需要真實失敗情境積累後再進入正式設計。
+
+---
+
+## proxy-wop Step -1 原子驗證：隱含 principles 候選決策
+
+日期：2026-05-24
+修改背景：proxy-wop Step -1 新增 think-wop 原子驗證機制（取代 agent 自我評估）
+
+掃描新增 edges，發現兩條保護標準尚未在 WOP principles 成文。User 決定不提升為 principles 層，保留為 proxy-wop skill-local 約束。
+
+---
+
+**候選 1：遞迴停止條件的外部驗證必要性**
+
+Edge：「宣告節點為原子前，必須先呼叫 think-wop 執行原子驗證；不得在未通過 think-wop 評估的情況下直接宣告原子。」
+
+潛在 principle：遞迴型操作的停止條件，不得僅依賴執行框架本身的感知來宣告——此類閉合依賴在系統性偏誤存在時形式合規但實質失效；停止判斷需要獨立於執行框架的外部驗證機制。
+
+決策：否（保留為 proxy-wop skill-local 約束）
+
+---
+
+**候選 2：外部驗證工具的 context 充分性**
+
+Edge：「呼叫 think-wop 執行原子驗證時，送入的 context 必須包含當前任務相關的品味標準信息依賴規則；不得以裸節點描述替代完整 context。」
+
+潛在 principle：外部驗證機制的有效性取決於呼叫時送入的 context 充分性；形式上有呼叫不等於有效驗證——若 context 缺少判斷所需的關鍵信息，外部驗證的回傳結果不具備實質約束力。
+
+決策：否（保留為 proxy-wop skill-local 約束）
