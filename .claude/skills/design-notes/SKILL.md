@@ -543,7 +543,7 @@ Agent 在 framing 層的承擔可以無限擴張，但有一條結構性 floor �
 
 對話日期：2026-05-20（補充）
 
-前述「後續可能的設計動作」的更細緻分解。下次開發時從這裡開始。
+前述「後續可能的設計動作」的更細緻分解。（2026-05-20 當時的開發入口，現已過期——架構在此後繼續演化。Layer A 部分被 skill-creator-wop Phase 7 實現，B/C 尚未實現，D 的前置條件已滿足。）
 
 **Layer A — Oracle gap detection + structured acquisition**
 
@@ -726,7 +726,7 @@ Layer D（oracle quality principles）在 2026-05-20 的四層索引設計中被
 
 Layer D 不是被取代，而是變成「有了任務拓撲之後才能被正確建構的東西」——拓撲提供了 oracle 問題的定位基礎，Layer D 在此之上定義問題設計品質。
 
-**狀態更新**：Layer D 的實作優先級低於任務拓撲機制。先建立拓撲，再設計 Layer D。
+**狀態更新（2026-05-26）**：任務拓撲機制（proxy-wop Step -1 原子驗證）已實作完成。Layer D 的前置條件已滿足，可進入設計。前置條件待命的阻擋理由不再成立。
 
 ---
 
