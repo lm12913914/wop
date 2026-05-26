@@ -412,3 +412,54 @@ Layer 1 + Layer 2 管不到的深度失效點，發生在以下細緻決策：
 等待 skill-creator-wop 在真實案例中積累執行記錄。當某個案例在上述決策點展示了顯著超越 Harness-equipped agent 基線的判斷，且通過 solidify-principles 雙測試（完整性 + 深度），才進入固化流程。
 
 **不要提前設計 Fixed Examples。沒有真實執行案例作為來源，任何固化都是在 averaging 水準上製造雜訊。**
+
+---
+
+## agent 主動 oracle 獲取：四層設計框架
+
+對話日期：2026-05-20
+
+**Layer A — Oracle gap detection + structured acquisition**
+
+Agent 在每次任務結束後，識別哪些判斷點是靠推斷而非有明確標準支撐的，主動觸發 principles-mining 填補缺口。核心是把跨 frame 的不確定性拆解成單 frame 問題。
+
+- principles-mining 已有正確的 acquisition protocol
+- 缺的是：觸發機制（誰、什麼時候觸發）+ frame 設計能力（怎麼把跨 frame 的不確定性拆成單 frame）
+
+**狀態**：部分已實現（skill-creator-wop Phase 7 覆蓋了部分）。觸發機制與 frame 設計能力尚未建立。
+
+---
+
+**Layer B — WOP 自我修改（agent 發起，不只 user 發起）**
+
+Agent 識別到 WOP 架構本身有問題時，主動觸發 wop-modifier 提出修改，不等 user 明確指示。User oracle 保留在最終確認，不在觸發點。
+
+- 現在：wop-modifier / skill-creator-wop 都是 user 發起
+- 這層：agent 在執行中遇到結構性問題時自行識別並提案
+- 注意：agent 仍無法自行確認「提案是否真為跨越結構」，只能提案等確認
+
+**狀態**：尚未實現，方向成立。前置條件是 Layer A（agent 需要先知道自己有缺口，才能提案修改）。
+
+---
+
+**Layer C — Oracle 作為審計（異步模型）**
+
+Oracle 關係的結構性重新定義：agent 帶最佳推斷繼續執行，把不確定點放進審計佇列，user 在集中時間點批次審計。
+
+- 現在：oracle = 執行中阻斷性確認
+- 這層：oracle = 執行後異步批次審計，不在執行路徑上
+- 代價：agent 執行時可能帶著錯誤假設進行，審計前的輸出品質有風險
+- 適用域：domain 層 oracle。元層 oracle 不適用（元層每次都是新的結構性建構，必須打斷）
+
+**狀態**：尚未實現，方向成立。可與 A/B 並行設計。
+
+---
+
+**Layer D — Oracle 品質 / Frame 純粹性作為 principles**
+
+「跨 frame 的 oracle 問題學習效率差」可以成為獨立的 principles 層。
+
+- 核心主張：oracle 問題的 frame 純粹性影響 agent 的學習效率，跨 frame 的 oracle 就算給了，對應情況的 agent 學習效果也差
+- 現有 oracle-principles 定義的是 oracle 歸屬（誰決定），不是 oracle 品質（問得好不好）
+
+**狀態（截至 2026-05-26）**：阻擋中。任務拓撲機制（proxy-wop Step -1 動態遞迴分解）是 Layer D 的前置條件——拓撲提供 oracle 問題的定位基礎，Layer D 在此之上定義問題設計品質。proxy-wop 2026-05-26 重構後，拓撲機制已移除，Layer D 無法正確建構。若未來重新引入任務拓撲機制，可再次評估。
