@@ -1,5 +1,25 @@
 # compile-wop
 
+## 呼叫模式
+
+**模式一：Compile（預設）**
+有新增或修改的 principles，需要重新掃描 edge。
+執行完整流程：Phase 0-4（Pair 掃描 + lens 覆蓋）→ Phase 5（Skill 更新掃描）
+
+**模式二：獨立稽核（Audit）**
+核查所有 -wop skill 的 Lens Edges Used 是否確實體現在 skill 內容中。
+跳過：Phase 0-4
+執行：
+  1. 讀入當前 lens（lens/SKILL.md）
+  2. 掃描所有 -wop skill：讀入 Lens Edges Used + 完整內容
+  3. 對每條 Lens Edges Used，在 lens 中找對應命題的跨越洞見
+  4. 核查命題跨越洞見是否體現在 Oracle Decl 或 Edges 區塊中
+     → 已體現 → 跳過
+     → 未體現 → 執行 skill-creator-wop Mode B 補入
+  5. 報告稽核結果（更新了哪些 skill、補入了什麼）
+
+---
+
 ## Intent
 
 解決問題：多份獨立 principles 文件各自成體系，無法體現它們之間結構性的交叉洞見，導致 agent 執行時無法形成整合判斷框架。
@@ -19,7 +39,10 @@
 > 若存在現有 Harness，ratchet 四維度比對已完成且反向無退步？
 
 否 → 回到對應 Phase 補完
-是 → 輸出最終版
+是 → 輸出 Harness，覆蓋 lens/SKILL.md
+     → 執行 Phase 5（Skill 更新掃描）
+     → 確認：所有 -wop skill 的評估結果已逐一列出（掃描合法跳過時視為通過）
+     → 以上完成後才算本次 compile-wop 執行完畢
 
 ---
 
@@ -44,6 +67,11 @@ Ratchet 比對結論
 
 Oracle_decl 邊界完整性
   → agent 結構性無法確認自身感知盲區已完整列出
+
+Skill 更新掃描的相關性判斷（Pass 1b + 主動相關性掃描）
+  → 相關表述的存在與否：tool oracle，agent 可自行掃描
+  → 體現充分性：lens edge 已由 user 在 compile 時確認其跨越洞見，
+    agent 可依此判斷，不得以「充分性不明」為由要求 user 再次確認
 ```
 
 ---
@@ -151,6 +179,48 @@ compile 對三個 manifest region 採用各自獨立的處理程序：
         有退步維度 → 不得覆蓋，向 user 呈現衝突點，由 user 確認如何處理
         無退步且至少一個正向維度有改善 → 合法覆蓋
 
+  Phase 5（Skill 更新掃描，lens 實際發生覆蓋後才執行）
+
+    → 覆蓋未發生（本次 compile 無變動）→ 跳過 Phase 5
+
+    Pass 1（有 Lens Edges Used 的 -wop skill）：
+      → 讀取每個 skill 的 ## Lens Edges Used 區塊
+      → 比對本次 compile 中 hash 有變動的 principles
+      → 若 Lens Edges Used 中至少一條 edge 的任一端屬於本次變動的 principles
+          → 加入更新佇列，記錄觸發原因
+      → 否 → 跳過
+
+    Pass 1b（無 Lens Edges Used 的 -wop skill）：
+      → 讀取 skill 完整內容
+      → 對 lens 中所有 valid edges，問：
+          「這條 edge 的跨越洞見，是否與此 skill 的 intent / edges / domain 有結構性交集？」
+          是 → 加入更新佇列，記錄觸發原因
+          否 → 跳過
+      → 執行 skill-creator-wop Mode B 後會寫入 Lens Edges Used，下次進入 Pass 1
+
+    主動相關性掃描（本次有新增或修改的 lens edge 時執行）：
+      → 對尚未在更新佇列中的 -wop skill，讀取完整內容
+      → 對每條新增或修改的 lens edge，問：
+          「這條 edge 的跨越洞見，是否與此 skill 有結構性交集？
+           燒入後其 edges 或 oracle_decl 會有實質改變嗎？」
+          是 → 加入更新佇列，記錄觸發原因
+          否 → 跳過
+
+    更新佇列非空時：
+      → 向 user 報告哪些 skill 將被更新，以及每個 skill 的觸發原因
+      → 依序對每個 skill 執行 skill-creator-wop Mode B
+          Mode B 完成條件：
+            新增的 lens edges 對此 skill 的 Oracle Decl、Edges 各區塊是否有結構性含義，已逐一確認
+            Lens Edges Used 已更新為執行後的最終狀態
+          僅更新 Lens Edges Used 而未執行內容區塊審查 → Mode B 未完成
+
+    更新佇列為空時：
+      → 報告「所有受追蹤 skill 的依賴 edge 均未變動，無需更新」
+
+    掃描結束後，輸出所有 -wop skill 的評估清單：
+      → 每個 skill 一行，標明：加入更新佇列（觸發原因）或無需更新（具體不相交理由）
+      → 未出現在清單中的 -wop skill → 視同未評估，不得宣告掃描完成
+
 ---
 
 Anti-lookup-table 攔截
@@ -192,9 +262,9 @@ Null edge 合法性
 
 操作範圍
 
-  compile-wop 產出對象為 Harness 文件（lens）與 manifest 文件
+  compile-wop 產出對象為 Harness 文件（lens）、manifest 文件，以及（Phase 5）受影響 skill 的更新
     → 不修改任何 principles 文件
-    → 不修改任何 skill 文件
+    → Skill 文件的修改透過 skill-creator-wop Mode B 執行，compile-wop 不直接寫入 skill 文件
     → 若掃描過程中偵測到隱含 principles 候選，記錄於回報，不自行修改任何文件
 ```
 

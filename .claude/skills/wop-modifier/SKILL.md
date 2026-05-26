@@ -24,7 +24,8 @@ description: >
 > 若有新增 principles，skill-creator-wop 已同步更新 index？
 
 否 → 回到對應階段補完，不得終止
-是 → 操作完成
+是 → 自動呼叫 compile-wop（完整流程，含 Skill 更新掃描）
+     compile-wop 完成後才算本次 wop-modifier 執行完畢
 
 ---
 
