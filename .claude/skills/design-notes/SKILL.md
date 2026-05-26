@@ -89,6 +89,29 @@ WOP 的 meta 設計是 Ti：先建立能讓任務可操作的結構框架，框�
 
 ---
 
+## Repo 發展方向：先建 taste-standards，skills 靠 temp skill 路徑自然補
+
+對話日期：2026-05-26
+
+### 背景
+
+WOP 定義穩定後，repo 的下一步是作為實用個人代理系統使用。此時需要決定：優先建 skills 還是 taste-standards？
+
+### 判斷依據
+
+兩者失效模式不對稱：
+
+- **Skills 缺失**：proxy-wop 走 Draft Skill 合成路徑——temp skill → user 確認 → 執行。有 graceful fallback，新任務類型每次都能即時處理。
+- **Taste-standards 缺失**：proxy-wop 查表查到空，標記品味缺口，沒有偏好可回溯。無 fallback，只能靜默填補或每次問 user。
+
+### 結論
+
+**先建 taste-standards**。Skills 的缺失在工作中自然浮現並通過 temp skill 路徑補上；taste-standards 的缺失讓每次執行都缺少判斷依據，不會自動補救。
+
+實際做法：從即將使用的工作 domain 開始 mining 第一批 taste rules，讓 proxy-wop 的查表步驟有東西可查。
+
+---
+
 ## Q1–Q4 架構討論結論
 
 對話日期：2026-05-09
