@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WOP 技能庫發展階段與下一步預測</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --panel: #161a22;
+    --panel-2: #1d222c;
+    --border: #2a313d;
+    --text: #e6e9ef;
+    --muted: #9aa3b2;
+    --accent: #7dd3fc;
+    --accent-2: #c4b5fd;
+    --green: #86efac;
+    --amber: #fcd34d;
+    --rose: #fda4af;
+    --code-bg: #0b0d12;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #f7f8fa;
+      --panel: #ffffff;
+      --panel-2: #f0f2f6;
+      --border: #d8dde6;
+      --text: #1a1f2c;
+      --muted: #5b6675;
+      --accent: #0369a1;
+      --accent-2: #6d28d9;
+      --green: #15803d;
+      --amber: #b45309;
+      --rose: #be123c;
+      --code-bg: #f0f2f6;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC",
+                 "Noto Sans TC", "Microsoft JhengHei", Roboto, sans-serif;
+    line-height: 1.65;
+    -webkit-text-size-adjust: 100%;
+  }
+  .wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 24px 18px 80px;
+  }
+  header {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 18px;
+    margin-bottom: 24px;
+  }
+  h1 {
+    font-size: clamp(22px, 4.5vw, 30px);
+    margin: 0 0 6px;
+    letter-spacing: -0.01em;
+  }
+  .subtitle {
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .meta {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    margin-top: 12px;
+  }
+  .tag {
+    font-size: 12px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  h2 {
+    font-size: clamp(18px, 3.8vw, 22px);
+    margin: 40px 0 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  h3 {
+    font-size: clamp(15px, 3.4vw, 17px);
+    margin: 20px 0 8px;
+    color: var(--accent);
+  }
+  p { margin: 8px 0; }
+  ul, ol { padding-left: 22px; margin: 8px 0; }
+  li { margin: 4px 0; }
+  code, .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.92em;
+    background: var(--code-bg);
+    padding: 1px 6px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+  }
+  blockquote {
+    margin: 12px 0;
+    padding: 10px 14px;
+    border-left: 3px solid var(--accent);
+    background: var(--panel-2);
+    color: var(--muted);
+    border-radius: 0 6px 6px 0;
+  }
+
+  /* Telos panel */
+  .telos {
+    background: linear-gradient(135deg, var(--panel) 0%, var(--panel-2) 100%);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 24px;
+  }
+  .telos h3 { margin-top: 0; }
+
+  /* Stage cards */
+  .timeline {
+    display: grid;
+    gap: 14px;
+  }
+  .stage {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 10px;
+    padding: 16px 18px;
+  }
+  .stage .head {
+    display: flex; flex-wrap: wrap;
+    align-items: baseline; gap: 8px 14px;
+    margin-bottom: 6px;
+  }
+  .stage .num {
+    font-weight: 700;
+    color: var(--accent);
+    font-size: 13px;
+    letter-spacing: 0.05em;
+  }
+  .stage .title {
+    font-weight: 700;
+    font-size: clamp(15px, 3.2vw, 17px);
+  }
+  .stage .date {
+    color: var(--muted);
+    font-size: 12px;
+    margin-left: auto;
+  }
+  .stage .invariant {
+    font-size: 13px;
+    color: var(--muted);
+    background: var(--panel-2);
+    border-radius: 6px;
+    padding: 6px 10px;
+    margin: 8px 0 10px;
+    border: 1px dashed var(--border);
+  }
+  .stage .invariant strong { color: var(--text); }
+  .stage ul { font-size: 14px; }
+
+  .stage.predict {
+    border-left-color: var(--accent-2);
+    background: linear-gradient(180deg, var(--panel) 0%, rgba(196,181,253,0.06) 100%);
+  }
+  .stage.predict .num { color: var(--accent-2); }
+
+  /* Confidence chips */
+  .conf {
+    display: inline-block;
+    font-size: 11px;
+    padding: 1px 7px;
+    border-radius: 4px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+  .conf.high { background: rgba(134,239,172,0.15); color: var(--green); border: 1px solid var(--green); }
+  .conf.mid  { background: rgba(252,211,77,0.15);  color: var(--amber); border: 1px solid var(--amber); }
+  .conf.low  { background: rgba(253,164,175,0.15); color: var(--rose);  border: 1px solid var(--rose); }
+
+  /* Use case grid */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+    margin-top: 14px;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .card h4 {
+    margin: 0 0 8px;
+    font-size: 15px;
+    color: var(--accent);
+  }
+  .card .kv {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+  .card .kv b { color: var(--text); }
+
+  /* Diff report table */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    font-size: 14px;
+  }
+  th, td {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  th { color: var(--muted); font-weight: 600; font-size: 13px; }
+
+  /* Principles panel */
+  .principle {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--green);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin: 10px 0;
+  }
+  .principle .pid {
+    font-weight: 700;
+    color: var(--green);
+    font-size: 13px;
+    margin-bottom: 4px;
+  }
+
+  footer {
+    margin-top: 50px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    font-size: 12px; color: var(--muted);
+    margin: 6px 0;
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 4px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>WOP 技能庫發展階段挖掘與下一步預測</h1>
+  <div class="subtitle">由 ai-asisstant <code>causal-mining-deep</code> 對 wop repo 全量挖掘 · 多圈精煉後輸出</div>
+  <div class="meta">
+    <span class="tag">Source：wop repo（128 commits、49 skill files、design-notes）</span>
+    <span class="tag">挖掘日期：2026-05-26</span>
+    <span class="tag">精煉圈數：3</span>
+    <span class="tag">收斂條件：T2（壓縮率 &lt; 10%）</span>
+  </div>
+</header>
+
+<!-- ============ TELOS ============ -->
+<section class="telos">
+  <h3>Layer 0 — Telos（作品目的層）</h3>
+  <p><b>效果目標（主）</b>：讓 AI agent 在執行任務前先對「輸出必須具備什麼結構屬性」做正式保證（warrant），把完成判定從「步驟跑完」翻轉為「結構性承諾全部滿足且可論證」。</p>
+  <p><b>效果目標（次）</b>：把 agent 架構的核心組件（memory / routing / orchestration）從「設計選擇」轉成「足夠嚴格約束系統的必然湧現結果」。</p>
+  <p><b>受眾模型</b>：唯一在真實使用 WOP 的設計者 + 使用者；具備跨任務模式識別 + WOP 架構整體理解。</p>
+  <p><b>形式契約</b>：以 <code>commits / edges / oracle_decl / intent</code> 四欄 skill 規格 + principles 群 + Harness（lens）三層架構為基本語法。</p>
+  <div class="invariant"><b>對所有後續發展層的核心約束</b>：任何新增機制必須通過 <code>mechanism-derivability-principles</code> ──「無法從現有機制推導才合法引入」。</div>
+</section>
+
+<!-- ============ 發展階段時間線 ============ -->
+<h2>發展階段（已發生）</h2>
+
+<div class="timeline">
+
+  <div class="stage">
+    <div class="head">
+      <span class="num">STAGE 0</span>
+      <span class="title">奠基期：principles 與 leaf 未分化</span>
+      <span class="date">~2026-05-07 之前</span>
+    </div>
+    <div class="invariant"><strong>結構不變量</strong>：skill 與 principles 共存於同一文件群，責任邊界靠經驗判斷而非結構區分。</div>
+    <ul>
+      <li>存在 <code>skill-design-principles</code>、<code>sop-mining</code> 等 SOP 體系的痕跡</li>
+      <li>核心痛點：principles 與 leaf 行為描述混在一起，邊界靠人腦推</li>
+      <li>關鍵發現：「給 agent 只讀 sparse + intent，能自然推導出三條問題」→ 觸發解散判斷 <span class="conf high">高</span></li>
+    </ul>
+  </div>
+
+  <div class="stage">
+    <div class="head">
+      <span class="num">STAGE 1</span>
+      <span class="title">解耦期：principles 升格為演繹層</span>
+      <span class="date">2026-05-09 ~ 05-10</span>
+    </div>
+    <div class="invariant"><strong>結構不變量</strong>：principles 是設計判斷框架（演繹），skill edges 是 domain 執行邊界（不能升格）。兩者永遠不互通。</div>
+    <ul>
+      <li><code>skill-design-principles</code> 解散，內容搬遷至 <code>architecture-principles</code> + <code>wop-modifier</code></li>
+      <li>確立：principles files 之間沒有從屬關係，只有 leaf 讀入</li>
+      <li>確立：「edges 永遠不需升格 principles」── 兩者性質不同</li>
+      <li>Leaf 四欄結構成形：<code>{ intent, oracle_decl, edges, validate }</code></li>
+    </ul>
+  </div>
+
+  <div class="stage">
+    <div class="head">
+      <span class="num">STAGE 2</span>
+      <span class="title">Harness 期：lens 作為常駐外骨骼</span>
+      <span class="date">2026-05-13 ~ 05-15</span>
+    </div>
+    <div class="invariant"><strong>結構不變量</strong>：所有 principles 必須能被 compile 為跨越視角的 lens；lens 常駐於 context，不可開關。</div>
+    <ul>
+      <li><code>oracle-principles</code> 新建（多個 skill 共需 → 升格規則生效）</li>
+      <li><code>compile-wop</code> 出現 → lens 作為 compile 產物</li>
+      <li><code>CLAUDE.md</code> 無條件啟用 lens：「外骨骼不該有開關」</li>
+      <li>「藏術語」原則上推至 architecture-principles：通用設計議題不寫死在單一 skill</li>
+    </ul>
+  </div>
+
+  <div class="stage">
+    <div class="head">
+      <span class="num">STAGE 3</span>
+      <span class="title">入口統一期：proxy-wop + 品味系統</span>
+      <span class="date">2026-05-19 ~ 05-21</span>
+    </div>
+    <div class="invariant"><strong>結構不變量</strong>：所有任務執行必經 <code>proxy-wop</code>，品味標準在路由時自動套用；例外只允許「以 WOP 系統本身為操作對象」。</div>
+    <ul>
+      <li>三層強制入口：<b>hook（時間性）+ CLAUDE.md（常駐聲明）+ proxy-wop（路由層）</b></li>
+      <li><code>taste-mining</code> / <code>compile-taste-wop</code> 出現 → 品味標準與 WOP skill 對稱化</li>
+      <li>關鍵洞見：<b>「WOP 在結構上等價於一個 agent」</b>，但不是設計出來的，是從原則長出來的</li>
+      <li>判斷規則收斂：「被改的文件在哪個路徑下」決定用哪個工具，與改的內容類型無關</li>
+    </ul>
+  </div>
+
+  <div class="stage">
+    <div class="head">
+      <span class="num">STAGE 4</span>
+      <span class="title">失效自迴路期：principles 開始能說自己何時會壞</span>
+      <span class="date">2026-05-20 ~ 05-24</span>
+    </div>
+    <div class="invariant"><strong>結構不變量</strong>：每個 principle 必須宣告自己的失效信號；失效觀察跨 session 持久化；失效模式三分類（覆蓋缺口 / 條件性意見 / 過程性失敗）不可摺疊。</div>
+    <ul>
+      <li>14 個 principles 加入 <code>## 失效條件</code> 區塊</li>
+      <li><code>failure-observations.md</code> 跨 session 持久化失效觀察</li>
+      <li>原則失效問診加入 proxy-wop（雙向確認 → 不單次觸發架構修改）</li>
+      <li><code>personality-wop</code> 出現 + memory hook 機制（UserPromptSubmit）</li>
+      <li>提出 <b>Agent 演化兩層結構（Domain 層 / 元層）</b>：domain 層 user 負擔可遞減、元層有 floor 不遞減</li>
+    </ul>
+  </div>
+
+  <div class="stage">
+    <div class="head">
+      <span class="num">STAGE 5</span>
+      <span class="title">本體論翻新期：Warrant Output Properties + 12 結構類型</span>
+      <span class="date">2026-05-22 ~ 05-24</span>
+    </div>
+    <div class="invariant"><strong>結構不變量</strong>：WOP 的命名與本體論不再描述「工作方式」（Work On），而是描述「輸出承諾性質」（Warrant Output）；結構類型以「不變量對象」為唯一區分標準。</div>
+    <ul>
+      <li>WOP 重命名：<b>Work On Principles → Warrant Output Properties</b></li>
+      <li>結構類型從 5 種擴展至 <b>12 種</b>（新增：保存 / 關係拓樸 / 序列完整 / 層次一致 / 對抗完整 / 量化閾值 / 共振回聲）</li>
+      <li>建立「任務目標類型 → 結構類型」對映表（8 大任務型）</li>
+      <li><code>explain-wop</code> 以「六困惑類型」整個重建（舊「按背景分層」廢棄）</li>
+      <li><code>mechanism-derivability-principles</code> / <code>invariance-principles</code> / <code>commit-principles</code> 等元 principles 補入</li>
+    </ul>
+  </div>
+
+  <div class="stage">
+    <div class="head">
+      <span class="num">STAGE 6</span>
+      <span class="title">定義穩定期：從「邊界管理」到「架構 fitting」</span>
+      <span class="date">2026-05-26（當前）</span>
+    </div>
+    <div class="invariant"><strong>結構不變量</strong>：WOP 不再有「中間說不清楚的剩餘」── 任務全段都被結構詞彙覆蓋；定義不再會被下一個發現推翻。</div>
+    <ul>
+      <li>新定義：WOP = <b>對任務做架構 fitting</b>（先找結構、再執行）</li>
+      <li>Ti 認知框架解讀：6 層枚舉是認識論要求，不是策略選擇</li>
+      <li><b>Fixed Examples 暫緩固化</b>：必須超越 Harness-equipped 基線而非裸 agent 基線</li>
+      <li>個人 Roadmap 軌道一：taste-standards 優先建（skills 靠 temp skill 路徑自然補）</li>
+      <li>當前 v0 全數歸入 <code>deprecated-skills/</code>，避免 agent 誤讀</li>
+    </ul>
+  </div>
+
+</div>
+
+<!-- ============ DIFF 報告 ============ -->
+<h2>精煉報告（diff 摘要）</h2>
+<table>
+  <tr><th>指標</th><th>內容</th></tr>
+  <tr><td>移除約束</td><td>從鷹架移除「skill-design-principles 是獨立層」← 解散後重複層</td></tr>
+  <tr><td>降級約束</td><td>「lens 應可開關」★→◇（被「外骨骼不該有開關」原則否定）</td></tr>
+  <tr><td>原則壓縮</td><td>3 條約束（hook、CLAUDE.md、proxy-wop 強制）→ 1 條原則 <b>P1：三層宣告強度疊加</b></td></tr>
+  <tr><td>解決矛盾</td><td>「principles 從 edges 歸納」 vs 「principles 演繹定義」 → 後者勝（分差 +3）</td></tr>
+  <tr><td>推斷缺席自動開放</td><td>Stage 6 的「Layer D oracle 品質」標記為 <code>Open by Design</code>，支撐約束 [任務拓撲機制移除, oracle frame 純粹性主張]</td></tr>
+</table>
+
+<h3>壓縮出的底層原則</h3>
+<div class="principle">
+  <div class="pid">[P1] 三層宣告強度疊加原則</div>
+  <p>同一條約束在 hook（時間性強制）+ CLAUDE.md（常駐聲明）+ skill 入口（路由層）三處重複宣告不是冗餘，是接受「宣告依賴型強度上限」後在此限制下最大化合規率的合法設計。</p>
+  <p><b>取代約束</b>：hook 必須寫；CLAUDE.md 必須寫；proxy-wop 強制入口必須寫</p>
+  <p><b>適用邊界</b>：僅對「宣告依賴型強度」的約束成立；對「結構保證型強度」的約束反而會過度耦合</p>
+</div>
+<div class="principle">
+  <div class="pid">[P2] 演繹／執行分層原則</div>
+  <p>Principles 在任何 skill 存在前就應演繹定義，永不從 skill edges 反向歸納升格；edges 是 domain 執行邊界，永遠不需升格。</p>
+  <p><b>取代約束</b>：wop-modifier 不偵測 edges 升格；skill-creator 不主動提升 edges；principles 變更觸發點限定 user 判斷</p>
+</div>
+<div class="principle">
+  <div class="pid">[P3] 機制必要性原則（mechanism-derivability）</div>
+  <p>新機制（外層框架、執行模式、skill 類型）的引入，當且僅當其結構性不變量或終止條件無法從現有機制完整推導時才合法。</p>
+  <p><b>取代約束</b>：phase-splitting 引入決策；Fixed Examples 暫緩決策；多次「不升格為 principle」決策</p>
+</div>
+
+<!-- ============ 下一個發展階段預測 ============ -->
+<h2>下一個發展階段預測</h2>
+
+<div class="stage predict">
+  <div class="head">
+    <span class="num">STAGE 7（預測）</span>
+    <span class="title">反思期：Reflective WOP — 從 user-driven 到 agent-initiated / user-confirmed</span>
+    <span class="date">下一個 Run</span>
+  </div>
+  <div class="invariant"><strong>核心翻轉</strong>：失效偵測從「事後人腦觀察」升級為「執行模式自動聚合 → agent 提候選 gap → user 確認」。User oracle 互動形狀從<b>建構答案</b>翻轉為<b>確認假說</b>，頻率降低、單次密度提高。</div>
+
+  <h3>三個子系統收斂方向 <span class="conf high">高</span></h3>
+  <ol>
+    <li><b>Layer A 完整化｜Oracle gap auto-detection</b>：agent 在每次任務結束後主動偵測「靠推斷而非標準的判斷節點」，自動觸發 <code>taste-mining</code> 提案 ── 不再依賴 user 記得發起</li>
+    <li><b>Meta-principles-mining</b>：<code>failure-observations.md</code> 從「失效後記錄」升級為「執行模式主動識別 WOP 候選缺口」（agent 提案 → user 確認，user oracle 保留在最終確認）</li>
+    <li><b>Layer C｜Oracle 異步審計（限 domain 層）</b>：oracle 從「執行中阻斷」改為「執行後批次審計」；元層 oracle 仍須即時打斷（這條邊界正交，不可摺疊）</li>
+  </ol>
+
+  <h3>同時可能浮現 <span class="conf mid">中</span></h3>
+  <ul>
+    <li><b>Fixed Examples 開始有合格案例固化</b>：條件是 skill-creator-wop 在真實使用中累積執行記錄，且在「6 層邊界判斷」「commit 路徑獨立性邊界」「oracle_decl 非顯然邊界」三處展示超越 Harness 基線</li>
+    <li><b>工作 domain 的 taste-standards 建立</b>：個人 Roadmap 軌道一啟動，反推需求 / 翻譯 macOS 需求兩個 case 將是第一批 taste mining 來源</li>
+    <li><b>Commit type 詞彙可能擴展</b>：12 種類型遇到「真正不屬於任何一種」的任務時擴展（不是翻新框架）</li>
+  </ul>
+
+  <h3>不會發生（已被結構性排除） <span class="conf high">高</span></h3>
+  <ul>
+    <li>Layer D（oracle frame 純粹性）── <b>阻擋中</b>，前置條件「任務拓撲機制」在 2026-05-26 重構時已移除；除非未來重新引入，否則 Layer D 不會啟動</li>
+    <li>User 負擔趨向零 ── 元層 oracle 有結構性 floor，不是能力問題，是 agent 無法看見自己看不見什麼</li>
+    <li>從 edges 自動升格 principles ── P2 原則永久排除這條路徑</li>
+  </ul>
+
+  <h3>Open by Design（刻意不決定，下游可填補）</h3>
+  <ul>
+    <li>Layer A 的「觸發時機」── 任務結束後立即？批次？要不要分元層／domain 層？</li>
+    <li>meta-principles-mining 的「相似性聚合閾值」── 幾次相似失效才升格為 candidate gap？</li>
+    <li>異步審計佇列的「user 審計入口形狀」── slash command？週期性 prompt？</li>
+  </ul>
+</div>
+
+<!-- ============ 具體使用場景 ============ -->
+<h2>具體使用場景（結構類型 × 真實任務）</h2>
+
+<div class="grid">
+
+  <div class="card">
+    <h4>① 工作日常：反推需求</h4>
+    <div class="kv">
+      <b>路徑</b>：proxy-wop → 查 taste-standards → 找到「好的反推需求」邊界 → 套用<br>
+      <b>主類型</b>：保存型（保留原始需求語義） + 領域分割型（覆蓋使用者 / 開發者 / 維運視角）<br>
+      <b>觸發條件</b>：軌道一啟動後第一個 case
+    </div>
+  </div>
+
+  <div class="card">
+    <h4>② 工作日常：翻譯 macOS 需求文件</h4>
+    <div class="kv">
+      <b>路徑</b>：proxy-wop → taste-standards 直接覆蓋（或 temp skill 合成）<br>
+      <b>主類型</b>：保存型（術語、語氣、結構守恆）<br>
+      <b>補充</b>：量化閾值型（每段至少 1 處對齊範例）
+    </div>
+  </div>
+
+  <div class="card">
+    <h4>③ Code review</h4>
+    <div class="kv">
+      <b>路徑</b>：proxy-wop → code-review WOP skill<br>
+      <b>主類型</b>：領域分割型（正交子域：正確性 / 安全 / 可維護 / 性能）<br>
+      <b>補充</b>：對抗完整型（必須正面回應「最弱版本攻擊」）
+    </div>
+  </div>
+
+  <div class="card">
+    <h4>④ 短篇小說 / 創作</h4>
+    <div class="kv">
+      <b>路徑</b>：proxy-wop → 幾何設計型 skill（13 commits）<br>
+      <b>主類型</b>：幾何設計型（13 個明確形狀承諾）<br>
+      <b>補充</b>：序列完整型（敘事弧線 S1→Sn 不得跳過）+ 共振回聲型（前後對應）
+    </div>
+  </div>
+
+  <div class="card">
+    <h4>⑤ 解釋複雜概念給特定對象</h4>
+    <div class="kv">
+      <b>路徑</b>：proxy-wop → explain-wop（六困惑類型）<br>
+      <b>診斷</b>：先識別困惑屬於哪個子空間（商空間 / 滿射 / 有向圖 / 補集 / 交集 / 笛卡爾積）<br>
+      <b>主類型</b>：原則約束型（針對該困惑類型的等價類映射）
+    </div>
+  </div>
+
+  <div class="card">
+    <h4>⑥ 系統 / 架構設計文件</h4>
+    <div class="kv">
+      <b>主類型</b>：層次一致型（每層 N 元素可追溯到 N+1 推導）<br>
+      <b>補充</b>：幾何設計型（整體文件容器）+ 序列完整型（推導步驟不可跳）<br>
+      <b>適用</b>：WOP 自身的 architecture-principles 演化也走這條
+    </div>
+  </div>
+
+  <div class="card">
+    <h4>⑦ 學術 / 論證型寫作</h4>
+    <div class="kv">
+      <b>主類型</b>：對抗完整型（每個反方論點必須以最強形式呈現並回應）<br>
+      <b>補充</b>：數學保證型（{X, ¬X} 邏輯窮盡）+ 關係拓樸型（因果鏈完整）
+    </div>
+  </div>
+
+  <div class="card">
+    <h4>⑧ Meta：建立新 WOP skill 本身</h4>
+    <div class="kv">
+      <b>路徑</b>：直呼 <code>/skill-creator-wop</code>（WOP 系統操作例外）<br>
+      <b>主類型</b>：原則約束型（受 14+ principles 約束）<br>
+      <b>關鍵 gate</b>：mechanism-derivability（不可推導才合法引入）
+    </div>
+  </div>
+
+</div>
+
+<!-- ============ 層結構定義 ============ -->
+<h2>層結構定義（供跨 Run 繼承）</h2>
+<p>本次推導層數：<b>8 層</b>（Telos + Stage 0~6 + Stage 7 預測）</p>
+<table>
+  <tr><th>Layer</th><th>名稱</th><th>對齊鍵</th></tr>
+  <tr><td>Layer 0</td><td>Telos（WOP 目的）</td><td>固定，跨 Run 不變</td></tr>
+  <tr><td>Layer 1</td><td>STAGE 0 奠基期</td><td>名稱對齊 + commits 重疊 100%</td></tr>
+  <tr><td>Layer 2</td><td>STAGE 1 解耦期</td><td>名稱對齊 + 「principles 演繹」核心命題</td></tr>
+  <tr><td>Layer 3</td><td>STAGE 2 Harness 期</td><td>「lens 常駐 + compile-wop 出現」</td></tr>
+  <tr><td>Layer 4</td><td>STAGE 3 入口統一期</td><td>「proxy-wop 強制 + 品味系統對稱化」</td></tr>
+  <tr><td>Layer 5</td><td>STAGE 4 失效自迴路期</td><td>「## 失效條件 + failure-observations.md」</td></tr>
+  <tr><td>Layer 6</td><td>STAGE 5 本體論翻新期</td><td>「Warrant Output Properties + 12 結構類型」</td></tr>
+  <tr><td>Layer 7</td><td>STAGE 6 定義穩定期</td><td>「架構 fitting 定義」</td></tr>
+  <tr><td>Layer 8</td><td>STAGE 7 反思期（預測）</td><td>「agent-initiated / user-confirmed 翻轉」</td></tr>
+</table>
+
+<!-- ============ 已知邊界 ============ -->
+<h2>已知邊界</h2>
+<ul>
+  <li>STAGE 7 預測信心：<span class="conf high">高</span> ── 三個子系統都在 design-notes 中以「設計方向已成立」狀態保留，僅等實作觸發點</li>
+  <li>「Layer D 不會啟動」的判斷：<span class="conf high">高</span> ── 已被結構性阻擋條件明文記錄</li>
+  <li>Fixed Examples 固化時機：<span class="conf mid">中</span> ── 取決於真實使用案例累積速度，無形式保證</li>
+  <li>本報告本身屬於「分析型 + 系統說明型」混合任務，主類型應為<b>領域分割型</b>（覆蓋發展階段）+ <b>序列完整型</b>（時間軸不可跳過）+ <b>關係拓樸型</b>（前後階段因果鏈）</li>
+</ul>
+
+<footer>
+  <div class="legend">
+    <span><span class="dot" style="background:#7dd3fc"></span> 已發生階段</span>
+    <span><span class="dot" style="background:#c4b5fd"></span> 預測階段</span>
+    <span><span class="conf high">高</span> 高信心（source 明確）</span>
+    <span><span class="conf mid">中</span> 中信心（隱含/推斷）</span>
+    <span><span class="conf low">低</span> 低信心</span>
+  </div>
+  <p>本報告以 <code>ai-asisstant</code> repo 的 <code>causal-mining-deep</code> skill 對 <code>wop</code> repo 全量挖掘產出。Source 全程可回溯：commits 128 條 + 49 skill files + design-notes（含 history.md）。</p>
+  <p>挖掘終止於 T2（壓縮率 &lt; 10%）。如需固化某項預測，需等真實使用案例觸發 <code>solidify-principles</code> 雙測試後才進入 Fixed Examples 流程。</p>
+</footer>
+
+</div>
+</body>
+</html>
