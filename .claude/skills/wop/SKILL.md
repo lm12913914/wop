@@ -46,7 +46,7 @@ WOP = Warrant Output Properties（保證輸出屬性）。Warrant 精確捕捉�
 
 WOP 是一種 skill 設計模式：設計者在執行任何任務之前，顯式宣告輸出必須具備的結構屬性（commits），這些承諾不可撤銷地約束執行，且其滿足性可被論證。
 
-WOP 不是執行流程，是輸出空間的結構設計。
+WOP 的 commits 不是執行流程，是輸出空間的結構設計。Skill 的 edges 可以有執行路徑，但只有 agent 無法從 principles 推導的部分才合法留下。
 
 ---
 
@@ -276,6 +276,7 @@ Layer 3 — Fixed Examples（深度錨點）
 4. 驗證主類型與補充類型的相容性（尤其注意幾何+保存的潛在衝突）
 5. 為每個類型寫出具體的 commits（不變量宣告，格式：「輸出必須...」）
 6. 確認每個 commit 可被驗收（有明確的滿足/不滿足標準）
+7. 設計 edges：識別 domain-specific 禁區邊界，以及 agent 讀入 principles 後仍然推導不出來的執行路徑——能推導的不寫（耦合），不能推導的才保留
 
 ### WOP 保證範圍的邊界
 
@@ -410,7 +411,7 @@ compile-taste-wop  → 整合所有品味 domain 標準，產出品味 lens 供 
 intent      → 以可驗收結果或通用問題表達，不以清單表達（含完整性終止條件）
 oracle_decl → agent 執行時結構性感知不到的事
 commits     → 對輸出不變量的結構性承諾（正向宣告，依結構類型分組）
-edges       → domain-specific 約束（禁區邊界 + 補充性約束）
+edges       → domain-specific 約束（禁區邊界 + 不可從 principles 推導的執行路徑）
 ```
 
 **Commit 合法性三要件**（缺任一不合法）：

@@ -42,7 +42,7 @@ Layer 3 — Fixed Examples（深度錨點）
 ```
 intent      → 以可驗收結果表達，不以清單表達
 oracle_decl → agent 執行時結構性感知不到的事
-edges       → domain-specific 約束（禁區邊界）
+edges       → domain-specific 約束（禁區邊界 + 不可從 principles 推導的執行路徑）
 commits     → 對輸出不變量的結構性承諾（正向宣告，依結構類型分組）
 ```
 
