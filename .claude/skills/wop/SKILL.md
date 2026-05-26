@@ -397,9 +397,15 @@ compile-taste-wop  → 整合所有品味 domain 標準，產出品味 lens 供 
 | 提取某領域的品味標準 | `/taste-mining` |
 | 編譯跨 domain 品味 lens | `/compile-taste-wop` |
 
-**判斷某條約束是否合法：** 用 sparse-principles 的核心問題：
+**判斷某條約束是否合法：**
+
+Commits — 用 sparse-principles 核心問題：
 > 「移除這條，agent 的有效探索空間會變大嗎？」
-> 是 → 不合法（路徑規格）；否 → 合法（邊界定義）
+> 是 → 不合法（路徑規格，應移除）；否 → 合法（邊界定義，保留）
+
+Edges 執行路徑 — 用可推導性測試：
+> 「agent 讀入 principles 後，能自行推導出這段執行路徑嗎？」
+> 能 → 不合法（耦合，應移除）；不能 → 合法（保留）
 
 ---
 
