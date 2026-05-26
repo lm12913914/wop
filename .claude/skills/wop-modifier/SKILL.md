@@ -49,6 +49,20 @@ description: >
 某段內容的分類（輸出規格 vs 執行路徑 vs 標準宣告 vs 行為描述）
   → 分類判斷的歸屬本身屬於 user oracle
   → 提出分類理由與邊界案例，等待 user 確認，才可據此採取移除或搬移行動
+
+新抽象的「更一般性」判斷
+  → 形式覆蓋層（新抽象在結構上是否覆蓋了舊抽象的所有案例）：agent 可識別（tool oracle）
+  → 意圖覆蓋層（新抽象是否覆蓋了舊案例的設計意圖，而非只有形式覆蓋）：user oracle
+  → 兩層不對稱，不得合一：形式覆蓋通過後必須分離升格 user 確認意圖覆蓋
+
+非可導性結論的邊界
+  → 「principles 之間是否存在能導出此內容的結構關係」：agent 識別候選（tool oracle）
+  → 「已枚舉的導出路徑是否構成充分的子空間覆蓋」：宣告依賴型，但枚舉完整性屬 user oracle
+  → 非可導性結論必須在輸出屬性層級建立，不得在執行路徑層級宣告（路徑不同不等於屬性不可導）
+
+引入新機制的任務性質判斷
+  → 「現有 principles 是否有無法填補的結構性缺口」：agent 識別候選（tool oracle）
+  → 「引入決定是否基於任務性質而非表面特徵（命題複雜度、描述長度等代理指標）」：user oracle
 ```
 
 ---
@@ -181,6 +195,42 @@ Ratchet 對照
   Ratchet 對照標準必須量測正確維度（意圖，非代理指標）
     → 對照結果形式正確但維度錯誤，仍可能在品質退步時通過
 
+  比對視角義務（val×per）：
+    每個比對維度的「明確優於」判斷所依據的評估視角必須在比對前顯式宣告；
+    「這個更好」的宣告在視角未宣告時不具傳遞性——同一修改從不同視角可能評估相反
+
+  維度合法性（cmt×rat + inv×rat）：
+    對照維度必須是輸出屬性測試（反映修改後 principles 的功能性質），而非執行路徑代理指標；
+    比對結論不得依賴「從哪個修改起點評估整體 principles 集合」——
+    若不同評估起點得到不同結論，該維度不是路徑獨立的輸出屬性，需重新定義
+
+---
+
+非可導性與抽象主張的完整性
+
+  判斷「此內容不可從現有 principles 導出」時（mec×avg + mec×com）：
+    必須先枚舉所有可能的 principles 子空間組合，確認無導出路徑後，才合法宣告非可導性；
+    此宣告是完整性主張（「已枚舉所有子空間且均無導出路徑」）——
+    宣告強度必須顯式標示（枚舉依賴型：依賴 agent 的枚舉能力，不保證窮舉）
+
+  宣告「新抽象更一般性」時（abs×com）：
+    此宣告是完整性主張——「新抽象覆蓋了舊抽象的所有案例」；
+    宣告強度必須顯式標示，並說明可能未覆蓋的邊界情境；
+    未標示強度的「更一般性」宣告允許 user 預設最強強度，造成可信度虛增
+
+---
+
+例外條款聯合診斷與機制引入前置條件
+
+  修改後的 commit 若含例外條款（abs×cmt）：
+    視為 commit 領域的抽象失效症狀；需尋找能同時覆蓋原命題和例外的更一般性輸出屬性
+    若同時存在「以表面特徵作為 applicability 判斷依據」的跡象，聯合診斷為同根因（app×abs）
+
+  引入新 principles（新機制）的前置條件（mec×rat + app×mec）：
+    1. 非可導性閘門：必須先建立「現有 principles 無法在輸出屬性層級導出此標準」的結論
+       此閘門獨立於 ratchet；通過 ratchet 不代表通過非可導性閘門
+    2. 任務性質分析義務：引入決定須基於任務性質分析，不得以「現有命題描述不夠詳細」等表面特徵代替
+
 ---
 
 新增 principles 的 index 更新義務
@@ -201,3 +251,17 @@ Ratchet 對照
 - abstraction-principles × architecture-principles（principles 設計問題應更新抽象而非追加例外；wop-modifier 修改時須偵測「例外條款增殖」模式並標記為抽象失效症狀）
 - intent-principles × ratchet-principles（ratchet 對照標準必須量測正確維度，即意圖而非代理指標；否則對照形式存在但意圖不存活，ratchet 通過品質仍可能退步）
 - harness-principles × architecture-principles（建造過程中路由到的 lens edges 效果燒入 commits / edges / oracle_decl；wop-modifier 本身依此設計）
+- applicability-principles × architecture-principles — 非可導性與機制引入判斷須基於任務性質分析，表面特徵（命題長度、複雜度）不是合法判斷依據
+- abstraction-principles × perspective-principles — 「更一般性」主張依賴評估視角：形式覆蓋通過 ≠ 意圖覆蓋通過，視角必須顯式宣告
+- mechanism-derivability-principles × ratchet-principles — 機制引入需通過非可導性閘門與 ratchet 兩個獨立閘；ratchet 通過不等同非可導性確立
+- commit-principles × ratchet-principles — ratchet 比對維度須為輸出屬性測試，不得以執行路徑代理指標作為比對依據
+- invariance-principles × ratchet-principles — ratchet 比對結論需路徑獨立：不同評估起點得到不同結論時，維度本身需重定義
+- abstraction-principles × oracle-principles — 新抽象「更一般性」判斷在 oracle 上分層：形式覆蓋（tool），意圖覆蓋（user）
+- mechanism-derivability-principles × oracle-principles — 非可導性結論 oracle 分層：候選路徑識別（tool），枚舉完整性確認（user）
+- mechanism-derivability-principles × averaging-principles — 宣告非可導性前必須枚舉所有 principles 子空間，避免因未探索的子空間導致假性非可導性結論
+- abstraction-principles × completeness-principles — 「更一般性」主張是完整性主張，強度類型須顯式標示
+- mechanism-derivability-principles × completeness-principles — 非可導性結論是完整性主張（枚舉依賴型），強度須顯式標示
+- applicability-principles × abstraction-principles — 表面特徵 applicability 失效與 commit 例外條款回應聯合診斷為同根因
+- abstraction-principles × commit-principles — commit 例外條款是 commit 領域的抽象失效症狀，需尋找更一般性輸出屬性
+- mechanism-derivability-principles × commit-principles — 非可導性須在輸出屬性層級確立，執行路徑不同不等於屬性不可導
+- validation-principles × perspective-principles — ratchet 比對前須顯式宣告評估視角，未宣告的比對結論不具可靠傳遞性

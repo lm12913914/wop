@@ -295,6 +295,15 @@ Anti-averaging 輸出閘
   若是 → 子空間標籤為裝飾性，必須回到子空間內重新操作，不得輸出
   若否 → 子空間做了結構性工作，允許輸出
 
+  閘門的評估視角義務（val×per）：
+    「相同」的判斷取決於評估視角——必須顯式宣告「相同」的判斷基準是什麼；
+    未宣告視角的閘門可能對同一輸出通過或拒絕，視角偏移讓閘門功能不可靠
+
+  每條 anti-averaging 不變量必須在各子空間獨立成立（inv×avg）：
+    不得以「整體輸出層級已無整體空間 averaging」代替逐子空間的不變量驗證；
+    某子空間的輸出在移除子空間引用後仍可由整體問題空間產出，即為該子空間的 averaging，
+    整體輸出通過不代表各子空間逐一通過
+
 ---
 
 子空間進入承諾
@@ -370,3 +379,5 @@ Anti-averaging 輸出閘
 - sparse-principles × averaging-principles（原則約束型 commits 是邊界定義，封閉的是無效探索空間）
 - validation-principles × averaging-principles（anti-averaging 輸出閘是雙向測試）
 - completeness-principles × averaging-principles（完整性強度識別先於充分性評估的層次分離約束）
+- validation-principles × perspective-principles — anti-averaging 閘門評估「相同」需顯式宣告視角，未宣告時閘門功能不可靠
+- invariance-principles × averaging-principles — anti-averaging 不變量需逐子空間獨立成立，不得以整體層級通過代替各子空間驗證

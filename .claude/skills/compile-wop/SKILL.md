@@ -174,6 +174,17 @@ compile 對三個 manifest region 採用各自獨立的處理程序：
     → 透鏡效果測試：
         「讀完此命題後，agent 在執行前是否改變了對某類情境的認知框架？」
         若答案是「只有在查清單時才使用」→ 仍為查找表形式，必須重寫
+    → 命題雙向驗收（val×har）：
+        正向：讀完命題後，agent 確實在執行前改變了對某類推理失效的認知框架
+        反向：若 agent 試圖將命題作為後期條件篩選使用，命題本身能抵抗此退化方式
+        只通過單向的命題不得定稿
+    → 執行路徑診斷（cmt×har）：
+        命題是否形如「若 A，則應用 B」？此形式與執行路徑型 commit 同構，識別為查找表
+        必須重寫為：「缺少此視角，agent 在哪類推理中產生哪種可觀察的失效？」
+    → 例外條款識別（abs×har）：
+        命題若含「除非 X」「在 Y 情況下例外」等條件限定，視為命題抽象失效的症狀
+        需尋找能同時覆蓋主命題和例外情境的更一般性跨越洞見；
+        以例外補丁延續有缺陷命題不合法
 
   Phase 3（覆蓋宣告撰寫）
     → 在 Harness 末尾寫入顯式覆蓋宣告（見 commits：Harness completeness declaration）
@@ -187,6 +198,13 @@ compile 對三個 manifest region 採用各自獨立的處理程序：
     → 反向檢查：新版本是否在任何維度上明確退步？
         有退步維度 → 不得覆蓋，向 user 呈現衝突點，由 user 確認如何處理
         無退步且至少一個正向維度有改善 → 合法覆蓋
+    → 比對視角義務（val×per）：
+        每個比對維度的「明確優於」判斷所依據的評估視角必須在比對前顯式宣告；
+        未宣告視角的比對結論不具可靠傳遞性——不同視角站位對同一組新舊版本可能得出相反結論
+    → 維度合法性（cmt×rat + inv×rat）：
+        比對維度必須是輸出屬性測試（反映 Harness 功能性質），而非執行路徑代理指標；
+        比對結論不得依賴「從哪條 edge 出發評估整體 Harness」——
+        若不同評估起點得到不同結論，該維度不是路徑獨立的輸出屬性，需重新定義
 
   Phase 5（Skill 更新掃描，lens 實際發生覆蓋後才執行）
 
@@ -290,3 +308,9 @@ Null edge 合法性
 - [architecture-principles × harness-principles] — Intent 說明 Harness 是 principles 禁止互相引用架構規則的結構性必然產物
 - [validation-principles × ratchet-principles] — Phase 4 反向檢查（新版本是否在任何維度退步）是 Ratchet 比對的雙向驗收要求
 - [averaging-principles × intent-principles] — Phase 0 的三個 region 識別是子空間枚舉先行於操作的實例；pair 不被一視同仁處理
+- [validation-principles × harness-principles] — Phase 2 命題雙向驗收：命題需能抵抗退化為後期條件篩選，雙向確認缺一不得定稿
+- [abstraction-principles × harness-principles] — Phase 2 例外條款識別：命題中的例外條款是抽象失效症狀，需尋找更一般性跨越洞見
+- [commit-principles × harness-principles] — Phase 2 執行路徑診斷：查找表命題與執行路徑 commit 同構，以此作為識別工具
+- [validation-principles × perspective-principles] — Phase 4 比對視角義務：雙向比對需顯式宣告評估視角，否則結論不具可靠傳遞性
+- [commit-principles × ratchet-principles] — Phase 4 維度合法性：比對維度需為輸出屬性測試而非執行路徑代理指標
+- [invariance-principles × ratchet-principles] — Phase 4 路徑獨立性：比對結論不得依賴評估起點的選擇

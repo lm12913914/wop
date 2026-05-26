@@ -62,6 +62,16 @@ Framing：commits 在什麼執行路徑範疇下宣告路徑獨立
   → agent 可掃描判斷（tool oracle）
   → 是否值得升格為 principles → user oracle，必須確認
 
+每條 commit 保護的是否為正確的輸出屬性
+  → 可觀察性測試（「僅憑輸出觀察能驗收嗎？」）：agent 執行（tool oracle）
+  → 保護的屬性是否正確捕捉意圖（「這個屬性是對的嗎？」）：只有 user 能驗收（user oracle）
+  → 兩端 oracle 不對稱，不得合一：agent 完成可觀察性測試後必須分離升格 user 確認
+
+路徑獨立性測試中「有效執行路徑」的界定
+  → 「路徑 A 與路徑 B 在此屬性上輸出是否一致」：agent 可執行（tool oracle）
+  → 「路徑 A 與路徑 B 是否代表真正有效且足夠不同的執行路徑」：只有 user 能確認（user oracle）
+  → framing 階段的路徑範疇確認是此 oracle 確認的前置義務，不可省略
+
 Oracle_decl 欄位的邊界
   → agent 無法確認自身感知盲區的完整範圍（user oracle）
   → 在完成 commit 定義後，向 user 確認 oracle 邊界
@@ -135,6 +145,24 @@ Oracle_decl 欄位的邊界
     2. 路徑獨立性測試：「用不同的有效執行路徑達成同一意圖，這條屬性仍然成立嗎？」
        成立 → 合法；不成立 → 假不變量，不得寫入 commits
 
+  執行路徑型 commit 攔截（cmt×sp + cmt×har）
+    commit 草稿若形如「先 X 再 Y」「在 X 情況下做 Y」，識別為執行路徑型描述：
+      此形式與 Harness 查找表命題同構——均是後期條件篩選而非輸出屬性宣告；
+      必須轉化為：「相同意圖下，不論執行路徑如何，此輸出屬性成立」
+      轉化後的宣告必須重新通過雙測試
+
+  commit 例外條款識別（abs×cmt）
+    原則約束型 commit 若含「除非 X 情況」等條件性例外，視為 commit 領域的抽象失效症狀：
+      commit 保護的屬性過窄，無法同時覆蓋主命題和例外情境；
+      此時與「表面特徵 applicability 失效 + 例外條款回應」的聯合診斷適用（app×abs）——
+      兩者根因相同：抽象不足導致邊界案例需以例外處理；
+      應尋找覆蓋兩者的更一般性輸出屬性，不得以例外補丁延續
+
+  commit 完整性與意圖結晶（cmt×int）
+    commit 集合的完整性即意圖結晶程度的直接量測：
+      若 commit 設計完成後，stated intent 中有核心成分沒有對應 commit 保護，
+      意圖在此維度未被結晶——此為設計缺口，須補完，不得以「intent 較抽象、難以轉化為 commit」省略
+
   Phase 6（效果驗證）、Phase 7（隱含 principles 偵測）必須按序執行，不得跳過
     → Phase 6 跳過 = Lens Edges Used 未驗證，不得宣告最終版
     → Phase 7 跳過 = 隱含 principles 未掃描，不得宣告最終版
@@ -168,6 +196,25 @@ Oracle_decl 欄位的邊界
   產出的 skill 若含持久化輸出操作（覆蓋現有文件）
     → Edges 中必須加入 ratchet 對照步驟：新版本必須在品質維度上明確優於現有版本
     → 比對維度必須顯式列出，不得以整體印象替代
+
+---
+
+非可導性判斷層級（mec×cmt + app×arc）
+
+  判斷某條 edge 保護的標準是否已在 principles 中成立（Phase 7），
+  必須在輸出屬性層級進行可導性評估，而非執行路徑層級：
+    若 principles 能導出相同的輸出屬性（即使通過不同執行機制），此 edge 不構成 principles 缺口；
+    只有輸出屬性層級的非可導性才合法觸發升格流程
+  可導性評估本身是 applicability 判斷，須基於任務性質分析：
+    「此內容的語言複雜」「此 edge 描述詳細」等表面特徵不得作為非可導性的依據
+
+---
+
+機制輸出的不變量屬性（mec×inv）
+
+  驗證某個 skill 核心機制產出的不變量時，必須確認不變量是輸出層級的路徑獨立屬性：
+    「此機制在不同執行路徑下產出相同的輸出屬性」→ 合法不變量
+    「此機制在此特定執行路徑下產出 X」→ 路徑特定行為，非不變量，不得寫入 commits
 
 ---
 
@@ -348,3 +395,13 @@ Step 3：有新 principles 被加入時，呼叫 compile-wop
 - sparse-principles × architecture-principles
 - harness-principles × architecture-principles
 - averaging-principles × intent-principles
+- commit-principles × sparse-principles — 執行路徑型 commit 攔截：封閉輸出多樣性換取零結構收益，等同查找表命題同構失效
+- commit-principles × intent-principles — commit 完整性即意圖結晶量測：commit 集合缺口 = 意圖在對應維度未結晶
+- applicability-principles × architecture-principles — Phase 7 非可導性判斷須基於任務性質而非表面特徵
+- commit-principles × harness-principles — 執行路徑型 commit 與查找表命題同構：以此診斷識別路徑型 commit 草稿
+- commit-principles × oracle-principles — commit 雙測試在 oracle 域不對稱：可觀察性測試 tool oracle，屬性正確性 user oracle
+- invariance-principles × oracle-principles — 路徑獨立性測試中「有效路徑界定」屬 user oracle，一致性測試屬 tool oracle
+- applicability-principles × abstraction-principles — 表面特徵 applicability 失效與 commit 例外條款回應具有共同根因聯合診斷
+- abstraction-principles × commit-principles — commit 例外條款是 commit 領域的抽象失效症狀，需尋找更一般性輸出屬性
+- mechanism-derivability-principles × commit-principles — 非可導性須在輸出屬性層級確立，而非執行路徑層級
+- mechanism-derivability-principles × invariance-principles — 機制的獨特輸出必須是路徑獨立不變量，不得是路徑特定行為

@@ -220,6 +220,15 @@ Draft Skill 合成（WOP skill 不存在時）
 
 ---
 
+升格後規則品質評比維度（cmt×rat）
+
+  升格候選規則與現有規則集相比，品質評比必須使用輸出屬性作為比對維度：
+    合法維度：「此規則比前版本更準確地捕捉 user 的偏好邊界嗎？」
+    不合法維度：「此規則描述更詳細」「此規則有更多示例」等執行路徑代理指標
+    比對結論必須可回溯至品味標準中的具體規則邊界，不得依賴整體印象
+
+---
+
 升格條件三重鎖
 
   升格候選規則必須同時滿足：
@@ -276,6 +285,8 @@ Draft Skill 合成（WOP skill 不存在時）
 - averaging-principles × intent-principles（各 domain 獨立檢查：不得跨 domain 靜默合併；子空間操作後不得以「agent 整合判斷」取代 user oracle 的衝突裁決）
 - harness-principles × architecture-principles（建造過程中路由到的 lens edges 效果燒入 commits / edges / oracle_decl；三選一路由描述形式是 harness 燒入的輸出特性約束）
 - abstraction-principles × architecture-principles（靜默填補是抽象失效症狀；原則約束型攔截六種具體失效形態，而非追加「填補例外」）
+- commit-principles × ratchet-principles — 升格品質評比使用輸出屬性維度（規則是否更準確捕捉偏好邊界），不得以描述詳細度等執行路徑代理指標代替
+- commit-principles × oracle-principles — 新規則雙向驗收中，維度 1 格式遵循（tool oracle）與維度 2 偏好捕捉（user oracle）的 oracle 歸屬分離，已在 oracle_decl 體現
 
 ---
 

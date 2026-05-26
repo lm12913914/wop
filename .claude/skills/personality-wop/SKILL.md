@@ -125,6 +125,16 @@ ratchet 對照步驟（持久化記憶保護）
   維持現有條件：任一維度劣化，或無法判斷優劣
     → 維持現有，記錄差異，標記為「待模式確認」
 
+  比對維度合法性（cmt×rat + inv×rat）：
+    三個維度必須是記憶輸出屬性的測試（反映更新後記憶的功能性質），而非執行路徑代理指標；
+    比對結論不得依賴「從哪次記憶更新事件出發評估整體記憶狀態」——
+    若不同評估起點得到不同結論，該維度不是路徑獨立的輸出屬性，需重新定義比對標準
+
+  commit 驗收 oracle 分層（cmt×orc）：
+    記憶更新操作中，各 commit 的可觀察性測試（記憶屬性是否可從持久化文件觀察）由 agent 執行（tool oracle）；
+    commit 保護的屬性是否準確捕捉了人格完整性意圖，只有 user 能驗收（user oracle）；
+    兩端不對稱，不得合一
+
 ---
 
 Context 擠壓保護
@@ -165,3 +175,6 @@ Context 擠壓保護
 - `sparse-principles × architecture-principles`：edges 中每條約束均有信息依賴理由或結構性失效防護依據，無純路徑封閉的方法型約束
 - `harness-principles × architecture-principles`：Lens Edges Used 僅收入效果可在 commits/edges/oracle_decl 至少一欄中辨識的 edges
 - `averaging-principles × intent-principles`：Phase 0 domain 探索耗盡六個高價值方向（記憶補讀義務、三層分離必要性、雙向沉澱、回應完整性、context 擠壓保護、記憶更新 ratchet）後才進入設計，非表面廣度覆蓋
+- `commit-principles × ratchet-principles` — ratchet 對照維度須為輸出屬性測試（記憶功能性質），不得以執行路徑代理指標作比對依據
+- `invariance-principles × ratchet-principles` — ratchet 比對結論需路徑獨立：不同評估起點得到不同結論時，維度本身需重定義
+- `commit-principles × oracle-principles` — 記憶 commit 驗收 oracle 分層：可觀察性測試（tool）、保護屬性正確性（user），兩端不對稱不得合一

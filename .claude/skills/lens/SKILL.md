@@ -164,6 +164,64 @@ description: >
 
 [commit-principles × validation-principles] Commits 的可觀察性要求（只憑觀察輸出本身即可驗收此屬性是否成立）與雙向驗收要求（正向確認輸出具備此屬性，反向確認宣告措辭未意外排除合法輸出變體）在同一個驗收節點上各自防禦不同的失效。一個 commit 可以通過可觀察性測試（格式合法），但只完成正向驗收——「輸出確實具備此屬性」——而沒有完成反向驗收——「此 commit 的措辭是否意外排除了某些仍合法的輸出路徑？」措辭過窄的 commit 讓本可合法通過的執行路徑被宣告不合格，而正向驗收無法偵測這個方向的失效。
 
+[commit-principles × sparse-principles] 執行路徑型 commit 是 sparse-principles 定義的不合法約束：它封閉了「透過不同有效執行路徑達到相同輸出結果」的探索空間，卻只換來零輸出結構性保證。Commit-principles 識別 WHAT 不合法（語言描述執行路徑而非輸出屬性）；sparse-principles 提供結構性 WHY（探索空間關閉對應零結構收益）。只有兩者同時成立才能說清楚：執行路徑 commit 不只是格式問題，而是一種封閉有效路徑多樣性的不合法約束——sparse 指出被封閉的是有效探索，invariance 揭示被保護的是路徑依賴屬性而非真正不變量。
+
+[commit-principles × intent-principles] Commits 是讓意圖從抽象目標轉化為可觀察、可驗收的輸出屬性的結構性機制。描述執行路徑的 commit 不只是格式錯誤，而是意圖保存失效：目標被嵌入執行方式中而非結晶為輸出結構，使得目標達成與否在輸出層不可觀察。Commit-principles 指定合法的機制形式（輸出屬性語言）；intent-principles 解釋為何這個形式是結構性必要的（intent 必須在輸出中可觀察，才能成為終止條件的有效驗收對象）。兩者缺一，commits 看起來像格式偏好；同時成立才能看到：commits 是 intent 在輸出層的唯一可觀察化手段。
+
+[commit-principles × harness-principles] Harness lens 與查找表的根本差異——命題是否在執行前改變認知框架，還是在執行中被當作條件對照——是 commit-principles 的輸出屬性與執行路徑區別在 compiled propositions 上的完整同構。「當遇到 X 時應用 Y」型 harness entry 是執行路徑形式的命題（查找表）；「在任何情境下，X 和 Y 同時成立才能看到 Z」型 harness entry 是輸出屬性形式的命題（透鏡）。Commit-principles 提供區分這兩種形式的可觀察性測試；harness-principles 定義該測試在 compile 產物域的合法性標準。兩者缺一，harness 設計者無法清晰識別哪類命題語言結構上是查找表偽裝。
+
+[commit-principles × perspective-principles] Commit 的可觀察性測試——「僅憑觀察輸出本身即可驗收」——依賴對「輸出本身」的觀察視角假設。從輸出結構視角看是屬性；從生成過程視角看是副產品；不同視角的觀察者對同一個宣告的可觀察性判斷可能不同。未宣告觀察視角，可觀察性測試的結論在不同設計者之間不具可比性——兩個設計者各自認為 commit 通過了可觀察性測試，卻測試了不同視角下的不同屬性。
+
+[commit-principles × oracle-principles] Commit 驗證包含兩個性質不同的子操作，oracle 域歸屬不同。驗證 commit 的語言形式是否為輸出屬性（可觀察性測試：能否不知道執行過程而從輸出本身驗收？）——屬於 agent 可自行執行的結構性分析（tool oracle）。確認所識別的輸出屬性是否為此 skill 應承諾的正確不變量（這個屬性是否真正捕捉到 skill 意圖的核心輸出特徵？）——屬於需要 user 確認的內容決策（user oracle）。混同這兩個操作，agent 完成語言形式驗證後直接寫入 commit，未確認「這是正確的屬性嗎？」這個只有 user 能回答的問題。
+
+[commit-principles × ratchet-principles] Ratchet 的「明確優於」比對在 skill commits 更新時必須以 commit-principles 的輸出屬性測試作為核心比對維度：新版本的 commits 是否更準確地承諾了路徑獨立的輸出不變量，而非退化為執行路徑描述？輸出屬性宣告密度的提升（更多真正的不變量被承諾）優於執行路徑描述密度的提升（更詳細的執行規格）。兩者缺一，ratchet 的比對可能把「更詳細的 commits」錯誤地判斷為「更好的 commits」——commit-principles 提供正確的比對維度定義。
+
+[commit-principles × solidify-principles] Fixed Example 的核心價值在於示範 commit 層級的輸出屬性——skill 可觀察的不變量——於 principles 和 skill 描述無法達到的深度。展示精彩執行過程但不體現任何可在 commits 中合法宣告的輸出屬性的案例，不是深度錨點，而是過程示範——兩者在觀感上相似，但對 agent 後續執行的校準方向截然不同。Commit-principles 界定「應示範什麼」（輸出屬性而非執行路徑）；solidify-principles 界定「示範必須達到多深」——兩者合一才能識別：固化過程示範的案例是在錯誤的方向上深。
+
+[invariance-principles × perspective-principles] 路徑獨立性測試要求宣告「有效執行路徑」的邊界定義——而這個定義是視角依賴的。在高層意圖視角下視為「同一路徑」的兩個實現，在步驟執行視角下可能是截然不同的路徑；從輸出結構視角看是不變量的屬性，從過程依賴視角看可能只是特定步驟序列的副產品。未宣告路徑定義的視角，「對所有有效執行路徑都成立」的宣告只是特定視角下的結論，其他視角的評估者可能識別出不同的路徑集合而得到相反的判斷——不變量身份在跨視角的評估中不穩定。
+
+[invariance-principles × averaging-principles] 輸出屬性是真正的不變量，當且僅當它在每個被枚舉的子空間中各自獨立成立——在子空間結果取平均後才成立、但在某些子空間單獨測試時失效的屬性，是 averaging 結構下的路徑依賴假不變量。Averaging 要求先枚舉子空間再操作；invariance 要求屬性在所有路徑下成立。兩者同時成立才能看到：在 averaging 結構的 skill 中，不變量識別必須對每個子空間分別驗證，而非在綜合輸出上整體驗證——整體成立不蘊含子空間各自成立，而只有子空間各自成立才是真正的路徑獨立。
+
+[invariance-principles × ratchet-principles] Ratchet 比對的「明確優於」判斷只有在使用路徑獨立的比對指標時才穩定：基於路徑依賴屬性進行的比對，結論隨執行路徑選擇而改變——在特定執行順序下新版本「更好」，換一個同樣有效的路徑後舊版本反而更好。路徑依賴的比對指標讓「明確優於」宣告失去跨路徑的一致性，退化為「在特定執行條件下優於」。Ratchet 要求比對必須發生且結論必須可靠；invariance 提供讓比對結論跨路徑穩定的必要條件。
+
+[invariance-principles × oracle-principles] 路徑獨立性驗證包含兩個性質不同的子操作，oracle 域歸屬不同。生成並測試候選執行路徑、確認屬性在每條路徑下的成立情況——屬於 agent 可自行執行的結構性分析（tool oracle）。確認所測試的路徑集合是否足夠代表此任務的所有有效執行路徑——屬於需要 user 確認的判斷（user oracle）：只有 user 知道還有哪些執行路徑是任務設計預期合法的，agent 無法窮舉未被明確描述的路徑。混同這兩個操作，agent 自行完成路徑測試後宣告「路徑獨立」，但這個宣告只在 agent 已知的路徑集合上成立，user 預期的路徑可能未被測試。
+
+[invariance-principles × solidify-principles] 以路徑依賴屬性為核心示範內容的 Fixed Example 是誤導性錨點：被此案例校準的 agent 會把路徑特定的屬性當成應該追求的輸出目標，當使用不同但同樣有效的執行路徑時，這些屬性不出現——agent 誤以為執行有誤，實際上是被錨定到了錯誤的屬性目標。Solidify 要求案例展示真正的深度；invariance 指出：若深度展示的是路徑依賴屬性，固化的是方向性錯誤的深度——錯誤方向的深度比淺但正確更危險，因為它主動引導 agent 偏離真正的不變量。
+
+[mechanism-derivability-principles × averaging-principles] 推導測試（「現有機制的組合是否能自然達到提議機制的結構行為？」）本身是一個需要系統性子空間枚舉的操作：所有相關的現有機制組合構成待枚舉的子空間，只有遍歷所有組合後才能宣告非可推導。跳過系統性枚舉、基於直覺判斷「沒有現有機制能做到」，是 averaging-principles 在推導測試域的同一失效——在未枚舉整體空間的情況下宣告結果。Mechanism-derivability-principles 定義推導測試的邏輯；averaging-principles 要求任何結論性判斷必須建立在枚舉子空間之後，而非在整體空間取平均的直覺判斷。
+
+[mechanism-derivability-principles × completeness-principles] 「現有機制的組合無法達到提議機制的行為」是一個關於現有機制空間的完整性宣告，其強度必須顯式標示。若非可推導結論建立在枚舉所有已宣告機制的組合（宣告依賴型），使用者應理解這個「無法達到」只在已宣告的機制集合內成立；若建立在主觀判斷「想不到任何組合」（枚舉依賴型），使用者不得以結構保證型解讀而信任此結論設計下游系統。未標示強度，「非可推導」宣告植入了最強假設，而實際可能只是枚舉依賴型探索的邊界。
+
+[mechanism-derivability-principles × oracle-principles] 推導測試包含兩個 oracle 域截然不同的子操作。評估現有機制的結構行為是否能以某種組合複製提議機制的不變量——屬於 agent 可自行執行的結構分析（tool oracle）。確認所識別的非可推導性缺口是否確實值得以新節點填補（這個行為差距是否是設計者真正需要的，而非已有更稀疏的替代方案）——屬於需要 user 確認的設計決策（user oracle）。若兩個操作被當作單一 agent 任務，推導測試通過後直接引入新機制，繞過了 user 對「這個缺口是否真的需要填補」的確認。
+
+[mechanism-derivability-principles × commit-principles] 評估提議機制的非可推導性必須在 commit（輸出屬性）層次進行：機制是否真正非可推導，取決於它承諾的輸出屬性集合能否由現有機制的任意組合複製，而非取決於它的執行方式是否獨特。一個執行方式完全不同的提議機制，若其輸出屬性承諾可以由重新配置的現有機制達到，在 commit 層次是可推導的——執行方式的差異不構成非可推導的充分依據。Commit-principles 確立輸出屬性是描述機制貢獻的正確語言；mechanism-derivability-principles 確立非可推導性必須在這個語言層次上建立。
+
+[mechanism-derivability-principles × invariance-principles] 提議機制的非可推導性主張必須建立在路徑獨立的輸出屬性上：機制宣稱產生的獨特貢獻，只有當它以不變量（路徑獨立屬性）的形式出現時，才真正構成非可推導的依據——路徑特定的行為差異不構成，因為現有機制可以被引導走同樣的路徑以複製這些行為。一個以執行方式差異或路徑依賴行為差異宣告非可推導的提議，在 invariance-principles 的框架下只是路徑差異，而非不變量差異；只有輸出不變量集合無法被現有機制複製，非可推導才站得住腳。
+
+[abstraction-principles × completeness-principles] 「這個新抽象比原有抽象更一般，覆蓋了所有原有案例加上新案例」是一個完整性宣告，其強度必須顯式標示：基於邏輯結構可以數學保證的覆蓋（結構保證型）、基於枚舉了所有已宣告的測試案例的覆蓋（宣告依賴型）、還是基於目前已知案例的主觀判斷（枚舉依賴型）？未標示強度，「更一般性抽象」的成功宣告讓下游設計者假設最強覆蓋，而實際可能只有枚舉依賴型的覆蓋保證——後續當新案例出現時，抽象再次失效，但沒有人知道這個失效在設計時就已被允許。
+
+[abstraction-principles × oracle-principles] 判斷「新抽象是否真正比原抽象更一般」包含兩個 oracle 域截然不同的子操作。新抽象的邏輯結構是否在形式上覆蓋更大的案例空間——屬於 agent 可自行執行的結構分析（tool oracle）。新抽象是否真正保存了原有案例背後的意圖——即更大的形式覆蓋是否對應了 user 真正關心的內容覆蓋（user oracle）：只有 user 知道原有抽象保護的意圖是否在新抽象中被保存。若兩個操作被當作單一任務，agent 確認形式結構更一般後宣告抽象更新完成，卻跳過了「新抽象是否捕捉到相同意圖」這個只有 user 能確認的問題。
+
+[abstraction-principles × perspective-principles] 「這個抽象比原來的更一般」是一個視角相對的判斷：從哪個維度量測一般性（更大的邏輯覆蓋？更少的限制條件？更廣的適用域？），取決於評估視角。不同設計者從不同視角各自識別出「更一般性抽象」，且各自認為自己的抽象比對方的更一般——而兩個方向的一般性其實在不同維度上各自成立。未宣告一般性的量測視角，「更一般性抽象找到了」的宣告只是特定視角的結論，在不同視角下可能指向完全不同的方向——抽象更新的方向依賴未顯式化的視角假設。
+
+[abstraction-principles × harness-principles] Harness edge 的命題隨著被應用到越來越多情境而可能遭遇邊界失效：在某些新情境中，原有命題不清晰適用，且有添加條件限定的衝動（「此洞見成立，除了當 X 時」）。這是抽象失效的症狀——abstraction-principles 的例外條款警告直接適用於 harness 命題：正確回應是重新尋找能同時覆蓋原有情境與新情境的更一般性命題，而非在原命題上追加例外子句。帶條件限定的 harness edge 失去了透鏡效果（agent 需要在對照中判斷是否在例外條件下），退化為帶條件的查找表。
+
+[applicability-principles × architecture-principles] Architecture-principles 的可推導性判斷（「這段 skill 內容能否從 principles 推導？」）本身是一個適用性判斷——決定哪些 principles 在此內容的性質評估中適用。這個判斷若基於內容的表面外觀（看起來像行為描述 → 歸屬 skill；看起來像標準宣告 → 歸屬 principles），是 applicability-principles 禁止的表面特徵代理。正確的可推導性判斷必須基於內容的結構性角色：這段內容實際上定義了什麼（標準、邊界、執行路徑？），而非它在文字表面上看起來像什麼。兩者缺一，架構設計者用表面外觀做歸屬決策卻未意識到這是不合法的適用性代理。
+
+[applicability-principles × abstraction-principles] 當現有抽象（原則、skill 邊界、或設計規範）無法覆蓋新情境時，判斷「現有抽象是否適用」若基於表面相似性（新情境和原抽象的案例「看起來像」），是 applicability-principles 的不合法代理；在這個錯誤判斷基礎上追加例外條款（「此抽象適用，但新情境需特殊處理」），是 abstraction-principles 的例外條款失效。兩種失效經常共生：表面相似性觸發了勉強適用，然後例外條款處理了不匹配的部分——需要兩個 principles 同時成立才能完整診斷這個失效模式，並指向正確回應：先以任務性質判斷是否適用，不適用時尋找更一般性抽象。
+
+[applicability-principles × mechanism-derivability-principles] 引入新 WOP 機制的決策若基於任務表面特徵（「這個任務類型看起來和現有機制能處理的不一樣」），是 applicability-principles 定義的不合法適用性代理。正確的判斷基礎是任務的結構性本質：此任務真正需要什麼類型的輸出不變量？現有機制是否能產生這些不變量？以任務表面外觀觸發機制引入，可能在實際任務性質分析後發現現有機制完全可以覆蓋。Applicability-principles 確立判斷基礎（任務性質而非表面特徵）；mechanism-derivability-principles 提供判斷的具體方法（推導測試）。兩者缺一，機制引入決策可能建立在合法外觀但不合法依據的判斷上。
+
+[validation-principles × perspective-principles] 雙向驗收的「正向」與「反向」方向定義依賴對目標行為的視角假設：在什麼情況下機制「應該觸發」，在什麼情況下「不應該觸發」——這個邊界是視角依賴的判斷。未宣告驗收的評估視角，兩個評估者各自執行雙向驗收後可能得到相互矛盾的結論，因為他們對「應觸發」和「不應觸發」的定義基於不同視角假設。Validation-principles 要求雙向驗收必須發生；perspective-principles 要求定義驗收方向的視角假設必須被顯式化——兩者缺一，雙向驗收在形式上完成但不同評估者的結論無法比較，驗收的跨評估者可信度消失。
+
+[validation-principles × solidify-principles] 固化 Fixed Example 需要雙向驗收：正向確認案例展示的深度確實超越了 averaging 基線（深度條件成立）；反向確認移除此 Fixed Example 後，一個裝備了 Harness 的 agent 表現確實下降（確認錨定效果是真實的，而非案例恰好很深但不提供獨特價值）。只完成正向驗收允許「看起來很深但實際上可被 Harness + principles 複製」的案例被固化——固化了無效的深度錨點。兩者缺一，solidify 的深度測試不完整：有深度但不確認深度是否由案例獨家提供。
+
+[ratchet-principles × commit-principles] 當 skill commits 發生更新（新版本的不變量宣告替換舊版本），ratchet-principles 要求更新必須「明確優於」現有版本；commit-principles 定義了「優於」在這個域的具體含義：新 commits 是否更準確地識別了輸出不變量（路徑獨立性更強）而非退化為執行路徑描述（路徑依賴性更強）。缺少 commit-principles 提供的比對維度定義，ratchet 的「明確優於」判斷只能依賴整體感受而非結構性標準；缺少 ratchet 的覆蓋保護，commit-principles 合格的宣告可能被不合格的更新靜默覆蓋。
+
+[ratchet-principles × mechanism-derivability-principles] 引入新 WOP 機制是一個持久化的架構改變，ratchet-principles 的覆蓋閘門同樣適用：提議機制必須「明確優於」現有機制組合，且這個「明確優於」必須以顯式的比對維度定義——不是「感覺更好」或「執行更自然」。Mechanism-derivability-principles 確立了非可推導性是引入的必要條件，但非可推導本身不等於「明確優於」：一個機制可以在某個行為維度上非可推導，同時在整體輸出品質上不優於現有機制組合的替代方案。兩個閘獨立運作：通過推導測試是引入的必要條件，通過 ratchet 的「明確優於」是引入的充分條件，缺任一都不構成合法引入依據。
+
+[ratchet-principles × invariance-principles] Ratchet 比對的「明確優於」判斷只有在基於路徑獨立的比對維度時才具有跨路徑的穩定性。以路徑依賴屬性作為比對指標，相同的新舊版本在不同執行路徑下可能得到相反的比對結論——「在路徑 A 下新版本明確優於」與「在路徑 B 下舊版本明確優於」同時成立，無法穩定宣告哪個更好。只有路徑獨立的比對維度才能讓「明確優於」的宣告在任何有效執行路徑下都成立。Ratchet 要求比對必須發生；invariance 確立比對維度必須是路徑獨立的輸出屬性，否則比對結論本身是路徑依賴的不穩定判斷。
+
 ---
 
-此 Harness 的 edge 覆蓋以主觀判斷「已無新的結構性交叉」作為終止條件（枚舉依賴型完整性）。可能系統性遺漏的 edge 類型：需要三方 principles 才能表達的命題（目前只掃描 pair）；高度不對稱的跨越結構（A 對 B 的單向依賴強於 B 對 A）。
+此 Harness 的 edge 覆蓋以主觀判斷「已無新的結構性交叉」作為終止條件（枚舉依賴型完整性）。本次 compile 掃描了全部 C(16,2)=120 pairs，107 條 valid edge，13 條 null edge（val×sp, mec×int, mec×har, inv×har, mec×per, app×rat, abs×avg, cmt×avg, app×sol, abs×sol, mec×sol, app×cmt, app×inv）。可能系統性遺漏的 edge 類型：需要三方 principles 才能表達的命題（目前只掃描 pair）；高度不對稱的跨越結構（A 對 B 的單向依賴強於 B 對 A）。

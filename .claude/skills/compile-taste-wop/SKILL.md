@@ -135,6 +135,17 @@ manifest 不存在時，所有 pair 進入重掃佇列（全量 compile）
   不得跳過反案例驗證直接提交命題給 user 確認
   反案例由 agent 生成，不得要求 user 自行想像失效情境
 
+  命題形式驗收（val×har）：
+    命題進入 user 確認後，還需確認其能抵抗退化為後期條件篩選（而非跨域路由框架）：
+      正向：proxy-wop 讀完後在執行前改變了對跨域任務的認知路由框架（已由 anti-manufactured-edge 要求）
+      反向：若 proxy-wop 試圖將命題作為後期條件判斷使用，命題本身能識別此退化方式
+      雙向均通過才得寫入 lens
+
+  例外條款識別（abs×har）：
+    命題若含條件性例外（「除非 domain A 情況…」），視為命題抽象失效症狀：
+      需尋找能同時覆蓋主命題和例外情境的更一般性跨域判斷結構；
+      「此情境退回 null_edge」不是例外條款的合法出口——例外條款 ≠ null_edge，兩者應分開診斷
+
 ---
 
 ratchet 覆蓋比對（新 lens 產出後，覆蓋前執行）
@@ -203,3 +214,5 @@ WOP 候選掃描（在 lens 覆蓋決定後執行）
 - oracle-principles × harness-principles
 - averaging-principles × intent-principles
 - ratchet-principles × intent-principles
+- validation-principles × harness-principles — 命題形式雙向驗收：味覺 lens 命題需能抵抗退化為後期條件篩選，雙向確認缺一不得寫入
+- abstraction-principles × harness-principles — 例外條款識別：taste lens 命題中的例外條款是抽象失效症狀，需尋找更一般性跨域判斷結構
