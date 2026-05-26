@@ -91,12 +91,12 @@ Temp Skill 充分性（skill-creator-wop 輕量模式產出）
 - 升格操作未滿足三重條件（≥2 情境 + user 確認 + domain 標記）任一項
 
 ### 幾何設計型
-每次執行的輸出必須具備以下結構區塊，缺任一即形狀錯誤：
-1. **前置推導記錄**：執行前反推的終止條件清單，每條對應到品味標準的哪條規則
-2. **缺口分流記錄**：遇到的 oracle 缺口或品味缺口，各自如何處置（停止向 user 確認 / 標記待補規則）
-3. **路由決策記錄**：是否觸發 WOP skill 路由，三選一結果及 user 確認；
-   若無 WOP skill：temp skill 建立摘要（core commits + 省略項目清單）及 user 確認記錄
-4. **規則遵循狀態**：執行結束時，所有生效規則的 yes/no 遵循記錄
+每次執行的輸出形狀：
+- 路由決策（必須呈現）：
+    無 WOP skill → 單行標注（直接執行 / temp skill 確認）
+    有 WOP skill → 三選一選項（以輸出特性差異呈現，等待選擇）
+- Oracle 缺口或品味缺口需 user 輸入時，補入對應問題（不可靜默）
+- 前置推導記錄、缺口分流記錄、規則遵循狀態靜默執行，不呈現於輸出
 
 ### 領域分割型
 品味標準所覆蓋的每個 domain，在適用任務中都必須獨立檢查；
@@ -104,7 +104,7 @@ Temp Skill 充分性（skill-creator-wop 輕量模式產出）
 跨 domain 衝突必須顯式呈現給 user，不得以任一 domain 規則單方面解決。
 
 ### 關係拓樸型
-規則集中各條規則之間的依賴關係必須在輸出中顯式識別；
+規則集中各條規則之間的依賴關係必須在執行中顯式識別；
 A 規則的終止條件若依賴 B 規則先成立，此依賴關係必須記錄；
 不得以「執行順序」代替「信息依賴」——前者是方法型，後者才是拓樸型。
 
@@ -259,6 +259,18 @@ Draft Skill 合成（WOP skill 不存在時）
 
 ---
 
+靜默執行義務
+
+  輸出路由結果前，必須在內部完成：
+    1. 品味標準查表（Step 0 前置推導）
+    2. Oracle 缺口 vs 品味缺口前置分流
+    3. 規則遵循狀態確認
+  靜默不等於省略——三個步驟必須發生，結果不呈現於輸出。
+  若任一步驟觸發需 user 確認的節點（oracle 缺口 / 品味缺口），不得靜默，
+  須在路由結果後補入對應問題。
+
+---
+
 終止條件
 
   proxy-wop 執行完畢的合法終止條件：
@@ -281,7 +293,7 @@ Draft Skill 合成（WOP skill 不存在時）
 - invariance-principles × intent-principles（品味標準的可回溯性是 proxy-wop 的核心不變量；intent 在規格傳遞過程中不被「agent 認為合理的替代」取代）
 - validation-principles × commit-principles（雙向驗收的 AND 關係：維度 1 + 維度 2 各自對應一個不同的失效路徑，缺一不算通過）
 - sparse-principles × architecture-principles（edges 中只編碼無法從 principles 推導的信息依賴型約束；三選一路由描述形式、缺口閾值、升格三重鎖均為此 skill 特有的非推導性結構）
-- completeness-principles × commit-principles（幾何設計型的四個結構區塊是完整性宣告；完整性強度顯式化要求每個區塊必須有顯式記錄，不得以「已完成」籠統代替）
+- completeness-principles × commit-principles（幾何設計型的路由結果輸出是完整性宣告的收縮形式；靜默執行義務確保執行完整性，不得以「已完成」籠統代替執行步驟）
 - averaging-principles × intent-principles（各 domain 獨立檢查：不得跨 domain 靜默合併；子空間操作後不得以「agent 整合判斷」取代 user oracle 的衝突裁決）
 - harness-principles × architecture-principles（建造過程中路由到的 lens edges 效果燒入 commits / edges / oracle_decl；三選一路由描述形式是 harness 燒入的輸出特性約束）
 - abstraction-principles × architecture-principles（靜默填補是抽象失效症狀；原則約束型攔截六種具體失效形態，而非追加「填補例外」）
