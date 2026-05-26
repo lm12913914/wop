@@ -15,6 +15,87 @@ description: >
 
 ---
 
+## 個人使用 Roadmap：工作整合 × WOP 演化
+
+對話日期：2026-05-26
+
+### 兩條平行軌道，互相餵養
+
+**軌道一：工作整合（主線）**
+
+```
+現在
+│
+├─ 第一步：taste mining（工作 domain）
+│    帶 1-2 個真實 case 做 taste mining session
+│    目標：讓 proxy-wop 的查表步驟在工作 domain 有東西可查
+│    具體：「一個好的反推需求」長什麼樣、判斷 case 的邊界在哪
+│
+├─ 第二步：開始用 WOP 跑真實工作
+│    遇到步驟 A+B（讀 issue + 反推需求）→ temp skill 路徑處理
+│    遇到步驟 C（翻譯 macOS 需求）→ 同上，或 taste standards 直接覆蓋
+│    每次跑完 → 若效果好 → 升格提示出現 → 決定要不要固化
+│
+└─ 持續：taste 和 skills 一起長大
+     taste standards 從每次缺口中累積
+     skills 從反覆升格中固化
+     不需要預先設計任何 skill
+```
+
+**軌道二：WOP 自主性演化（長期背景軌道）**
+
+```
+現在（Layer A 部分實現）
+│  → taste mining 靠你手動發起
+│  → WOP 修改靠你主動發現問題再呼叫 wop-modifier
+│  → oracle 是執行中阻斷確認（打斷工作流）
+│
+├─ Layer A 完整建成後
+│    → agent 自動偵測「靠推斷而非標準的判斷節點」
+│    → 主動提示你做 taste mining，不需要你記得
+│    → taste 累積從主動變被動
+│
+├─ Layer B 建成後（前置條件：Layer A）
+│    → agent 遇到 WOP 架構問題自己提修改提案
+│    → 你只需要確認/否決，不需要主動發現問題
+│
+├─ Layer C 建成後（可與 A/B 並行設計）
+│    → oracle 從「執行中阻斷」改為「執行後批次審計」
+│    → 適用範圍：domain 層 oracle
+│    → 例外：元層 oracle（架構決策、視角選擇）仍須即時打斷
+│    → 工作中被打斷的頻率大幅降低
+│
+└─ Layer D（阻擋中，前置條件：任務拓撲機制重新引入）
+     → 核心主張：oracle 問題的 frame 純粹性影響 agent 學習效率
+       跨 frame 的 oracle 即使給了答案，agent 在類似情境的學習效果也差
+     → 現有 oracle-principles 只定義「誰決定」（歸屬），
+       不定義「問得好不好」（品質）
+     → Layer D 要把 oracle 問題品質本身升格為 principles 層
+     → 阻擋原因：前置條件是任務拓撲機制（proxy-wop Step -1 的
+       動態遞迴分解），該機制在 2026-05-26 重構時已移除，
+       拓撲提供 oracle 問題的定位基礎，Layer D 在此之上
+       才能定義「frame 純粹性」的判斷標準
+     → 解鎖條件：任務拓撲機制若未來重新引入，Layer D 重新評估
+```
+
+### 兩條軌道的連接點
+
+```
+taste-standards
+  ← 軌道一手動建（現在）
+  ← Layer A 建成後自動維護
+  → 是 Layer C 異步審計能存在的前提
+    （有標準才有可以批次審計的判斷基準）
+
+任務拓撲機制
+  → 是 Layer D 的前置條件
+  → 移除時間：2026-05-26（proxy-wop 重構）
+```
+
+**最近的一步只有一個：帶一個真實工作 case 做第一次 taste mining session。剩下的設計上已經會自己長出來。**
+
+---
+
 ## WOP 是從約束長出來的 Agent
 
 對話日期：2026-05-19
@@ -86,29 +167,6 @@ WOP 的 meta 設計是 Ti：先建立能讓任務可操作的結構框架，框�
 
 - Commit type 詞彙擴展：遇到確實不屬於現有 7 種類型的任務時，詞彙擴展。這是「新增工具」，不是翻新框架。
 - Principles 精煉：如果發現某幾條可以從更底層推導，數量縮減。但這是精煉，不是重構。
-
----
-
-## Repo 發展方向：先建 taste-standards，skills 靠 temp skill 路徑自然補
-
-對話日期：2026-05-26
-
-### 背景
-
-WOP 定義穩定後，repo 的下一步是作為實用個人代理系統使用。此時需要決定：優先建 skills 還是 taste-standards？
-
-### 判斷依據
-
-兩者失效模式不對稱：
-
-- **Skills 缺失**：proxy-wop 走 Draft Skill 合成路徑——temp skill → user 確認 → 執行。有 graceful fallback，新任務類型每次都能即時處理。
-- **Taste-standards 缺失**：proxy-wop 查表查到空，標記品味缺口，沒有偏好可回溯。無 fallback，只能靜默填補或每次問 user。
-
-### 結論
-
-**先建 taste-standards**。Skills 的缺失在工作中自然浮現並通過 temp skill 路徑補上；taste-standards 的缺失讓每次執行都缺少判斷依據，不會自動補救。
-
-實際做法：從即將使用的工作 domain 開始 mining 第一批 taste rules，讓 proxy-wop 的查表步驟有東西可查。
 
 ---
 
@@ -269,66 +327,15 @@ hook 和 CLAUDE.md 說同一件事，不是冗餘：
 
 兩者都是宣告依賴型強度，但雙重宣告顯著提高合規率。這是接受宣告依賴型強度上限、在此限制下最大化強制效果的合法設計。
 
----
+### 驗證結果（2026-05-19）
 
-## WOP 演化方向：agent 承擔擴張 vs user oracle floor
+三個測試均通過：
 
-對話日期：2026-05-20
-
-### 核心命題
-
-WOP 的下一步演化方向是 **agent 承擔越來越多的 framing 與問題設計成本，同時讓 user oracle 互動從「建構答案」翻轉為「確認假說」**——但 user 負擔不會趨向零，而是趨向一個結構性 floor。
-
-### 兩層結構（不可 collapse）
-
-**Domain 層**
-
-- agent 可承擔的擴張空間很大：框架選擇、子空間枚舉、強度識別、機制必要性判斷、phase 切分結構——這些都是 tool oracle，agent 從結構可自行確定。
-- 演化方向：agent 主動設計問題、批次化、單 frame 化，降低每次 user oracle 的認知成本（從 user 主導建構 → agent 主導校準）。
-- 失效信號：agent 把模糊靜默歸為 tool oracle，或反向把 tool oracle 不必要上升為確認請求。
-- 隨時間：user 負擔遞減。
-
-**元層（WOP 架構本身）**
-
-agent 結構性無法消化的部分：
-- `oracle_decl` 內容邊界（自身盲區範圍）
-- 跨越結構是否真為「交叉而非鄰近並列」的判斷
-- 「明確優於」的內容品質維度
-- 視角假設的選擇
-- 「對 user 充分嗎」的強度判斷
-
-理由（lens）：
-- [oracle-principles × architecture-principles]：oracle_decl 的內容邊界屬於 user 的知情權而非 agent 的推導能力。Agent 無法透過內省或讀入 principles 確定自身結構性盲區的完整範圍。
-- [oracle-principles × harness-principles]：判斷一個命題是否真正表達了跨越視角的結構，是內容品質判斷，屬於 user oracle domain——agent 無法透過結構分析確認。
-
-隨時間：user 負擔有 floor，不遞減，但每次互動的帶寬變高、頻率變低。
-
-### 兩層的關係（正交）
-
-兩層各自有獨立失效模式：
-- 元層 oracle 解決得好 ≠ domain 層 oracle 設計得好
-- domain 層 framing 機制升級不能消除元層的 user oracle floor
-- 把 phase-splitting 缺失等同於元層 oracle 缺失，是 layer collapse——會誤導出「framing 機制能解決一切」的過度承諾
-
-### User 角色的最終形狀
-
-不是「只提供 intent + oracle」這種扁平描述，而是分層：
-
-| 層 | User 提供 | Agent 承擔 | 演化方向 |
-|---|---|---|---|
-| Domain | 高頻率小粒度 oracle | framing、問題設計、子空間枚舉、強度識別 | user 互動成本遞減 |
-| 元層 | 低頻率高帶寬 oracle（架構決策、視角選擇、盲區範圍） | 提案、結構分析、提出可確認的假說 | user 互動頻率降低但每次密度提高 |
-
-### 信息洪流的解法
-
-不在減少 oracle 請求次數，在於：
-1. 降低每次認知成本：agent 提假說、給邊界案例、user 只需確認（CONST-OP 協議方向）
-2. 批次化同層問題：同一 frame 的 oracle 一次收集，避免 user 跨 frame 重建 context
-3. 元層 oracle 不適用上述優化：每次都是新的結構性建構，必須老實打斷 user
-
-### 一句話收束
-
-Agent 在 framing 層的承擔可以無限擴張，但有一條結構性 floor 它永遠跨不過去——那條 floor 不是能力問題，是 agent 無法看見自己看不見什麼。WOP 演化的成功標誌不是 user 不再被打擾，而是每次打擾都精準落在這條 floor 上。
+| 測試 | 任務 | 預期 | 結果 |
+|------|------|------|------|
+| 1 | Python 爬蟲（一般任務） | lens → proxy-wop → 充分性缺口詢問 | ✅ |
+| 2 | 建 code-review skill（WOP 系統操作） | 直呼 skill-creator-wop | ✅ |
+| 3 | 解釋 temp-skill 機制（WOP 讀取） | 直接回答，不過 proxy-wop | ✅ |
 
 ---
 
@@ -475,51 +482,53 @@ Layer 1 + Layer 2 管不到的深度失效點，發生在以下細緻決策：
 
 ---
 
-## agent 主動 oracle 獲取：四層設計框架
+## WOP 未來發展模式：user 提供失敗情境，agent 反思
 
-對話日期：2026-05-20
+對話日期：2026-05-23
 
-**Layer A — Oracle gap detection + structured acquisition**
+### 觀察
 
-Agent 在每次任務結束後，識別哪些判斷點是靠推斷而非有明確標準支撐的，主動觸發 principles-mining 填補缺口。核心是把跨 frame 的不確定性拆解成單 frame 問題。
+目前 WOP 的所有發展方向都由 user 主動提出，agent 是執行者和驗證者，不是發起者。
 
-- principles-mining 已有正確的 acquisition protocol
-- 缺的是：觸發機制（誰、什麼時候觸發）+ frame 設計能力（怎麼把跨 frame 的不確定性拆成單 frame）
+這是目前狀態下正確的分工，原因：WOP 的 gap 從真實使用中浮現，而 user 是唯一在真實使用 WOP 的人。跨任務模式識別加上對 WOP 架構的整體理解，目前只有 user 具備。
 
-**狀態**：部分已實現（skill-creator-wop Phase 7 覆蓋了部分）。觸發機制與 frame 設計能力尚未建立。
+### 可演化的方向
 
----
+長期而言，WOP 發展可以走向：
 
-**Layer B — WOP 自我修改（agent 發起，不只 user 發起）**
+**user 提供任務失敗情境 → WOP 反思並提出候選 gap → user 確認**
 
-Agent 識別到 WOP 架構本身有問題時，主動觸發 wop-modifier 提出修改，不等 user 明確指示。User oracle 保留在最終確認，不在觸發點。
+這是 proxy-wop 的 `failure-observations.md` 機制的擴展——從「失效後記錄」升級為「從執行模式主動識別 WOP 層候選缺口」（meta-principles-mining）。
 
-- 現在：wop-modifier / skill-creator-wop 都是 user 發起
-- 這層：agent 在執行中遇到結構性問題時自行識別並提案
-- 注意：agent 仍無法自行確認「提案是否真為跨越結構」，只能提案等確認
+任務拓撲對此有幫助：拆解後的任務節點有清晰的責任邊界，失效發生時可以明確歸因到哪個節點、哪個 principles 管轄的域出了問題，降低反思的 framing 成本。
 
-**狀態**：尚未實現，方向成立。前置條件是 Layer A（agent 需要先知道自己有缺口，才能提案修改）。
+**狀態**：設計方向記錄，尚未觸發具體 principles 或 skill 修改。需要真實失敗情境積累後再進入正式設計。
 
 ---
 
-**Layer C — Oracle 作為審計（異步模型）**
+## proxy-wop Step -1 原子驗證：隱含 principles 候選決策
 
-Oracle 關係的結構性重新定義：agent 帶最佳推斷繼續執行，把不確定點放進審計佇列，user 在集中時間點批次審計。
+日期：2026-05-24
+修改背景：proxy-wop Step -1 新增 think-wop 原子驗證機制（取代 agent 自我評估）
 
-- 現在：oracle = 執行中阻斷性確認
-- 這層：oracle = 執行後異步批次審計，不在執行路徑上
-- 代價：agent 執行時可能帶著錯誤假設進行，審計前的輸出品質有風險
-- 適用域：domain 層 oracle。元層 oracle 不適用（元層每次都是新的結構性建構，必須打斷）
-
-**狀態**：尚未實現，方向成立。可與 A/B 並行設計。
+掃描新增 edges，發現兩條保護標準尚未在 WOP principles 成文。User 決定不提升為 principles 層，保留為 proxy-wop skill-local 約束。
 
 ---
 
-**Layer D — Oracle 品質 / Frame 純粹性作為 principles**
+**候選 1：遞迴停止條件的外部驗證必要性**
 
-「跨 frame 的 oracle 問題學習效率差」可以成為獨立的 principles 層。
+Edge：「宣告節點為原子前，必須先呼叫 think-wop 執行原子驗證；不得在未通過 think-wop 評估的情況下直接宣告原子。」
 
-- 核心主張：oracle 問題的 frame 純粹性影響 agent 的學習效率，跨 frame 的 oracle 就算給了，對應情況的 agent 學習效果也差
-- 現有 oracle-principles 定義的是 oracle 歸屬（誰決定），不是 oracle 品質（問得好不好）
+潛在 principle：遞迴型操作的停止條件，不得僅依賴執行框架本身的感知來宣告——此類閉合依賴在系統性偏誤存在時形式合規但實質失效；停止判斷需要獨立於執行框架的外部驗證機制。
 
-**狀態（截至 2026-05-26）**：阻擋中。任務拓撲機制（proxy-wop Step -1 動態遞迴分解）是 Layer D 的前置條件——拓撲提供 oracle 問題的定位基礎，Layer D 在此之上定義問題設計品質。proxy-wop 2026-05-26 重構後，拓撲機制已移除，Layer D 無法正確建構。若未來重新引入任務拓撲機制，可再次評估。
+決策：否（保留為 proxy-wop skill-local 約束）
+
+---
+
+**候選 2：外部驗證工具的 context 充分性**
+
+Edge：「呼叫 think-wop 執行原子驗證時，送入的 context 必須包含當前任務相關的品味標準信息依賴規則；不得以裸節點描述替代完整 context。」
+
+潛在 principle：外部驗證機制的有效性取決於呼叫時送入的 context 充分性；形式上有呼叫不等於有效驗證——若 context 缺少判斷所需的關鍵信息，外部驗證的回傳結果不具備實質約束力。
+
+決策：否（保留為 proxy-wop skill-local 約束）

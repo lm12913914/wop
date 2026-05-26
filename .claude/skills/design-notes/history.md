@@ -310,3 +310,144 @@ Edge：「呼叫 think-wop 執行原子驗證時，送入的 context 必須包�
 潛在 principle：外部驗證機制的有效性取決於呼叫時送入的 context 充分性；形式上有呼叫不等於有效驗證——若 context 缺少判斷所需的關鍵信息，外部驗證的回傳結果不具備實質約束力。
 
 決策：否（保留為 proxy-wop skill-local 約束）
+
+---
+
+## Repo 發展方向：先建 taste-standards，skills 靠 temp skill 路徑自然補
+
+對話日期：2026-05-26
+
+已整合進「個人使用 Roadmap：工作整合 × WOP 演化」軌道一。
+
+### 背景
+
+WOP 定義穩定後，repo 的下一步是作為實用個人代理系統使用。此時需要決定：優先建 skills 還是 taste-standards？
+
+### 判斷依據
+
+兩者失效模式不對稱：
+
+- **Skills 缺失**：proxy-wop 走 Draft Skill 合成路徑——temp skill → user 確認 → 執行。有 graceful fallback，新任務類型每次都能即時處理。
+- **Taste-standards 缺失**：proxy-wop 查表查到空，標記品味缺口，沒有偏好可回溯。無 fallback，只能靜默填補或每次問 user。
+
+### 結論
+
+**先建 taste-standards**。Skills 的缺失在工作中自然浮現並通過 temp skill 路徑補上；taste-standards 的缺失讓每次執行都缺少判斷依據，不會自動補救。
+
+實際做法：從即將使用的工作 domain 開始 mining 第一批 taste rules，讓 proxy-wop 的查表步驟有東西可查。
+
+---
+
+## agent 主動 oracle 獲取：四層設計框架
+
+對話日期：2026-05-20
+
+已整合進「個人使用 Roadmap：工作整合 × WOP 演化」軌道二（Layer A-D）。
+
+**Layer A — Oracle gap detection + structured acquisition**
+
+Agent 在每次任務結束後，識別哪些判斷點是靠推斷而非有明確標準支撐的，主動觸發 principles-mining 填補缺口。核心是把跨 frame 的不確定性拆解成單 frame 問題。
+
+- principles-mining 已有正確的 acquisition protocol
+- 缺的是：觸發機制（誰、什麼時候觸發）+ frame 設計能力（怎麼把跨 frame 的不確定性拆成單 frame）
+
+**狀態**：部分已實現（skill-creator-wop Phase 7 覆蓋了部分）。觸發機制與 frame 設計能力尚未建立。
+
+---
+
+**Layer B — WOP 自我修改（agent 發起，不只 user 發起）**
+
+Agent 識別到 WOP 架構本身有問題時，主動觸發 wop-modifier 提出修改，不等 user 明確指示。User oracle 保留在最終確認，不在觸發點。
+
+- 現在：wop-modifier / skill-creator-wop 都是 user 發起
+- 這層：agent 在執行中遇到結構性問題時自行識別並提案
+- 注意：agent 仍無法自行確認「提案是否真為跨越結構」，只能提案等確認
+
+**狀態**：尚未實現，方向成立。前置條件是 Layer A（agent 需要先知道自己有缺口，才能提案修改）。
+
+---
+
+**Layer C — Oracle 作為審計（異步模型）**
+
+Oracle 關係的結構性重新定義：agent 帶最佳推斷繼續執行，把不確定點放進審計佇列，user 在集中時間點批次審計。
+
+- 現在：oracle = 執行中阻斷性確認
+- 這層：oracle = 執行後異步批次審計，不在執行路徑上
+- 代價：agent 執行時可能帶著錯誤假設進行，審計前的輸出品質有風險
+- 適用域：domain 層 oracle。元層 oracle 不適用（元層每次都是新的結構性建構，必須打斷）
+
+**狀態**：尚未實現，方向成立。可與 A/B 並行設計。
+
+---
+
+**Layer D — Oracle 品質 / Frame 純粹性作為 principles**
+
+「跨 frame 的 oracle 問題學習效率差」可以成為獨立的 principles 層。
+
+- 核心主張：oracle 問題的 frame 純粹性影響 agent 的學習效率，跨 frame 的 oracle 就算給了，對應情況的 agent 學習效果也差
+- 現有 oracle-principles 定義的是 oracle 歸屬（誰決定），不是 oracle 品質（問得好不好）
+
+**狀態（截至 2026-05-26）**：阻擋中。任務拓撲機制（proxy-wop Step -1 動態遞迴分解）是 Layer D 的前置條件——拓撲提供 oracle 問題的定位基礎，Layer D 在此之上定義問題設計品質。proxy-wop 2026-05-26 重構後，拓撲機制已移除，Layer D 無法正確建構。若未來重新引入任務拓撲機制，可再次評估。
+
+---
+
+## WOP 演化方向：agent 承擔擴張 vs user oracle floor
+
+對話日期：2026-05-20
+
+已整合進「個人使用 Roadmap：工作整合 × WOP 演化」軌道二的背景框架。
+
+### 核心命題
+
+WOP 的下一步演化方向是 **agent 承擔越來越多的 framing 與問題設計成本，同時讓 user oracle 互動從「建構答案」翻轉為「確認假說」**——但 user 負擔不會趨向零，而是趨向一個結構性 floor。
+
+### 兩層結構（不可 collapse）
+
+**Domain 層**
+
+- agent 可承擔的擴張空間很大：框架選擇、子空間枚舉、強度識別、機制必要性判斷、phase 切分結構——這些都是 tool oracle，agent 從結構可自行確定。
+- 演化方向：agent 主動設計問題、批次化、單 frame 化，降低每次 user oracle 的認知成本（從 user 主導建構 → agent 主導校準）。
+- 失效信號：agent 把模糊靜默歸為 tool oracle，或反向把 tool oracle 不必要上升為確認請求。
+- 隨時間：user 負擔遞減。
+
+**元層（WOP 架構本身）**
+
+agent 結構性無法消化的部分：
+- `oracle_decl` 內容邊界（自身盲區範圍）
+- 跨越結構是否真為「交叉而非鄰近並列」的判斷
+- 「明確優於」的內容品質維度
+- 視角假設的選擇
+- 「對 user 充分嗎」的強度判斷
+
+理由（lens）：
+- [oracle-principles × architecture-principles]：oracle_decl 的內容邊界屬於 user 的知情權而非 agent 的推導能力。Agent 無法透過內省或讀入 principles 確定自身結構性盲區的完整範圍。
+- [oracle-principles × harness-principles]：判斷一個命題是否真正表達了跨越視角的結構，是內容品質判斷，屬於 user oracle domain——agent 無法透過結構分析確認。
+
+隨時間：user 負擔有 floor，不遞減，但每次互動的帶寬變高、頻率變低。
+
+### 兩層的關係（正交）
+
+兩層各自有獨立失效模式：
+- 元層 oracle 解決得好 ≠ domain 層 oracle 設計得好
+- domain 層 framing 機制升級不能消除元層的 user oracle floor
+- 把 phase-splitting 缺失等同於元層 oracle 缺失，是 layer collapse——會誤導出「framing 機制能解決一切」的過度承諾
+
+### User 角色的最終形狀
+
+不是「只提供 intent + oracle」這種扁平描述，而是分層：
+
+| 層 | User 提供 | Agent 承擔 | 演化方向 |
+|---|---|---|---|
+| Domain | 高頻率小粒度 oracle | framing、問題設計、子空間枚舉、強度識別 | user 互動成本遞減 |
+| 元層 | 低頻率高帶寬 oracle（架構決策、視角選擇、盲區範圍） | 提案、結構分析、提出可確認的假說 | user 互動頻率降低但每次密度提高 |
+
+### 信息洪流的解法
+
+不在減少 oracle 請求次數，在於：
+1. 降低每次認知成本：agent 提假說、給邊界案例、user 只需確認（CONST-OP 協議方向）
+2. 批次化同層問題：同一 frame 的 oracle 一次收集，避免 user 跨 frame 重建 context
+3. 元層 oracle 不適用上述優化：每次都是新的結構性建構，必須老實打斷 user
+
+### 一句話收束
+
+Agent 在 framing 層的承擔可以無限擴張，但有一條結構性 floor 它永遠跨不過去——那條 floor 不是能力問題，是 agent 無法看見自己看不見什麼。WOP 演化的成功標誌不是 user 不再被打擾，而是每次打擾都精準落在這條 floor 上。
