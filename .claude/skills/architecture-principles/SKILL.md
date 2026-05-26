@@ -47,14 +47,14 @@ WOP 的 principles 只記錄無法從其他 principles 推導出來的標準宣�
 
 ## Skill 結構
 
-一個設計良好的 skill 包含四個欄位，全部屬於 user oracle 域：
+一個設計良好的 skill 包含以下欄位，全部屬於 user oracle 域：
 
-- `intent` → 這個 skill 要達成什麼
+- `intent` → 這個 skill 要達成什麼（含完整性終止條件）
 - `oracle_decl` → agent 執行時結構性感知不到的事
-- `edges` → domain-specific 約束（禁區邊界 + 生成空間約束）
-- `validate` → 判斷執行結果好不好的 domain-specific 標準
+- `commits` → 對輸出不變量的結構性承諾（正向宣告，依結構類型分組）
+- `edges` → domain-specific 約束（禁區邊界 + 補充性約束）
 
-Skill 欄位內容分為兩種性質，判斷依據不同：
+Edges 欄位內容分為兩種性質，判斷依據不同：
 
 **輸出規格（output must look like X）**
 - 描述輸出必須具備的性質或結構
@@ -70,7 +70,7 @@ Skill 欄位內容分為兩種性質，判斷依據不同：
 
 方法論框架若 agent 能從 principles 推導，不屬於 user oracle——存在 skill 裡是耦合，不是需求。
 
-Skill file 不需要宣告引用——skill 在建造過程中由 skill-creator-wop 常駐 lens 並路由到 principles，效果已燒入 skill 的 edges、oracle_decl、validate 中。
+Skill file 不需要宣告引用——skill 在建造過程中由 skill-creator-wop 常駐 lens 並路由到 principles，效果已燒入 skill 的 commits、edges、oracle_decl 中。
 
 Principles files 之間不得引用——compile 負責整合交叉。
 
@@ -79,7 +79,7 @@ Principles files 之間不得引用——compile 負責整合交叉。
 Principles 更新後 skill 不需要手動同步的演化機制。
 
 定義：
-- `best_skill` = 在（skill + current_principles）條件下，通過 skill.validate 篩選的最佳執行結果
+- `best_skill` = 在（skill + current_principles）條件下，通過 skill.commits 驗收的最佳執行結果
 
 性質：
 - Principles 更新時，下一次執行自動使用新 principles 生成 current_skill
@@ -87,7 +87,7 @@ Principles 更新後 skill 不需要手動同步的演化機制。
 - Framework（領域知識框架）不固化在 skill 裡，由 ratchet 動態演化
 
 合法性：
-- validate 的判斷標準 = 對現有 WOP 的 query，不是新節點
+- commits 的驗收標準 = 對現有 WOP 的 query，不是新節點
 - best_skill 是 skill 的衍生物，不是獨立維護的文件
 - skill 本身不因 principles 更新而需要修改（去耦合）
 

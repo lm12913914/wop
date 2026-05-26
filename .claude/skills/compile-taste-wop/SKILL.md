@@ -8,40 +8,92 @@ description: >
 
 # compile-taste-wop
 
-## 引用
-
-讀入 `.claude/taste-standards/` 目錄下所有 `{domain}.md` 檔案（排除 `lens.md`）
-
-若存在 `.claude/taste-standards/.lens-manifest.json`，讀入（不存在則視為首次全量 compile）
-
----
-
 ## Intent
 
-整合所有品味 domain 標準，掃描 domain 之間的有效 cross-proposition，
-產出品味 lens，使 proxy-wop 在執行前能識別哪些 domain 標準與任務相關，
-並浮現跨 domain 都成立的結構性邊界（潛在 WOP 候選）。
+整合分散的品味域標準，對所有 domain pair 執行稀疏矩陣掃描，
+產出跨域路由透鏡（lens.md），使 proxy-wop 在執行前能識別任務涉及的相關 domain。
 
 完整性終止條件：
-所有 domain pair 均已掃描，user 已確認所有 cross-proposition，
-品味 lens 已更新，manifest 已同步，WOP 候選掃描已完成。
+> 所有 domain pair 均有掃描結論（valid_edge 或 null_edge）且已記錄於 manifest，
+> 每條 valid_edge 命題均通過合成反案例驗證與 user 確認，
+> lens.md 包含 Domain 路由表和 Cross-Proposition 總表（或全 null 聲明），
+> manifest 以本次 compile 後的最新 hash 更新，
+> WOP 候選掃描已執行，
+> 若新 lens 產出，已完成三維度覆蓋比對後才決定是否覆蓋？
+
+否 → 回到對應步驟補完
+是 → 輸出完成
 
 ---
 
 ## Oracle Decl
 
 ```
-所有品味 domain 標準檔案的完整內容
-  → 依引用欄位的讀取流程取得
+某個 domain pair 是否存在需要兩端同時成立的判斷模式
+  → agent 可識別命題候選及生成合成反案例（tool oracle）
+  → 「這個命題是否確實捕捉到跨 domain 的共同判斷結構」→ user oracle，必須確認
+  → agent 不得以「找不到命題」以外的理由自行排除 pair
 
-每個 cross-proposition 是否真正捕捉到跨 domain 的共同判斷結構
-  → 只有 user 能判斷「這是跨 domain 共同標準」而非「兩個 domain 碰巧相鄰」
-  → 每個 cross-proposition 候選必須在納入 lens 前回 user 確認
+合成反案例是否確實代表值得防禦的判斷缺口
+  → user oracle：只有 user 知道此缺口是否真實值得防禦
+  → agent 無法單方面宣告「此失效不重要」後跳過
 
-cross-proposition 是否可作為 WOP 候選
-  → agent 先篩選（去除 domain-specific 名詞後是否仍成立）→ tool oracle
-  → 要不要提升 → user oracle，必須回 user 確認
+新 lens 三維度覆蓋比對中的內容品質維度
+  → 路由覆蓋（維度1）：agent 可機械比對（tool oracle）
+  → 命題深度（維度2）：需要 user 感知判斷（user oracle）
+  → 邊覆蓋（維度3）：agent 可計數（tool oracle），降低需有明確理由（user oracle）
+
+WOP 候選掃描中某條命題是否值得升格為 WOP principles
+  → agent 可篩選候選（tool oracle）
+  → 是否升格 → user oracle，不可由 agent 單方面決定
+
+Domain 路由表中「任務特徵 → 載入檔案」映射是否正確捕捉 user 的路由直覺
+  → agent 只提草稿（tool oracle）
+  → 最終確認 → user oracle
+
+null_edge 結論在 hash 變動後重掃時若結果改變
+  → 需 user 確認新結論（user oracle）
+  → hash 未變動時結論沿用，不需重新確認（tool oracle）
+
+compile 完整性終止條件
+  → 「所有 pair 均有結論且 manifest 已更新」：tool oracle，可機械核查
+  → 「lens 是否形成有效路由透鏡」：user oracle，路由有效性不可自驗
 ```
+
+---
+
+## Commits
+
+**主類型：原則約束型**（三個失效模式的禁止保護是此 skill 的核心保證——任一出現即讓 lens 引入無結構基礎的命題或喪失路由能力，整體失敗）
+
+### 原則約束型
+以下類型的輸出一旦出現即視為完全失敗，無論其他部分品質：
+- null_edge 上存在命題（對不存在結構性交叉的 pair 強行產出命題）；
+- 命題候選在未生成合成反案例並向 user 確認失效樣貌的情況下進入 user 確認流程；
+- 新 lens 在未完成三維度（路由覆蓋、命題深度、邊覆蓋）雙向對照的情況下覆蓋現有 lens。
+
+### 幾何設計型
+lens.md 必須具備以下兩個結構區塊，缺任一即形狀錯誤：
+1. **Domain 路由表**：每個 domain 有「任務特徵 → 載入檔案」的路由規則，使 proxy-wop 在執行前（而非執行中）完成 domain 識別；
+2. **Cross-Proposition 總表**：所有 valid_edge 的跨域命題，以 `[domain_A × domain_B]` 標注；若本次所有 pair 均為 null_edge，以顯式聲明替代命題清單。
+
+### 領域分割型
+compile 輸出必須涵蓋以下三個維度，缺任一即結構不完整：
+(a) 所有 domain pair 的掃描結論（valid_edge 或 null_edge，附 note 說明交叉存在或不存在的理由）；
+(b) manifest 以本次 compile 後的最新 hash 更新（重掃 pair 更新，未重掃 pair 保留原記錄）；
+(c) WOP 候選掃描結論（每條 valid_edge 命題是否可一般化為 WOP principles 候選，及最終決定）。
+
+### 知識提取型
+每條 cross-proposition 命題必須通過雙向案例驗收才得寫入 lens：
+正向——此命題成立，跨域任務的判斷場景被正確接受；
+反向——此命題不存在時，agent 在跨域判斷中呈現的具體失效樣貌（合成反案例）已向 user 確認屬於值得防禦的判斷缺口。
+只通過單向的命題不得寫入 lens。
+
+### 保存型
+user 已確認過的 valid_edge 命題，只能基於以下兩個原因修改：hash 變動後重掃結果改變（需 user 確認新結論），或 user 主動提出修訂。不得在 hash 未變動的情況下靜默降格為 null_edge 或修改命題措辭。
+
+### 數學保證型（宣告依賴型完整性）
+compile 產出必須對完整 domain pair 矩陣負責：每個 pair 要麼有本次的掃描結論，要麼在 manifest 中有「hash 比對通過，沿用現有結論」的記錄；不得有隱性未掃描的 pair。完整性強度：宣告依賴型（manifest 為閉合機制），不是結構保證型。
 
 ---
 
@@ -49,122 +101,118 @@ cross-proposition 是否可作為 WOP 候選
 
 ```
 增量 compile 邏輯（manifest 存在時啟用）
-  → hash 計算方式：sha256sum <domain 檔案路徑> | cut -c1-16
-  → 對每個 valid_edge：若 manifest 中兩端 hash 均與當前相同 → 跳過，直接保留現有 proposition
-  → 對每個 null_edge：若 manifest 中兩端 hash 均與當前相同 → 跳過（維持 null）
-  → 其餘所有 pair（hash 有變動、或不在 manifest 中）→ 加入重新掃描佇列
-  → 重新掃描佇列為空時，compile 無變動，不需產出新 lens
+  hash 計算：sha256sum <domain.md 路徑> | cut -c1-16
+  對每個 pair：
+    manifest 中兩端 hash 均與當前相同 → 跳過，保留現有結論（valid_edge 或 null_edge）
+    其餘（hash 有變動、或 pair 不在 manifest 中）→ 加入重掃佇列
+  重掃佇列為空 → compile 等同無變動，不覆蓋 lens，不更新 manifest
 
-domain 標準被刪除時
-  → manifest 中涉及已不存在 domain 的所有 edge 記錄必須清除
-  → 品味 lens 中對應 proposition 必須移除
-
-manifest 不存在時，所有 pair 進入掃描佇列（全量 compile）
-
-compile 是稀疏矩陣掃描，不是全量展開
-  → 對每對 domain 標準問：是否存在一個判斷模式，需要兩個 domain 的標準同時成立才能完整表達？
-  → 找不到 → null edge，記錄為 null edge，不產出 proposition
-  → 找得到 → valid edge，產出 cross-proposition 候選
-
-不得為 null edge 強行產出 proposition
-
-cross-proposition 的格式
-  → [domain_A × domain_B] 觸發條件描述：判斷模式描述
-  → 觸發條件必須說明「什麼類型的任務會同時涉及這兩個 domain」
-    使 proxy-wop 能在 runtime routing 中判斷是否載入這兩個 domain 的標準
-
-cross-proposition 候選來自正面標準唯一性語料（domain 標準通常只包含正面判斷，無反面案例）
-  → 向 user 提交確認前，必須為每條候選生成合成反案例
-  → 合成反案例格式：「若違反此 cross-proposition，任務輸出將呈現以下具體樣貌：⋯⋯」
-  → 向 user 確認該樣貌是否確實感覺不對/不好
-  → user 確認「合成反案例確實不好」→ 該候選才進入 user 確認流程
-  → 合成反案例被 user 確認為可接受，或 agent 無法生成具體可感知的反案例 → 標記「待驗證」，不納入 lens
-
-user 確認每個 cross-proposition 後，執行 WOP 候選掃描
-  → 對每條 cross-proposition：
-     「將兩個 domain 的具體名詞替換為抽象等價物後，這條標準是否仍然成立？
-      它是關於『如何評判』的結構性標準，而非『評判什麼』的內容標準？」
-     是 → 列為 WOP 候選，向 user 提出每條候選並等待確認
-          確認後 → 呼叫 wop-modifier 補入對應 principles
-     否 → 跳過（domain-specific 跨 domain 標準，留在品味 lens）
-
-品味 lens 的 routing 功能是 proxy-wop 執行前的 domain 枚舉要求
-  → 讀入品味 lens 使 proxy-wop 在執行前能識別所有相關 domain，而非執行中途才發現
-  → 查找表式品味 lens 讓 routing 在執行途中才發生，違反 averaging-principles 的枚舉優先要求
-
-lens 覆蓋是固化操作（solidify-principles），ratchet 的雙向比對在此完全適用
-  → 比對維度（routing 覆蓋範圍、命題深度、edge 覆蓋範圍）必須在覆蓋前顯式確認
-  → 不得以整體印象取代維度化比對；「命題數量更多」不等於「更好的 lens」
-  → current_lens 在比對維度上明確優於現有 lens → 覆蓋
-  → 平手、無法判斷、或現有 lens 更好 → 維持現有 lens，記錄差異
-  → 不得在未完成對照的情況下直接覆蓋
-
-compile 完成後
-  → 覆蓋 .claude/taste-standards/lens.md
-  → 更新 .claude/taste-standards/.lens-manifest.json：
-      重新掃描的 pair → 以當前 hash 寫入（valid_edge 或 null_edge）
-      未掃描的 pair → 保持 manifest 中原有記錄不變
-```
+manifest 不存在時，所有 pair 進入重掃佇列（全量 compile）
 
 ---
 
-## Validate
+稀疏矩陣掃描（compile 的核心邏輯）
+  對每對 domain pair，問：
+    「是否存在一個判斷場景，需要兩個 domain 的標準同時成立才能完整表達這個判斷？」
+  找不到 → null_edge，記錄理由（兩端操作對象不同、標準無交叉結構等），不產出命題
+  找得到 → 命題候選，進入反案例驗證
 
-```
-品味 lens 通過 routing 測試？
-  移除任何一條 cross-proposition，proxy-wop 對該類型任務的 domain 識別改變
-  → 否（移除後 routing 不變）→ 該 proposition 對路由無貢獻，移除或改寫
-
-品味 lens 的觸發條件通過具體性測試？
-  改寫成抽象「此任務跨兩個 domain」後意義不變
-  → 不改變 → 觸發條件未捕捉到具體的跨 domain 場景，重寫
-
-每個 cross-proposition 需要兩個 domain 的標準同時成立才能完整表達？
-  → 否 → 屬於單一 domain，移除或改寫
-
-每個 cross-proposition 的觸發條件是否說明了「什麼任務同時涉及這兩個 domain」？
-  → 否 → 補充觸發條件，否則 proxy-wop 無法用於 routing
-
-所有 null edge 已記錄？
-
-每條 cross-proposition 候選是否已生成合成反案例，並向 user 確認反案例確實感覺不對？
-
-所有 cross-proposition 已通過 user 確認才納入 lens？
-
-WOP 候選掃描已完成？
-
-lens 覆蓋前是否依三個比對維度（routing 覆蓋範圍、命題深度、edge 覆蓋範圍）完成對照？
-
-覆蓋前的 ratchet 比對是否為雙向（正向：current_lens 各維度有明確依據優於現有；反向：現有 lens 的有效命題均在 current_lens 中得到覆蓋或有明確排除理由）？
-  → 否 → 補完雙向比對再決定是否覆蓋
-
-manifest 已以本次 compile 後的最新 hash 更新？
-
-品味 lens 的 cross-proposition 覆蓋是否被標示為枚舉依賴型完整，並說明了可能系統性遺漏的 cross-proposition 類型？
-```
+  null_edge 是合法的 compile 結果，不是掃描失敗
+  不得因「感覺兩個 domain 有關聯」就強行產出命題——相鄰不等於交叉
 
 ---
 
-## 完整性終止條件
+反案例驗證（命題進入 user 確認前的必要前置步驟）
+  對每個命題候選：
+    生成合成反案例：
+      「若此命題不存在於 lens，proxy-wop 在跨域任務中將呈現以下具體失效：⋯⋯」
+    agent 無法生成具體可感知的失效樣貌 → 退回 null_edge
+    向 user 確認：
+      「合成反案例是否確實代表值得防禦的判斷缺口？」
+      確認有效 → 命題進入 user 核可流程（提交命題措辭，等待 user 確認）
+      確認無關緊要 → 退回 null_edge
 
-> 所有 domain pair 均已掃描，user 已確認所有 cross-proposition，
-> 品味 lens 已更新，WOP 候選掃描已完成？
+  不得跳過反案例驗證直接提交命題給 user 確認
+  反案例由 agent 生成，不得要求 user 自行想像失效情境
 
-否 → 繼續
-是 → compile 完畢，回報更新摘要（新增 / 修改 / 移除的 proposition 數量）
+  命題形式驗收（val×har）：
+    命題進入 user 確認後，還需確認其能抵抗退化為後期條件篩選（而非跨域路由框架）：
+      正向：proxy-wop 讀完後在執行前改變了對跨域任務的認知路由框架（已由 anti-manufactured-edge 要求）
+      反向：若 proxy-wop 試圖將命題作為後期條件判斷使用，命題本身能識別此退化方式
+      雙向均通過才得寫入 lens
+
+  例外條款識別（abs×har）：
+    命題若含條件性例外（「除非 domain A 情況…」），視為命題抽象失效症狀：
+      需尋找能同時覆蓋主命題和例外情境的更一般性跨域判斷結構；
+      「此情境退回 null_edge」不是例外條款的合法出口——例外條款 ≠ null_edge，兩者應分開診斷
+
+---
+
+ratchet 覆蓋比對（新 lens 產出後，覆蓋前執行）
+  依三維度與現有 lens 完成雙向對照：
+    維度1 路由覆蓋：新 lens 的 Domain 路由表是否覆蓋現有 lens 的所有 domain？
+    維度2 命題深度：valid_edge 的命題是否在深度上優於或等於現有版本？
+    維度3 邊覆蓋：valid_edge 數量是否維持或增加？若減少，需有明確的 null_edge 理由支撐。
+
+  正向（新 lens 各維度不劣）+ 反向（現有 lens 無 valid_edge 在新版本中被無故降格）同時通過
+    → 覆蓋合法
+  任一維度不確定或劣化 → 維持現有 lens，記錄差異，不覆蓋
+
+  不得以「命題數量更多」作為唯一的優劣判斷依據
+  不得在未完成對照的情況下直接覆蓋
+
+---
+
+執行序列（信息依賴型，非方法型）
+  讀入所有 domain 標準 → 讀入 manifest（若存在）→
+  hash 比對識別重掃佇列 →
+  對重掃佇列中每個 pair 執行稀疏掃描 →
+  對命題候選執行反案例驗證 →
+  向 user 確認每個通過反案例驗證的命題 →
+  生成新 lens 草稿 →
+  三維度覆蓋比對 →
+  覆蓋決定 →
+  manifest 更新（重掃 pair 以當前 hash 寫入；未重掃 pair 保留原記錄）→
+  WOP 候選掃描
+
+  此序列由信息可用性蘊含，不是流程慣例：
+    hash 比對結果決定重掃佇列（比對前無重掃對象）
+    反案例驗證在命題進入 user 確認前完成（跳過等於讓未驗證命題混入 lens）
+    覆蓋比對在 manifest 更新前完成（確保覆蓋決定有完整依據）
+
+---
+
+WOP 候選掃描（在 lens 覆蓋決定後執行）
+  對每條 valid_edge 命題，問：
+    「將 domain-specific 名詞替換為抽象等價物後，這條命題是否仍然成立？
+     它是關於『如何做跨域判斷』的結構性標準，而非『判斷哪個 domain』的內容標準？」
+    是 → 列為 WOP 候選，說明可能對應哪個 WOP principles 層
+    否 → 跳過
+
+  候選非空 → 向 user 提出每條候選，等待確認
+    確認升格 → 呼叫 wop-modifier（wop-modifier 仍須回 user 確認具體措辭）
+    拒絕升格 → 保留為 taste lens 的 cross-proposition，不修改任何 principles 檔案
+  候選為空 → 在 lens 末尾記錄「WOP 候選掃描：本次 valid_edge 均非 WOP 候選」
+
+---
+
+操作範圍
+  只操作 .claude/taste-standards/ 目錄下的內容
+  WOP principles 檔案（.claude/skills/*-principles/）不得修改
+  發現 WOP 候選時，只記錄候選並等待 user 決定，不擅自修改 principles
+```
 
 ---
 
 ## Lens Edges Used
 
-- sparse-principles × intent-principles
-- completeness-principles × oracle-principles
-- completeness-principles × harness-principles
+- sparse-principles × harness-principles
+- ratchet-principles × harness-principles
 - ratchet-principles × oracle-principles
-- ratchet-principles × solidify-principles
-- oracle-principles × harness-principles
-- harness-principles × framing-principles
-- averaging-principles × harness-principles
-- validation-principles × ratchet-principles
+- completeness-principles × harness-principles
 - validation-principles × completeness-principles
-- validation-principles × oracle-principles
+- oracle-principles × harness-principles
+- averaging-principles × intent-principles
+- ratchet-principles × intent-principles
+- validation-principles × harness-principles — 命題形式雙向驗收：味覺 lens 命題需能抵抗退化為後期條件篩選，雙向確認缺一不得寫入
+- abstraction-principles × harness-principles — 例外條款識別：taste lens 命題中的例外條款是抽象失效症狀，需尋找更一般性跨域判斷結構
