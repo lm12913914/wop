@@ -187,36 +187,19 @@ WOP Skill 三選一路由（WOP skill 存在時）
 
 Draft Skill 合成（WOP skill 不存在時）
 
-  Step 0 確認無相關 WOP skill 後，合成 draft skill：
+  Step 0 確認無相關 WOP skill 後，委託 skill-creator-wop 建立 temp skill：
 
-  合成流程（單輪推導，不窮盡）：
-    1. 識別任務的核心判斷維度（從任務描述 + 品味標準快速推導）
-    2. 推導 edges（任務結構約束，不是品味規則的平鋪）：
-         「缺少哪條規則，輸出在結構上就不完整？」
-    3. 從任務 intent 反推 termination condition
-    4. 推導基本 oracle_decl（agent 結構性感知不到的信息）
-    5. 確認 intent 陳述
-
-  省略項目（標記為 draft / unverified）：
-    → Fixed Examples：省略
-    → Lens Edges Used：省略
-    → Commits 雙測試驗證：省略
-    → 6 層層次枚舉：省略
-    → Principles 效果驗證：省略
-    → domain 窮盡探索：省略（改為單輪推導）
-
-  oracle 批次化義務：
-    → 合成過程中無法從 context + 品味標準推導的問題，合併為單一互動向 user 確認
-    → 不得在合成中途逐一打斷
-
-  以合成的 draft skill 為執行規格，走完缺口分流 + 雙向驗收
+  合成方式：呼叫 skill-creator-wop（輕量模式，temp=true）
+    → skill-creator-wop 在輕量模式下產出四欄位 temp skill（詳見 skill-creator-wop 的輕量模式定義）
+    → 產出摘要呈現給 user 確認（core commits + 省略項目清單）
+    → user 確認後，以 temp skill 為執行規格走完缺口分流 + 雙向驗收
 
   雙向驗收通過後，呈現升格提示：
-    「這次使用了為 [domain] 臨時合成的 draft skill。
-     如果效果符合預期，可補完省略的部分（Fixed Examples、domain 探索、正式驗證）
+    「這次使用了為 [domain] 建立的 temp skill。
+     如果效果符合預期，可補完省略的部分（Fixed Examples、完整 domain 探索、Phase 6/7 驗證）
      升格為正式 skill。要現在補完嗎？」
-      是 → 呼叫 skill-creator-wop，以本次 draft skill 為起點，補完省略項目
-      否 → 結束，draft skill 不持久化
+      是 → 重新呼叫 skill-creator-wop（完整模式），以本次 temp skill 為起點，補完省略項目
+      否 → 結束，temp skill 不持久化
 
 ---
 

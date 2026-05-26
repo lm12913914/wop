@@ -179,6 +179,30 @@ Oracle_decl 欄位的邊界
 
 ---
 
+## 輕量模式（temp=true）
+
+由 proxy-wop 呼叫時使用。產出四欄位 temp skill，保留核心結構保證，省略耗時驗證階段。
+
+**保留（仍執行）：**
+- Phase 1：Framing + 6 層層次枚舉（完整走完，每層有顯式結論）
+- Phase 2：Commit 定義（含雙測試：可觀察性測試 + 路徑獨立性測試）
+- Phase 3：Oracle Decl 定義
+- Phase 4：Edges 定義
+- Oracle 批次化義務（無法推導的問題合併為單一互動向 user 確認）
+
+**省略（標記為 temp / unverified）：**
+- Phase 0：Domain 探索改為 think-wop 單輪識別（不窮盡），結果直接進入 Phase 1
+- Phase 6：Principles 效果驗證
+- Phase 7：隱含 Principles 偵測
+- Fixed Examples
+- Lens Edges Used
+
+**輸出格式：**
+以摘要形式呈現給 proxy-wop（core commits + 省略項目清單），
+proxy-wop 再轉呈給 user 確認，確認後才作為執行規格。
+
+---
+
 ## 運作流程
 
 ### Phase 0：Domain 探索（強制，不得跳過）
