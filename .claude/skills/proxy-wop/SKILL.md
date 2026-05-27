@@ -122,6 +122,8 @@ Temp Skill 充分性（skill-creator-wop 輕量模式產出）
 - 在候選方向枚舉完成前，以感知確定感宣告唯一正確解，觸發不啟動→直接執行
 - 複合任務中，Phase 0-B（逐節點路由推導）在確認點 1（拓樸 user 確認）通過前執行
 - 識別出拓樸後無唯一收斂終點（最終產物節點）而繼續執行，未向 user 確認
+- user 在確認點 1 修正拓樸識別後，修正內容未在確認點 1 通過時同步寫入 taste-standards/proxy-wop/topology.md（推遲到執行後 = 等同未記錄）
+- 確認點 2 通過後、第一個執行步驟開始前，未將確認好的拓樸 + 節點路由決策寫入 .claude/proxy-wop-active-plan.md
 
 ### 幾何設計型
 每次執行的輸出形狀：
@@ -211,7 +213,12 @@ Phase 0-A：拓樸映射（靜默，必須先完成）
   - 「執行完成後你將得到：[最終產物描述]」
   - 若有缺失外部材料：「需要你提供：[清單]」
   等待 user 確認拓樸是否正確 + 提供缺失材料
-  ↓ 確認後才執行 Phase 0-B
+  ↓ user 確認通過（無修正）→ 直接執行 Phase 0-B
+  若 user 修正了拓樸（增刪節點、修改依賴關係、更正最終產物描述、更正執行邏輯）：
+    立即執行（在 Phase 0-B 開始前，不得推遲）：
+    1. 格式化修正為邊界型規則，追加寫入 taste-standards/proxy-wop/topology.md
+       格式：觸發情境 / 錯誤起點 / 正確起點 / 狀態：待升格（第 N 個情境）
+    2. 繼續執行 Phase 0-B（記錄動作不中斷執行流程）
 
 Phase 0-B：逐節點推導（靜默，在確認點 1 通過後執行）
   對拓樸中每個節點，靜默推導路由選項：
@@ -244,6 +251,22 @@ Step 0 失敗條件：
     格式化為邊界型規則（「任務包含 [特徵 X] 時，需識別 [節點類型 Y]」），
     升格後存入 taste-standards/proxy-wop/topology.md（Phase 0-A 查表義務的來源），
     不需觸發 compile-taste-wop（topology.md 是 proxy-wop 自身執行規則，非 content domain 品味標準）
+
+---
+
+用戶修正路由分流
+
+  任何時候 user 對執行結果或過程表達修正，必須先分流：
+
+  「修正對象是執行流程 / 拓樸 / 節點結構嗎？」
+    是（流程修正）→ 格式化為邊界型規則 → 寫入 taste-standards/proxy-wop/topology.md → 待升格
+    否（內容品味反應）→ 觸發 taste-mining
+
+  識別特徵：
+    流程修正：「拓樸不對」「路由設計有問題」「這個節點不對」「執行順序錯了」「這樣做只會產出 X 不是 Y」
+    內容品味反應：「這個說法不準確」「這個例子選錯了」「這部分寫得不好」「應該強調 X 而非 Y」
+
+  歸屬不確定 → 顯式問 user：「這個修正是針對執行流程，還是輸出內容？」，不得靜默猜測
 
 ---
 
@@ -375,6 +398,22 @@ Draft Skill 合成（WOP skill 不存在時）
 
 ---
 
+執行計畫持久化
+
+  確認點 2 通過後、第一個執行步驟開始前，必須寫入 .claude/proxy-wop-active-plan.md：
+    - 任務描述（一行摘要）
+    - 確認後的拓樸圖（節點清單 + 依賴關係 + 最終產物）
+    - 每個節點的路由決策（user 已確認的選擇）
+
+  執行完成（雙向驗收通過）後，刪除 .claude/proxy-wop-active-plan.md。
+
+  若 Phase 0-A 開始時 .claude/proxy-wop-active-plan.md 已存在（前次執行中斷）：
+    讀取後詢問 user：「偵測到未完成的執行計畫：[計畫描述]。繼續此計畫，還是重新開始？」
+    繼續 → 從計畫文件恢復拓樸 + 路由決策，跳過確認點 1 + 2，直接進入執行
+    重新開始 → 刪除計畫文件，走完整 Phase 0-A 流程
+
+---
+
 終止條件
 
   proxy-wop 執行完畢的合法終止條件：
@@ -384,6 +423,8 @@ Draft Skill 合成（WOP skill 不存在時）
     → 雙向驗收記錄完整（維度 1 + 維度 2）
     → 規則集狀態已記錄（是否觸發健康檢查）
     → draft skill 路徑：升格提示已呈現，user 已回應（升格或跳過）
+    → 執行期間遇到的所有拓樸修正均已記錄至 taste-standards/proxy-wop/topology.md
+    → 執行計畫文件已清除（.claude/proxy-wop-active-plan.md 不存在）
 
   「輸出結果符合直覺」不是合法終止條件——
   終止條件必須可回溯至品味標準，不得以主觀感知替代
@@ -404,6 +445,7 @@ Draft Skill 合成（WOP skill 不存在時）
 - commit-principles × ratchet-principles — 升格品質評比使用輸出屬性維度（規則是否更準確捕捉偏好邊界），不得以描述詳細度等執行路徑代理指標代替
 - commit-principles × oracle-principles — 新規則雙向驗收中，維度 1 格式遵循（tool oracle）與維度 2 偏好捕捉（user oracle）的 oracle 歸屬分離，已在 oracle_decl 體現
 - invariance-principles × oracle-principles — 複合任務確認點分離：確認點 1（拓樸）與確認點 2（路由）分離是 oracle 歸屬不同的結構性保證；拓樸確認前的路由決策無法回溯至 user 確認的拓樸結構，違反核心不變量
+- completeness-principles × invariance-principles — 拓樸修正記錄義務與執行計畫持久化：確認點發生的修正不得靜默通過；確認後的計畫不得只存在 context 中；兩者均為不可逆信息的完整性保存義務（context 壓縮後無法恢復）
 
 ---
 
