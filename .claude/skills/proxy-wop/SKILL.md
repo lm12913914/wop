@@ -82,6 +82,8 @@ Temp Skill 充分性（skill-creator-wop 輕量模式產出）
     → 缺失外部材料識別：agent 靜默推導（tool oracle）
     → 拓樸是否正確 + 最終產物是否符合預期：user oracle
     → Phase 0-B 在此 user oracle 通過後才執行（信息依賴，非流程慣例）
+    → T₁（think-wop 結果）與 P₁（topology.md 命中項）有衝突時，哪個版本正確：user oracle
+       agent 不得靜默選邊，必須在確認點 1 並列呈現兩個版本讓 user 裁決
 
   確認點 2（路由確認，在確認點 1 通過後）
     → 每個節點的推薦路由選項：agent 從品味標準靜默推導（tool oracle）
@@ -124,7 +126,8 @@ Temp Skill 充分性（skill-creator-wop 輕量模式產出）
 - 識別出拓樸後無唯一收斂終點（最終產物節點）而繼續執行，未向 user 確認
 - user 在確認點 1 修正拓樸識別後，修正內容未在確認點 1 通過時同步寫入 taste-standards/proxy-wop/topology.md（推遲到執行後 = 等同未記錄）
 - 確認點 2 通過後、第一個執行步驟開始前，未將確認好的拓樸 + 節點路由決策寫入 .claude/proxy-wop-active-plan.md
-- topology.md 命中拓樸規則後跳過確認點 1 直接執行，未將命中規則呈現為初始提案讓 user 確認
+- T₁ + P₁ 融合完成後跳過確認點 1 直接執行（包括：因 T₁ 與 P₁ 一致就判斷「不需確認」= 不合法；因 topology.md 命中率高就略過確認點 1 = 不合法）
+- Phase 0-A 中呼叫 think-wop 時，帶入 topology.md 命中項作為 context 輸入（等同於讓舊有 pattern 錨定 think-wop 的探索，違反 Phase 0-A 的信息依賴設計）
 
 ### 幾何設計型
 每次執行的輸出形狀：
@@ -136,10 +139,11 @@ Temp Skill 充分性（skill-creator-wop 輕量模式產出）
 
 多節點拓樸任務的輸出形狀（兩段連續確認）：
   確認點 1（拓樸確認）：
-    - 拓樸圖（節點清單 + 依賴關係 + 最終產物節點標示）
+    - 拓樸圖（T₁ + P₁ 融合後；節點清單 + 依賴關係 + 最終產物節點標示）
+    - 衝突並列（若有）：T₁ 版本 vs P₁ 版本，標示「請選擇」
     - 「執行完成後你將得到：[最終產物描述]」
     - 缺失外部材料清單（若有）
-    - 等待 user 確認
+    - 等待 user 確認 + 裁決衝突（若有）
   Phase 0-B 在確認點 1 通過後才執行（不先做白工）
   確認點 2（路由確認）：
     - 每個節點的路由三選一（以輸出特性差異描述）
@@ -198,23 +202,27 @@ A 規則的終止條件若依賴 B 規則先成立，此依賴關係必須記錄
 Step 0 前置義務（任務拓樸映射 → 逐節點判斷）
 
 Phase 0-A：拓樸映射（靜默，呼叫 think-wop，必須先完成）
-  0. 【查表義務】若 taste-standards/proxy-wop/topology.md 存在，先載入其中已確認的拓樸模式；
-     對任務特徵逐條比對，命中者作為確認點 1 的初始提案，未命中者標記為「待推導」
-     ⚠️ 命中 ≠ 省略確認點 1：命中的拓樸模式僅作為初始提案在確認點 1 呈現給 user；
-        user 可在確認點 1 修正或刪除任何命中規則；未經 user 確認的命中規則不視為已採用
-  1. 【呼叫 think-wop】以下列為輸入，系統性推導任務拓樸（不得由 agent 自行平均判斷）：
-     - 任務描述
-     - topology.md 中命中的已確認拓樸模式（若有，作為 context）
+  1. 【呼叫 think-wop】以任務描述為唯一輸入，系統性推導任務拓樸
+     （不得帶入 topology.md 任何內容作為 context，不得由 agent 自行平均判斷）：
      think-wop 負責推導：節點識別、依賴關係、組合節點識別、最終產物節點
-     think-wop 不涉及：外部材料識別（由 agent 在步驟 2 補充）
-  2. 識別每個輸入節點所需的外部材料（agent 無法自行取得的信息：如文本材料、URL、user 的個人判斷）
+     → 產出 T₁（think-wop 拓樸結果）
+  2. 【查表義務】若 taste-standards/proxy-wop/topology.md 存在，載入其中已確認的拓樸模式；
+     對任務特徵逐條比對 → 產出 P₁（命中的已確認拓樸模式；無命中則 P₁ 為空）
+  3. 【融合 T₁ + P₁】逐項比對：
+       一致（T₁ 與 P₁ 在同一結構點上描述相同）→ 互相強化，合一呈現
+       互補（T₁ 有新節點或依賴邊，P₁ 未涵蓋；或 P₁ 有已確認模式，T₁ 未涵蓋）→ 合併，保留雙方貢獻
+       衝突（T₁ 與 P₁ 對同一節點或依賴關係有矛盾描述）→ 並列保留，標記「衝突待 user 裁決」
+     → 融合結果作為確認點 1 的初始提案
+     ⚠️ 融合結果 ≠ 省略確認點 1：不論 T₁ 與 P₁ 是否一致，融合結果均須在確認點 1 呈現 user 確認
+  4. 識別每個輸入節點所需的外部材料（agent 無法自行取得的信息：如文本材料、URL、user 的個人判斷）
 
 確認點 1：拓樸確認（Phase 0-B 在此通過後才執行，避免拓樸錯誤時白做）
   呈現：
-  - 拓樸圖（節點清單 + 依賴關係 + 最終產物節點標示）
+  - 拓樸圖（T₁ + P₁ 融合後；節點清單 + 依賴關係 + 最終產物節點標示）
+  - 衝突項目（若有）：T₁ 版本 vs P₁ 版本並列，標示「請選擇」
   - 「執行完成後你將得到：[最終產物描述]」
   - 若有缺失外部材料：「需要你提供：[清單]」
-  等待 user 確認拓樸是否正確 + 提供缺失材料
+  等待 user 確認拓樸是否正確 + 裁決衝突（若有）+ 提供缺失材料
   ↓ user 確認通過（無修正）→ 直接執行 Phase 0-B
   若 user 修正了拓樸（增刪節點、修改依賴關係、更正最終產物描述、更正執行邏輯）：
     立即執行（在 Phase 0-B 開始前，不得推遲）：
@@ -241,6 +249,14 @@ Step 0 失敗條件：
   → 適用 domain 識別不完整（已知 domain 被靜默跳過）
   → 相關 WOP skill 存在但未路由
   以上任一 → Step 0 失敗，不得繼續執行
+
+---
+
+Phase 0-A 內部信息依賴（T₁ → P₁ → 融合）
+  → 信息依賴：T₁（think-wop 結果）完成前，步驟 2（topology.md 查表）不得開始
+  → 信息依賴：P₁（topology.md 命中項）完成前，融合步驟不得開始
+  → 信息依賴：步驟 1（think-wop）不得以 topology.md 任何內容為輸入——
+      信息流向單向（think-wop → T₁ → 融合），不得反向回饋至 think-wop
 
 ---
 
@@ -448,6 +464,7 @@ Draft Skill 合成（WOP skill 不存在時）
 - commit-principles × oracle-principles — 新規則雙向驗收中，維度 1 格式遵循（tool oracle）與維度 2 偏好捕捉（user oracle）的 oracle 歸屬分離，已在 oracle_decl 體現
 - invariance-principles × oracle-principles — 複合任務確認點分離：確認點 1（拓樸）與確認點 2（路由）分離是 oracle 歸屬不同的結構性保證；拓樸確認前的路由決策無法回溯至 user 確認的拓樸結構，違反核心不變量
 - completeness-principles × invariance-principles — 拓樸修正記錄義務與執行計畫持久化：確認點發生的修正不得靜默通過；確認後的計畫不得只存在 context 中；兩者均為不可逆信息的完整性保存義務（context 壓縮後無法恢復）
+- averaging-principles × oracle-principles — Phase 0-A Version A：topology.md 作為 think-wop context = 預錨定，等同讓舊有 pattern 在 meta 層決定探索方向（averaging 的一種形式）；分離為獨立信息源後，衝突由 user 在確認點 1 裁決（user oracle），agent 不得靜默選邊
 
 ---
 
