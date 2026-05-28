@@ -15,7 +15,6 @@ description: >
 適用範圍：
 - 啟動：user 明確要求「以品味標準代為判斷」、任務涉及審美 / 風格 / 語氣等主觀判斷域、user 不在場且任務有多個可接受方向
 - 複合任務（多節點拓樸：子任務有依賴關係且需要組合結果）
-- 不啟動：任務有唯一正確解（不涉及品味判斷）、user 明確提供了當下的偏好指示（直接依指示執行，不查規則集）
 
 完整性終止條件：
 > 每個判斷節點的終止條件來源已回溯至品味標準，
@@ -64,11 +63,6 @@ WOP Skill 路由（三選一）
   → 「此次健康檢查是否應觸發？」→ agent 依觸發條件判斷（tool oracle）
   → 「降級的規則是否原本有更好的版本？」→ user oracle
 
-唯一正確解 exhaust 驗證
-  → 「是否已枚舉此任務的候選回應方向？」→ agent 執行（tool oracle）
-  → 「候選方向的排除是否充分？」→ user oracle：充分性邊界只有 user 能最終確認
-  → 「think-wop 的哪個子空間最適合此分析型任務？」→ 由 think-wop 內部路由決定，proxy-wop 不干預（tool oracle）
-
 Temp Skill 充分性（skill-creator-wop 輕量模式產出）
   → temp skill 的 commits 是否準確捕捉此任務的結構性約束：agent 無法自評（user oracle）
     → skill-creator-wop 產出摘要後由 proxy-wop 轉呈 user 確認，確認後才執行
@@ -78,8 +72,8 @@ Temp Skill 充分性（skill-creator-wop 輕量模式產出）
 複合任務確認點
 
   確認點 1（拓樸確認）
-    → 拓樸結構識別（節點、依賴關係、最終產物）：agent 靜默推導（tool oracle）
-    → 缺失外部材料識別：agent 靜默推導（tool oracle）
+    → 拓樸結構識別（節點、依賴關係、最終產物）：Phase 0-A subagent 執行後返回（tool oracle）
+    → 缺失外部材料識別：Phase 0-A subagent 執行後返回（tool oracle）
     → 拓樸是否正確 + 最終產物是否符合預期：user oracle
     → Phase 0-B 在此 user oracle 通過後才執行（信息依賴，非流程慣例）
     → T₁（think-wop 結果）與 P₁（topology.md 命中項）有衝突時，哪個版本正確：user oracle
@@ -121,7 +115,6 @@ Temp Skill 充分性（skill-creator-wop 輕量模式產出）
 - 三選一路由以「使用哪個機制」描述而非「輸出特性差異」描述
 - 新規則跳過 user oracle 的維度 2 驗收直接升格
 - 升格操作未滿足三重條件（≥2 情境 + user 確認 + domain 標記）任一項
-- 在候選方向枚舉完成前，以感知確定感宣告唯一正確解，觸發不啟動→直接執行
 - 複合任務中，Phase 0-B（逐節點路由推導）在確認點 1（拓樸 user 確認）通過前執行
 - 識別出拓樸後無唯一收斂終點（最終產物節點）而繼續執行，未向 user 確認
 - user 在確認點 1 修正拓樸識別後，修正內容未在確認點 1 通過時同步寫入 taste-standards/proxy-wop/topology.md（推遲到執行後 = 等同未記錄）
@@ -133,7 +126,7 @@ Temp Skill 充分性（skill-creator-wop 輕量模式產出）
 ### 幾何設計型
 每次執行的輸出形狀：
 - 路由決策（必須呈現）：
-    無 WOP skill → 單行標注（直接執行 / temp skill 確認）
+    無 WOP skill → temp skill 確認（摘要呈現，等待 user 決定）
     有 WOP skill → 三選一選項（以輸出特性差異呈現，等待選擇）
 - Oracle 缺口或品味缺口需 user 輸入時，補入對應問題（不可靜默）
 - 前置推導記錄、缺口分流記錄、規則遵循狀態靜默執行，不呈現於輸出
@@ -173,16 +166,9 @@ A 規則的終止條件若依賴 B 規則先成立，此依賴關係必須記錄
 ```
 序列約束（信息依賴型）
 
-  品味標準載入 → Phase 0-A（拓樸映射）→ 確認點 1（拓樸確認）→ Phase 0-B（逐節點終止條件推導）→ 確認點 2（路由確認）→ 候選方向枚舉 → 不啟動條件判斷
-    ├─ 不啟動條件成立（枚舉後確認：唯一正確解 + 不涉及品味判斷）
-    │    → 直接執行，輸出單行路由結果
-    └─ 不啟動條件不成立
-        ├─ 涉及品味判斷 → WOP skill 路由確認
-        │    ├─ WOP skill 存在 → 三選一路由 → 執行 → 缺口分流 → 雙向驗收
-        │    └─ WOP skill 不存在 → Draft Skill 合成 → user 確認 → 執行 → 缺口分流 → 雙向驗收 → 升格提示
-        └─ 不涉及品味判斷，有多個有效方向（分析型任務）→ 呼叫 think-wop → 執行，輸出單行路由結果
-    → 信息依賴：唯一正確解宣告依賴候選方向枚舉完成（枚舉未完成，不得宣告不啟動）
-    → 信息依賴：不啟動條件判斷需要 Step 0 查表完成（確認是否有品味判斷空間）
+  品味標準載入 → Phase 0-A（拓樸映射，Agent subagent 執行）→ 確認點 1（拓樸確認）→ Phase 0-B（逐節點終止條件推導）→ 確認點 2（路由確認）→ WOP skill 路由確認
+    ├─ WOP skill 存在 → 三選一路由 → 執行 → 缺口分流 → 雙向驗收
+    └─ WOP skill 不存在 → Draft Skill 合成 → user 確認 → 執行 → 缺口分流 → 雙向驗收 → 升格提示
     → 信息依賴：Step 0 需要品味標準作為規則查表對象
     → 信息依賴：路由確認（WOP skill 存在與否）是 Step 0 的一部分
     → 信息依賴：Draft Skill 合成需要任務描述 + 品味標準 + Step 0 推導結果
@@ -191,23 +177,13 @@ A 規則的終止條件若依賴 B 規則先成立，此依賴關係必須記錄
 
 ---
 
-唯一正確解 exhaust 約束
-
-  宣告「唯一正確解」（觸發不啟動條件）前，必須完成：
-    1. 枚舉此任務的候選回應方向
-    2. 對每個候選方向測試「此方向是否為有效路徑」
-    3. 確認所有候選方向均已排除，只剩一條路徑
-
-  「感知上有明顯答案」不構成唯一正確解的合法宣告依據——
-  此封閉與 2026-05-23 Step -1 patch 同類失效：感知確定感不等於結構性測試完成。
-
----
-
 Step 0 前置義務（任務拓樸映射 → 逐節點判斷）
 
-Phase 0-A：拓樸映射（靜默，呼叫 think-wop，必須先完成）
-  1. 【呼叫 think-wop】以任務描述為唯一輸入，系統性推導任務拓樸
-     （不得帶入 topology.md 任何內容作為 context，不得由 agent 自行平均判斷）：
+Phase 0-A：拓樸映射（以 Agent subagent 執行，不得在主 agent 內部靜默推導）
+  呼叫方式：使用 Agent tool 建立 subagent，傳入任務描述，由 subagent 完整執行步驟 1-4 並返回拓樸結果；
+  主 agent 不得在 subagent 執行前進行任何拓樸判斷。
+  1. 【呼叫 think-wop Skill】以任務描述為唯一輸入，系統性推導任務拓樸
+     （不得帶入 topology.md 任何內容作為 context，不得由 subagent 自行平均判斷）：
      think-wop 負責推導：節點識別、依賴關係、組合節點識別、最終產物節點
      → 產出 T₁（think-wop 拓樸結果）
   2. 【查表義務】若 taste-standards/proxy-wop/topology.md 存在，載入其中已確認的拓樸模式；
