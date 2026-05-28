@@ -48,50 +48,6 @@ commits     → 對輸出不變量的結構性承諾（正向宣告，依結構�
 
 ---
 
-## Skills 同步
-
-此 repo 是所有 skill 的**唯一正本 (source of truth)**。
-
-```
-.claude/skills/<name>/SKILL.md   ← skill 內文（name 須與資料夾名稱一致）
-scripts/sync_skills.py           ← 推送至 claude.ai 的同步腳本（stdlib only）
-.claude/skills/.skill-ids.json   ← skill 名 → Claude skill_id（自動生成）
-```
-
-### 三個同步目標
-
-| 同步目標 | 機制 | 操作方式 |
-|---|---|---|
-| **Claude Code**（此工作區） | `.claude/skills` 自動讀取 | `git pull` |
-| **GitHub repo** | 此 repo 本身 | `git add / commit / push` |
-| **Claude chat**（claude.ai） | Skills API（與 git 無連動） | `python scripts/sync_skills.py push` |
-
-> Skills API 讀取時只返回 metadata，skill 內文無法從 claude.ai 下載。
-> 「取入」永遠是「把檔案放進此 repo」的方向。
-
-### 常用指令
-
-```bash
-# 將現有 skill 資料夾或 zip 取入 repo
-python scripts/sync_skills.py import ~/some/skill-folder
-python scripts/sync_skills.py import ./bundle.zip --name my-skill
-
-# 推送至 claude.ai（初次自動 create，之後自動建新版本）
-export ANTHROPIC_API_KEY=sk-...
-python scripts/sync_skills.py push           # 全部 skills
-python scripts/sync_skills.py push my-skill  # 單一 skill
-
-# 查看 claude.ai 上的 skill 清單（metadata）
-python scripts/sync_skills.py list
-
-# 建立 symlink 至 ~/.claude/skills，供所有本地專案使用
-python scripts/sync_skills.py link
-```
-
-典型流程：`import` → `git commit && push` → `python scripts/sync_skills.py push`
-
----
-
 ## 任務執行入口：proxy-wop
 
 所有任務執行以 `proxy-wop` 為強制入口。UserPromptSubmit hook 在每輪開始時自動注入此要求。
