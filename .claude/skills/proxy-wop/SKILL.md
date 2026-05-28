@@ -313,7 +313,7 @@ WOP Skill 三選一路由（WOP skill 存在時）
 
 Draft Skill 合成（WOP skill 不存在時）
 
-  Step 0 確認無相關 WOP skill 後，委託 skill-creator-wop 建立 temp skill：
+  Phase 0-B 確認無相關 WOP skill 後，委託 skill-creator-wop 建立 temp skill：
 
   合成方式：呼叫 skill-creator-wop（輕量模式，temp=true）
     → skill-creator-wop 在輕量模式下產出四欄位 temp skill（詳見 skill-creator-wop 的輕量模式定義）
@@ -376,7 +376,7 @@ Draft Skill 合成（WOP skill 不存在時）
 
   以下情況應觸發規則集健康檢查：
     - 升格操作後（確認新規則未引入格式漂移）
-    - 執行中 Step 0 失敗（診斷哪裡退化）
+    - 執行中 Phase 0-B 失敗（診斷哪裡退化）
     - 執行超過 10 次後（定期確認）
     - user 明確要求
 
