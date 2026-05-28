@@ -19,7 +19,7 @@ description: >
 完整性終止條件：
 > 每個判斷節點的終止條件來源已回溯至品味標準，
 > Oracle 缺口與品味缺口已前置分流（不依賴後置補救），
-> 執行路徑終止條件在執行前已推導完整（Step 0 通過），
+> 執行路徑終止條件在確認點 2 前已推導完整（Phase 0-B 通過），
 > WOP skill 存在時已完成三選一路由且以輸出特性差異描述；WOP skill 不存在時 temp skill 已建立（skill-creator-wop 輕量模式）且 user 已確認，執行後升格提示已呈現，
 > 所有新補入規則均通過雙向驗收，
 > 升格操作符合「≥2 情境 + user 確認 + domain 標記」三重條件，
@@ -118,7 +118,7 @@ Temp Skill 充分性（skill-creator-wop 輕量模式產出）
 - 複合任務中，Phase 0-B（逐節點路由推導）在確認點 1（拓樸 user 確認）通過前執行
 - 識別出拓樸後無唯一收斂終點（最終產物節點）而繼續執行，未向 user 確認
 - user 在確認點 1 修正拓樸識別後，修正內容未在確認點 1 通過時同步寫入 taste-standards/proxy-wop/topology.md（推遲到執行後 = 等同未記錄）
-- 確認點 2 通過後、第一個執行步驟開始前，未將確認好的拓樸 + 節點路由決策寫入 .claude/proxy-wop-active-plan.md
+- 確認點 2 通過後、第一個執行步驟開始前，未執行 TodoWrite 建立每個節點的執行清單（節點名稱 + 已選路由）
 - T₁ + P₁ 融合完成後跳過確認點 1 直接執行（包括：因 T₁ 與 P₁ 一致就判斷「不需確認」= 不合法；因 topology.md 命中率高就略過確認點 1 = 不合法）
 - Phase 0-A 中呼叫 think-wop 時，帶入 topology.md 命中項作為 context 輸入（等同於讓舊有 pattern 錨定 think-wop 的探索，違反 Phase 0-A 的信息依賴設計）
 - 確認點 1 拓樸以純文字清單呈現，未使用方向性箭頭（→）或 ASCII 框圖表示依賴關係
@@ -166,18 +166,17 @@ A 規則的終止條件若依賴 B 規則先成立，此依賴關係必須記錄
 ```
 序列約束（信息依賴型）
 
-  品味標準載入 → Phase 0-A（拓樸映射，Agent subagent 執行）→ 確認點 1（拓樸確認）→ Phase 0-B（逐節點終止條件推導）→ 確認點 2（路由確認）→ WOP skill 路由確認
+  Phase 0-A（拓樸映射，Agent subagent 執行）→ 確認點 1（拓樸確認）→ 品味標準讀取 → Phase 0-B（逐節點終止條件推導）→ 確認點 2（路由確認）→ WOP skill 路由確認
     ├─ WOP skill 存在 → 三選一路由 → 執行 → 缺口分流 → 雙向驗收
     └─ WOP skill 不存在 → Draft Skill 合成 → user 確認 → 執行 → 缺口分流 → 雙向驗收 → 升格提示
-    → 信息依賴：Step 0 需要品味標準作為規則查表對象
-    → 信息依賴：路由確認（WOP skill 存在與否）是 Step 0 的一部分
-    → 信息依賴：Draft Skill 合成需要任務描述 + 品味標準 + Step 0 推導結果
+    → 信息依賴：品味標準讀取在確認點 1 之後、Phase 0-B 之前（Phase 0-A subagent 不需要品味標準）
+    → 信息依賴：Draft Skill 合成需要任務描述 + 品味標準 + Phase 0-B 推導結果
     → 信息依賴：雙向驗收需要執行結果，維度 2 需要 user oracle 輸入
     → 以上順序由信息可用性蘊含，非流程慣例
 
 ---
 
-Step 0 前置義務（任務拓樸映射 → 逐節點判斷）
+拓樸映射 + 逐節點判斷（Phase 0-A → 品味標準讀取 → Phase 0-B）
 
 Phase 0-A：拓樸映射（以 Agent subagent 執行，不得在主 agent 內部靜默推導）
   呼叫方式：使用 Agent tool 建立 subagent，傳入任務描述，由 subagent 完整執行步驟 1-4 並返回拓樸結果；
@@ -210,7 +209,12 @@ Phase 0-A：拓樸映射（以 Agent subagent 執行，不得在主 agent 內部
        格式：觸發情境 / 錯誤起點 / 正確起點 / 狀態：待升格（第 N 個情境）
     2. 繼續執行 Phase 0-B（記錄動作不中斷執行流程）
 
-Phase 0-B：逐節點推導（靜默，在確認點 1 通過後執行）
+品味標準讀取（確認點 1 通過後、Phase 0-B 開始前）
+  讀入 .claude/taste-standards/ 全部規則集供 Phase 0-B 使用。
+  信息依賴：Phase 0-A subagent 僅做拓樸推導，不需要品味標準；
+  Phase 0-B 逐節點查 domain 規則，讀取點即 Phase 0-B 的直接前置義務。
+
+Phase 0-B：逐節點推導（在確認點 1 通過且品味標準讀取完成後執行）
   對拓樸中每個節點，靜默推導路由選項：
   1. 列出此節點涉及的 domain 清單
   2. 針對每個 domain，從品味標準中查出適用規則
@@ -224,11 +228,11 @@ Phase 0-B：逐節點推導（靜默，在確認點 1 通過後執行）
   等待 user 選擇各節點路由 + 組合方式
   ↓ 確認後才進入執行
 
-Step 0 失敗條件：
+Phase 0-B 失敗條件：
   → 品味標準規則集有方法型語言漂移（規則描述「如何做」而非「什麼必須成立」）
   → 適用 domain 識別不完整（已知 domain 被靜默跳過）
   → 相關 WOP skill 存在但未路由
-  以上任一 → Step 0 失敗，不得繼續執行
+  以上任一 → Phase 0-B 失敗，不得繼續執行
 
 ---
 
@@ -386,43 +390,38 @@ Draft Skill 合成（WOP skill 不存在時）
 
 靜默執行義務
 
-  輸出路由結果前，必須在內部完成：
-    1. 品味標準查表（Step 0 前置推導）
+  Phase 0-B 執行中，必須靜默完成：
+    1. 品味標準查表（已在確認點 1 後讀入）
     2. Oracle 缺口 vs 品味缺口前置分流
     3. 規則遵循狀態確認
   靜默不等於省略——三個步驟必須發生，結果不呈現於輸出。
   若任一步驟觸發需 user 確認的節點（oracle 缺口 / 品味缺口），不得靜默，
-  須在路由結果後補入對應問題。
+  須在確認點 2 後補入對應問題。
 
 ---
 
-執行計畫持久化
+TodoWrite 義務
 
-  確認點 2 通過後、第一個執行步驟開始前，必須寫入 .claude/proxy-wop-active-plan.md：
-    - 任務描述（一行摘要）
-    - 確認後的拓樸圖（節點清單 + 依賴關係 + 最終產物）
-    - 每個節點的路由決策（user 已確認的選擇）
+  確認點 2 通過後、第一個執行步驟開始前，必須 TodoWrite 建立執行清單：
+    每個執行節點對應一個 todo item：
+    格式：「[節點名稱]（路由：[已選路由]）」
 
-  執行完成（雙向驗收通過）後，刪除 .claude/proxy-wop-active-plan.md。
-
-  若 Phase 0-A 開始時 .claude/proxy-wop-active-plan.md 已存在（前次執行中斷）：
-    讀取後詢問 user：「偵測到未完成的執行計畫：[計畫描述]。繼續此計畫，還是重新開始？」
-    繼續 → 從計畫文件恢復拓樸 + 路由決策，跳過確認點 1 + 2，直接進入執行
-    重新開始 → 刪除計畫文件，走完整 Phase 0-A 流程
+  執行中：每個節點完成後 TodoUpdate 標記為 done。
+  執行完成（雙向驗收通過）後：所有 todo items 均已標記完成。
 
 ---
 
 終止條件
 
   proxy-wop 執行完畢的合法終止條件：
-    → 所有 Step 0 推導出的終止條件均已達成
+    → 所有 Phase 0-B 推導出的終止條件均已達成
     → 所有遇到的 oracle 缺口已停下確認或已有 user 決定
     → 所有品味缺口已標記並補入待升格規則
     → 雙向驗收記錄完整（維度 1 + 維度 2）
     → 規則集狀態已記錄（是否觸發健康檢查）
     → draft skill 路徑：升格提示已呈現，user 已回應（升格或跳過）
     → 執行期間遇到的所有拓樸修正均已記錄至 taste-standards/proxy-wop/topology.md
-    → 執行計畫文件已清除（.claude/proxy-wop-active-plan.md 不存在）
+    → TodoWrite 建立的執行清單所有 items 均已標記完成
 
   「輸出結果符合直覺」不是合法終止條件——
   終止條件必須可回溯至品味標準，不得以主觀感知替代
@@ -443,7 +442,7 @@ Draft Skill 合成（WOP skill 不存在時）
 - commit-principles × ratchet-principles — 升格品質評比使用輸出屬性維度（規則是否更準確捕捉偏好邊界），不得以描述詳細度等執行路徑代理指標代替
 - commit-principles × oracle-principles — 新規則雙向驗收中，維度 1 格式遵循（tool oracle）與維度 2 偏好捕捉（user oracle）的 oracle 歸屬分離，已在 oracle_decl 體現
 - invariance-principles × oracle-principles — 複合任務確認點分離：確認點 1（拓樸）與確認點 2（路由）分離是 oracle 歸屬不同的結構性保證；拓樸確認前的路由決策無法回溯至 user 確認的拓樸結構，違反核心不變量
-- completeness-principles × invariance-principles — 拓樸修正記錄義務與執行計畫持久化：確認點發生的修正不得靜默通過；確認後的計畫不得只存在 context 中；兩者均為不可逆信息的完整性保存義務（context 壓縮後無法恢復）
+- completeness-principles × invariance-principles — 拓樸修正記錄義務：確認點 1 發生的修正不得靜默通過；修正必須即時寫入 topology.md（不得推遲）；此為不可逆信息的完整性保存義務（context 壓縮後無法恢復）
 - averaging-principles × oracle-principles — Phase 0-A Version A：topology.md 作為 think-wop context = 預錨定，等同讓舊有 pattern 在 meta 層決定探索方向（averaging 的一種形式）；分離為獨立信息源後，衝突由 user 在確認點 1 裁決（user oracle），agent 不得靜默選邊
 
 ---
