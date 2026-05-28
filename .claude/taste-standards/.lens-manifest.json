@@ -1,8 +1,8 @@
 {
-  "compiled_at": "2026-05-22（算法評估 domain 新增；三個新 pair 掃描均為 null_edge）",
+  "compiled_at": "2026-05-26（novel/shared.md 首次建立，S1–S7 七條標準寫入；hash 更新）",
   "domains": {
     "novel/shared": {
-      "hash": "7669a0ae62563e3c",
+      "hash": "89e69ddb77a35b80",
       "path": "novel/shared.md"
     },
     "novel/文學性修仙": {
@@ -26,18 +26,18 @@
     },
     "novel/shared × novel/文學性修仙": {
       "type": "null_edge",
-      "note": "結構性父子關係，非獨立跨 domain 命題；D4 精神被 S2 隱含；HH1-3 為條件觸發規則；II–LL 新增後重掃描：JJ 是 S2 的子規則延伸（加入個人利益條件），屬父子關係；KK/LL 與 S1/S2 無交集；均非跨 domain 獨立命題",
-      "hashes": ["7669a0ae62563e3c", "a45f6a2fd55535eb"]
+      "note": "結構性父子關係，非獨立跨 domain 命題；D4 精神被 S2 隱含；HH1-3 為條件觸發規則；II–LL 新增後重掃描：JJ 是 S2 的子規則延伸（加入個人利益條件），屬父子關係；KK/LL 與 S1/S2 無交集；均非跨 domain 獨立命題。⚠️ novel/shared 內容於 2026-05-26 首次建立（S1–S7），待 compile-taste-wop 重新掃描。",
+      "hashes": ["89e69ddb77a35b80", "a45f6a2fd55535eb"]
     },
     "novel/shared × novel/系統流爽文": {
       "type": "null_edge",
-      "note": "結構性父子關係，非獨立跨 domain 命題",
-      "hashes": ["7669a0ae62563e3c", "4d162d2730222683"]
+      "note": "結構性父子關係，非獨立跨 domain 命題。⚠️ novel/shared 內容於 2026-05-26 首次建立（S1–S7），待 compile-taste-wop 重新掃描。",
+      "hashes": ["89e69ddb77a35b80", "4d162d2730222683"]
     },
     "算法評估 × novel/shared": {
       "type": "null_edge",
-      "note": "操作對象結構性不同：算法評估規範 agent 計算工具選擇，novel/shared 規範敘事合理性，找不到需要兩端同時成立的判斷模式",
-      "hashes": ["0e1ce82c16bb3f06", "7669a0ae62563e3c"]
+      "note": "操作對象結構性不同：算法評估規範 agent 計算工具選擇，novel/shared 規範敘事合理性，找不到需要兩端同時成立的判斷模式。⚠️ novel/shared 內容於 2026-05-26 首次建立（S1–S7），待 compile-taste-wop 重新掃描。",
+      "hashes": ["0e1ce82c16bb3f06", "89e69ddb77a35b80"]
     },
     "算法評估 × novel/文學性修仙": {
       "type": "null_edge",

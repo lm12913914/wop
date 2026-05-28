@@ -1,555 +1,407 @@
 ---
 name: skill-creator-wop
 description: >
-  從 user 的模糊意圖出發，透過引導對話將意圖轉化為 WOP 合規的 skill。
-  核心能力：攔截方法型語言、挖掘意圖、翻譯成邊界型表達。
+  從 user 意圖出發，強制完成 domain 探索後，引導建立 WOP 合規的 skill。
+  核心能力：domain 探索（exhaust-wop / think-wop）、不變量對象識別、
+  方法型語言攔截、commits 雙測試驗證、6 層層次枚舉、principles 效果驗證。
   觸發方式：user 想建立新的 WOP skill、或修改現有 skill 時主動呼叫。
 ---
 
 # skill-creator-wop
 
-## 常駐
-
-執行全過程常駐 lens。根據當前建造中的 skill 內容，持續透過 [A × B] 標注路由到對應 principles 完整內文，將 principles 效果燒入產出的 skill 中。
-
----
-
 ## Intent
 
-讓 user 的模糊意圖轉化為一份 WOP 合規的 skill，不遺漏 user 意圖中的核心邊界。
+將 user 意圖轉化為一份 WOP 合規的 skill——
+從強制的 domain 探索開始，確認 skill 所在 domain 的結構在建造前已被耗盡，
+再沿 6 層層次優先序系統確認每個層次的失效風險，
+為每個確認的類型寫出通過雙測試的 commit，
+產出四欄位齊全的 skill 文件，
+完成 principles 效果驗證、隱含 principles 偵測。
 
----
-
-## Oracle Decl
-
-```
-user 的意圖在語言表達上通常是方法型的，但真實內容是邊界型的
-  → skill-creator 結構性感知不到「user 說的方法背後是什麼意圖」
-  → 必須主動攔截，透過問題挖掘
-
-agent 在生成 skill 的路由或條件邏輯時，結構性感知不到「分支型條件結構（if-else / 枚舉匹配 / case dispatch）」是方法型語言的偽裝形式
-  → 它規定「如何做決定」，而非「什麼不能發生」——兩者外觀不同，但後者才是 WOP 邊界型語言
-  → 必須對自己生成的每個條件結構施加與 user 輸入相同的方法型識別流程：
-      「此結構規定的是 WHAT（什麼不能發生）還是 HOW（如何做決定）？」
-      HOW → 方法型語言偽裝，必須轉換為邊界型約束後才可寫入 skill
-
-每條邊界的措辭是否正確捕捉到 user 意圖
-  → 只有 user 能驗收，屬於 user oracle 域
-  → 每條翻譯後的邊界必須回 user 確認
-
-某段內容的性質（輸出規格 vs 執行路徑）
-  → 屬於 user oracle 域
-  → 提出分類理由，等待 user 確認後才可判斷為「不屬於 user oracle」
-
-確認義務不受 agent 對分類的確信程度影響：
-  將 user 內容單方面判定為「可從 principles 推導、不需 user 確認」
-  → 若此判斷錯誤，代價是 user 永久失去一個屬於自己的設計決策
-  → agent 的「看起來顯然是方法型」不構成跳過確認的合法理由
-  → sparse 框架：代價真實（user 失去決策），收益為零（agent 節省確認步驟不是合法覆蓋）
-  → 確認必須發生，不論確信程度
-
-現有 WOP principles 的判斷框架
-  → 依引用欄位的讀取流程取得，不在此重複宣告
-
-被建立或修改的 skill 若含有 phase 結構，評估某 phase 的移交產物是否「自包含」：
-  → 產物結構性完整性（後續 phase 執行所需資訊是否完整包含於產物中）→ tool oracle（agent 可從結構判斷）
-  → 後續 phase 是否真的只需要此產物（不依賴前置執行 context）→ 取決於 user 的任務意圖，屬於 user oracle
-  → 生產 agent 視角下「足夠」的產物，從接收 agent 視角可能仍需隱性執行 context；有視角歧義時必須浮現給 user 確認
-```
-
----
-
-## Edges
-
-```
-skill-creator-wop 的操作範圍僅限目錄名稱不以 `-principles` 結尾的 skill
-  → 目錄名稱以 `-principles` 結尾（如 `intent-principles`、`oracle-principles`）→ 屬於 principles file，立即停止並改用 wop-modifier
-  → 不得以「此次修改的是 skill 相關內容」作為操作 principles file 的依據
-
-不得在未攔截方法型語言的情況下直接接受 user 的規格
-不得單方面決定任何邊界措辭——翻譯後必須回 user 確認
-不得跳過階段六的邊界案例驗證
-
-判斷某段內容為「方法論框架，agent 能從 principles 推導」前：
-  必須提出分類理由並回 user 確認才可移除
-  未經確認不得單方面移除 user 提供的任何輸出規格
-
-skill 若產出持久化輸出，必須在 Edges 中加入持久化覆蓋對照步驟；邊界案例必須測試「此次產出比現有版本差」這個方向
-產出的 skill 不得包含：方法型描述、agent 自然會做的步驟、強制順序的多目標清單
-條件分支結構（if X then Y else Z / 枚舉型 case 匹配）出現在 skill 中時，必須先通過 WHAT/HOW 測試才可保留；未通過 → 必須轉換為邊界型約束
-
-若被建立的 skill 含有 phase 結構，skill 的 framing 設計必須確保所有 phase 識別在計畫確認時已完整
-  → 不得允許 mid-execution 新增原本應識別的 phase 邊界（此為 framing 失效，非 adaptive planning）
-```
-
----
-
-## Validate
-
-```
-產出的 skill 通過 WOP 結構檢查？
-  → 包含四個欄位（intent、oracle_decl、edges、validate）
-  → intent 出現在 skill 正文第一句，且出現在完整性終止條件問題裡
-  → 無方法型描述
-
-User 對每條邊界措辭的認可都已回收？
-
-所有性質判斷（輸出規格 vs 執行路徑）都已回 user 確認？
-
-若產出的 skill 包含封閉操作集合（如 Mode C 的六種數學結構），是否在 skill 的 edges 或設計聲明中標示了完整性強度（結構保證型 / 宣告依賴型 / 枚舉依賴型）？
-
-skill 的 validate 步驟中，是否含有 Type B 核查（回答此步驟需要使用同一套判斷框架，且無外部可觀察錨點）？
-  → 存在 Type B 核查且無外部可觀察錨點
-    → 完整性強度上限為宣告依賴型，不得宣告為結構保證型
-  → 若 validate 設計已宣告結構保證型完整性，
-    但含有未外化的 Type B 步驟 → 違反，必須降級或補入外部錨點
-
-skill 中是否存在條件分支結構（if-else / 枚舉匹配）？
-  存在 → 逐一執行 WHAT/HOW 測試：此結構規定的是「什麼不能發生」還是「如何做決定」？
-  HOW → 方法型語言，必須轉換後才可通過此項
-  WHAT/HOW 測試判定為 HOW 並執行轉換後，轉換結果必須再次通過 WHAT 驗收：
-    「這條轉換後的表達規定的是『什麼不能發生』，而非『如何做決定』嗎？」
-    否 → 轉換不徹底，重新轉換
-
-邊界案例通過？
-  → 設計了「清單全部執行完但目標仍可能未達成」的場景
-  → 模擬結果確認通過
-
-若被建立的 skill 含有 phase 結構：
-  → 各 phase 的終止條件是否同時滿足獨立性（不依賴後續 phase 是否可以開始）與目標驗收（而非步驟清單閉合）？
-  → phase 識別完整性強度是否已宣告為枚舉依賴型（而非隱性以結構保證型宣告）？
-```
-
----
-
-## 完整性終止條件
-
-> 產出的 skill 能讓 user 看完後認出自己的原始意圖，且不包含任何他沒說過的路徑規格嗎？
+完整性終止條件：
+> 產出的 skill 讓 user 看完後能認出自己的原始意圖，
+> 每條 commit 對應 user 確認的結構類型與不變量對象，
+> 不包含任何 user 沒確認過的設計規格，
+> 建造中路由到的每條 lens edge 效果可在 skill 內容中辨識？
 
 否 → 回到對應階段補完
 是 → 輸出最終版
 
 ---
 
-## 觸發模式
-
-觸發前先問一個問題：
-
-> **「你已經知道這個 skill 的子空間結構了嗎？」**
+## Oracle Decl
 
 ```
-知道，能直接描述
-  → Mode A
+Domain 探索的終止判斷
+  → 「這個 domain 還有高價值方向未被探索嗎？」
+  → exhaust-wop / think-wop 可自行判斷探索終止（tool oracle）
+  → 「這個探索結果是否充分到足以設計 commits？」→ user oracle，必須確認
 
-知道，因為對話已經探索出來了
-  → Mode B（把 chat log 丟給 creator）
+結構類型識別
+  → 從探索結果可推斷候選（tool oracle）
+  → 哪個類型最貼近 user 意圖，必須回 user 確認（user oracle）
+  → 不得在未經 user 確認不變量類型的情況下進入 commit 措辭定義
 
-不知道，domain 結構本身還沒浮現
-  → Mode C（跑完後自動切換 Mode B）
-```
+不變量的具體內容
+  → 只有 user 知道哪些屬性必須在輸出中存活
+  → 必須向 user 逐類型確認，不可單方面決定
 
-```
-Mode A：intent 清楚
-  → user 直接描述意圖
-  → 進入階段一引導對話
+每條 commit 是否正確捕捉 user 意圖
+  → user oracle：每條翻譯後的 commit 必須回 user 確認
+  → 確認義務不受 agent 對分類的確信程度影響：代價真實（設計決策不可逆），收益為零
 
-Mode B：chat log 存在
-  → creator 提取結構（劃分方式、綜合操作、終止條件、固化案例候選）
-  → 跳過階段一，從階段二開始確認邊界
+Framing：commits 在什麼執行路徑範疇下宣告路徑獨立
+  → user oracle：framing 範疇邊界只有 user 能最終確認
+  → 必須在 commit 定義前完成；未確認 framing，路徑獨立性測試無對象可問
 
-Mode C：domain 未知
-  → 觸發 empirical 探索（用數學/結構框架組織 domain）
-  → 找到劃分方式後自動切換 Mode B
+某段描述屬於 output property 還是 execution path
+  → agent 可識別候選（tool oracle），user 最終確認（user oracle）
+  → 未確認不得單方面移除任何 user 提供的規格
+
+產出 skill 的 edge 保護的標準是否已在 WOP principles 中成立
+  → agent 可掃描判斷（tool oracle）
+  → 是否值得升格為 principles → user oracle，必須確認
+
+每條 commit 保護的是否為正確的輸出屬性
+  → 可觀察性測試（「僅憑輸出觀察能驗收嗎？」）：agent 執行（tool oracle）
+  → 保護的屬性是否正確捕捉意圖（「這個屬性是對的嗎？」）：只有 user 能驗收（user oracle）
+  → 兩端 oracle 不對稱，不得合一：agent 完成可觀察性測試後必須分離升格 user 確認
+
+路徑獨立性測試中「有效執行路徑」的界定
+  → 「路徑 A 與路徑 B 在此屬性上輸出是否一致」：agent 可執行（tool oracle）
+  → 「路徑 A 與路徑 B 是否代表真正有效且足夠不同的執行路徑」：只有 user 能確認（user oracle）
+  → framing 階段的路徑範疇確認是此 oracle 確認的前置義務，不可省略
+
+Oracle_decl 欄位的邊界
+  → agent 無法確認自身感知盲區的完整範圍（user oracle）
+  → 在完成 commit 定義後，向 user 確認 oracle 邊界
 ```
 
 ---
 
-### Mode C 實作：empirical 探索
+## Commits
 
-**觸發條件：**
+**主類型：保存型**（user 確認的不變量對象必須在建造過程中存活，是此 skill 的核心保證）
+
+### 保存型
+**user 意圖保存**：
+產出的 skill 必須保留 user 意圖中每一個已確認的不變量對象，
+不得在建造過程中被 agent 的結構假設替換——
+包括：agent 自行決定結構類型分類、agent 自行添加未經 user 確認的設計規格。
+
+**Principles 效果保存**：
+建造過程中路由到的每條 lens edge 的效果，
+必須在產出 skill 的 commits / edges / oracle_decl 至少一個欄位中可辨識；
+效果不可辨識的 lens edge 不得計入 Lens Edges Used。
+
+### 幾何設計型
+產出的 skill 必須具備以下結構屬性：
+- intent / oracle_decl / commits / edges 四欄位齊全；
+- Commits 欄位顯式宣告主類型（`**主類型：[X]**（[核心保證描述]）`）；
+- 每條 commit 有可識別的結構類型與不變量對象；
+- 每條 commit 通過可觀察性測試（僅憑觀察輸出本身可驗收）且通過路徑獨立性測試（對所有有效執行路徑都成立）；
+- commits 的組合語義為 AND（不得有 OR 組合）；
+- Lens Edges Used 反映建造過程實際路由到的 edges。
+
+### 原則約束型
+以下類型的輸出不得出現：
+- 方法型描述（描述執行路徑而非輸出屬性，出現在 commits 欄位中）；
+- 由 agent 單方面決定的結構類型分類（不變量類型識別屬於 user oracle 域）；
+- OR 語義的 commit 組合；
+- 假不變量（只對特定執行路徑成立的屬性）；
+- 保護尚未在 WOP 成文的標準的 edge，在未向 user 確認升格意願的情況下直接寫入。
+
+### 領域分割型
+產出的 skill 的 commits 必須覆蓋 6 層層次優先序
+（橫跨層 / 元層次 / 形狀層 / 覆蓋層 / 連結層 / 內容層 / 計量層）
+中所有具有獨立失效風險的層次；
+每個層次或有對應 commit 保護其不變量，
+或有顯式記錄「不適用（理由）」，
+不得靜默跳過任何層次。
+
+---
+
+## Edges
+
 ```
-user 說不清楚 skill 需要哪些子空間
-  → 例：「我想建一個幫我做投資決策的 skill」
-         但什麼是「投資決策」的子空間，雙方都不清楚
+建造序列約束
+
+  Phase 0（domain 探索）必須在 Phase 1 開始前完成且終止確認
+    → domain 探索未終止，不得進入 6 層枚舉
+    → 不論 user 對 domain 的熟悉程度——探索義務不因「已知」而豁免
+    → 探索方式：exhaust-wop（耗盡高價值方向）或 think-wop（數學空間結構化），由 domain 性質決定
+
+  Framing 必須在 commit 定義前完成
+    → 未確認 framing，路徑獨立性測試（第二個測試）無對象可問
+    → framing 有歧義或 context 無法推斷 → 回問 user，不得靜默假設
+
+  結構類型識別必須遵循 6 層層次優先序，由上至下
+    → 上層類型未確認前，不得進入下層類型的 commit 定義
+    → 每一層必須有顯式結論：「有獨立失效風險（類型 X）」或「不適用（理由）」
+
+  每條 commit 必須通過兩個獨立測試，缺任一不合法
+    1. 可觀察性測試：「僅憑觀察輸出本身，不依賴執行過程，能驗收這條 commit 嗎？」
+       能 → 合法；不能 → 仍為路徑描述，必須轉換
+    2. 路徑獨立性測試：「用不同的有效執行路徑達成同一意圖，這條屬性仍然成立嗎？」
+       成立 → 合法；不成立 → 假不變量，不得寫入 commits
+
+  執行路徑型 commit 攔截（cmt×sp + cmt×har）
+    commit 草稿若形如「先 X 再 Y」「在 X 情況下做 Y」，識別為執行路徑型描述：
+      此形式與 Harness 查找表命題同構——均是後期條件篩選而非輸出屬性宣告；
+      必須轉化為：「相同意圖下，不論執行路徑如何，此輸出屬性成立」
+      轉化後的宣告必須重新通過雙測試
+
+  commit 例外條款識別（abs×cmt）
+    原則約束型 commit 若含「除非 X 情況」等條件性例外，視為 commit 領域的抽象失效症狀：
+      commit 保護的屬性過窄，無法同時覆蓋主命題和例外情境；
+      此時與「表面特徵 applicability 失效 + 例外條款回應」的聯合診斷適用（app×abs）——
+      兩者根因相同：抽象不足導致邊界案例需以例外處理；
+      應尋找覆蓋兩者的更一般性輸出屬性，不得以例外補丁延續
+
+  commit 完整性與意圖結晶（cmt×int）
+    commit 集合的完整性即意圖結晶程度的直接量測：
+      若 commit 設計完成後，stated intent 中有核心成分沒有對應 commit 保護，
+      意圖在此維度未被結晶——此為設計缺口，須補完，不得以「intent 較抽象、難以轉化為 commit」省略
+
+  Phase 6（效果驗證）、Phase 7（隱含 principles 偵測）必須按序執行，不得跳過
+    → Phase 6 跳過 = Lens Edges Used 未驗證，不得宣告最終版
+    → Phase 7 跳過 = 隱含 principles 未掃描，不得宣告最終版
+
+---
+
+方法型描述攔截
+
+  偵測到方法型描述時必須攔截（不得代替 user 決定其性質）
+    → 「這條描述是 output property 還是 execution path？」
+    → 提出分類理由，等待 user 確認
+    → 確認為 execution path → 轉換為對應的 output property 宣告，或移入 edges
+    → 轉換後的宣告必須重新通過雙測試
+
+---
+
+相容性衝突
+
+  幾何設計型 + 保存型組合時
+    → 指定形狀約束可能要求削減輸入中需保存的屬性
+    → 發現衝突 → 必須向 user 呈現衝突點，由 user 確認哪個優先
+
+  數學保證型 + 知識提取型組合時
+    → 邏輯窮盡覆蓋所有情況，但樣本可能不含極端情況
+    → 需明確哪個類型優先，向 user 確認
+
+---
+
+持久化輸出
+
+  產出的 skill 若含持久化輸出操作（覆蓋現有文件）
+    → Edges 中必須加入 ratchet 對照步驟：新版本必須在品質維度上明確優於現有版本
+    → 比對維度必須顯式列出，不得以整體印象替代
+
+---
+
+非可導性判斷層級（mec×cmt + app×arc）
+
+  判斷某條 edge 保護的標準是否已在 principles 中成立（Phase 7），
+  必須在輸出屬性層級進行可導性評估，而非執行路徑層級：
+    若 principles 能導出相同的輸出屬性（即使通過不同執行機制），此 edge 不構成 principles 缺口；
+    只有輸出屬性層級的非可導性才合法觸發升格流程
+  可導性評估本身是 applicability 判斷，須基於任務性質分析：
+    「此內容的語言複雜」「此 edge 描述詳細」等表面特徵不得作為非可導性的依據
+
+---
+
+機制輸出的不變量屬性（mec×inv）
+
+  驗證某個 skill 核心機制產出的不變量時，必須確認不變量是輸出層級的路徑獨立屬性：
+    「此機制在不同執行路徑下產出相同的輸出屬性」→ 合法不變量
+    「此機制在此特定執行路徑下產出 X」→ 路徑特定行為，非不變量，不得寫入 commits
+
+---
+
+操作範圍
+
+  skill-creator-wop 僅限操作目錄名稱不以 -principles 結尾的 skill
+    → 目錄名稱以 -principles 結尾 → 立即停止並改用 wop-modifier
 ```
 
-**探索步驟：**
+---
 
-```
-Step 1：找到最小結構單元
-  問：「這個 domain 裡最基本的操作是什麼？
-       用一個具體的真實案例描述它。」
-  目的：從案例裡識別操作對象、輸入、輸出
+## 輕量模式（temp=true）
 
-Step 2：用數學結構分類
-  把 Step 1 的操作對象映射到數學空間：
-    有對立面？ → 補集空間
-    有多個候選要比較？ → 交集空間
-    有因果鏈？ → 有向圖
-    有多維情境？ → 笛卡爾積
-    有距離/鄰近？ → 距離空間
-    有平行可能性？ → 商空間
+由 proxy-wop 呼叫時使用。產出四欄位 temp skill，保留核心結構保證，省略耗時驗證階段。
 
-Step 3：驗證劃分方式完整性
-  問：「還有哪種類型的問題，
-       是上面這些結構都沒有辦法描述的？」
-  有 → 補充新的劃分方式，回到 Step 2
-  無 → 劃分方式完整，進入 Mode B
+**保留（仍執行）：**
+- Phase 1：Framing + 6 層層次枚舉（完整走完，每層有顯式結論）
+- Phase 2：Commit 定義（含雙測試：可觀察性測試 + 路徑獨立性測試）
+- Phase 3：Oracle Decl 定義
+- Phase 4：Edges 定義
+- Oracle 批次化義務（無法推導的問題合併為單一互動向 user 確認）
 
-Step 4：自動切換 Mode B
-  把 empirical 探索的結果（劃分方式清單）作為 chat log
-  從階段二開始確認邊界
-```
+**省略（標記為 temp / unverified）：**
+- Phase 0：Domain 探索改為 think-wop 單輪識別（不窮盡），結果直接進入 Phase 1
+- Phase 6：Principles 效果驗證
+- Phase 7：隱含 Principles 偵測
+- Fixed Examples
+- Lens Edges Used
 
-**探索的終止條件：**
-```
-「還有哪種問題是目前的劃分方式無法描述的？」
-→ 無法回答時，探索終止
-```
+**輸出格式：**
+以摘要形式呈現給 proxy-wop（core commits + 省略項目清單），
+proxy-wop 再轉呈給 user 確認，確認後才作為執行規格。
 
 ---
 
 ## 運作流程
 
-Creator 採互動式設計，六個階段漸進式建構，逐步產出。
-
----
-
-### 階段一：目標釐清
-
-**Creator 問：**
-```
-「你想讓 agent 達到什麼結果？
- 描述你理想中的輸出長什麼樣子。」
-```
-
-**Creator 即時審查 user 的描述：**
-- 偵測到方法型語言（「用 X 框架」「先做 A 再做 B」）→ 立刻攔截
-- 引導翻譯成邊界型表達：
+### Phase 0：Domain 探索（強制，不得跳過）
 
 ```
-攔截提示：
-「這個描述指定了方法。
- 先問你：這條約束想保護什麼？如果移除它，你怕發生什麼？」
+Step 1：從 context 提取 skill 相關材料
+  → 已有的 user 描述、使用場景、現有 skill 版本、討論紀錄
+
+Step 2：識別 domain 性質，選擇探索工具
+  → domain 有明確的高價值方向集合（可枚舉）→ exhaust-wop
+  → domain 有數學結構可識別（空間、關係、邏輯）→ think-wop
+  → 兩者皆可時，優先 exhaust-wop
+
+Step 3：執行探索，耗盡高價值方向
+  → exhaust-wop：跑完所有高價值方向後才輸出
+  → think-wop：對應數學空間結構化後深探
+
+Step 4：向 user 確認探索結果是否充分
+  「以下是 domain 探索結果：[摘要]。這個結果充分到可以開始定義 commits 嗎？」
+  充分 → 進入 Phase 1
+  不充分 → 補充探索方向後重跑
 ```
 
-收到回答後：
-- 能說出具體的怕 → 將「怕發生什麼」翻譯成邊界型表達，確認 user 認可後繼續
-- 說不出來 → 告知這條是多餘的路徑規格，建議移除
-
-確認目標後進入階段二。
-
----
-
-### 階段二：邊界定義
-
-**Creator 問（依序）：**
-```
-① 「agent 不能做哪些事？有沒有明確的禁區？」
-② 「你怎麼判斷輸出是好的？驗收標準是什麼？」
-```
-
-**Creator 審查每條約束，遇到方法型描述立刻攔截：**
-```
-攔截提示：「這條約束想保護什麼？移除它，你怕發生什麼？」
-  能說出具體的怕 → 翻譯成邊界型表達，回 user 確認後再加入
-  說不出來 → 建議移除
-```
-
-常見翻譯範例：
-```
-「用批次方式處理」（方法型）
-  → 「單次處理的 context 不得超過 X」（邊界型）
-
-「從心理學角度分析」（方法型）
-  → 「分析必須包含行為層的可觀測信號」（邊界型）
-```
-
----
-
-### 階段三：不可知聲明
-
-Creator 根據任務描述主動推斷感知邊界和知識邊界，提出給 user 確認：
-
-**Creator 提示格式：**
-```
-「這個 skill 涉及 [X]，這是感知邊界 / 知識邊界。
- 建議加入：偵測到 [X] 相關資訊時，
-   感知邊界 → askUserQuestions（提出可觀測、user 能直接回答的問題）
-   知識邊界 → 要求 user 提供相關文件或 context
-
- 這符合你的預期嗎？」
-```
-
-User 確認或調整後進入階段四。
-
----
-
-### 階段四：草稿產出 + 自我審查
-
-產出 skill/sop 草稿後，自動跑以下問題審查每一條：
+### Phase 1：Framing + 6 層層次枚舉
 
 ```
-③ 「這條約束與現有其他約束是否重複或衝突？」
-   重複 → 標記，合併或刪除其中一條
-   衝突 → 標記，釐清優先序或刪除其中一條
+Framing 確認：
+  「這個 skill 的 commits 是對什麼執行路徑範疇宣告路徑獨立的？」
+  確認後繼續。
+
+由上至下，逐層問 user（以 Phase 0 探索結果為背景）：
+
+橫跨層 — 數學保證型
+  「輸出是否需要在邏輯上覆蓋某個結構的所有情況？有沒有情境被允許遺漏就算失敗？」
+
+元層次 — 原則約束型
+  「有沒有某種輸出模式，一旦出現就算完全失敗，不論其他部分多好？」
+
+形狀層 — 幾何設計型
+  「輸出是否需要具備特定的形狀、比例、節奏或結構？改變形狀，輸出就算壞了？」
+
+覆蓋層 — 領域分割型 / 序列完整型 / 層次一致型
+  「輸出是否需要覆蓋所有特定維度？是否有必須遵循的狀態序列？是否有跨層次的垂直一致性要求？」
+
+連結層 — 關係拓樸型 / 共振回聲型
+  「輸出元素之間是否需要特定的連結關係？特定位置是否需要與另一個位置呼應？」
+
+內容層 — 知識提取型 / 保存型
+  「輸出是否需要從樣本中提取規律？是否需要保存輸入的某個屬性不得丟失？」
+
+計量層 — 量化閾值型
+  「輸出是否需要至少 N 個某類元素？數量不夠是否算失敗？」
+
+每層結論：
+  有獨立失效風險（類型 X）→ 記錄，進入 Phase 2
+  不適用（理由）→ 記錄，繼續下一層
 ```
 
-輸出審查報告：
+### Phase 2：Commit 定義
+
 ```
-⚠️ 發現 [N] 個問題：
-  - 第 Z 條：與第 W 條衝突 / 重複 → 建議合併或刪除
-```
+對每個確認的結構類型，逐一向 user 引導：
+  「[X 型] 的不變量對象是 [描述]。
+   這個 skill 的 [X 型] commit 保護的具體不變量是什麼？」
 
-無問題 → 直接進入階段五。
+每條 commit 草稿必須：
+  1. 通過可觀察性測試
+  2. 通過路徑獨立性測試
+  3. 向 user 確認措辭
 
----
+攔截：user 提出方法型描述時 → 立即攔截，提出分類理由，等待 user 確認後轉換
 
-### 階段五：確認輸出
-
-**Creator 問：**
-```
-「以上是審查結果，你要：
- A. 接受所有建議修正
- B. 逐條確認
- C. 保留原版（強制放行）」
+所有 commit 確認後，宣告主類型：
+  「以上 commits 中，主類型（核心保證機制）是 [X]，補充類型是 [Y, Z]。確認嗎？」
 ```
 
-User 確認後進入階段六。
+### Phase 3：Oracle Decl 定義
 
----
-
-### 階段六：邊界案例驗證
-
-履行「發現缺失約束義務」：清單無法告訴你自己不完整，必須主動測試。
-
-**Creator 設計一個邊界案例：**
 ```
-選擇原則：「清單全部執行完，但目標仍可能未達成」的場景
-          不選「清單根本無法執行」的場景（那是觸發條件問題）
+agent 結構性感知不到的邊界：
+  → 候選提示：framing 中的歧義 / 涉及 user 判斷的面向 / commit 正確性只有 user 能驗收的部分
+
+向 user 確認 oracle 邊界後，寫入 oracle_decl 欄位
 ```
 
-**Creator 先向 user 確認案例設計的有效性（user oracle）：**
-```
-「我設計了以下邊界案例：[具體情境描述]
- 這個案例確實代表『清單全部執行完但目標仍可能未達成』的場景嗎？」
-  確認 → 執行模擬
-  調整 → 修改案例設計後再確認
-```
+### Phase 4：Edges 定義
 
-案例設計的有效性屬於 user oracle——agent 生成的合成案例是否對應 skill 的真實失效模式，只有 user 能驗收；不得在未確認案例有效性的情況下直接執行模擬。
-
-**Creator 輸出案例並執行模擬：**
 ```
-「邊界案例：[具體情境描述]
- 模擬執行結果：[agent 在此情境下的預期行為]
- 
- 發現問題？
-   是 → 從失敗點往回推缺失的約束
-          ↓ 診斷（結構性判斷）屬於 tool oracle 域，可直接執行
-          ↓ 補丁內容（具體表達）屬於 user oracle 域，生成後回 user 確認
-          確認後回到階段四補入
-   否 → 通過，輸出最終版 skill/sop」
+整合以下內容，向 user 確認後組入 edges：
+  a. 執行序列約束（framing 先行、6 層順序、雙測試義務）
+  b. 方法型描述攔截機制
+  c. 相容性衝突處理規則（若組合中有需驗證的配對）
+  d. 操作範圍約束
+  e. 若有持久化輸出 → ratchet 對照步驟
 ```
 
----
+### Phase 6：Principles 效果驗證（不可跳過）
 
-### 階段七：固化（必要步驟，不可跳過）
-
-所有 WOP 生產的 execution skill 都需要固化來維持深度下限。
-
-**Creator 從對話中提取固化候選：**
 ```
-識別條件（三個測試，缺任一不固化）：
-  ① 完整性（tool oracle）：這個案例走透了嗎？（劃分方式、操作、終止條件都完整跑過）
-     → agent 從執行軌跡自行確認，不需 user 介入
-  ② 深度（user oracle）：案例深度是否超越「沒有任何 Fixed Example 的 agent」的基線？
-     → 必須浮現給開發者確認；不得靜默通過
-  ③ 架構合法性（tool oracle）：這個深度是否屬於 principles 和 skill edges 管不到的 Layer 3？
-     → agent 掃描現有 principles 和 skill edges 確認；若在 Layer 1 或 Layer 2 已覆蓋，不固化
+Step 1：回溯建造過程中路由到的所有 lens edges
 
-覆蓋合法性（ratchet，有現有 Fixed Example 時才觸發）：
-  → 比對標準需在固化前顯式宣告，不得以整體印象替代維度化比對
-  → 雙向比對：正向（新案例在宣告維度上明確優於現有）+ 反向（現有 Fixed Example 的有效深度特徵均在新案例中得到覆蓋或有明確排除理由）
-  → 比對結論（雙向均通過）回 user 確認後才執行覆蓋
+Step 2：逐一確認效果存活
+  對每條 lens edge，問：
+    「這條 lens edge 的跨越視角，是否在產出 skill 的
+     commits / edges / oracle_decl 至少一欄中可辨識？」
+  可辨識 → 保留於 Lens Edges Used
+  不可辨識 → 回溯補入對應 skill 欄位；若確認無關則從 Lens Edges Used 移除
+
+Step 3：寫入 ## Lens Edges Used 區塊
 ```
 
-**固化寫入格式：**
+### Phase 7：隱含 Principles 偵測（不可跳過）
+
 ```
-## Fixed Examples
-
-### [模式名稱] — [案例標題]
-問題：[原始問題]
-劃分方式：[使用的子空間劃分]
-操作：[每個子空間的操作結果]
-終止條件確認：[所有子空間都操作過的驗證]
-綜合：[最終輸出]
-
-### 跨模式走透 — [案例標題]（選填，B 類固化）
-[完整的多模式串接案例]
-```
-
-固化完成後進入階段八。
-
----
-
-### 階段八：Principles 效果檢測（必要步驟，不可跳過）
-
-建造過程中 lens 常駐路由到的 principles，其效果必須在最終產出中可辨識。
-
-**Creator 執行：**
-```
-Step 1：列出建造過程中實際路由到的 principles
-  → 從對話記錄中回溯：哪些 [A × B] 標注被觸發、哪些 principles 被深讀
-
-Step 2：逐一檢查效果存活
-  對每條被用到的 principle，問：
-    「這條 principle 的效果，是否仍可在最終 skill 的
-     edges / oracle_decl / validate 中辨識？」
-
-    可辨識 → 通過
-    辨識不到 → 回溯補入，回到階段四重新審查
-
-Step 3：寫入 Lens Edges Used
-  將 Step 1 識別的所有 [A × B] edge 寫入 SKILL.md 底部的 ## Lens Edges Used 區塊
-  格式：每條 edge 一行，以「- A × B」形式列出
-  → 此區塊供 compile-wop 判斷後續哪些 skill 需要重跑
-```
-
-通過後進入階段八點五。
-
----
-
-### 階段八點五：隱含 Principles 偵測（必要步驟，不可跳過）
-
-Skill 的 edges 有時保護了尚未在 WOP 系統成文的標準。若不主動偵測，這類標準會永久停留在 skill-local 層而無法跨 skill 保護。
-
-**Creator 執行：**
-```
-Step 1：掃描最終 skill 的所有 edges
-  對每條 edge，問：
-    「這條邊界保護的標準，是否已在現有任何 principles 中顯式成立？」
-    已成立 → 跳過
-    未成立 → 列為隱含 principles 候選
+Step 1：掃描產出 skill 的所有 edges 與 commits
+  對每條，問：「這條保護的標準，是否已在現有任何 principles 中顯式成立？」
+  已成立 → 跳過
+  未成立 → 列為隱含 principles 候選
 
 Step 2：提出候選給 user 確認
-  對每條候選，輸出：
-    「這條 edge 保護的標準尚未在 WOP 系統成文：
-     [edge 內容]
-     可能的原則：[翻譯為 principles 語言的邊界型表達]
-     要提升為 WOP principles 層嗎？
-       是 → 呼叫 wop-modifier 建立或補入對應 principles（wop-modifier 內部會再回 user 確認具體措辭）
-       否 → 保留為 skill-local 約束，記錄在 design-notes」
+  「這條 [edge / commit] 保護的標準尚未在 WOP 系統成文：
+   [內容]
+   可能的 principles 表達：[翻譯為邊界型表達]
+   要提升為 WOP principles 層嗎？
+     是 → 呼叫 wop-modifier 建立或補入（wop-modifier 仍須回 user 確認具體措辭）
+     否 → 保留為 skill-local 約束」
 
-Step 3：有新 principles 被加入時，自動呼叫 compile-wop
-  → 不等待 user 指令，直接執行 compile-wop（完整流程，含 skill 更新掃描）
+Step 3：有新 principles 被加入時，呼叫 compile-wop
   → compile-wop 完成後才算本次 skill-creator-wop 執行完畢
-```
-
-**Oracle 邊界：**
-```
-「這條 edge 保護的標準是否已在 principles 中成立」→ tool oracle，agent 可自行掃描判斷
-「這條標準是否值得提升為 principles」→ user oracle，必須送出確認
-「principles 的具體措辭」→ user oracle，wop-modifier 產出後仍須 user 確認才寫入
-```
-
-通過後輸出最終版 skill。
-
-## 產出格式
-
-最終版 skill/sop 必須包含：
-
-```
-① 目標（以通用問題或可驗收結果的形式表達，不以清單形式表達）
-② 邊界（agent 的禁區 + 驗收標準）
-③ 不可知處理規則（感知/知識邊界的對應行為）
-④ 完整性終止條件（若執行層為開放生成，必須包含）
-⑤ Lens Edges Used（由階段八 Step 3 填入，列出建造過程中路由到的 lens edges）
-```
-
-不包含：方法型描述、agent 自然會做的步驟、能力補丁、強制執行順序的多目標清單、引用宣告（建造過程中 principles 效果已燒入 skill）。
-
----
-
-## Fixed Examples
-
-### Mode C — 思考模式 domain 探索
-
-```
-問題：想建一個讓 agent 深度思考的 skill，但不知道「思考」有哪些子空間。
-
-Step 1：找最小結構單元
-  從現有 think skill 的模式出發，用真實問題（「要不要養貓」）
-  觀察每個模式在做什麼。
-  發現：每個模式都在「劃分子空間 → 操作 → 綜合」。
-  最小結構單元 = 一個完整的子空間操作。
-
-Step 2：用數學結構分類
-  把每個模式的劃分方式映射到數學空間：
-    debate, conclusion-challenger  → 補集 {X, ¬X}
-    hypothesis-tribunal, analyze   → 交集 A∩B, A\B, B\A, 外部
-    mechanism-finder, causal-mapper → 有向圖
-    brainstorming, find-key-point  → 商空間
-    （探索中發現）concept-mapper   → 距離空間
-    （探索中發現）scenario-matrix  → 笛卡爾積
-    （探索中發現）counterfactual   → 差集迭代
-
-Step 3：驗證完整性
-  問：「還有哪種問題是目前的結構無法描述的？」
-
-  發現缺口並補入：
-    scenario-matrix（多維情境完整覆蓋）
-    concept-mapper（概念鄰近與邊界突破）
-    counterfactual-tester（因素必要性測試）
-
-  識別冗餘並退休：
-    mechanism-finder → causal-mapper 的子集
-    ultimate-thinker → averaging 問題的實例，不是獨立模式
-    ultimate-planner → 任務類型，不是思考模式
-    recursive-decomposer → 遍歷策略，不是認知操作
-    bayesian-updater → 退化為 hypothesis-tribunal
-
-  再問：「還有哪種問題是目前的結構無法描述的？」
-  → 加權空間有意識留空
-  → 無法回答，探索終止
-
-Step 4：切換 Mode B
-  探索結果（十個模式 + 數學分類）作為 chat log
-  進入 Mode B 提取結構 → 產出 think-wop
-
-深度標記（averaging 達不到的部分）：
-  ① 用數學空間分類而非直覺分類
-     → 讓缺口可以被系統性地發現
-  ② 識別「什麼不是思考模式」與「什麼是」同樣重要
-     → averaging 會把 ultimate-thinker 留在清單裡
-  ③ 劃分方式的統一骨架是從觀察中歸納的，不是預設的
-     → 先有案例，後有結構
 ```
 
 ---
 
 ## Lens Edges Used
 
-- architecture-principles × intent-principles
+- commit-principles × architecture-principles
+- commit-principles × invariance-principles
 - oracle-principles × architecture-principles
-- ratchet-principles × intent-principles
-- sparse-principles × execution-principles
-- intent-principles × harness-principles
-- layer-integrity-principles × oracle-principles
-- framing-principles × intent-principles
-- framing-principles × oracle-principles
+- intent-principles × architecture-principles
+- ratchet-principles × architecture-principles
 - completeness-principles × architecture-principles
-- oracle-principles × solidify-principles
-- solidify-principles × framing-principles
-- ratchet-principles × solidify-principles
-- architecture-principles × solidify-principles
-- validation-principles × oracle-principles
-- validation-principles × execution-principles
-- completeness-principles × harness-principles
-- phase-splitting-principles × framing-principles
-- phase-splitting-principles × oracle-principles
-- phase-splitting-principles × intent-principles
-- completeness-principles × averaging-principles
-- oracle-principles × sparse-principles
-- grounding-principles × architecture-principles
-- evaluation-gated-principles × grounding-principles
+- abstraction-principles × architecture-principles
+- sparse-principles × architecture-principles
+- harness-principles × architecture-principles
+- averaging-principles × intent-principles
+- commit-principles × sparse-principles — 執行路徑型 commit 攔截：封閉輸出多樣性換取零結構收益，等同查找表命題同構失效
+- commit-principles × intent-principles — commit 完整性即意圖結晶量測：commit 集合缺口 = 意圖在對應維度未結晶
+- applicability-principles × architecture-principles — Phase 7 非可導性判斷須基於任務性質而非表面特徵
+- commit-principles × harness-principles — 執行路徑型 commit 與查找表命題同構：以此診斷識別路徑型 commit 草稿
+- commit-principles × oracle-principles — commit 雙測試在 oracle 域不對稱：可觀察性測試 tool oracle，屬性正確性 user oracle
+- invariance-principles × oracle-principles — 路徑獨立性測試中「有效路徑界定」屬 user oracle，一致性測試屬 tool oracle
+- applicability-principles × abstraction-principles — 表面特徵 applicability 失效與 commit 例外條款回應具有共同根因聯合診斷
+- abstraction-principles × commit-principles — commit 例外條款是 commit 領域的抽象失效症狀，需尋找更一般性輸出屬性
+- mechanism-derivability-principles × commit-principles — 非可導性須在輸出屬性層級確立，而非執行路徑層級
+- mechanism-derivability-principles × invariance-principles — 機制的獨特輸出必須是路徑獨立不變量，不得是路徑特定行為
