@@ -451,3 +451,62 @@ agent 結構性無法消化的部分：
 ### 一句話收束
 
 Agent 在 framing 層的承擔可以無限擴張，但有一條結構性 floor 它永遠跨不過去——那條 floor 不是能力問題，是 agent 無法看見自己看不見什麼。WOP 演化的成功標誌不是 user 不再被打擾，而是每次打擾都精準落在這條 floor 上。
+
+---
+
+## 2026-05-28：Commits Chain 語義補完——三個結構性缺口
+
+### 發現背景
+
+在設計「教 Codex 寫修仙小說」的生成工作流時，需要將修仙小說創作任務建模為 WOP commit chain。建模過程中發現：現有 WOP principles 無法為 commit chain 提供足夠的結構保證。具體觀察到三個缺口，且每個缺口在現有 principles 組合下均不可推導。
+
+### 三個結構性缺口
+
+**缺口 1：遍歷義務 vs 達到義務**
+
+commit-principles 定義了 commit 的合法性（output property，非 execution path），但沒有說明 commit 完成的語義。現有文字使用「不可撤銷遍歷義務」——這容易被讀成「步驟執行過即完成」（SOP 語義），而非 WOP 的正確語義「屬性滿足即完成」。
+
+在創作 commit chain 的設計中，這個缺口直接導致以下錯誤：草稿生成後，agent 可能直接宣告 commit 完成（遍歷過了），而非確認品質屬性是否已滿足。
+
+non-derivability 確認：現有 commit-principles 的可觀察性測試和不變量視角均不覆蓋「已完成的語義」。completeness-principles 定義承諾的強度分類，不定義完成語義。無現有機制組合可推導出「屬性滿足 ≠ 步驟遍歷」的明確宣告。
+
+**缺口 2：Rework 的設計地位 + 迭代材料規格**
+
+沒有任何 principles 宣告「有品質要求的 commit 設計時就必須預先設計迭代循環」。Rework 在現有 WOP 中是隱性的——如果需要重做可以重做，但不是設計義務。在創作工作流中，這導致 commit 設計者可能設計出「假設第一次就對」的 commit。
+
+進一步：commits 間的 context 傳遞沒有任何 principles 約束。完整歷史 vs 壓縮狀態的差異在 LLM 創作場景中有可量化的效果：傳完整歷史導致下游生成對所有歷史版本取加權平均，品質退化。
+
+更進一步（user 反饋補充）：每次 rework 迭代的 context 規格也需要定義。若同時傳入多個缺口，agent 對所有問題取加權平均，每個都改一點，沒有一個改好——等同於在 rework 層複現了 commit 間傳完整歷史的同一個問題。
+
+non-derivability 確認：sparse-principles 定義約束合法性，不定義達成機制設計義務。ratchet-principles 定義持久化覆蓋合法性，不定義 context 傳遞規格。無現有機制可推導「設計義務 + 壓縮傳遞 + 單缺口迭代」的組合不變量。
+
+**缺口 3：Commit 的內部結構**
+
+architecture-principles 定義 skill 的四欄位（intent/oracle_decl/commits/edges），但沒有定義 commits 清單中每個項目的內部結構。在實際設計 commit chain 時，發現 commit 需要七個元素才能完整描述其達成機制：intent、edges、oracle、validation、completeness termination、output compression、context requirements。
+
+其中 completeness termination 和 output compression 尤其容易被遺漏，而這兩個元素對 commit chain 的收斂性和 context 傳遞至關重要。
+
+non-derivability 確認：architecture-principles 的四欄位是 skill 層；commit 的七元素是 commit 層。兩者不同層次。無現有 principles 覆蓋 commit 的內部展開規格。
+
+### 補完方案
+
+1. **commit-principles** 新增 `## 達成義務的形狀` section：明確宣告「已完成 = 屬性已滿足」而非「已遍歷」。
+
+2. **新建 rework-principles**：三個核心不變量——A（rework 是設計義務）、B（commits 間傳壓縮狀態）、C（每次迭代只收一個缺口 + 一條方向）。
+
+3. **新建 commit-structure-principles**：七元素結構表 + skill 層的組合規格角色定義 + 與 architecture-principles 的加法關係說明。
+
+4. **wop/SKILL.md** principles index 新增兩條。
+
+### Sparse-principles 測試
+
+移除後的後果：
+- 移除缺口 1 補完 → agent 可能以「步驟遍歷」為由宣告 commit 完成，即使屬性未滿足
+- 移除缺口 2 補完 → rework 退化為運氣；大 context 場景下品質不可預期地退化
+- 移除缺口 3 補完 → commit 設計缺少必要元素，尤其 completeness termination 和 output compression 系統性缺失
+
+三者均通過：移除後 agent 缺少有效執行所需邊界。
+
+### 驗證來源
+
+上述三個缺口在 LLM 創作寫作工作流設計中有直接的可觀察效果（Codex 小說生成場景）。缺口 2 的效果在修仙小說第一章生成後立即可驗證——第一章 Codex 生成後 user 詢問如何指導第二章，明確需要「只傳壓縮摘要+結尾三段」的 context 管理規格。缺口 3 的需求在設計 C1–C6 commit chain 時顯現，每個 commit 都需要 completeness termination 和 output compression 才能完整描述達成機制。

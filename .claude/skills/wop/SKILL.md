@@ -338,6 +338,12 @@ mechanism-derivability-principles
 commit-principles
   → commits 宣告合法性標準：描述輸出屬性的宣告合法，描述執行路徑的宣告不合法
 
+rework-principles
+  → commit 達成機制的結構標準：rework 是設計義務；commits 間傳壓縮狀態不傳歷史；每次迭代只收一個缺口
+
+commit-structure-principles
+  → 每個 commit 的七元素結構標準（intent/edges/oracle/validation/completeness-termination/output-compression/context-requirements）；skill 層的組合規格角色定義
+
 invariance-principles
   → 輸出不變量識別標準：對所有有效執行路徑都成立的輸出屬性才是真正的不變量
 ```
