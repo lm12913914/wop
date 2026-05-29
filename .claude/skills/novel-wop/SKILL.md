@@ -5,6 +5,7 @@ description: >
   產出一部每章通過 C4 文學品質評估的完整小說。
   無預設類型、長度或世界設定——所有 domain 內容由 user 在 Commit 0 提供並確認後鎖定。
   若 codex:rescue 可用，以其執行各章生成階段；Claude 執行評估與重寫。
+  支援多專案同時進行與任意中斷恢復——每個專案有獨立目錄與 state.md。
 ---
 
 # novel-wop
@@ -24,6 +25,74 @@ description: >
 - Claude 生成的 C1/C2/C3 是否準確捕捉 user 的故事意圖（需 user 逐一確認；Claude 只能推測）
 - 超出通用 C4 矩陣的類型特有品質標準（在 Commit 0 提取為 C4 類型氛圍維度描述）
 - 某章品質問題是否源自 C1/C2/C3 的結構缺陷（若是，需重開 Commit 0 局部修訂）
+
+---
+
+## 專案管理
+
+### 目錄結構
+
+每個專案使用獨立目錄，路徑為 `stories/[project-id]/`。
+
+```
+stories/
+  古語改規則/
+    state.md        ← 唯一需要讀取的恢復入口
+    ch01.md
+    ch02.md
+    ...
+  另一部小說/
+    state.md
+    ch01.md
+    ...
+```
+
+`project-id` 由 user 啟動時指定，或由故事標題自動生成（去除空格與特殊字元）。
+
+### State 檔案格式
+
+```markdown
+# [project-id] — Novel WOP State
+
+status: foundation-pending | foundation-complete | ch[N]-in-progress | ch[N]-complete | consistency | complete
+last-updated: YYYY-MM-DD
+
+## Foundation (Commit 0)
+[status: pending | complete]
+
+### C1 Compressed
+[境界表 + 世界謎題，≤ 100 字]
+
+### C2 Compressed
+[人物卡，每人一行]
+
+### C3 Outline
+[每章一行，含章末懸念]
+
+### C4 Genre Atmosphere
+[一句話]
+
+## Chapters
+
+### Chapter 1
+status: pending | in-progress | complete
+file: ch01.md
+summary: [≤ 100 字]
+ending: |
+  [最後三段原文]
+
+### Chapter 2
+...
+
+## Consistency Check
+status: pending | complete
+```
+
+### 啟動路徑
+
+**新專案**：`stories/[project-id]/` 不存在 → 建立目錄 + 初始 state.md（status: foundation-pending）→ 執行 Commit 0。
+
+**恢復現有專案**：`stories/[project-id]/state.md` 已存在 → 讀取 status → 從最後未完成的 commit 繼續，所需 context 全從 state.md 取。
 
 ---
 
@@ -52,6 +121,7 @@ C2 壓縮：人物卡，每人一行（姓名：境界，動機，代價），�
 C3 壓縮：章節大綱，每章一行含章末懸念狀態
 C4 類型氛圍：一句話描述此類型的語言氣質標準
 ```
+寫入 `stories/[project-id]/state.md`（Foundation 區塊，status 設為 foundation-complete）。
 
 **context requirements**：user 提供的故事概念（自由文字，包含：類型、主角能力或特質、核心矛盾、偏好風格）
 
@@ -149,6 +219,8 @@ Claude 以 [草稿全文 + C4 矩陣] 評估，輸出缺口報告：
 本章摘要（≤ 100 字）：[本章發生了什麼，人物狀態如何變化，哪條懸念推進了]
 本章結尾三段：[定稿的最後三段原文]
 ```
+寫入 `stories/[project-id]/state.md`（對應章節區塊，status 設為 complete；更新頂層 status）。
+草稿定稿存至 `stories/[project-id]/ch[NN].md`。
 
 **context requirements**：C3 壓縮此章那一行 + C2 壓縮人物卡 + 上一章 output compression 的結尾三段
 
@@ -174,15 +246,17 @@ Claude 以 [草稿全文 + C4 矩陣] 評估，輸出缺口報告：
 **completeness termination**：五個維度無問題，或問題清單已提交 user 處理
 
 **output compression**：全篇完成狀態（章數、總字數、通過/待修章節清單）
+寫入 `stories/[project-id]/state.md`（頂層 status 設為 complete）。
 
-**context requirements**：各章 output compression 的 ≤ 100 字摘要部分（不需結尾三段）
+**context requirements**：各章 output compression 的 ≤ 100 字摘要部分（不需結尾三段），全從 state.md 取
 
 ---
 
 ## edges（skill 層）
 
 - 評估維度永遠不進入生成 context
-- commits 間只傳壓縮輸出，不傳完整執行歷史
+- commits 間只傳壓縮輸出，不傳完整執行歷史；恢復時所有 context 從 state.md 取，不得依賴對話歷史
+- 每個專案使用獨立目錄 `stories/[project-id]/`，不同專案的 state.md 不得混用
 - Commit 0 全部確認前，不得開始任何 chapter commit
 - C4 矩陣固定，不因 user 要求而調整（類型氛圍維度可替換描述，但維度本身不移除）
 - 若 user 在章節生成後要求大幅改動世界設定，需重開 Commit 0 局部修訂，並重跑受影響的 chapter commits
