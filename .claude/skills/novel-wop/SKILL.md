@@ -85,7 +85,16 @@ C4 類型氛圍：一句話描述此類型的語言氣質標準
 ```
 用 `/codex:result [session-id]` 取回輸出。
 
-若 codex:rescue 不可用：Claude 以相同 context 直接生成。
+若 `/codex:rescue` 不可用（雲端環境或 plugin 未安裝）：
+skill 暫停，輸出以下生成 context 給 user，由 user 手動交給 Codex 執行：
+```
+【本章任務】[C3 壓縮此章那一行]
+【人物卡】[C2 壓縮輸出]
+【上章結尾】[上一章 output compression 的結尾三段]
+【境界表／世界規則】[C1 壓縮輸出]
+請用[語言]，[類型]風格，約[字數目標]字。直接開始，儲存為新的 MD 檔案。
+```
+user 將 Codex 產出的草稿帶回後，繼續 Phase 2。
 
 **生成 context 禁止加入**：C4 評估維度、技法規則、「請寫得好看」、其他章節全文、C1/C2/C3 完整原文（只用壓縮輸出）。
 
