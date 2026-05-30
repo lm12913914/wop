@@ -171,7 +171,7 @@ Skill 更新掃描的相關性判斷（Pass 1b + 主動相關性掃描）
 **edges**：
 - 必須在 lens 實際覆蓋後（Commit 3 完成）才執行
 - Pass 0：新增 principles → 所有 -wop skill 強制進更新佇列
-- Pass 1：設計工具 Lens Edges Used 涉及變動 → 執行技能全進佇列
+- Pass 1：讀取三個設計工具（compile-wop / skill-creator-wop / wop-modifier）的 Lens Edges Used，**基於 hash 比對**識別本次 compile 中任何文件有修改的 principles（不論語義是否改變）；若任一設計工具的 Lens Edges Used 中至少一條 edge 的任一端屬於本次有修改的 principles → 所有執行技能加入更新佇列
 - 主動相關性掃描：逐一 skill 問是否有結構性交集，不得批量跳過或以「無明顯交集」不評估
 - 更新佇列非空 → skill-creator-wop Mode B 逐一審計（不得合批）
 - 評估清單必須包含所有 -wop skill，缺席即等於未評估，整體掃描不合法
