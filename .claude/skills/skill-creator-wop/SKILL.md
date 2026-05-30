@@ -1,11 +1,10 @@
 ---
 name: skill-creator-wop
 description: >
-  從 user 意圖出發，強制完成 domain 探索後，引導建立 WOP 合規的 skill。
-  核心能力：domain 探索（exhaust-wop / think-wop）、不變量對象識別、
-  方法型語言攔截、commits 雙測試驗證、6 層層次枚舉、principles 效果驗證。
-  Mode B：更新現有 skill，審計三欄位（Oracle Decl / Edges / Commits）並燒入新 lens 效果。
-  觸發方式：建立新 skill（Mode A）、或更新現有 skill（Mode B）時主動呼叫。
+  從 user 意圖出發，完成 domain 探索（正式探索或從現有對話 context 萃取），引導建立 WOP 合規的 skill。
+  核心能力：domain 探索（exhaust-wop / think-wop）、對話 context 萃取、不變量對象識別、
+  方法型語言攔截、commits 雙測試驗證、6 層層次枚舉、principles 效果驗證、lens 傳播審計。
+  觸發方式：建立新 skill、或 compile-wop 觸發 lens 更新時主動呼叫。
 ---
 
 # skill-creator-wop
@@ -35,7 +34,7 @@ Oracle Decl 邊界完整性
 
 **主類型宣告：Sequential Chain（順序鏈型）**
 
-skill-creator-wop（Mode A）有 8 個執行階段，各階段有明確的狀態輸入/輸出依賴——domain 探索結果前置鎖定、framing 前置於 commit 定義、結構類型識別前置於 commit 草稿，屬 Sequential Chain。Mode B（審計現有 skill）使用獨立的 Commit B0-B3 chain，見下方 Mode B 段落。
+skill-creator-wop 有 8 個執行階段，各階段有明確的狀態輸入/輸出依賴——domain 探索結果前置鎖定、framing 前置於 commit 定義、結構類型識別前置於 commit 草稿，屬 Sequential Chain。Commit 6 根據觸發方式路由至創作路徑或更新路徑（見 Commit 6）。
 
 ---
 
@@ -46,15 +45,18 @@ skill-creator-wop（Mode A）有 8 個執行階段，各階段有明確的狀態
 **edges**：
 - 讀入 lens/SKILL.md 全文必須是此 commit 的第一個動作（lens 跨越視角是後續所有設計判斷的前提框架）
 - 探索範圍：讀取 `/.claude/skills/` 下目標 domain 名稱的整個目錄樹，不可只讀單一文件
-- Domain 性質識別，選擇探索工具：
-  - domain 有明確的高價值方向集合（可枚舉）→ exhaust-wop
-  - domain 有數學結構可識別（空間、關係、邏輯）→ think-wop
-  - 兩者皆可時，優先 exhaust-wop
-- 探索執行：exhaust-wop 跑完所有高價值方向後才輸出；think-wop 對應數學空間結構化後深探
-- 探索終止判斷為 tool oracle（讀完目錄樹 + 工具執行完畢）；充分性確認為 user oracle（需顯式確認）：
+- 路由決策（讀完目錄樹後執行）：
+  - 若當前 session context 包含對此 domain 的豐富討論（高價值方向、設計約束、考量均已在對話中顯式耗盡）
+    → 對話萃取路徑：從 context 識別並結構化 domain 知識，形成等效於正式探索的結構化摘要；
+      不另行呼叫 exhaust-wop / think-wop；「已知」不等於「對話中已耗盡」——需顯式引用 context 段落
+  - 否 → 正式探索路徑：依 domain 性質選擇工具並執行：
+      - domain 有明確的高價值方向集合（可枚舉）→ exhaust-wop
+      - domain 有數學結構可識別（空間、關係、邏輯）→ think-wop
+      - 兩者皆可時，優先 exhaust-wop
+      - exhaust-wop：跑完所有高價值方向後才輸出；think-wop：對應數學空間結構化後深探
+- 充分性確認為 user oracle（兩條路徑均須顯式確認）：
   「以下是 domain 探索結果：[摘要]。這個結果充分到可以開始定義 commits 嗎？」
-- 探索輸出必須以結構化方式呈現（文件清單 + 每個文件的功能標記），不接受「已知」的替代
-- Mode A / Mode B 均執行此 commit；Mode B 不因已有現有 skill 而跳過
+- 探索輸出必須以結構化方式呈現（文件清單 + 每個文件的功能標記 + domain 知識摘要），不接受「已知」的替代
 
 **oracle**：
 - 目標 domain 是否存在相關但尚未建立的隱含子目錄（agent 讀到的是現有結構，不是 user 的完整意圖）
@@ -257,11 +259,18 @@ skill-creator-wop（Mode A）有 8 個執行階段，各階段有明確的狀態
 
 ---
 
-### Commit 6：Principles 效果驗證與隱含 Principles 偵測
+### Commit 6：Principles 效果驗證與 Lens 傳播審計
 
-**intent**：skill 文件中已寫入的每條保護，其對應的 principle 效果已可在 commits / edges 中辨識（驗證有效覆蓋）；且 skill 中未出現任何理應由 principles 表達但被錯誤硬寫入 skill 的隱含 principle（去耦合驗收）。
+**intent**：
+- 創作路徑：skill 文件中已寫入的每條保護，其對應的 principle 效果已可在 commits / edges 中辨識；且 skill 中未出現任何理應由 principles 表達但被錯誤硬寫入的隱含 principle。
+- 更新路徑（compile-wop 觸發）：三欄位已依觸發 lens edges 完成顯式審計，每條觸發 lens edge 在三欄位至少一欄可辨識，且覆蓋前 ratchet 比對結論支持覆蓋。
 
 **edges**：
+路由識別（此 commit 開始時確認）：
+  來自 Commit 5（創作路徑）→ 執行下方「創作路徑」流程
+  來自 compile-wop 觸發（更新路徑）→ 執行下方「更新路徑」流程；兩路徑不得合併
+
+**創作路徑：**
 - 驗證順序：先執行 principles 效果驗證，再執行隱含 principles 偵測，不得合併為單一掃描
 - Principles 效果驗證步驟：
   Step 1：回溯建造過程中路由到的所有 lens edges
@@ -283,22 +292,54 @@ skill-creator-wop（Mode A）有 8 個執行階段，各階段有明確的狀態
     是 → 呼叫 wop-modifier 建立或補入（wop-modifier 仍須回 user 確認具體措辭）
     否 → 保留為 skill-local 約束
   Step 3：有新 principles 被加入時，呼叫 compile-wop（compile-wop 完成後才算本次執行完畢）
-- 此 commit 的驗收以 user 確認為準，agent 的掃描結果不得自我宣告通過
+- 創作路徑的驗收以 user 確認為準，agent 的掃描結果不得自我宣告通過
+
+**更新路徑：**
+- Context 乾淨義務：只允許包含現有 skill 完整內容、觸發 lens edges 的跨越洞見摘要（per edge ~100 chars）、觸發原因；不得攜帶前次更新的完整執行歷史（稀釋評估精度，導致缺口識別被污染）
+- 三欄位審計（按序：Oracle Decl → Edges → Commits），不得合併或跳過任一欄：
+  - Oracle Decl 審計：對每條觸發 lens edge，問「是否存在新的 user oracle 缺口尚未在 oracle_decl 中宣告？」；
+    有 → user 確認後補入；無 → 記錄「oracle_decl 不活躍：[edge 名稱]」，不得靜默跳過
+  - Edges 審計：問「是否存在新的執行約束或設計義務尚未在 edges 中體現？」；
+    有 → 確認後補入；無 → 記錄「edges 不活躍：[edge 名稱]」
+  - Commits 審計：逐 commit 確認七元素完整性；completeness-termination 是否為迭代退出條件（rew×arc）；
+    validation 是否為雙向驗收（cs×val）；oracle 槽位是否正確識別 user oracle 缺口（cs×ora）；
+    若為 Sequential Chain：output-compression 是否為壓縮狀態（rew×arc Invariant B）；
+    每次只處理一個缺口，修後立即重評；所有缺口均需 user 確認後才補入
+  - 6層不變量覆蓋審計（在七元素審計後執行）：逐層問「此層對應的不變量類型，是否在任何 commit 的
+    validation 或 completeness-termination 中有可辨識的覆蓋？」；
+    橫跨層（數學保證型）、元層次（原則約束型）、形狀層（幾何設計型）、覆蓋層（領域分割型/序列完整型/層次一致型）、
+    連結層（關係拓樸型/共振回聲型）、內容層（知識提取型/保存型）、計量層（量化閾值型）；
+    有可辨識覆蓋 → 記錄；不適用 → 記錄理由；應覆蓋但無對應 validation → 標記缺口向 user 確認
+- 效果可辨識確認：每條觸發 lens edge 在三欄位至少一欄可辨識；否則回到三欄位審計補入
+- Ratchet 比對（覆蓋前）：三維度逐維度顯式比對，整體印象不構成依據：
+  (a) 完整性：新版本保留現有版本所有有效資訊？
+  (b) 準確性：更精確反映積累的設計模式？
+  (c) 一致性：三欄一致性改善或至少維持？
+  三維度均不劣化 + 至少一個明確改善 → 合法覆蓋；任一劣化 → 維持現有，標記「待模式確認」，不覆蓋
 
 **oracle**：
-- 哪些隱含 principle 在形式上看似合法的 output property，但實際是方法論描述（只有 user 了解 skill 設計意圖後才能判斷）
-- rework gap 識別的 oracle 分層：結構性 gap（tool oracle）vs 意圖語義 gap（user oracle），不得混用
-- edge 保護的標準是否已在 WOP principles 中成立（agent 掃描為 tool oracle，升格判斷為 user oracle）
+- 創作路徑：哪些隱含 principle 在形式上看似合法的 output property，但實際是方法論描述（只有 user 了解 skill 設計意圖後才能判斷）
+- 創作路徑：edge 保護的標準是否已在 WOP principles 中成立（agent 掃描為 tool oracle，升格判斷為 user oracle）
+- 更新路徑：觸發 lens edge 的效果是否已充分體現（agent 初步掃描為 tool oracle，充分性確認屬 user oracle）
+- 更新路徑：三維度的「明確改善」或「劣化」的邊界判斷（agent 初步評估為 tool oracle，最終確認屬 user oracle）
 
 **validation**：
-- 正向：principles 效果驗證報告顯示無有效覆蓋空洞；隱含 principles 偵測報告顯示無未處理的硬寫 principle；user 確認兩份報告
-- 反向：若任一報告未完成、user 未確認、或掃描結果由 agent 自我宣告通過，則此 commit 未通過
+- 創作路徑正向：principles 效果驗證報告無有效覆蓋空洞；隱含 principles 偵測報告無未處理的硬寫 principle；user 確認兩份報告
+- 創作路徑反向：若任一報告未完成、user 未確認、或掃描結果由 agent 自我宣告通過，則此 commit 未通過
+- 更新路徑正向：三欄位均已逐條審計並有結論（活躍/不活躍）；每條觸發 lens edge 在三欄位至少一欄可辨識；ratchet 三維度比對均不劣化且至少一個改善
+- 更新路徑反向：若任一 lens edge 在任一欄無結論、或任一觸發 lens edge 三欄均無對應體現、或 ratchet 任一維度劣化，則此 commit 未通過
 
-**completeness-termination**：principles 效果驗證與隱含 principles 偵測兩份報告是否均已完成且 user 確認？
+**completeness-termination**：
+- 創作路徑：principles 效果驗證與隱含 principles 偵測兩份報告是否均已完成且 user 確認？
+- 更新路徑：所有觸發 lens edges 在三欄位的審計是否均已完成，效果可辨識，且 ratchet 比對結論支持覆蓋？
 
-**output-compression**：`principles_coverage:verified|gaps:[清單] implicit_found:none|[清單] remediation:[修復動作] confirmed:true`
+**output-compression**：
+- 創作路徑：`principles_coverage:verified|gaps:[清單] implicit_found:none|[清單] remediation:[修復動作] confirmed:true`
+- 更新路徑：N/A（更新路徑在 ratchet 比對通過後直接覆蓋文件，為更新路徑的終點）
 
-**context-requirements**：Commit 5 output-compression（四欄位狀態 + lens_covered + lens_gaps）；Commit 0 output-compression（principles_coverage，用以對照）
+**context-requirements**：
+- 創作路徑：Commit 5 output-compression（四欄位狀態 + lens_covered + lens_gaps）；Commit 0 output-compression（principles_coverage，用以對照）
+- 更新路徑：compile-wop 觸發原因 + 目標 skill 完整內容 + 觸發 lens edges 清單（chain 外部輸入；不依賴前序 commits）
 
 ---
 
@@ -314,8 +355,6 @@ skill-creator-wop（Mode A）有 8 個執行階段，各階段有明確的狀態
   結構性 gap（格式錯誤、元素缺失）→ agent 可自行診斷（tool oracle）
   意圖語義 gap（「此 property 是否真正覆蓋 user 意圖的核心屬性？」）→ user oracle，必須升格確認
   不得以 tool oracle 流程處理意圖語義 gap——此為最常見的 oracle 混用點
-- Mode B：驗收對象為修改後的完整 skill，不是 diff 片段
-
 **oracle**：
 - oracle_decl 邊界：agent 無法確認感知盲區的完整範圍（user oracle）——此 commit 是整條 chain 中 user oracle 密度最高的點
 - 完整性終止四個問題中，「認出自己的原始意圖」的判斷完全在 user，agent 無法代為回答
@@ -390,118 +429,6 @@ skill-creator-wop（Mode A）有 8 個執行階段，各階段有明確的狀態
 **輸出格式：**
 以摘要形式呈現給 proxy-wop（core commits + 省略項目清單），
 proxy-wop 再轉呈給 user 確認，確認後才作為執行規格。
-
----
-
-## Mode B：更新現有 skill
-
-**觸發**：compile-wop Phase 5 更新佇列、或 user 直接呼叫並提供現有 skill 路徑。
-
-**主類型宣告：Sequential Chain（順序鏈型）**
-
-Mode B 有 4 個執行階段（B0-B3），各階段有明確的狀態依賴——現有 skill 與 lens 必須在審計前讀入（B0），三欄位審計完成後才能執行可辨識確認（B2），確認完成後才能執行 ratchet 比對（B3）。
-
----
-
-### Commit B0：讀入現有 Skill + Lens
-
-**intent**：Mode B 執行環境已就緒——現有 skill 完整內容、最新 lens、觸發原因均已讀入 context，且 context 不含上一輪 Mode B 的執行歷史。
-
-**edges**：
-- 必須讀入 lens/SKILL.md 全文（lens 跨越視角是審計判斷的前提框架，讀入前不得開始 B1）
-- 必須讀入目標 skill 的完整 SKILL.md
-- Context 乾淨義務（rew×arc Invariant B）：context 只允許包含現有 skill 完整內容、觸發 lens edges 的跨越洞見摘要（壓縮格式，per edge ~100 chars）、觸發原因——不得攜帶上一輪 Mode B 的完整執行歷史（歷史稀釋評估精度，導致缺口識別被污染）
-
-**oracle**：
-- 觸發 lens edge 的跨越洞見是否被正確理解：agent 讀入 lens（tool oracle），洞見是否適用於此 skill 屬 user oracle
-
-**validation**：
-- 正向：lens/SKILL.md 已完整讀入；目標 skill SKILL.md 已完整讀入；觸發原因已確認；context 無上一輪執行歷史
-- 反向：若 lens 未讀入，或 context 攜帶前次執行歷史，則此 commit 未通過
-
-**completeness-termination**：lens 與目標 skill 是否均已讀入，且 context 確認乾淨？
-
-**output-compression**：`lens:loaded skill:[skill 名稱] trigger:[觸發原因一句話] context_clean:true`
-
-**context-requirements**：N/A（Mode B chain 起點；輸入為觸發原因 + 目標 skill 路徑）
-
----
-
-### Commit B1：三欄位審計
-
-**intent**：現有 skill 的 Oracle Decl、Edges、Commits 三欄位均已逐條完成顯式審計——每條觸發 lens edge 在每個欄位均有記錄結論（活躍新增缺口 / 不活躍），且所有識別到的缺口已向 user 確認並補入。
-
-**edges**：
-- 三欄位必須按序審計（Oracle Decl → Edges → Commits），不得合併或跳過任一欄
-- Oracle Decl 審計：對每條相關 lens edge，問「是否存在新的 user oracle 缺口尚未在 oracle_decl 中宣告？」；新缺口 → 向 user 確認措辭後補入；無新缺口 → 記錄「oracle_decl 不活躍：[edge 名稱]」，不得靜默跳過
-- Edges 審計：對每條相關 lens edge，問「是否存在新的執行約束或設計義務尚未在 edges 中體現？」；新約束 → 確認後補入；無新約束 → 記錄「edges 不活躍：[edge 名稱]」
-- Commits 審計：對每條現有 commit，逐一確認七元素完整性（intent / edges / oracle / validation / completeness-termination / output-compression / context-requirements）；completeness-termination 是否為迭代退出條件（rew×arc）；validation 是否為雙向驗收設計（cs×val）；oracle 槽位是否正確識別了 user oracle 缺口（cs×ora）；若此 skill 為 Sequential Chain：output-compression 是否為壓縮狀態（~100 chars，rew×arc Invariant B）；每次只處理一個缺口，修後立即重評（rew×arc Invariant C）；所有缺口均需向 user 確認措辭後才補入
-- 6層不變量覆蓋審計（在七元素審計後執行）：對照 6 層層次優先序，逐層問「此層對應的不變量類型，是否在此 skill 任何 commit 的 validation 或 completeness-termination 中有可辨識的覆蓋？」；橫跨層（數學保證型）、元層次（原則約束型）、形狀層（幾何設計型）、覆蓋層（領域分割型/序列完整型/層次一致型）、連結層（關係拓樸型/共振回聲型）、內容層（知識提取型/保存型）、計量層（量化閾值型）；每層結論：有可辨識覆蓋 → 記錄；不適用本 skill → 記錄理由（不得靜默跳過）；應覆蓋但無對應 validation → 標記缺口向 user 確認；Sequential Chain skill 的層覆蓋可分散在不同 commit 的 validation 合集，不要求單一 commit 覆蓋所有層
-
-**oracle**：
-- 觸發 lens edge 的效果是否已充分體現在三欄位中：agent 初步掃描（tool oracle），充分性確認屬 user oracle
-- 現有 commit 的某個元素是否需要修改及如何修改：agent 識別缺口（tool oracle），修改措辭屬 user oracle
-
-**validation**：
-- 正向：三欄位均已逐條審計；每條觸發 lens edge 在每欄均有記錄結論（活躍/不活躍）；所有識別到的缺口已向 user 確認並補入
-- 反向：若任一 lens edge 在任一欄未有記錄結論，或任一缺口未經 user 確認即補入，或 Commits 審計（含七元素 + 6層不變量覆蓋）被跳過，則此 commit 未通過
-
-**completeness-termination**：所有觸發 lens edges 在三欄位的審計是否均已完成記錄，且所有識別到的缺口已獲 user 確認處理？
-
-**output-compression**：`oracle:[活躍/不活躍 per edge] edges:[同] commits:[七元素通過 commit 數/缺口清單] 6layer:[各層結論]`
-
-**context-requirements**：Commit B0 output-compression（lens:loaded + skill 名稱 + trigger）；Commit B0 讀入的現有 skill 完整內容與 lens 內容
-
----
-
-### Commit B2：效果可辨識確認
-
-**intent**：觸發此 Mode B 的每條 lens edge 的跨越視角，在修改後的 skill 三欄位中至少一欄可辨識——不存在觸發了 Mode B 卻在任何欄位均無痕跡的 lens edge。
-
-**edges**：
-- 確認範圍僅限「觸發此 Mode B 的 lens edges」，而非 skill 的全部 lens edges
-- 逐條問：「這條 edge 的跨越視角，是否在三欄位至少一欄中現在可辨識？」
-- 可辨識 → 通過；不可辨識 → 回 Commit B1 補入
-
-**oracle**：
-- lens edge 的跨越視角是否「充分體現」的邊界判斷：agent 初步掃描（tool oracle），充分性屬 user oracle
-
-**validation**：
-- 正向：每條觸發 lens edge 均在修改後的三欄位中可辨識（有明確對應的 oracle_decl / edges / commits 條目）
-- 反向：若任一觸發 lens edge 在三欄位均無對應體現，則此 commit 未通過，回 B1
-
-**completeness-termination**：所有觸發此 Mode B 的 lens edges 是否均已確認在三欄位中可辨識？
-
-**output-compression**：`lens_confirmed:[edge 清單，每條附體現位置（oracle_decl/edges/commits）]`
-
-**context-requirements**：Commit B1 output-compression（審計結果，含活躍 edge 清單）
-
----
-
-### Commit B3：Ratchet 比對（覆蓋前執行）
-
-**intent**：修改後的 skill 在完整性、準確性、一致性三個維度上均不劣於現有版本，且已獲顯式比對結論支持覆蓋操作。
-
-**edges**：
-- 三維度必須逐維度顯式記錄比對結論，整體印象不構成合法依據：
-  (a) 完整性：新版本保留現有版本所有有效資訊？
-  (b) 準確性：更精確反映積累的設計模式？
-  (c) 一致性：三欄一致性改善或至少維持？
-- 覆蓋合法條件：三維度均不劣化 + 至少一個維度明確改善
-- 任一劣化 → 維持現有，記錄差異，標記「待模式確認」，不覆蓋
-
-**oracle**：
-- 三維度的「明確改善」或「劣化」的邊界判斷：agent 初步評估（tool oracle），最終確認屬 user oracle
-
-**validation**：
-- 正向：三維度均已顯式比對且有結論；結論支持覆蓋（三維度不劣化 + 至少一個改善）
-- 反向：若任一維度劣化，或比對結論為整體印象而非逐維度，則此 commit 未通過；任一劣化時不得覆蓋
-
-**completeness-termination**：三維度比對是否均已顯式完成，且結論支持覆蓋？
-
-**output-compression**：N/A（chain 終點；修改後的 skill 文件覆蓋現有版本）
-
-**context-requirements**：Commit B2 output-compression（lens_confirmed）；Commit B0 讀入的現有 skill 完整內容（比對基準）
 
 ---
 
