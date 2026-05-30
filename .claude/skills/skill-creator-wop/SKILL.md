@@ -4,7 +4,8 @@ description: >
   從 user 意圖出發，強制完成 domain 探索後，引導建立 WOP 合規的 skill。
   核心能力：domain 探索（exhaust-wop / think-wop）、不變量對象識別、
   方法型語言攔截、commits 雙測試驗證、6 層層次枚舉、principles 效果驗證。
-  觸發方式：user 想建立新的 WOP skill、或修改現有 skill 時主動呼叫。
+  Mode B：更新現有 skill，審計三欄位（Oracle Decl / Edges / Commits）並燒入新 lens 效果。
+  觸發方式：建立新 skill（Mode A）、或更新現有 skill（Mode B）時主動呼叫。
 ---
 
 # skill-creator-wop
@@ -115,7 +116,7 @@ rework evaluate 步驟中的缺口性質識別（rew×ora）
 - commits 的組合語義為 AND（不得有 OR 組合）；
 - 每條 commit 具備七元素內部規格（intent / edges / oracle / validation / completeness-termination / output-compression / context-requirements）（cs×arc）；
 - 每條 commit 的 completeness-termination 元素設計為迭代退出條件（「property 是否已在輸出中成立？」），不得為結構清單（「設計步驟已完成」）（cs×rew + rew×arc）；
-- Lens Edges Used 反映建造過程實際路由到的 edges。
+- 若產出 skill 為設計工具（compile-wop / skill-creator-wop / wop-modifier）→ Lens Edges Used 反映建造過程實際路由到的 edges；若為執行技能 → 跳過 Lens Edges Used。
 
 ### 原則約束型
 以下類型的輸出不得出現：
@@ -319,6 +320,81 @@ proxy-wop 再轉呈給 user 確認，確認後才作為執行規格。
 
 ---
 
+## Mode B：更新現有 skill
+
+**觸發**：compile-wop Phase 5 更新佇列、或 user 直接呼叫並提供現有 skill 路徑。
+
+### 前置義務
+
+讀入最新 lens（與 Mode A 相同義務，Mode B 開始前必須完成）。
+
+**Context 乾淨義務**（rew×arc Invariant B）：
+Mode B 開始時，context 只允許包含：
+- 現有 skill 完整內容（讀入）
+- 新增 / 修改的 lens edges 的跨越洞見摘要（壓縮格式，per edge ~100 chars）
+- 觸發原因
+
+不得攜帶上一輪 Mode B 的完整執行歷史——歷史稀釋評估精度，
+導致對當前 skill 的缺口識別被舊有 context 污染（averaging 失效）。
+
+### Phase B1：三欄位審計
+
+```
+審計 Oracle Decl：
+  對每條相關 lens edge，問：
+    「是否存在新的 user oracle 缺口尚未在 oracle_decl 中宣告？」
+  新缺口 → 向 user 確認措辭後補入
+  無新缺口 → 記錄「oracle_decl 不活躍：[edge 名稱]」，不得靜默跳過
+
+審計 Edges：
+  對每條相關 lens edge，問：
+    「是否存在新的執行約束或設計義務尚未在 edges 中體現？」
+  新約束 → 向 user 確認措辭後補入
+  無新約束 → 記錄「edges 不活躍：[edge 名稱]」
+
+審計 Commits（cs×arc — 此為 Mode B 歷史缺口的修復）：
+  對每條現有 commit，逐一確認七元素完整性：
+    intent / edges / oracle / validation / completeness-termination / output-compression / context-requirements
+  completeness-termination 是否為迭代退出條件（「property 是否成立？」）而非清單（rew×arc）
+  validation 是否為雙向驗收設計：正向識別通過 + 反向識別失敗（cs×val）
+  oracle 槽位是否正確識別了 user oracle 缺口而非形式存在（cs×ora）
+  若此 skill 為順序性 commit chain：
+    output-compression 是否為壓縮狀態（~100 chars），非完整歷史（rew×arc Invariant B）
+  每次只處理一個缺口，修後立即重評（rew×arc Invariant C）
+  所有缺口均需向 user 確認措辭後才補入
+```
+
+### Phase B2：效果可辨識確認
+
+```
+對每條觸發此 Mode B 的 lens edge：
+  「這條 edge 的跨越視角，是否在三欄位至少一欄中現在可辨識？」
+  可辨識 → 通過
+  不可辨識 → 回 Phase B1 補入
+```
+
+### Phase B3：Ratchet 比對（覆蓋前執行）
+
+```
+比對三個維度：
+  (a) 完整性：新版本保留現有版本所有有效資訊？
+  (b) 準確性：更精確反映積累的設計模式？
+  (c) 一致性：三欄一致性改善或至少維持？
+覆蓋合法條件：三維度均不劣化 + 至少一個維度明確改善
+任一劣化 → 維持現有，記錄差異，標記「待模式確認」，不覆蓋
+```
+
+### Mode B 完成條件
+
+```
+✓ Oracle Decl、Edges、Commits 三欄均已逐一審計（不得靜默跳過任一欄）
+✓ 所有觸發 lens edges 的效果在三欄位中可辨識
+✓ Ratchet 比對已完成，覆蓋合法條件已確認
+✗ 僅審計 Oracle Decl 和 Edges 而跳過 Commits → Mode B 未完成
+```
+
+---
+
 ## 運作流程
 
 ### 前置步驟：讀入 lens
@@ -354,9 +430,19 @@ Step 4：向 user 確認探索結果是否充分
 ### Phase 1：Framing + 6 層層次枚舉
 
 ```
-Framing 確認：
-  「這個 skill 的 commits 是對什麼執行路徑範疇宣告路徑獨立的？」
-  確認後繼續。
+Framing 確認（兩個問題，按序）：
+
+  1. 「這個 skill 的 commits 是對什麼執行路徑範疇宣告路徑獨立的？」
+     確認後繼續。
+
+  2. 「這個 skill 是否有 2 個以上明顯的執行階段，且各階段有狀態輸入 / 輸出依賴？」
+     是 → 採用順序鏈設計（Sequential Chain）：
+           每個 commit = 一個執行階段，含 output-compression 和 context-requirements
+           原因：順序鏈使 rework 能定位到具體失效階段精確修復，而非對整體輸出做 rework（rew×arc）
+     否 → 採用輸出屬性設計（Output Property）：
+           每個 commit = 一條輸出不變量宣告，output-compression / context-requirements 為 N/A
+     兩者可並存：先設計順序鏈 commits（各執行階段），再補充跨階段的輸出屬性 commits（品質宣告）
+     結論記錄，作為 Phase 2 commit 設計的架構前提
 
 由上至下，逐層問 user（以 Phase 0 探索結果為背景）：
 
@@ -412,6 +498,16 @@ Framing 確認：
       「走完所有設計步驟後，仍可以對『property 是否成立？』答否嗎？」（cs×int + rew×int）
     能 → 合法退出條件；不能 → 已退化為清單，必須重設計
 
+  順序鏈 commit 的額外要求（Phase 1 確認為 Sequential Chain 時適用）：
+    output-compression 必須為壓縮狀態（~100 chars），非完整執行歷史（rew×arc Invariant B）
+      → 完整歷史傳遞稀釋下游 commit 的評估精度（averaging 失效）
+    context-requirements 必須列出從前序 commit 接收的具體依賴，不得依賴 context 中殘留的隱性資訊
+    completeness-termination 設計為「此階段目標 property 成立？」不得為「此階段步驟已完成」
+
+  輸出屬性 commit 的元素處理：
+    output-compression / context-requirements 標記 N/A 並說明原因（不依賴 Sequential Chain 的狀態傳遞）
+    completeness-termination 仍需為 property 條件（「此不變量在最終輸出中成立？」），非步驟清單
+
 攔截：user 提出方法型描述時 → 立即攔截，提出分類理由，等待 user 確認後轉換
 
 所有 commit 確認後，宣告主類型：
@@ -438,6 +534,24 @@ agent 結構性感知不到的邊界：
   e. 若有持久化輸出 → ratchet 對照步驟
 ```
 
+### Phase 5：Context 乾淨確認（順序鏈 skill 專用，其他 skill 跳過）
+
+```
+Phase 1 確認為 Sequential Chain 時執行：
+
+  對每個 commit 的 output-compression 槽位確認：
+    合法格式：壓縮狀態（~100 chars）——下游 commit 從此重建前序狀態
+    不合法格式：「前序所有輸出的摘要」「完整執行歷史」等全量描述
+    不合法 → 重設計為壓縮格式（rew×arc Invariant B）
+
+  對每個 commit 的 context-requirements 槽位確認：
+    合法格式：「需要前序 commit 的 [具體壓縮狀態]」
+    不合法格式：隱性依賴（「當前 context 應包含 X」而未從 output-compression 明確傳遞）
+    不合法 → 重設計，使依賴關係顯式
+
+  確認後才進入 Phase 6
+```
+
 ### Phase 6：Principles 效果驗證（不可跳過）
 
 ```
@@ -447,10 +561,15 @@ Step 2：逐一確認效果存活
   對每條 lens edge，問：
     「這條 lens edge 的跨越視角，是否在產出 skill 的
      commits / edges / oracle_decl 至少一欄中可辨識？」
-  可辨識 → 保留於 Lens Edges Used
-  不可辨識 → 回溯補入對應 skill 欄位；若確認無關則從 Lens Edges Used 移除
+  可辨識 → 通過
+  不可辨識 → 回溯補入對應 skill 欄位；若確認無關則不計入
 
-Step 3：寫入 ## Lens Edges Used 區塊
+Step 3：判斷是否寫入 ## Lens Edges Used
+  若產出 skill 為設計工具（compile-wop / skill-creator-wop / wop-modifier）：
+    → 寫入 ## Lens Edges Used（設計工具需追蹤以支援 compile-wop Phase 5 Pass 1）
+  若產出 skill 為執行技能（所有其他 -wop skill）：
+    → 跳過 Lens Edges Used
+    → lens 效果已透過三欄位燒入；執行技能不維護獨立追蹤，由設計工具層統一負責
 ```
 
 ### Phase 7：隱含 Principles 偵測（不可跳過）

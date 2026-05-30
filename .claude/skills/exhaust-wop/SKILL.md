@@ -178,18 +178,3 @@ description: >
     例外：user 本身是 WOP 設計者，此時系統術語屬於思考實質，可保留
 ```
 
----
-
-## Lens Edges Used
-
-- commit-principles × invariance-principles（每條 commit 通過可觀察性測試 + 路徑獨立性測試雙測試驗證）
-- completeness-principles × architecture-principles（完整性強度顯式化是幾何設計型第三區塊的結構性依據）
-- averaging-principles × intent-principles（前沿耗盡 ≠ 完成：子空間操作完成後仍需統一框架整合，原則約束型禁止串接）
-- oracle-principles × architecture-principles（oracle_decl 欄位的高價值定義歸屬於 user oracle，由此 edge 支撐）
-- completeness-principles × averaging-principles（枚舉依賴型強度必須附可能遺漏方向清單，否則強度標示無行動意義）
-- abstraction-principles × architecture-principles（提前終止模式是抽象失效症狀，原則約束型攔截此症狀的具體形態）
-- sparse-principles × architecture-principles（edges 中只編碼不可從 principles 推導的信息依賴型約束，去除方法型規格）
-- harness-principles × architecture-principles（建造過程中路由到的 lens edges 效果燒入 commits / edges / oracle_decl）
-- averaging-principles × intent-principles（主觀枚舉終止需要補入閉合機制；統一框架整合是綜合步驟的合法形態）
-- rework-principles × architecture-principles — 交叉比對發現新方向後強制重新進入深探是 rework 設計義務（不是可選的進一步探索）；前沿耗盡後交叉比對的義務本身是架構性的，不可省略
-- rework-principles × intent-principles — 交叉比對是 intent 存活的確認機制：「前沿無新方向」≠「intent 已達成」，必須通過交叉比對確認 intent（耗盡所有高價值方向）才可宣告完整

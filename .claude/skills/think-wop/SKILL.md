@@ -370,16 +370,3 @@ Anti-averaging 輸出閘
   所有合理可用子空間都試過仍未收斂 → 標示「未完成」+ 說明原因 + 說明需要什麼信息
 ```
 
----
-
-## Lens Edges Used
-
-- averaging-principles × intent-principles（核心：anti-averaging invariant 的 intent 直接對應 commits）
-- commit-principles × invariance-principles（每條 commit 通過可觀察性測試 + 路徑獨立性測試）
-- sparse-principles × averaging-principles（原則約束型 commits 是邊界定義，封閉的是無效探索空間）
-- validation-principles × averaging-principles（anti-averaging 輸出閘是雙向測試）
-- completeness-principles × averaging-principles（完整性強度識別先於充分性評估的層次分離約束）
-- validation-principles × perspective-principles — anti-averaging 閘門評估「相同」需顯式宣告視角，未宣告時閘門功能不可靠
-- invariance-principles × averaging-principles — anti-averaging 不變量需逐子空間獨立成立，不得以整體層級通過代替各子空間驗證
-- rework-principles × architecture-principles — anti-averaging 輸出閘判斷失敗（子空間標籤為裝飾性）時，必須回到子空間重新操作，不得保留當前輸出——rework 是設計義務而非可選修改
-- rework-principles × intent-principles — 每次 anti-averaging 閘判斷是 intent 存活確認（確認輸出確實依賴了子空間的結構性工作）；閘判斷失敗 → 重新操作 = intent 存活循環的一次迭代

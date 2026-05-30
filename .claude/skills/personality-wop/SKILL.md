@@ -162,20 +162,3 @@ Context 擠壓保護
   記憶文件格式：三層分別存放，允許 agent 逐層讀取和更新。
 ```
 
----
-
-## Lens Edges Used
-
-- `ratchet-principles × architecture-principles`：持久化記憶的覆蓋合法性（比對維度顯式宣告在 edges，oracle_decl 確認格式屬於 user 確認域）
-- `commit-principles × invariance-principles`：每條 commit 通過可觀察性測試（output property）和路徑獨立性測試（不變量），兩個測試分別獨立驗收
-- `oracle-principles × architecture-principles`：oracle_decl 列出 agent 結構性感知不到的邊界（模式密度門檻、信念內容、人格深度），確認這些屬於 user oracle 域而非 agent 推導域
-- `intent-principles × architecture-principles`：intent 頂部宣告（每步參照點）+ 完整性終止條件（執行 loop 出口），各自防禦不同時間點的意圖丟失
-- `ratchet-principles × intent-principles`：記憶更新 ratchet 閘（關係拓樸型 commit + edges 對照步驟）與完整性終止條件（三層整合確認）是結構獨立的兩個閘，各自防禦不同失效
-- `completeness-principles × architecture-principles`：6 層枚舉每層有顯式結論，覆蓋完整性以枚舉依賴型強度宣告（主觀判斷已無遺漏層次）
-- `sparse-principles × architecture-principles`：edges 中每條約束均有信息依賴理由或結構性失效防護依據，無純路徑封閉的方法型約束
-- `harness-principles × architecture-principles`：Lens Edges Used 僅收入效果可在 commits/edges/oracle_decl 至少一欄中辨識的 edges
-- `averaging-principles × intent-principles`：Phase 0 domain 探索耗盡六個高價值方向（記憶補讀義務、三層分離必要性、雙向沉澱、回應完整性、context 擠壓保護、記憶更新 ratchet）後才進入設計，非表面廣度覆蓋
-- `commit-principles × ratchet-principles` — ratchet 對照維度須為輸出屬性測試（記憶功能性質），不得以執行路徑代理指標作比對依據
-- `invariance-principles × ratchet-principles` — ratchet 比對結論需路徑獨立：不同評估起點得到不同結論時，維度本身需重定義
-- `commit-principles × oracle-principles` — 記憶 commit 驗收 oracle 分層：可觀察性測試（tool）、保護屬性正確性（user），兩端不對稱不得合一
-- `commit-structure-principles × intent-principles` — 完整性終止條件「三層均已整合」是 property 條件；填入此條件 ≠ 人格深度真正達成——oracle_decl 中「agent 結構性感知不到記憶整合在回應中是否真正可辨識」是此 edge 的直接體現

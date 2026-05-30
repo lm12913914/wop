@@ -202,19 +202,3 @@ WOP 候選掃描（在 lens 覆蓋決定後執行）
   發現 WOP 候選時，只記錄候選並等待 user 決定，不擅自修改 principles
 ```
 
----
-
-## Lens Edges Used
-
-- sparse-principles × harness-principles
-- ratchet-principles × harness-principles
-- ratchet-principles × oracle-principles
-- completeness-principles × harness-principles
-- validation-principles × completeness-principles
-- oracle-principles × harness-principles
-- averaging-principles × intent-principles
-- ratchet-principles × intent-principles
-- validation-principles × harness-principles — 命題形式雙向驗收：味覺 lens 命題需能抵抗退化為後期條件篩選，雙向確認缺一不得寫入
-- abstraction-principles × harness-principles — 例外條款識別：taste lens 命題中的例外條款是抽象失效症狀，需尋找更一般性跨域判斷結構
-- rework-principles × architecture-principles — 命題改寫義務體現 rework 設計義務：命題含例外條款或仍為查找表形式時，必須重寫（不可作為警告保留）；改寫是架構性義務而非可選優化
-- commit-principles × abstraction-principles — 例外條款修復優先序：尋找更一般性跨域判斷結構是主要回應（abstraction fix），形式上移除例外語言是次要操作（formal fix）；abs×har 捕捉症狀識別，cmt×abs 補充修復優先序（已在 Edges 中體現）

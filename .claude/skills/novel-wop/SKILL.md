@@ -309,16 +309,3 @@ Claude 以 [草稿全文 + C4 矩陣] 評估，輸出缺口報告：
   （若無需重寫，省略此節）
 ```
 
----
-
-## Lens Edges Used
-
-- commit-structure-principles × architecture-principles — 所有 commits（0 / 1-N / N+1）的七元素結構（intent/edges/oracle/validation/completeness-termination/output-compression/context-requirements）是設計義務；novel-wop 各 commit 均已具備此結構，缺任一元素視為 commit 形狀錯誤
-- commit-structure-principles × rework-principles — completeness-termination 必須是「property 是否已成立？」而非「Phase 步驟是否完成？」；Commit 1-N 的「所有維度達標」和 Commit 0 的「C1/C2/C3 全部確認」均以 property 而非步驟計數作為終止依據
-- rework-principles × architecture-principles — Phase 1→2→3 loop 是架構性設計義務（不是可選潤飾）；Phase 3 的存在是結構性必然，而非生成品質不足時的事後補救選項
-- rework-principles × commit-principles — 每個 Commit 的完整性終止條件以 property 達成為標準（「所有維度達標」），不以 Phase 執行計數作為終止依據；兩者看起來相似，失效時才有差異
-- rework-principles × intent-principles — Phase 3 的目的是 intent 存活（讓章節通過 C4）；每次迭代重評單一維度是確認 intent 持續存活的機制，而非品質提升的可選步驟
-- rework-principles × validation-principles — Phase 2 的評估輸出雙向：正向記錄達標維度，負向記錄未達標維度 + 問題段落引用 + 修改方向；只輸出「需要修改的」項目（單向）會讓達標維度的確認缺失
-- rework-principles × oracle-principles — Phase 2 缺口識別 oracle 分層：C4 量化標準（達標分數、✓/✗）的判定為 tool oracle；定性維度（語言氣韻、情感節拍、類型氛圍）的邊界缺口識別有殘餘 user oracle
-- averaging-principles × intent-principles — C4 矩陣三個子空間（核心不變量、結構層、技法層）各自獨立評估後再綜合判斷是否可跳過 Phase 3；非整體感受，子空間分別通過才算完整
-- sparse-principles × architecture-principles — 生成／評估／重寫三個 context 嚴格不交叉（評估維度不進生成 context）是 sparse 框架在 context 管理層的正確約束應用

@@ -223,20 +223,18 @@ compile 對三個 manifest region 採用各自獨立的處理程序：
                      可能影響任意 skill 的設計決策域，無法從 Lens Edges Used 預判範圍」
       → 若無新增（僅有修改）→ 跳過 Pass 0，進入 Pass 1
 
-    Pass 1（有 Lens Edges Used 的 -wop skill）：
-      → 讀取每個 skill 的 ## Lens Edges Used 區塊
+    Pass 1（設計工具的 Lens Edges Used）：
+      → 讀取三個設計工具（compile-wop / skill-creator-wop / wop-modifier）的 ## Lens Edges Used
       → 比對本次 compile 中 hash 有變動的 principles
-      → 若 Lens Edges Used 中至少一條 edge 的任一端屬於本次變動的 principles
-          → 加入更新佇列，記錄觸發原因
-      → 否 → 跳過
+      → 若任一設計工具的 Lens Edges Used 中至少一條 edge 的任一端屬於本次變動的 principles
+          → 所有執行技能加入更新佇列
+          → 觸發原因：「設計工具 [名稱] 依賴的 [principles 名稱] 有變動；設計工具的 lens 嵌入邏輯變動，
+                       所有由其建立的執行技能需重新審計三欄位」
+      → 三個設計工具均無觸發 → 跳過
 
-    Pass 1b（無 Lens Edges Used 的 -wop skill）：
-      → 讀取 skill 完整內容
-      → 對 lens 中所有 valid edges，問：
-          「這條 edge 的跨越洞見，是否與此 skill 的 intent / edges / domain 有結構性交集？」
-          是 → 加入更新佇列，記錄觸發原因
-          否 → 跳過
-      → 執行 skill-creator-wop Mode B 後會寫入 Lens Edges Used，下次進入 Pass 1
+    （執行技能架構說明：執行技能不維護 Lens Edges Used；
+     設計工具在建立或更新執行技能時已將 lens 效果燒入三欄位（oracle_decl / edges / commits）；
+     Pass 1 只追蹤設計工具層，設計工具觸發即輻射所有執行技能）
 
     主動相關性掃描（本次有新增或修改的 lens edge 時執行）：
       → 對尚未在更新佇列中的 -wop skill，讀取完整內容
@@ -250,9 +248,9 @@ compile 對三個 manifest region 採用各自獨立的處理程序：
       → 向 user 報告哪些 skill 將被更新，以及每個 skill 的觸發原因
       → 依序對每個 skill 執行 skill-creator-wop Mode B
           Mode B 完成條件：
-            新增的 lens edges 對此 skill 的 Oracle Decl、Edges 各區塊是否有結構性含義，已逐一確認
-            Lens Edges Used 已更新為執行後的最終狀態
-          僅更新 Lens Edges Used 而未執行內容區塊審查 → Mode B 未完成
+            新增的 lens edges 對此 skill 的 Oracle Decl、Edges、Commits 三欄是否有結構性含義，已逐一確認
+            Commits 中每條 commit 的七元素完整性（cs×arc）與迭代退出條件設計（rew×arc）已確認
+          僅審計 Oracle Decl 和 Edges 而跳過 Commits 審計 → Mode B 未完成
 
     更新佇列為空時：
       → 報告「所有受追蹤 skill 的依賴 edge 均未變動，無需更新」
