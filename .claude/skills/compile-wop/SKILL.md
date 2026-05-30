@@ -87,56 +87,102 @@ Skill 更新掃描的相關性判斷（Pass 1b + 主動相關性掃描）
 
 ## Commits
 
-**主類型：原則約束型**（確保 Harness 不退化為查找表，且不含無反案例支撐的虛假命題——其他類型的失效可修補，此類型失效等於整個 Harness 的功能失效）
+### Commit 0：前置讀入 + Scope 確認
+**intent**：已確認的 scope 列表、region 分類結果、現有 lens 狀態三項同時就位，後續所有 commit 的執行邊界已鎖定。
+**edges**：
+- 讀入現有 lens/SKILL.md（若存在）作為 Phase 4 基準與措辭參照；若不存在，記錄「無現有 lens」
+- 讀入 manifest（若存在），識別三個 region：new pair、recheck_needed pair、stable pair
+- 讀入所有 principles 文件，建立 pair 候選清單
+- scope 邊界（哪些 principles 納入）為 user oracle，未確認前不得進入 Commit 1
+- Commit 0 完全閉合後才開始 Commit 1
+**oracle**：scope 邊界（哪些 principles 文件納入本次 compile）→ user oracle；現有 lens 版本確認 → user oracle
+**validation**：
+- 正向：scope 列表已由 user 確認；manifest 三個 region 已分類完畢且互斥無遺漏；現有 lens 狀態已記錄
+- 反向：scope 未確認即進入掃描 → 後續 valid edge 可能超出範圍；region 分類有重疊 → Commit 1 無法確定掃描邊界；現有 lens 未讀入即開始 Commit 3 ratchet → 比對基準缺失
+**completeness-termination**：scope 列表、region 三分類、現有 lens 狀態是否同時確立且無歧義？
+**output-compression**：`scope:[N principles]; regions: new=[n1], recheck=[n2], stable=[n3]; lens:[exists v.X | none]`
+**context-requirements**：N/A（chain 起點）
 
-### 原則約束型
+### Commit 1：Pair 掃描 + 反案例合成
+**intent**：所有 new pair 與 recheck_needed pair 完成「候選張力識別 → 反案例合成 → valid/null 判定」，每個 pair 的掃描結論與反案例已就位；stable pair 結論保留不重掃。
+**edges**：
+- 只對 new pair 和 recheck_needed pair 執行；stable pair 保留前次結論，不觸碰
+- 每 pair 執行順序固定：候選張力識別 → 反案例合成 → valid/null 判定 → manifest 暫存更新
+- null edge 為合法結論，不得強行升為 valid
+- 反案例是否代表「真實判斷缺口」（非人造場景）→ user oracle，存疑時暫標為 candidate
+**oracle**：反案例是否代表真實判斷缺口（非人造/極端邊界）→ user oracle；候選張力存在但反案例難以合成時，是否仍視為 valid edge → user oracle
+**validation**：
+- 正向：每個 new/recheck pair 均有明確的 valid 或 null 判定；每個 valid edge 有至少一個可描述的具體反案例；stable pair 結論未被重新覆寫
+- 反向：有 pair 未完成判定即進入 Commit 2 → 命題覆蓋不完整；valid edge 反案例為人造場景且未確認 → 後續命題失去接地性；stable pair 被重掃並改變結論 → 破壞 manifest 連續性
+**completeness-termination**：所有 new/recheck pair 是否均已有明確 valid/null 判定，且每個 valid edge 有至少一個可描述的具體反案例？
+**output-compression**：`scanned:[n_new+n_recheck]; valid:[n_v]; null:[n_null]; candidate_pending:[n_c]; stable_retained:[n_s]`
+**context-requirements**：從 Commit 0 取 `regions: new=[n1], recheck=[n2], stable=[n3]`（決定掃描邊界）
 
-**Anti-lookup-table**：
-Harness 中不得出現「當 X 情境時應用 Y」形式的命題。
-每條命題必須描述一個判斷結構，使 agent 在執行前知道某類推理在哪裡可能失效——
-而非描述哪個工具在哪個條件下適用。
-命題可讀性測試：讀完後，agent 是否在執行**前**改變了對某類情境的認知框架？
-若 agent 只能在「查清單時」才使用此命題，則仍為查找表形式，必須重寫。
+### Commit 2：命題措辭定稿
+**intent**：所有 valid edge 完成雙向驗收、執行路徑診斷、例外條款識別，命題措辭定稿；每條命題語言中可推導出具體失效行為，且不含系統縮寫。
+**edges**：
+- 只對 valid edge 執行，null edge 不進入此階段
+- 每條命題執行：雙向驗收 → 執行路徑診斷 → 例外條款識別
+- 命題語言不得含系統縮寫，路由信號必須清晰到未讀 principles 的 agent 也能判斷相關性
+- anti-lookup-table 測試：命題必須使 agent 形成認知框架，不得退化為「若 A 則 B」查找條目
+- 每條命題採用 [A × B] 格式 + 自然語言命題
+**oracle**：命題是否失去失效行為的具體性（抽象層次問題）→ user oracle，agent 無法自我驗證「夠具體」的閾值
+**validation**：
+- 正向：每條命題可推導出至少一個具體失效行為；命題語言無系統縮寫；anti-lookup-table 測試通過；所有例外條款已顯式化或命題已重寫；採用 [A × B] 格式
+- 反向：命題含「若出現 X 則應用規則 Y」結構 → 退化為查找表；命題語言保留縮寫 → 路由信號失效；例外條款未被識別 → 命題在邊界案例下靜默失效
+**completeness-termination**：所有 valid edge 命題是否均通過雙向驗收與 anti-lookup-table 測試，且每條命題語言中可推導出具體失效行為？
+**output-compression**：`finalized_props:[n_v]; lookup_table_violations:[0|n]; ambiguity_flags:[n_a]; format:[A×B+NL confirmed]`
+**context-requirements**：從 Commit 1 取 `valid:[n_v]`（確認進入定稿的命題數量）
 
-**Anti-manufactured-edge**：
-Harness 中不得包含反案例合成失敗的命題。
-每條 valid edge 命題必須有對應的可描述反案例：
-「若此 edge 不存在，agent 會做出什麼具體錯誤行為？」
-無法描述具體失效行為的 pair → null edge，記錄為 null，不產出命題。
+### Commit 3：Ratchet 比對 + Harness 覆蓋 + 覆蓋宣告
+**intent**：四維度 ratchet 比對完成，無退步時 lens/SKILL.md 以新 Harness 覆蓋，覆蓋宣告（強度類型 + 可能遺漏）附於 Harness 末尾。
+**edges**：
+- 四維度 ratchet 比對必須全部完成才能執行覆蓋：① valid edge 數量、② 路由信號清晰度、③ 反案例接地性、④ 查找表比例
+- 比對視角義務：明確優於的視角必須事前宣告，不得在比對後才宣告視角
+- 維度合法性：每個維度必須是路徑獨立的輸出屬性（可單獨測試）
+- 反向檢查：任何維度出現退步 → 不得覆蓋，必須向 user 呈現衝突，等待確認
+- 覆蓋後 Harness 末尾必須包含顯式覆蓋宣告（強度類型 + 可能遺漏說明）
+- compile-wop 不修改 principles 文件，不直接寫入 skill 文件（lens 除外）
+**oracle**：Ratchet 比對結論（是否明確優於）→ user oracle；有退步維度時是否仍強制覆蓋 → user oracle，agent 不得自行決定
+**validation**：
+- 正向：四維度比對結果已明確記錄；無退步維度；lens 已覆蓋且內容與定稿命題一致；Harness 末尾含顯式覆蓋宣告（強度類型 + 可能遺漏）
+- 反向：有退步維度但仍執行覆蓋 → 違反退步保護；覆蓋宣告缺失或無遺漏說明 → 違反 Harness completeness declaration；比對視角事後宣告 → 失去路徑獨立性；principles 文件被修改 → 硬性違規
+**completeness-termination**：四維度 ratchet 比對是否全部完成且無退步，且 lens 覆蓋後末尾含有效的顯式覆蓋宣告？
+**output-compression**：`ratchet:[4/4 passed|n dims regressed]; lens:[覆蓋完成|blocked]; declaration:[attached|missing]`
+**context-requirements**：從 Commit 0 取 `lens:[exists v.X | none]`（ratchet 基準）；從 Commit 2 取 `finalized_props:[n_v]`、`lookup_table_violations`（覆蓋內容驗證）
 
-### 數學保證型
+### Commit 4：Manifest 更新
+**intent**：manifest 已反映本次執行所有 pair 的最新掃描狀態，三個 region 各自獨立更新完畢，無殘留舊狀態。
+**edges**：
+- 三個 region 各自獨立處理程序：new pair → 寫入新結論；recheck_needed pair → 以新結論覆蓋舊結論；stable pair → 只確認未被觸碰，不重寫
+- manifest 必須對所有 pair 保持完整狀態記錄，任何 pair 不得出現「未記錄」狀態
+- 此 commit 不重新掃描任何 pair，只做狀態寫入
+- Commit 3（lens 覆蓋）完成後才執行 manifest 更新，確保狀態同步
+**oracle**：無 user oracle（純狀態寫入，邊界已由前序 commit 確立）
+**validation**：
+- 正向：manifest 中每個 pair 均有明確狀態（valid/null/stable）；new pair 結論已從 Commit 1 正確轉錄；recheck pair 舊結論已被新結論覆蓋；stable pair 記錄未被修改；三個 region 互斥
+- 反向：有 pair 在 manifest 中缺失狀態 → 下次 compile 無法判斷是否需要 recheck；stable pair 結論被覆蓋 → manifest 連續性損毀；manifest 狀態與 lens 內容不一致 → 兩者失去同步基準
+**completeness-termination**：manifest 中所有 pair 是否均有明確且與 lens 內容一致的狀態記錄，三個 region 是否各自獨立且互斥？
+**output-compression**：`manifest: new_written=[n1], recheck_updated=[n2], stable_intact=[n3]; total=[N]; sync_with_lens:[confirmed]`
+**context-requirements**：從 Commit 1 取 `valid:[n_v]`、`null:[n_null]`、`stable_retained:[n_s]`（寫入數量基準）；從 Commit 3 取 `lens:[覆蓋完成|blocked]`（確認 lens 已就位後才更新 manifest）
 
-**Pair space coverage**：
-compile 產出的 manifest 對 scope 內每個 principles pair 都有狀態記錄——
-`valid_edge`（命題已寫入 Harness）、`null_edge`（無結構性張力）、或 `recheck_needed`（principles 文件有異動）。
-Scope 內不存在狀態缺失的 pair。
-
-### 幾何設計型
-
-**Per-edge structure**：
-Harness 中每條 valid edge 格式為 `[PrinciplesA × PrinciplesB]` 加自然語言命題，
-命題不含 WOP 系統縮寫，
-使未讀過來源 principles 文件的 agent 能僅憑命題語言判斷其與當前任務的相關性。
-
-**Harness completeness declaration**：
-Harness 末尾包含顯式覆蓋宣告，說明：
-（1）此次掃描的完整性強度類型（枚舉依賴型 / 宣告依賴型 / 結構保證型）；
-（2）可能系統性遺漏的 edge 類型（例：需要三方 principles 才能表達的命題）。
-
-### 領域分割型
-
-**Manifest region handling**：
-compile 對三個 manifest region 採用各自獨立的處理程序：
-（a）新 pair（不在 manifest 中）→ 執行完整 pair 掃描 + 反案例合成；
-（b）stable pair（兩份 principles 文件均未修改）→ 保留先前狀態，不重新掃描；
-（c）recheck_needed pair（任一 principles 文件有修改）→ 重新掃描 + 反案例合成。
-不得將任何 pair 在錯誤的 region 程序下處理。
-
-### 保存型
-
-**Counterexample survival**：
-每條 Harness 命題的語言中，可推導出反案例合成時識別的具體 agent 失效行為。
-命題不得被抽象到失效行為不可從措辭中辨識的程度。
+### Commit 5：Skill 更新掃描
+**intent**：所有 -wop skill 均已完成相關性評估，更新佇列非空時 skill-creator-wop Mode B 逐一審計已啟動，最終輸出所有 -wop skill 的完整評估清單。
+**edges**：
+- 必須在 lens 實際覆蓋後（Commit 3 完成）才執行
+- Pass 0：新增 principles → 所有 -wop skill 強制進更新佇列
+- Pass 1：設計工具 Lens Edges Used 涉及變動 → 執行技能全進佇列
+- 主動相關性掃描：逐一 skill 問是否有結構性交集，不得批量跳過或以「無明顯交集」不評估
+- 更新佇列非空 → skill-creator-wop Mode B 逐一審計（不得合批）
+- 評估清單必須包含所有 -wop skill，缺席即等於未評估，整體掃描不合法
+- compile-wop 不直接寫入 skill 文件；skill-creator-wop Mode B 負責實際修改
+**oracle**：skill 體現充分性 → 依 user 已確認的 lens edge 判斷；oracle_decl 邊界完整性 → agent 結構性無法確認自身感知盲區已完整列出
+**validation**：
+- 正向：評估清單中出現所有已知 -wop skill；每個 skill 評估結論為「需更新」或「無交集（附理由）」；更新佇列非空時 skill-creator-wop Mode B 審計已逐一啟動
+- 反向：評估清單缺少某 -wop skill → 掃描不完整，Phase 5 不合法；批量跳過多個 skill 且無個別理由 → 主動相關性掃描形同虛設；更新佇列非空但未啟動審計 → skill 與新 lens 脫節
+**completeness-termination**：所有 -wop skill 是否均出現在評估清單中，且更新佇列中的每個 skill 是否已逐一啟動 skill-creator-wop Mode B 審計？
+**output-compression**：N/A（chain 終點）
+**context-requirements**：從 Commit 3 取 `lens:[覆蓋完成|blocked]`（Phase 5 前提條件）；從 Commit 4 取 `sync_with_lens:[confirmed]`（manifest 與 lens 已同步，掃描基準穩定）
 
 ---
 
