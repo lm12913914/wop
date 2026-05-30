@@ -518,6 +518,35 @@ Mode B 開始時，context 只允許包含：
     output-compression 是否為壓縮狀態（~100 chars），非完整歷史（rew×arc Invariant B）
   每次只處理一個缺口，修後立即重評（rew×arc Invariant C）
   所有缺口均需向 user 確認措辭後才補入
+
+6層不變量覆蓋審計（Mode B 專屬，在七元素審計後執行）：
+  對照 6 層層次優先序，逐層問：
+    「此層對應的不變量類型，是否在此 skill 任何 commit 的
+     validation 或 completeness-termination 中有可辨識的覆蓋？」
+
+  橫跨層 — 數學保證型
+    「是否有 commit 的 validation 宣告邏輯覆蓋完整性（某類情境全部成立，不允許遺漏）？」
+  元層次 — 原則約束型
+    「是否有 commit 的 validation 宣告某種輸出模式一旦出現即完全失敗？」
+  形狀層 — 幾何設計型
+    「是否有 commit 的 validation 宣告輸出形狀、比例或結構要求？」
+  覆蓋層 — 領域分割型 / 序列完整型 / 層次一致型
+    「是否有 commit 的 validation 宣告維度覆蓋完整、狀態序列遵循、跨層垂直一致性？」
+  連結層 — 關係拓樸型 / 共振回聲型
+    「是否有 commit 的 validation 宣告輸出元素間的連結關係或呼應要求？」
+  內容層 — 知識提取型 / 保存型
+    「是否有 commit 的 validation 宣告規律提取義務或輸入屬性保存要求？」
+  計量層 — 量化閾值型
+    「是否有 commit 的 validation 宣告數量下限或閾值要求？」
+
+  每層結論：
+    有可辨識覆蓋 → 記錄「[層名] 已覆蓋：[commit 名稱] validation 中的 [對應描述]」
+    不適用本 skill → 記錄「[層名] 不適用：[理由]」（不得靜默跳過）
+    應覆蓋但無對應 validation → 標記為缺口，向 user 確認是否補入
+  
+  Sequential Chain skill 的說明：
+    層覆蓋可分散在不同 commit 的 validation 中——不要求單一 commit 覆蓋所有層；
+    審計對象是所有 commits 的 validation 合集，而非逐 commit 逐層。
 ```
 
 ### Phase B2：效果可辨識確認
