@@ -126,6 +126,7 @@ description: >
 前置健康診斷的信息依賴性
 
   修改任何 principles 之前，必須先完成健康診斷：
+    0. 讀入 lens/SKILL.md（跨 principles 整合視角的前提；修改 principles 後的漣漪效應判斷依賴此視角）
     1. 讀入所有現有 principles 檔案（感知邊界：不讀入就結構性無法判斷跨檔案影響）
     2. 對目標 principles 執行純度測試：是否含行為描述？
     3. 對目標 principles 執行耦合測試：是否有任何方向的 principles 間引用？

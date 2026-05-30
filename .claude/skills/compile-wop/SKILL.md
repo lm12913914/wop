@@ -145,6 +145,12 @@ compile 對三個 manifest region 採用各自獨立的處理程序：
 ```
 執行序列約束
 
+  前置步驟：讀入現有 lens（Compile 模式）
+    → 執行 Phase 0 前先讀入 lens/SKILL.md
+    → 目的一：Phase 4 ratchet 比對的基準（現有 lens 品質）
+    → 目的二：理解當前 valid edge 的措辭質量標準，作為本次 compile 的參照
+    → Audit 模式已有顯式讀入步驟，不重複
+
   Phase 0（Manifest 讀取 + Scope 確認）必須在 Phase 1 開始前閉合
     → 讀取現有 manifest（若存在），將所有 principles pair 分入三個 region：
         (a) 新 pair：不在 manifest 中

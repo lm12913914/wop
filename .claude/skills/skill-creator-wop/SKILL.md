@@ -321,6 +321,15 @@ proxy-wop 再轉呈給 user 確認，確認後才作為執行規格。
 
 ## 運作流程
 
+### 前置步驟：讀入 lens
+
+```
+讀入 lens/SKILL.md（任何 Phase 開始前）。
+lens 的跨越視角是設計判斷的前提框架，不是執行中的查找表——
+必須在 Phase 0 開始前完整讀入，使後續所有判斷（commit 設計、oracle 識別、edge 定義）
+都在跨 principles 整合視角下進行。
+```
+
 ### Phase 0：Domain 探索（強制，不得跳過）
 
 ```
