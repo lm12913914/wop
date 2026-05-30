@@ -75,6 +75,18 @@ Framing：commits 在什麼執行路徑範疇下宣告路徑獨立
 Oracle_decl 欄位的邊界
   → agent 無法確認自身感知盲區的完整範圍（user oracle）
   → 在完成 commit 定義後，向 user 確認 oracle 邊界
+
+commit 七元素中 oracle / validation / completeness-termination 元素的內容有效性
+  → oracle 槽位存在不等於正確識別了 user oracle 缺口（user oracle）（cs×ora）
+  → validation 元素結構評估（能否雙向驗收？）：agent 可觀察（tool oracle）
+    「此驗收機制是否捕捉 user 意圖中的失敗形態？」→ user oracle
+  → completeness-termination 是否為迭代退出條件：agent 可觀察識別（tool oracle）
+    「此退出條件是否對應 user 真正定義的完成狀態？」→ user oracle
+
+rework evaluate 步驟中的缺口性質識別（rew×ora）
+  → 此缺口屬於結構性 gap 還是意圖語義 gap：agent 可初步分類（tool oracle）
+  → 「此 gap 是否指向 user 意圖本身需要修訂，而非結構性修補？」→ user oracle，必須升格確認
+  → 意圖語義 gap 不得以 tool oracle 流程單方面解決
 ```
 
 ---
@@ -101,6 +113,8 @@ Oracle_decl 欄位的邊界
 - 每條 commit 有可識別的結構類型與不變量對象；
 - 每條 commit 通過可觀察性測試（僅憑觀察輸出本身可驗收）且通過路徑獨立性測試（對所有有效執行路徑都成立）；
 - commits 的組合語義為 AND（不得有 OR 組合）；
+- 每條 commit 具備七元素內部規格（intent / edges / oracle / validation / completeness-termination / output-compression / context-requirements）（cs×arc）；
+- 每條 commit 的 completeness-termination 元素設計為迭代退出條件（「property 是否已在輸出中成立？」），不得為結構清單（「設計步驟已完成」）（cs×rew + rew×arc）；
 - Lens Edges Used 反映建造過程實際路由到的 edges。
 
 ### 原則約束型
@@ -151,12 +165,17 @@ Oracle_decl 欄位的邊界
       必須轉化為：「相同意圖下，不論執行路徑如何，此輸出屬性成立」
       轉化後的宣告必須重新通過雙測試
 
-  commit 例外條款識別（abs×cmt）
-    原則約束型 commit 若含「除非 X 情況」等條件性例外，視為 commit 領域的抽象失效症狀：
-      commit 保護的屬性過窄，無法同時覆蓋主命題和例外情境；
-      此時與「表面特徵 applicability 失效 + 例外條款回應」的聯合診斷適用（app×abs）——
-      兩者根因相同：抽象不足導致邊界案例需以例外處理；
-      應尋找覆蓋兩者的更一般性輸出屬性，不得以例外補丁延續
+  commit 例外條款與負向條件識別（abs×cmt + cmt×abs）
+    原則約束型 commit 若含「除非 X 情況」等條件性例外，或 property claim 中出現負向限定
+    （「此屬性不得含 X」「不允許 Y」），視為 commit 領域抽象失效症狀——property 不夠一般化。
+
+    修復路徑有兩條，優先序不同（cmt×abs）：
+      抽象修復（主級）：尋找同時覆蓋主命題與例外情境的更一般性 property
+        → 更一般性 property 若找到，負向條件與例外自然消失
+      形式修復（次級）：將負向條件移入 commit 的 edges 元素
+        → 只解決語言形式，根本原因（property 不夠一般化）未被觸碰
+    必須先嘗試抽象修復；確認無更一般性 property 時，才退為形式修復
+    此時與表面特徵 applicability 失效的聯合診斷適用（app×abs）——兩者根因相同
 
   commit 完整性與意圖結晶（cmt×int）
     commit 集合的完整性即意圖結晶程度的直接量測：
@@ -215,6 +234,56 @@ Oracle_decl 欄位的邊界
   驗證某個 skill 核心機制產出的不變量時，必須確認不變量是輸出層級的路徑獨立屬性：
     「此機制在不同執行路徑下產出相同的輸出屬性」→ 合法不變量
     「此機制在此特定執行路徑下產出 X」→ 路徑特定行為，非不變量，不得寫入 commits
+
+---
+
+commit 七元素結構義務（cs×arc + cs×cmt）
+
+  Phase 2 定義每條 commit 時，除確認 property claim 外，還必須引導確認七元素內部規格
+  （intent / edges / oracle / validation / completeness-termination / output-compression / context-requirements）：
+    兩個獨立測試不可合一（cs×cmt）：
+      結構完整性（七元素齊備）可通過，但 property 仍可能錯誤捕捉 user 意圖
+      七元素齊備後必須追問：「這個 property 是 user 真正要的屬性嗎？」→ user oracle
+
+---
+
+completeness-termination 的迭代退出條件義務（cs×rew + rew×arc + rew×cmt）
+
+  每條 commit 的 completeness-termination 必須設計為迭代退出條件，不得為結構清單：
+    合法形式：「property P 是否已在輸出中可觀察地成立？」
+    不合法形式：「七元素已填且步驟已執行」（清單完成 ≠ property 滿足）
+  通過 architecture 四欄位 check 的 skill，若 completeness-termination 為清單形式，仍為設計缺口：
+    architecture check（四欄位存在）與迭代機制設計（退出條件類型）是兩個獨立閘門（rew×arc）
+  completeness-termination 宣告須標示完整性強度（cs×com + rew×com）：
+    枚舉依賴型 / 宣告依賴型 / 結構保證型——未標示時下游 commit 隱性假設最強強度
+
+---
+
+completeness-termination 填入不等於 property 將被滿足（cs×int + rew×int）
+
+  completeness-termination 已設計、迭代步驟已執行，均不能作為意圖終止條件的閉合依據：
+    設計 completeness-termination 後必須回問：
+      「即使所有設計步驟完成，仍有可能對『property 是否成立？』答否嗎？」
+    能答「否」→ 合法退出條件；不能答「否」→ 已退化為清單，必須重設計
+
+---
+
+validation 元素與評估步驟的雙向驗收要求（cs×val + rew×val）
+
+  commit 的 validation 元素必須設計為雙向驗收：
+    正向：具備 property 的輸出被識別為通過
+    反向：不具備 property 的輸出不能通過（防止偽滿足態）
+  rework loop 的 evaluate 步驟同樣須雙向設計：
+    只有正向的 evaluate 允許「看起來無缺口」的輸出提前終止迭代
+
+---
+
+rework gap 識別的 oracle 分層（rew×ora）
+
+  completeness-termination 識別到 property 未滿足後，gap 識別分兩類：
+    結構性 gap（格式錯誤、元素缺失）→ agent 可自行診斷（tool oracle）
+    意圖語義 gap（「此 property 是否真正覆蓋 user 意圖的核心屬性？」）→ user oracle，必須升格確認
+  意圖語義 gap 不得以 tool oracle 流程處理——此為 rework 中最常見的 oracle 混用點
 
 ---
 
@@ -319,6 +388,20 @@ Framing 確認：
   1. 通過可觀察性測試
   2. 通過路徑獨立性測試
   3. 向 user 確認措辭
+  4. 確認七元素內部規格（cs×arc）：
+       intent（property 宣告，已由步驟 1-3 完成）
+       edges：commit 級執行約束
+       oracle：此 commit 的感知缺口（槽位存在 ≠ 內容正確識別了 user oracle 缺口）
+       validation：驗收機制（正向識別通過 + 反向識別失敗的雙向設計）
+       completeness-termination：迭代退出條件（「property 成立？」，非「步驟完成？」）
+       output-compression：枚舉壓縮狀態，非敘述摘要
+       context-requirements：下游接收此 commit 輸出時的依賴規格
+
+  七元素齊備後，兩個測試獨立進行（cs×cmt）：
+    結構完整性（七元素齊備）通過後，必須追問：「此 property 是否正確捕捉 user 意圖？」（user oracle）
+    completeness-termination 設計後，必須追問：
+      「走完所有設計步驟後，仍可以對『property 是否成立？』答否嗎？」（cs×int + rew×int）
+    能 → 合法退出條件；不能 → 已退化為清單，必須重設計
 
 攔截：user 提出方法型描述時 → 立即攔截，提出分類理由，等待 user 確認後轉換
 
@@ -405,3 +488,16 @@ Step 3：有新 principles 被加入時，呼叫 compile-wop
 - abstraction-principles × commit-principles — commit 例外條款是 commit 領域的抽象失效症狀，需尋找更一般性輸出屬性
 - mechanism-derivability-principles × commit-principles — 非可導性須在輸出屬性層級確立，而非執行路徑層級
 - mechanism-derivability-principles × invariance-principles — 機制的獨特輸出必須是路徑獨立不變量，不得是路徑特定行為
+- commit-structure-principles × architecture-principles — Phase 2 七元素結構義務與 architecture 四欄位是加法關係；architecture 確保 commits 欄位存在，commit-structure 確保每個項目具備七元素規格
+- commit-structure-principles × commit-principles — 七元素結構完整性（欄位齊備）與 property 內容有效性（正確捕捉意圖）是兩個獨立測試，不可合一
+- commit-structure-principles × rework-principles — completeness-termination 的合法內容是迭代退出條件，不是結構清單
+- commit-structure-principles × intent-principles — completeness-termination 填入不等於 property 將被滿足；設計後須仍能對「property 是否成立」答否
+- commit-structure-principles × oracle-principles — oracle 槽位存在不等於 user oracle 缺口被正確識別；validation 和 completeness-termination 的內容有效性屬 user oracle 域
+- commit-structure-principles × validation-principles — validation 元素需要雙向驗收設計（正向識別通過 + 反向識別失敗）
+- commit-structure-principles × completeness-principles — completeness-termination 宣告必須標示完整性強度；未標示時下游 commit 隱性假設最強強度
+- rework-principles × commit-principles — commit-principles 提供「完成」標準（property 滿足），rework-principles 提供達成機制（設計入迭代循環）；兩者共同定義 commit 完成語義
+- rework-principles × architecture-principles — 通過 architecture 四欄位 check 不等於設計入迭代機制；兩個閘門獨立
+- rework-principles × intent-principles — 迭代步驟均執行完畢不等於 property 滿足；rework 的合法退出條件是 property 成立，非步驟完成
+- rework-principles × validation-principles — evaluate 步驟需要雙向驗收；反向方向防止 property 未滿足的輸出提前終止迭代
+- rework-principles × oracle-principles — gap 識別分 tool oracle（結構性 gap）與 user oracle（意圖語義 gap）；不得以統一 agent evaluate 流程處理兩類缺口
+- commit-principles × abstraction-principles — commit property 的負向條件觸發兩條修復路徑：抽象修復（主級，找更一般性 property）與形式修復（次級，移入 edges）；在抽象問題解決前做形式修復是替代根本原因處理
