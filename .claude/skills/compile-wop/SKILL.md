@@ -216,6 +216,13 @@ compile 對三個 manifest region 採用各自獨立的處理程序：
 
     → 覆蓋未發生（本次 compile 無變動）→ 跳過 Phase 5
 
+    Pass 0（本次 compile 有新增 principles 時）：
+      → 識別「新增 principles」：在本次 scope 出現、但 manifest 中完全不存在的 principles
+      → 若有新增 principles → 所有 -wop skill 強制加入更新佇列
+          觸發原因：「新 principles [名稱] 加入 scope；新 principles × 現有 principles 的 edges
+                     可能影響任意 skill 的設計決策域，無法從 Lens Edges Used 預判範圍」
+      → 若無新增（僅有修改）→ 跳過 Pass 0，進入 Pass 1
+
     Pass 1（有 Lens Edges Used 的 -wop skill）：
       → 讀取每個 skill 的 ## Lens Edges Used 區塊
       → 比對本次 compile 中 hash 有變動的 principles
