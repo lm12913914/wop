@@ -2,7 +2,29 @@
 
 Scope: 18 principles files, C(18,2)=153 pairs.
 
-## architecture-principles pairs（本次 recheck，arc 已修改）
+## commit-structure-principles pairs（本次 recheck，cs 措辭補丁）
+
+| pair | status | note |
+|---|---|---|
+| commit-structure-principles × abstraction-principles | valid_edge | stable — recheck 確認 edge 不變（P1 補丁未改變語義範疇） |
+| commit-structure-principles × applicability-principles | valid_edge | stable — recheck 確認 edge 不變 |
+| commit-structure-principles × architecture-principles | valid_edge | stable — recheck 確認 edge 不變 |
+| commit-structure-principles × averaging-principles | valid_edge | stable — recheck 確認 edge 不變 |
+| commit-structure-principles × commit-principles | valid_edge | stable — recheck 確認 edge 不變 |
+| commit-structure-principles × completeness-principles | valid_edge | stable — recheck 確認 edge 不變 |
+| commit-structure-principles × harness-principles | null_edge | stable |
+| commit-structure-principles × intent-principles | valid_edge | stable — recheck 確認 edge 不變 |
+| commit-structure-principles × invariance-principles | valid_edge | stable — recheck 確認 edge 不變 |
+| commit-structure-principles × mechanism-derivability-principles | valid_edge | stable — recheck 確認 edge 不變 |
+| commit-structure-principles × oracle-principles | valid_edge | stable — recheck 確認 edge 不變 |
+| commit-structure-principles × perspective-principles | valid_edge | stable — recheck 確認 edge 不變 |
+| commit-structure-principles × ratchet-principles | valid_edge | stable — recheck 確認 edge 不變 |
+| commit-structure-principles × rework-principles | valid_edge | stable — recheck 確認 edge 不變 |
+| commit-structure-principles × solidify-principles | valid_edge | stable — recheck 確認 edge 不變 |
+| commit-structure-principles × sparse-principles | valid_edge | stable — recheck 確認 edge 不變 |
+| commit-structure-principles × validation-principles | valid_edge | stable — recheck 確認 edge 不變 |
+
+## architecture-principles pairs（上次 recheck，arc 已修改）
 
 | pair | status | note |
 |---|---|---|

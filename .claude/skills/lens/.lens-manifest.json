@@ -924,6 +924,102 @@
         "invariance-principles": "fcf537675760efac",
         "evaluation-gated-principles": "e5c2f7d0b9e86333"
       }
+    },
+    "commit-structure-principles × abstraction-principles": {
+      "hashes": {
+        "commit-structure-principles": "c8ecdd92cb107235",
+        "abstraction-principles": "21855da593dd9678"
+      }
+    },
+    "commit-structure-principles × applicability-principles": {
+      "hashes": {
+        "commit-structure-principles": "c8ecdd92cb107235",
+        "applicability-principles": "e1a4075ec0ef0260"
+      }
+    },
+    "commit-structure-principles × architecture-principles": {
+      "hashes": {
+        "commit-structure-principles": "c8ecdd92cb107235",
+        "architecture-principles": "eba8b7e03748059d"
+      }
+    },
+    "commit-structure-principles × averaging-principles": {
+      "hashes": {
+        "commit-structure-principles": "c8ecdd92cb107235",
+        "averaging-principles": "07f6d21ecea3c532"
+      }
+    },
+    "commit-structure-principles × commit-principles": {
+      "hashes": {
+        "commit-structure-principles": "c8ecdd92cb107235",
+        "commit-principles": "42ae7a184d204cb4"
+      }
+    },
+    "commit-structure-principles × completeness-principles": {
+      "hashes": {
+        "commit-structure-principles": "c8ecdd92cb107235",
+        "completeness-principles": "acbc7716dc18ab49"
+      }
+    },
+    "commit-structure-principles × intent-principles": {
+      "hashes": {
+        "commit-structure-principles": "c8ecdd92cb107235",
+        "intent-principles": "c38c0516dc20221e"
+      }
+    },
+    "commit-structure-principles × invariance-principles": {
+      "hashes": {
+        "commit-structure-principles": "c8ecdd92cb107235",
+        "invariance-principles": "fcf537675760efac"
+      }
+    },
+    "commit-structure-principles × mechanism-derivability-principles": {
+      "hashes": {
+        "commit-structure-principles": "c8ecdd92cb107235",
+        "mechanism-derivability-principles": "b2277b15dfe47dfc"
+      }
+    },
+    "commit-structure-principles × oracle-principles": {
+      "hashes": {
+        "commit-structure-principles": "c8ecdd92cb107235",
+        "oracle-principles": "403a90b357deb5f9"
+      }
+    },
+    "commit-structure-principles × perspective-principles": {
+      "hashes": {
+        "commit-structure-principles": "c8ecdd92cb107235",
+        "perspective-principles": "fba0557cdbe3bc6e"
+      }
+    },
+    "commit-structure-principles × ratchet-principles": {
+      "hashes": {
+        "commit-structure-principles": "c8ecdd92cb107235",
+        "ratchet-principles": "eefffaf7bbbcdde6"
+      }
+    },
+    "commit-structure-principles × rework-principles": {
+      "hashes": {
+        "commit-structure-principles": "c8ecdd92cb107235",
+        "rework-principles": "c877a16973af64da"
+      }
+    },
+    "commit-structure-principles × solidify-principles": {
+      "hashes": {
+        "commit-structure-principles": "c8ecdd92cb107235",
+        "solidify-principles": "bef7a4e25505a95d"
+      }
+    },
+    "commit-structure-principles × sparse-principles": {
+      "hashes": {
+        "commit-structure-principles": "c8ecdd92cb107235",
+        "sparse-principles": "542340831c2edc19"
+      }
+    },
+    "commit-structure-principles × validation-principles": {
+      "hashes": {
+        "commit-structure-principles": "c8ecdd92cb107235",
+        "validation-principles": "35a2d04d17fa34c0"
+      }
     }
   },
   "null_edges": {
@@ -1347,108 +1443,6 @@
         "averaging-principles": "07f6d21ecea3c532"
       }
     },
-    "commit-principles × sparse-principles": {
-      "hashes": {
-        "commit-principles": "b8d77433ac559da1",
-        "sparse-principles": "542340831c2edc19"
-      }
-    },
-    "commit-principles × intent-principles": {
-      "hashes": {
-        "commit-principles": "b8d77433ac559da1",
-        "intent-principles": "c38c0516dc20221e"
-      }
-    },
-    "commit-principles × oracle-principles": {
-      "hashes": {
-        "commit-principles": "b8d77433ac559da1",
-        "oracle-principles": "818e11c8c04721ac"
-      }
-    },
-    "commit-principles × execution-principles": {
-      "hashes": {
-        "commit-principles": "b8d77433ac559da1",
-        "execution-principles": "1c49d84d36e2b772"
-      }
-    },
-    "commit-principles × harness-principles": {
-      "hashes": {
-        "commit-principles": "b8d77433ac559da1",
-        "harness-principles": "cddd4b2ef6d27472"
-      }
-    },
-    "commit-principles × solidify-principles": {
-      "hashes": {
-        "commit-principles": "b8d77433ac559da1",
-        "solidify-principles": "bef7a4e25505a95d"
-      }
-    },
-    "commit-principles × completeness-principles": {
-      "hashes": {
-        "commit-principles": "b8d77433ac559da1",
-        "completeness-principles": "acbc7716dc18ab49"
-      }
-    },
-    "commit-principles × validation-principles": {
-      "hashes": {
-        "commit-principles": "b8d77433ac559da1",
-        "validation-principles": "35a2d04d17fa34c0"
-      }
-    },
-    "commit-principles × ratchet-principles": {
-      "hashes": {
-        "commit-principles": "b8d77433ac559da1",
-        "ratchet-principles": "eefffaf7bbbcdde6"
-      }
-    },
-    "commit-principles × perspective-principles": {
-      "hashes": {
-        "commit-principles": "b8d77433ac559da1",
-        "perspective-principles": "fba0557cdbe3bc6e"
-      }
-    },
-    "commit-principles × layer-integrity-principles": {
-      "hashes": {
-        "commit-principles": "b8d77433ac559da1",
-        "layer-integrity-principles": "218d4247b61d2db7"
-      }
-    },
-    "commit-principles × phase-splitting-principles": {
-      "hashes": {
-        "commit-principles": "b8d77433ac559da1",
-        "phase-splitting-principles": "1d7cd76ebc343c8a"
-      }
-    },
-    "commit-principles × grounding-principles": {
-      "hashes": {
-        "commit-principles": "b8d77433ac559da1",
-        "grounding-principles": "7a628e98a98ae06c"
-      }
-    },
-    "commit-principles × applicability-principles": {
-      "hashes": {
-        "commit-principles": "b8d77433ac559da1",
-        "applicability-principles": "e1a4075ec0ef0260"
-      }
-    },
-    "commit-principles × abstraction-principles": {
-      "hashes": {
-        "commit-principles": "b8d77433ac559da1",
-        "abstraction-principles": "21855da593dd9678"
-      }
-    },
-    "commit-principles × ordering-principles": {
-      "hashes": {
-        "commit-principles": "b8d77433ac559da1",
-        "ordering-principles": "272ff168ced79c3f"
-      }
-    },
-    "commit-principles × mechanism-derivability-principles": {
-      "hashes": {
-        "commit-principles": "b8d77433ac559da1",
-        "mechanism-derivability-principles": "b2277b15dfe47dfc"
-      }
-    },
     "invariance-principles × averaging-principles": {
       "hashes": {
         "invariance-principles": "fcf537675760efac",
@@ -1520,7 +1514,13 @@
         "invariance-principles": "fcf537675760efac",
         "mechanism-derivability-principles": "b2277b15dfe47dfc"
       }
+    },
+    "commit-structure-principles × harness-principles": {
+      "hashes": {
+        "commit-structure-principles": "c8ecdd92cb107235",
+        "harness-principles": "dcc6d9e9ee8817f4"
+      }
     }
   },
-  "compiled_at": "2026-05-25（commit-principles 和 invariance-principles 新增；13 個新 valid_edges；30 個新 null_edges）"
+  "compiled_at": "2026-05-30（commit-structure-principles 措辭補丁 recheck；17 組 cs pairs 重新掃描確認全部 stable；JSON manifest 補入 cs hash 記錄）"
 }
