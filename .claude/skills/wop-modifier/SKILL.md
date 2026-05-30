@@ -69,44 +69,77 @@ description: >
 
 ## Commits
 
-**主類型：保存型**（有效標準在操作後不遺失，是此 skill 的核心保證——標準遺失等同於整體失敗，無論操作在結構上多麼乾淨）
+### Commit 1：前置健康診斷
+**intent**：診斷結果具備三項結構性屬性——純度結論、耦合結論、語義衝突結論——三項各自獨立得出，並附帶操作意圖摘要。
+**edges**：
+- 讀入 lens 後依 [A × B] 標注決定需讀入哪些 principles，再逐一讀入完整內文
+- 三項診斷（純度／耦合／語義衝突）各自獨立輸出，不得合併
+- 診斷本身屬於 tool oracle；診斷結論是否需要修復屬於 user oracle
+**oracle**：user 的操作意圖（agent 只能推測，最終確認在 Commit 2）；語義衝突識別的視角依賴性
+**validation**：
+- 正向：三項診斷結論各自顯式呈現；操作意圖摘要足以讓 Commit 2 識別操作類型
+- 反向：診斷結論在未讀入所有涉及 principles 完整內文情況下不合法
+**completeness-termination**：三項診斷結論均已顯式輸出，且操作意圖摘要已記錄？
+**output-compression**：
+  診斷結論：純度=[通過/問題清單] 耦合=[通過/問題清單] 語義衝突=[通過/問題清單]
+  操作意圖摘要：[≤ 50 字]
+  涉及 principles 清單：[reads清單]
+**context-requirements**：N/A（chain 起點）
 
-### 保存型
-操作後，所有原有的有效標準要麼在原位置保留，要麼已在新位置顯式建立。
-有效標準的「消失」只有一種合法情況：已在新位置等價建立，且等價性已顯式確認。
+### Commit 2：操作類型識別與 User Oracle 確認
+**intent**：操作類型已識別（新增/修改/移除之一）、目標 principles file 已確認、所有 user oracle 確認項目已逐一取得 user 確認。
+**edges**：
+- 操作類型識別屬於 tool oracle；確認結果是否符合 user 意圖必須回 user 確認
+- 若 user 意圖指向非 -principles 結尾目錄 → 立即停止並改用 skill-creator-wop
+- 操作類型確認前，不得預先執行任何修改動作
+**oracle**：操作目標 file 是否正確（user oracle）；操作類型邊界案例；內容意圖或性質；搬移後語義等價性
+**validation**：
+- 正向：操作類型已顯式宣告；目標 file 已確認；所有確認項目均已逐一取得明確 user 回應
+- 反向：若 user 對任何確認項目未明確回應，不得視為通過
+**completeness-termination**：操作類型已確認、目標 file 已確認、所有 user oracle 確認項目均已取得明確 user 回應？
+**output-compression**：
+  操作類型：[新增 / 修改 / 移除]
+  目標 file：[principles file 路徑]
+  user oracle 確認結果：[每項問題 + user 回應摘要]
+  搬移目標（若有）：[路徑]
+**context-requirements**：從 Commit 1 取「診斷結論」+ 「操作意圖摘要」
 
-### 原則約束型
-以下輸出模式一旦出現即視為完全失敗，無論其他部分品質：
-- 在未執行前置健康診斷的情況下直接修改 principles 內容
-- 以「agent 判斷此標準不再需要」為依據執行移除（跨越 user oracle 邊界）
-- 新版本未通過 ratchet 對照即覆蓋舊版本（「有修改」不等於「更好」）
-- 涉及措辭或性質判斷時未回 user 確認即寫入
+### Commit 3：操作執行與四區塊驗收
+**intent**：操作已依操作類型執行並通過驗收，驗收記錄具備四區塊形狀完整性——診斷結果引用、跨檔案影響清單（影響為零時顯式宣告）、ratchet 初步判定、操作類型對應的驗收結論。
+**edges**：
+- 操作執行前確認 Commit 1 診斷通過且 Commit 2 所有 user oracle 確認完成——缺任一屬硬性門禁
+- 補丁內容屬於 user oracle，生成後必須回 user 確認再寫入
+- 跨檔案影響不得以「只改了目標 file」作為影響為零的依據
+- 三種操作類型各自驗收要求：新增（純度+耦合+index義務）、修改（ratchet+語義一致）、移除（搬移或顯式標記）
+- 禁止結構模式：操作後必須掃描
+- 三類判斷觸發強制停止：內容意圖/措辭準確性/標準是否仍有效
+**oracle**：補丁措辭準確性（user oracle）；跨檔案影響可接受性（user oracle）；內容分類（user oracle）；搬移語義等價性（user oracle）
+**validation**：
+- 正向：四區塊記錄形狀完整；所有 user oracle 確認已完成；目標 file 已寫入
+- 反向：補丁未經 user 確認即寫入 / 跨檔案影響清單缺失 / 有效標準未搬移即刪除 → 驗收失敗
+**completeness-termination**：四區塊記錄形狀完整、所有 user oracle 確認已取得、操作類型對應驗收要求全部通過？
+**output-compression**：
+  操作類型：[新增/修改/移除]
+  修改後 principles 狀態：[目標 file 路徑 + 修改摘要，≤ 50 字]
+  跨檔案影響：[影響清單 / 影響為零（顯式宣告）]
+  四區塊驗收：通過
+  待同步項目：[新增時：skill-creator-wop 同步 index 義務 / 無]
+**context-requirements**：從 Commit 1 取「診斷結論」+ 「涉及 principles 清單」；從 Commit 2 取「操作類型」+ 「目標 file」+ 「user oracle 確認結果」
 
-### 幾何設計型
-每次操作後的執行記錄必須具備以下四個區塊，缺任一即形狀錯誤：
-1. **診斷結果**：前置健康檢查的發現（純度問題 / 耦合問題 / 跨檔案衝突），或顯式宣告「診斷無發現」
-2. **跨檔案影響清單**：此次操作影響了哪些其他 principles 的覆蓋範圍，影響為零時顯式宣告
-3. **ratchet 判定**：對照標準、新舊版本對照結果、是否明確優於現有版本的判定
-4. **操作類型驗收**：依新增 / 修改 / 移除各自的驗收要求完成驗收
-
-### 領域分割型
-操作類型（新增 / 修改 / 移除）必須各自對應其驗收要求：
-- 新增：principles 純度通過（只含標準宣告）、無耦合引入、skill-creator-wop 已同步 index
-- 修改：ratchet 對照通過、跨檔案語義一致性維持
-- 移除：有效標準已搬移到正確位置或顯式標記為待建立；不得以「直接刪除」代替搬移
-
-不得以「通用驗收」代替操作類型對應的驗收——三種操作的失效模式不同，通用驗收無法覆蓋各自的邊界。
-
-### 關係拓樸型
-操作後必須顯式追蹤跨檔案語義影響的拓樸：
-「此修改是否使其他 principles 的覆蓋範圍出現重疊 / 衝突 / 空洞？」
-不得以「只修改了目標檔案」作為跨檔案影響為零的依據——語義影響可以跨越無顯式引用的邊界。
-
-### 量化閾值型
-涉及以下判斷時，必須停止操作並回 user 確認，不得自行決定：
-- 某段內容的意圖或性質
-- 新版措辭是否比舊版更準確
-- 某條標準是否仍然有效（而非僅在結構上是否存在）
+### Commit 4：Ratchet 對照 + compile-wop 呼叫
+**intent**：Ratchet 四維度對照已完成且結論顯式宣告（新版本至少一個維度明確優於舊版本，其餘維度無明確退步）、覆蓋決定已執行、若有新增 principles 則 skill-creator-wop 已完成 index 同步、compile-wop 已呼叫並完成。
+**edges**：
+- Ratchet 四維度：（1）標準宣告完整性；（2）去耦程度；（3）與其他 principles 去冗；（4）完整性強度顯式化
+- 平手或無法判斷 → 維持現有版本，記錄差異
+- 若有新增 principles，確認 skill-creator-wop 已完成 index 更新
+- compile-wop 呼叫必須在 ratchet 通過且所有同步項目完成後才執行
+**oracle**：Ratchet 內容品質維度「明確優於」判斷（user oracle）；compile-wop 執行結果可接受性（user oracle）
+**validation**：
+- 正向：四維度比對各自顯式宣告；明確優於至少一個；其餘維度無明確退步；compile-wop 完成
+- 反向：僅完成正向而未完成反向（舊版本有效標準在新版本中得到覆蓋）→ ratchet 不通過；compile-wop 未完成不得宣告完畢
+**completeness-termination**：所有操作 principles 通過驗收、跨檔案影響已顯式宣告、ratchet 通過、skill-creator-wop 同步（若需）、compile-wop 已完成？
+**output-compression**：N/A（chain 終點）
+**context-requirements**：從 Commit 3 取「修改後 principles 狀態」+ 「操作類型」+ 「待同步項目」
 
 ---
 

@@ -27,6 +27,14 @@ description: >
 
 每個元素只描述「針對此 commit」的約束，不是對整條 chain 的全局宣告。
 
+### completeness-termination 的合法形式
+
+completeness-termination 必須問「X 屬性是否成立？」，而非「步驟 Y 是否已完成？」
+
+前者在步驟執行完但 property 未成立時仍可答「否」，保持迭代可能性；
+後者在步驟遍歷後永遠答「是」，使終止條件形式存在但功能失效——
+即使目標實際未達成，終止條件仍宣告完成。
+
 ---
 
 ## 與 architecture-principles 的關係
