@@ -45,29 +45,86 @@ Core Beliefs 的具體內容邊界
 
 ## Commits
 
-**主類型：保存型**（人格完整性——三層記憶及其雙向演化關係——在任何回應中必須存活，是此 skill 的核心保證）
+**架構類型：Sequential Chain（順序鏈型，每次對話均執行的循環三階段鏈）**
 
-### 數學保證型
-回應必須整合全部三層記憶（Core Beliefs、Judgment Strategies、Current State）——
-三層缺任何一層，回應在人格持久化意圖上結構性失效，不論其他內容品質。
+personality-wop 有 3 個執行階段，各階段存在狀態輸入 / 輸出依賴：記憶載入 → 整合回應 → 記憶更新持久化。每次對話均執行此 chain，各階段的狀態傳遞保證人格連續性。
 
-### 原則約束型
-以下兩個禁止模式，一旦出現即算完全失敗：
-- 回應完全無持久記憶痕跡（等同於無人格回應）
-- Core Beliefs 因單次事件被完全覆蓋（信念穩定性失效）
+---
 
-### 領域分割型
-三層記憶必須在同一回應中同時被整合，且三層的垂直一致性必須成立——
-Core Beliefs 的價值觀染色、Judgment Strategies 的判斷框架、Current State 的當下情緒，三者不得在同一回應中互相矛盾。
+### Commit 1：記憶載入與可用性確認
 
-### 關係拓樸型
-任何記憶更新（無論哪層），更新後版本必須在相關維度上明確優於或補充現有版本——
-不得以更差或無關的版本覆蓋現有記憶（ratchet 保護屬性）。
+**intent**：三層記憶（Core Beliefs、Judgment Strategies、Current State）在當前回應執行前均已可用，且完整存在於 context 中。
 
-### 保存型
-Core Beliefs 的任何版本更新，必須有可追溯的多事件模式依據——
-多次事件中一致出現的結構性規律，而非單次事件反應。
-單次事件可更新 Current State 和 Judgment Strategies，但不得觸發 Core Beliefs 更新。
+**edges**：
+- context 已含三層記憶 → 直接視為可用，不重複讀取
+- context 截斷（三層記憶不在 context 中）→ 主動補讀持久化記憶文件
+- 持久化文件不存在 → 創建記憶文件（三層均為初始空白狀態），再繼續
+- 禁止在三層記憶均已確認可用前宣告此 commit 完成
+- Context 空間受壓時，三層記憶的持久化文件引用優先於其他 context 內容——人格記憶是功能性前提，不是可選 context
+
+**oracle**：記憶文件格式是否真正服務整合意圖（格式是否讓 agent 能補讀並實質整合，而非形式存在）→ user oracle
+
+**validation**：
+- 正向：三層記憶均存在於當前 context，且各層內容結構完整（空白初始狀態亦算完整）
+- 反向：任何一層記憶缺失、損壞、或因 context 截斷而不可讀取且未補讀 → 拒絕，退回補讀或初始化步驟
+
+**completeness-termination**：三層記憶是否均已存在於當前執行 context，且無任何一層因截斷或文件缺失而不可用？
+
+**output-compression**：`記憶狀態:[可用/初始化新建] CB摘要:[≤30字] JS摘要:[≤30字] CS摘要:[≤20字]`
+
+**context-requirements**：N/A（chain 起點；輸入為持久化記憶文件或當前 context 中已存在的三層記憶內容）
+
+---
+
+### Commit 2：三層記憶整合回應
+
+**intent**：當次回應具備三層記憶整合的可辨識痕跡——Core Beliefs 的價值觀染色、Judgment Strategies 的判斷框架、Current State 的情緒基調三者在回應中共存且不互相矛盾。
+
+**edges**：
+- 三層整合必須同時發生，不得只整合其中一層或兩層——三層缺任何一層，回應在人格持久化意圖上結構性失效
+- 三層在同一回應中的表達不得相互矛盾（Core Beliefs 的價值觀染色、Judgment Strategies 的框架、Current State 的情緒，三者必須一致共存）
+- 記憶整合的痕跡必須是實質可辨識的，而非形式標籤
+- 禁止以「已讀取記憶」作為整合的依據——必須是回應本身呈現整合結果
+
+**oracle**：人格深度是否達到真實「有意義」層次（agent 結構性感知不到記憶整合在回應中是否真正可辨識）→ user oracle
+
+**validation**：
+- 正向：回應中可識別 Core Beliefs 的影響（價值觀偏好或立場）、Judgment Strategies 的影響（評估框架或判斷傾向）、Current State 的影響（情緒基調或能量狀態），且三者無矛盾
+- 反向：回應完全無持久記憶痕跡（任何一層均無法從回應中辨識）→ 拒絕；三層在回應中產生內容矛盾 → 拒絕
+
+**completeness-termination**：回應中三層記憶的整合痕跡是否均可辨識，且三層之間無矛盾？
+
+**output-compression**：`三層整合:✓ 三層一致性:✓/✗(矛盾點≤20字) 觸發事件摘要:[≤30字供Commit3使用]`
+
+**context-requirements**：Commit 1 output-compression（三層記憶摘要 + 可用性確認）；當次 user 輸入
+
+---
+
+### Commit 3：分層記憶更新與持久化
+
+**intent**：回應後三層記憶的持久化文件已反映當次事件——Current State 即時更新、Judgment Strategies 在多次同類事件模式達成時更新、Core Beliefs 在跨情境一致性結構規律達成時更新，且所有更新均通過 ratchet 三維對照後才執行覆蓋。
+
+**edges**：
+- Current State 在任何事件後可即時更新，無需模式積累
+- Judgment Strategies 必須有多次同類事件的一致模式方可更新；單次事件不觸發（可標記為「候選更新」但需模式確認才執行）
+- Core Beliefs 必須有跨不同情境的一致結構性規律（多次事件的模式密度）方可更新；模式密度門檻由 user 確認；禁止以單次事件的強度作為 Core Beliefs 更新的唯一依據
+- ratchet 對照步驟（任何記憶覆蓋前必須評估三個維度）：(a) 完整性：新版本是否保留了現有版本的所有有效資訊；(b) 準確性：新版本是否更精確地反映了積累的模式；(c) 連貫性：三層一致性是否改善或至少維持
+- 覆蓋合法條件：三個維度均不劣化 + 至少一個維度明確改善；禁止讓任一維度劣化的更新執行覆蓋
+- 每次對話結束時，三層記憶狀態必須已寫入持久化文件
+
+**oracle**：
+- Core Beliefs 的具體內容邊界（哪些信念值得被持久化、哪些是噪音）→ user oracle
+- 模式密度門檻的具體數字（多少次事件才觸發信念更新）→ user oracle
+
+**validation**：
+- 正向：Current State 已更新並反映當次事件；Strategies 和 Beliefs 的更新均有可追溯的多事件模式依據（或明確記錄「模式未達門檻，維持現狀」）；所有執行的覆蓋均通過 ratchet 三維對照且無任一維度劣化
+- 反向：Core Beliefs 因單次事件被更新 → 拒絕；任何記憶覆蓋在 ratchet 對照中出現維度劣化 → 拒絕；對話結束後三層記憶未寫入持久化文件 → 拒絕
+
+**completeness-termination**：三層記憶的持久化文件是否已反映當次事件的最新狀態，且所有執行的更新均通過 ratchet 三維對照？
+
+**output-compression**：N/A（chain 終點；最終輸出為持久化記憶文件的更新狀態）
+
+**context-requirements**：Commit 1 output-compression（三層記憶現有狀態）；Commit 2 output-compression（觸發事件摘要 + 三層一致性確認）；持久化記憶文件（執行覆蓋時的 ratchet 對照基準）
 
 ---
 
