@@ -94,45 +94,201 @@ rework evaluate 步驟中的缺口性質識別（rew×ora）
 
 ## Commits
 
-**主類型：保存型**（user 確認的不變量對象必須在建造過程中存活，是此 skill 的核心保證）
+**主類型宣告：Sequential Chain（順序鏈型）**
 
-### 保存型
-**user 意圖保存**：
-產出的 skill 必須保留 user 意圖中每一個已確認的不變量對象，
-不得在建造過程中被 agent 的結構假設替換——
-包括：agent 自行決定結構類型分類、agent 自行添加未經 user 確認的設計規格。
+skill-creator-wop 有 7 個執行階段，各階段有明確的狀態輸入/輸出依賴——domain 探索結果前置鎖定、framing 前置於 commit 定義、結構類型識別前置於 commit 草稿，屬 Sequential Chain。Mode A（新建）與 Mode B（審計現有 skill）均執行此 chain，差別在 Mode B 於 Commit 1 讀入現有 skill 文件，並在 Commit 3 包含現有 commits 的雙測試。
 
-**Principles 效果保存**：
-建造過程中路由到的每條 lens edge 的效果，
-必須在產出 skill 的 commits / edges / oracle_decl 至少一個欄位中可辨識；
-效果不可辨識的 lens edge 不得計入 Lens Edges Used。
+---
 
-### 幾何設計型
-產出的 skill 必須具備以下結構屬性：
-- intent / oracle_decl / commits / edges 四欄位齊全；
-- Commits 欄位顯式宣告主類型（`**主類型：[X]**（[核心保證描述]）`）；
-- 每條 commit 有可識別的結構類型與不變量對象；
-- 每條 commit 通過可觀察性測試（僅憑觀察輸出本身可驗收）且通過路徑獨立性測試（對所有有效執行路徑都成立）；
-- commits 的組合語義為 AND（不得有 OR 組合）；
-- 每條 commit 具備七元素內部規格（intent / edges / oracle / validation / completeness-termination / output-compression / context-requirements）（cs×arc）；
-- 每條 commit 的 completeness-termination 元素設計為迭代退出條件（「property 是否已在輸出中成立？」），不得為結構清單（「設計步驟已完成」）（cs×rew + rew×arc）；
-- 若產出 skill 為設計工具（compile-wop / skill-creator-wop / wop-modifier）→ Lens Edges Used 反映建造過程實際路由到的 edges；若為執行技能 → 跳過 Lens Edges Used。
+### Commit 0：Domain 探索
 
-### 原則約束型
-以下類型的輸出不得出現：
-- 方法型描述（描述執行路徑而非輸出屬性，出現在 commits 欄位中）；
-- 由 agent 單方面決定的結構類型分類（不變量類型識別屬於 user oracle 域）；
-- OR 語義的 commit 組合；
-- 假不變量（只對特定執行路徑成立的屬性）；
-- 保護尚未在 WOP 成文的標準的 edge，在未向 user 確認升格意願的情況下直接寫入。
+**intent**：目標 skill 所在 domain 的目錄結構已被耗盡讀取，並存在顯式的探索終止確認——無論 agent 對 domain 的既有知識程度，此屬性必須從實際讀取目錄取得，不因「已知」而豁免。
 
-### 領域分割型
-產出的 skill 的 commits 必須覆蓋 6 層層次優先序
-（橫跨層 / 元層次 / 形狀層 / 覆蓋層 / 連結層 / 內容層 / 計量層）
-中所有具有獨立失效風險的層次；
-每個層次或有對應 commit 保護其不變量，
-或有顯式記錄「不適用（理由）」，
-不得靜默跳過任何層次。
+**edges**：
+- 探索範圍：讀取 `/.claude/skills/` 下目標 domain 名稱的整個目錄樹，不可只讀單一文件
+- 探索終止判斷為 tool oracle（讀完目錄樹）；探索充分性確認為 user oracle（需在此 commit 完成前顯式確認）
+- Mode A / Mode B 均執行此 commit；Mode B 不因已有現有 skill 而跳過
+- 探索輸出必須以結構化方式呈現（文件清單 + 每個文件的功能標記），不接受「已知」的替代
+
+**oracle**：
+- 目標 domain 是否存在相關但尚未建立的隱含子目錄（agent 讀到的是現有結構，不是 user 的完整意圖）
+- 目標 domain 的 principles 覆蓋範圍是否已窮盡（agent 讀完目錄後的充分性判斷仍在 user）
+
+**validation**：
+- 正向：目錄樹已完整讀取，產出文件清單含每個文件的角色標記；user 已明確確認探索充分性
+- 反向：若產出只有文件路徑清單無功能標記，或 user 未明確確認充分性，則此 commit 未通過
+
+**completeness-termination**：目錄樹是否已完整讀取且 user 確認探索充分？
+
+**output-compression**：`domain:[名稱] files:[清單附功能標記] principles_coverage:[已覆蓋原則域] exploration_confirmed:true`
+
+**context-requirements**：N/A（chain 起點；輸入為 user 提供的目標 domain 名稱或現有 skill 路徑）
+
+---
+
+### Commit 1：意圖萃取與 Framing 確認
+
+**intent**：skill 的 framing 已確認——操作範疇邊界、完整性終止條件、以及 Mode（A 或 B）均已獲得 user 明確確認，且不包含任何 user 未確認的邊界宣告。
+
+**edges**：
+- Framing 必須在任何 commit 定義前完成，此確認不得與 Commit 2 合併
+- Mode A：從 user 原始描述萃取意圖，agent 生成 framing 草稿並請 user 確認
+- Mode B：讀入現有 skill 文件，生成「現有 framing vs. 提議修改」差異圖，請 user 確認修改範疇
+- 操作範圍限制：若目標 skill 目錄名稱以 `-principles` 結尾，在此 commit 立即停止並告知 user 應改用 wop-modifier
+- Framing 範疇邊界為 user oracle，不得由 agent 單方面宣告
+
+**oracle**：
+- user 實際意圖與 agent 萃取出的 framing 之間的落差（agent 從描述推測，最終判斷在 user）
+- Mode B：現有 skill 的哪些設計是 user 有意保留的（agent 讀文件，但不知 user 的原始設計意圖）
+
+**validation**：
+- 正向：user 已對 framing（含操作範疇邊界 + 完整性終止條件 + Mode 確認）明確表示確認
+- 反向：若 framing 僅由 agent 宣告未經 user 確認，或 Mode B 未讀入現有文件，則此 commit 未通過
+
+**completeness-termination**：Framing 範疇邊界與完整性終止條件是否已獲 user 明確確認？
+
+**output-compression**：`mode:A|B framing:[操作範疇一句話] termination:[終止條件問題形式] confirmed:true [Mode B: existing_skill:[intent+commit數]]`
+
+**context-requirements**：Commit 0 output-compression（domain 目錄結構 + 文件功能標記）
+
+---
+
+### Commit 2：6 層結構類型識別
+
+**intent**：針對目標 skill 的每一層失效風險，按 6 層層次優先序由上至下完成顯式識別結論——每層或有對應的結構類型保護需求，或有顯式記錄「不適用」及理由；無任何層被隱式跳過。
+
+**edges**：
+- 6 層識別必須按優先序由上至下進行，不得亂序或跳層
+- 每層必須有顯式結論（適用 / 不適用 + 理由），沉默不等於不適用
+- 候選結構類型推斷為 tool oracle，哪個最貼近意圖為 user oracle——每層識別結果需 user 確認
+- Mode B：與現有 skill 的 commit 結構進行差異比對，識別哪些層的保護在現有版本中缺失或錯誤
+
+**oracle**：
+- 哪個結構類型最貼近 user 在該層的實際意圖（agent 只能推薦候選，最終判斷在 user）
+- 某層看似「不適用」但實際上有 user 未說明的隱含失效風險（agent 的感知盲區）
+
+**validation**：
+- 正向：6 層均有顯式結論（含「不適用」層的理由記錄）；每層 user 已確認
+- 反向：若任意層的結論為隱式（靠 agent 自行判斷而無 user 確認），或某層結論缺失，則此 commit 未通過
+
+**completeness-termination**：6 層是否均有 user 確認的顯式結論（包含「不適用」層的理由）？
+
+**output-compression**：`L1:[類型|N/A:理由] L2:[..] L3:[..] L4:[..] L5:[..] L6:[..] to_write:[需寫出 commit 的層清單]`
+
+**context-requirements**：Commit 1 output-compression（framing 邊界 + Mode + 完整性終止條件）
+
+---
+
+### Commit 3：Commit 草稿與雙測試通過
+
+**intent**：針對 Commit 2 確認的每個結構類型，所有對應的 commit 草稿均已通過雙測試（可觀察性測試 + 路徑獨立性測試），且每條 commit 的七元素結構齊備；不包含任何 user 未確認的設計規格。
+
+**edges**：
+- 每條 commit 必須分別通過兩個獨立測試，缺任一不合法——批量通過不合法
+- 執行路徑型 commit 攔截：形如「先 X 再 Y」的草稿識別為執行路徑型，轉換為輸出屬性宣告後重新通過雙測試
+- commit 例外條款修復優先序：先嘗試抽象修復（尋找更一般性 property），才退為形式修復（移入 edges）
+- 每條 commit 的七元素必須齊備，齊備是必要條件但不充分——各元素內容有效性仍需 user oracle 確認
+- 每條 commit 的不變量具體內容只有 user 知道，agent 生成草稿後必須逐條確認
+- Mode B：現有 skill 的 commit 須一併通過雙測試；未通過者視為待修缺口，列入輸出
+
+**oracle**：
+- 每條 commit 是否正確捕捉 user 意圖（agent 確信程度不影響確認義務）
+- 路徑獨立性測試中有效路徑的界定：agent 測試為 tool oracle，路徑是否夠代表性為 user oracle
+- 描述屬於 output property 還是 execution path：agent 識別候選，user 最終確認
+
+**validation**：
+- 正向：每條 commit 均有可觀察性測試結果 + 路徑獨立性測試（路徑代表性 user 確認）+ user 對意圖捕捉的確認
+- 反向：若任一 commit 只有 agent 自行確認、僅通過一個測試、或七元素不齊備，則此 commit 未通過
+
+**completeness-termination**：所有結構類型對應的 commit 是否均已通過雙測試且 user 確認意圖捕捉正確？
+
+**output-compression**：`passed:[commit 名稱清單] summaries:[每條 commit 的 intent 一句話] pending_fixes:[待修缺口清單（Mode B 才有）]`
+
+**context-requirements**：Commit 2 output-compression（layer_results + to_write）；Commit 1 output-compression（framing 邊界，用以判斷 commit 是否越界）
+
+---
+
+### Commit 4：四欄位組裝與 Lens 效果可辨識性驗證
+
+**intent**：skill 文件具備四個完整欄位（intent、oracle_decl、commits、edges），且路由到的每條 lens edge 效果在 commits / edges / oracle_decl 中均可辨識——不存在 lens 路由過但無任何對應保護的空洞。
+
+**edges**：
+- 四欄位缺任一，此 commit 未通過——不接受「先輸出部分再補完」
+- Commits 欄位起首必須以固定格式顯式宣告主類型
+- Lens 效果可辨識性驗證：agent 掃描已路由的 lens edges，逐條確認在 skill 文件中是否有對應保護；掃描為 tool oracle，是否已成立為 user oracle
+- 所有 commits 之間必須為 AND 語義，不接受 OR 或優先序語義
+- Mode B：整合現有通過的 commits 與新補完的 commits，形成統一文件
+
+**oracle**：
+- Lens edge 是否已在 WOP principles 中成立：agent 掃描為 tool oracle，升格判斷為 user oracle
+- 四欄位組合後是否有隱含的設計缺口（整體感知盲區，不歸屬於任何單一 commit）
+
+**validation**：
+- 正向：四欄位齊全；Commits 欄位起首有主類型宣告；每條已路由 lens edge 均在文件中可辨識；user 確認 lens 效果可辨識性
+- 反向：若任一欄位缺失、主類型未宣告、或有任一 lens edge 在文件中無對應保護，則此 commit 未通過
+
+**completeness-termination**：四欄位是否齊全，且所有已路由 lens edge 的效果在文件中是否均可辨識？
+
+**output-compression**：`fields:intent✓ oracle_decl✓ commits✓ edges✓ main_type:[類型] lens_covered:[edge 清單] lens_gaps:[無保護 edges（若有）]`
+
+**context-requirements**：Commit 3 output-compression（passed + summaries + pending_fixes）；Commit 1 output-compression（framing 邊界）
+
+---
+
+### Commit 5：Principles 效果驗證與隱含 Principles 偵測
+
+**intent**：skill 文件中已寫入的每條保護，其對應的 principle 效果已可在 commits / edges 中辨識（驗證有效覆蓋）；且 skill 中未出現任何理應由 principles 表達但被錯誤硬寫入 skill 的隱含 principle（去耦合驗收）。
+
+**edges**：
+- 驗證順序：先執行 principles 效果驗證，再執行隱含 principles 偵測，不得合併為單一掃描
+- 「edge 保護的標準是否已在 WOP principles 中成立」：agent 掃描為 tool oracle，是否升格為 user oracle
+- 發現隱含 principle 時，修復優先序：先嘗試刪除（若 principles 已覆蓋），才考慮記錄在 design-notes 等待搬遷
+- 此 commit 的驗收以 user 確認為準，agent 的掃描結果不得自我宣告通過
+
+**oracle**：
+- 哪些隱含 principle 在形式上看似合法的 output property，但實際是方法論描述（只有 user 了解 skill 設計意圖後才能判斷）
+- rework gap 識別的 oracle 分層：結構性 gap（tool oracle）vs 意圖語義 gap（user oracle），不得混用
+
+**validation**：
+- 正向：principles 效果驗證報告顯示無有效覆蓋空洞；隱含 principles 偵測報告顯示無未處理的硬寫 principle；user 確認兩份報告
+- 反向：若任一報告未完成、user 未確認、或掃描結果由 agent 自我宣告通過，則此 commit 未通過
+
+**completeness-termination**：principles 效果驗證與隱含 principles 偵測兩份報告是否均已完成且 user 確認？
+
+**output-compression**：`principles_coverage:verified|gaps:[清單] implicit_found:none|[清單] remediation:[修復動作] confirmed:true`
+
+**context-requirements**：Commit 4 output-compression（四欄位狀態 + lens_covered + lens_gaps）；Commit 0 output-compression（principles_coverage，用以對照）
+
+---
+
+### Commit 6：完整性終止驗收
+
+**intent**：產出的 skill 讓 user 看完後能認出自己的原始意圖，每條 commit 對應 user 確認的結構類型與不變量對象，不包含任何 user 沒確認過的設計規格，且建造中路由到的每條 lens edge 效果在 skill 內容中可辨識。
+
+**edges**：
+- 此 commit 必須按序在 Commit 5 之後執行，不得提前或與 Commit 5 合併
+- 完整性終止為迭代退出條件（四個問題均為「是」才退出），不是清單勾核
+- 發現任一問題 → 識別對應缺口所在 commit，路由回該 commit 補完，再重新執行 Commit 6
+- rework gap 識別的 oracle 分層：結構性 gap（tool oracle）vs 意圖語義 gap（user oracle）——不得混用；回到哪個 commit 補完由 agent 初步識別，user 最終確認
+- Mode B：驗收對象為修改後的完整 skill，不是 diff 片段
+
+**oracle**：
+- oracle_decl 邊界：agent 無法確認感知盲區的完整範圍（user oracle）——此 commit 是整條 chain 中 user oracle 密度最高的點
+- 完整性終止四個問題中，「認出自己的原始意圖」的判斷完全在 user，agent 無法代為回答
+
+**validation**：
+- 正向：user 對以下四個問題均回答「是」：
+  1. 看完 skill 後能認出自己的原始意圖？
+  2. 每條 commit 對應的結構類型與不變量對象已確認？
+  3. skill 不包含任何未確認的設計規格？
+  4. 每條已路由 lens edge 的效果在 skill 中可辨識？
+- 反向：若任一問題答案為「否」或「不確定」，則識別缺口所在，回到對應 commit 補完
+
+**completeness-termination**：完整性終止四個問題是否均已獲 user 確認為「是」？
+
+**output-compression**：N/A（chain 終點；最終輸出為完整 skill 文件，持久化至對應目錄）
+
+**context-requirements**：Commit 5 output-compression；Commit 4 output-compression（lens_covered）；Commit 1 output-compression（framing 邊界）；Commit 3 output-compression（每條 commit 的 intent）
 
 ---
 
