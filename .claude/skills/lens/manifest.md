@@ -10,7 +10,7 @@ Scope: 18 principles files, C(18,2)=153 pairs.
 | architecture-principles × applicability-principles | valid_edge | stable |
 | architecture-principles × averaging-principles | valid_edge | stable |
 | architecture-principles × commit-principles | valid_edge | edge updated — Sequential Chain vs Output Property 可觀察性測試對象差異 |
-| architecture-principles × commit-structure-principles | valid_edge | edge updated — 七元素語義義務隨架構類型條件性改變 |
+| architecture-principles × commit-structure-principles | valid_edge | stable |
 | architecture-principles × completeness-principles | valid_edge | stable |
 | architecture-principles × harness-principles | valid_edge | stable |
 | architecture-principles × intent-principles | valid_edge | stable |
