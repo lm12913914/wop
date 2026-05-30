@@ -222,6 +222,70 @@ description: >
 
 [ratchet-principles × invariance-principles] Ratchet 比對的「明確優於」判斷只有在基於路徑獨立的比對維度時才具有跨路徑的穩定性。以路徑依賴屬性作為比對指標，相同的新舊版本在不同執行路徑下可能得到相反的比對結論——「在路徑 A 下新版本明確優於」與「在路徑 B 下舊版本明確優於」同時成立，無法穩定宣告哪個更好。只有路徑獨立的比對維度才能讓「明確優於」的宣告在任何有效執行路徑下都成立。Ratchet 要求比對必須發生；invariance 確立比對維度必須是路徑獨立的輸出屬性，否則比對結論本身是路徑依賴的不穩定判斷。
 
+[commit-principles × abstraction-principles] Commit-principles 定義負向限定是形式失效（負向禁止屬於 edges 而非 commit 宣告）；abstraction-principles 識別完全相同的表面症狀——property claim 上的例外積累——卻指向不同的根本原因與修復方向：property claim 不夠一般化，正確回應是尋找更一般性的宣告以消除例外需求，而非將負向條件移至 edges。兩條修復路徑指向不同操作：形式修復（移至 edges）解決語言形式，抽象修復（更一般性 property）讓語言形式問題自動消失。只有兩者同時在場，agent 才能識別形式修復是次級操作，抽象修復是一級操作——在抽象問題解決前做形式修復，是用結構調整替代了根本原因處理。
+
+[commit-structure-principles × abstraction-principles] Commit-structure 的層次歸屬診斷——識別元素屬於特定 commit 層還是整個 skill 層——當一個 commit 的 oracle 或 completeness-termination 元素開始積累條件限定時，診斷指向「層次歸屬失衡」。Abstraction-principles 提供不同診斷：元素積累條件限定是 commit 的 property claim 不夠一般化的抽象失效症狀，不是層次結構問題。缺 abstraction-principles，agent 以層次重新分配元素來解決症狀，根本原因未被觸碰；缺 commit-structure，agent 沒有「oracle/completeness-termination 積累 = 抽象失效信號」的具體識別鉤點。兩者同時在場：oracle 元素的條件積累是要求提升 commit intent 層次抽象的具體觸發條件，而非層次設計校準問題。
+
+[commit-structure-principles × applicability-principles] Commit-structure 的核心層次判斷——「此 intent / oracle / edge 是針對某個 commit，還是描述整條 chain 的組合屬性？」——是 applicability-principles 禁止的表面特徵代理失效的特定域：元素語言「聽起來全局」觸發 skill 層歸屬，「聽起來具體」觸發 commit 層歸屬，而非評估元素的結構性角色（它定義的是單一狀態轉換屬性還是整條 chain 的組合行為？）。缺 applicability-principles，層次歸屬的不合法依據不可見——設計者以為在做結構性判斷，實際上在做表面特徵路由。兩者同時在場：層次歸屬錯誤被識別為 applicability 域的失效，指向重新評估元素的結構性角色，而非修正設計精確度。
+
+[commit-structure-principles × architecture-principles] Architecture-principles 定義 skill 的四欄位結構，確立 commits 清單作為輸出不變量的結構性承諾位置；commit-structure-principles 定義每個 commits 清單項目的七元素內部結構（intent、edges、oracle、validation、completeness termination、output compression、context requirements）。兩者是加法關係：architecture 確保 commits 清單存在且有內容，但無法識別每個項目是否具備完整的七元素規格；commit-structure 定義項目的內部完整性，但需要 architecture 確立 commits 清單的結構性角色。缺 commit-structure，agent 以原子性承諾語句填寫清單，屬性達成機制未被指定；缺 architecture，七元素設計缺乏 skill 層四欄位的定位依據。
+
+[commit-structure-principles × averaging-principles] 每個 commit 的 output-compression 元素決定下游 commit 接收的 context。不讀 averaging-principles，output-compression 被設計為整體敘述摘要——把 commit 覆蓋的所有面向融合為加權概述——而非子狀態的結構化枚舉；下游 commit 從混合 context 執行，失去個別子面向獨立操作所需的精度。Averaging-principles 要求在整體空間取平均前必須先枚舉子空間再分別操作；commit-structure 定義 output-compression 作為承載枚舉結果的傳遞機制。兩者缺任一，output-compression 的設計目標（枚舉狀態而非敘述摘要）與 averaging 的反退化義務之間的連結不可見。
+
+[commit-structure-principles × commit-principles] Commit-structure 要求每個 commit 包含 intent 元素（property 宣告本身）；commit-principles 要求 intent 元素的內容必須通過輸出屬性測試（可觀察性），且 commit 宣告只能包含正向屬性——負向禁止歸屬 edges 元素（commit-structure 定義的另一個槽位）。兩者各自只保護一半：commit-structure 確認七元素槽位存在，commit-principles 確認各槽位內容的合法性。缺任一，commit 可以七元素完整（commit-structure 通過）但 intent 為執行路徑描述（commit-principles 失效），或 intent 為合法正向屬性但負向條件被放入 intent 而非 edges 槽位。
+
+[commit-structure-principles × completeness-principles] 每個 commit 的 completeness-termination 元素是對此 commit 輸出的完整性宣告，繼承 completeness-principles 的強度顯式化要求。若宣告「agent 已無法識別進一步缺口」（枚舉依賴型），這個強度必須顯式標示——因為下游 commit 的 context-requirements 元素以假設的完整性強度讀入上游壓縮輸出。未標示強度，枚舉依賴型 completeness-termination 在 chain 傳遞中被下游隱性假設為更強類型。Completeness-principles 要求強度標示；commit-structure 提供強度標示的具體位置（completeness-termination 元素）。兩者缺任一，強度信息的傳遞義務在 commit chain 中不可見。
+
+[commit-structure-principles × intent-principles] Commit-structure 定義 completeness-termination 元素作為 commit 完成的聲明機制；intent-principles 要求任何完整性終止條件在清單完成後仍必須允許目標回答「否」。不讀 intent-principles，agent 將 completeness-termination 設計為結構清單（「七元素已填且非空，oracle 已提問，validation 已執行」）——這通過 commit-structure 的完整性 check，卻在 commit 的 property 實際上未在輸出中成立的情況下宣告完成。Intent-principles 要求：即使結構清單完成，「property 是否已在輸出中成立？」仍可以答「否」並阻止閉合。Commit-structure 提供清單槽位；intent-principles 確保槽位的填寫完成不等同於 property 的滿足。
+
+[commit-structure-principles × invariance-principles] Commit-structure 要求每個 commit 有 intent 元素；invariance-principles 要求 intent 元素宣告的 property 是路徑獨立的——在此 commit 的所有有效執行路徑下都成立。不讀 invariance-principles，agent 設計出通過 commit-structure 結構完整性 check 的 intent 元素，但其宣告的屬性是路徑依賴的偽不變量——在特定執行子路徑下成立，換一條有效路徑就失效。路徑依賴 intent 讓 commit 的 completeness-termination 在不同執行路徑下得出不同的閉合結論，使 commit 對執行路徑選擇結構性地敏感，而非對所有有效路徑都可達成。
+
+[commit-structure-principles × mechanism-derivability-principles] Commit-structure 的七元素詞彙——特別是 output-compression 與 context-requirements——提供了評估 commit chain 中提議新 commit 是否非可推導的具體語言：此提議 commit 的行為能否由重新配置現有 commit 的 output-compression 或調整 context-requirements 達到？缺 commit-structure，推導測試缺乏 commit 行為描述的精確詞彙，依賴整體感受判斷「能否用現有 commit 達到」；缺 mechanism-derivability-principles，commit-structure 的 chain 設計可能在未問「是否必要」的情況下引入結構上可推導的 commit。兩者同時在場：評估 chain 中每個 commit 的必要性，是以 commit-structure 詞彙進行的推導測試。
+
+[commit-structure-principles × oracle-principles] 每個 commit 的 oracle 元素是 commit 層次感知缺口的指定容器。Oracle-principles 確立合法內容標準：只有 agent 結構性感知不到、需要 user 確認的缺口才屬於 oracle 域；agent 可自行分析的結構性問題不屬於合法內容。不讀 oracle-principles，agent 將 oracle 元素填入可自行解決的分析問題，製造了表面上有 oracle 聲明的 commit，而實質 user oracle 缺口仍未宣告；更嚴重的是，agent 試圖自行解決屬於 user oracle 域的缺口，繞過需要外部確認的判斷。Commit-structure 提供 oracle 槽位；oracle-principles 提供槽位合法內容的過濾標準。兩者缺任一，oracle 元素的存在（commit-structure 滿足）不保證 user oracle 缺口被正確識別與宣告（oracle-principles 未滿足）。
+
+[commit-structure-principles × perspective-principles] Commit-structure 的層次歸屬判斷以及 commit 間邊界劃分，是視角依賴的判斷：「整條 chain 的組合屬性」的邊界取決於從哪個視角定義 skill 整體目標——從 chain 設計者視角是 chain 級的屬性，從 commit 執行者視角可能是特定 commit 級。未宣告層次判斷的視角假設，兩個設計者對同一元素可能做出不同歸屬而各自認為正確，設計共識因未宣告的視角偏差結構性不可達。Perspective-principles 要求視角假設顯式化；commit-structure 提供視角假設最集中顯現的判斷點（層次歸屬決策）。兩者缺任一，層次設計的跨設計者一致性不可靠而根本原因不可見。
+
+[commit-structure-principles × ratchet-principles] 當 commit 的輸出是持久性 artifact，commit 的 completeness-termination 元素必須包含 ratchet 比對步驟：本次迭代輸出必須在宣告的比對維度上驗證優於上次持久化的版本，才能宣告 commit 完成（irrevocable state）。不讀 ratchet-principles，completeness-termination 被設計為純粹的 property evaluation（「輸出是否滿足 intent 宣告的屬性？」），允許一個「滿足屬性但品質退步」的輸出通過完成宣告而被持久化。Commit-structure 定義 completeness-termination 槽位；ratchet-principles 在持久化輸出 commit 中為該槽位增加比對閘門要求。缺 ratchet-principles，property satisfaction 成為唯一閘門，持久化的品質保護缺失。
+
+[commit-structure-principles × rework-principles] Commit-structure 定義 completeness-termination 作為 commit 完成的聲明機制；rework-principles 定義該槽位的合法內容必須是迭代循環的退出條件（「property 已透過任意次迭代達成」），而非結構清單（「所有設計元素已填寫完整」）。兩者作用於相同槽位：commit-structure 確立槽位存在，rework-principles 確立槽位的內容類型。缺 rework-principles，completeness-termination 被設計為一次性生成後的結構確認，假設首次生成即可滿足 property；缺 commit-structure，rework 的迭代義務沒有 commit 層次的結構鉤點。兩者同時在場：completeness-termination 槽位的設計目標是能容納任意次 rework 迭代後宣告 property 滿足，而非一次設計結束後打勾。
+
+[commit-structure-principles × solidify-principles] Commit-structure 將 Layer 2（skill 設計層）基線從「commits 清單包含輸出屬性宣告」擴展為「每個 commit 具備七元素完整規格」。在 commit-structure 納入 scope 後，一個展示「每個 commit 均包含正確七元素且均填寫完整」的 Fixed Example，示範的是 Layer 2 結構合規，不是 solidify-principles 要求的超越 Layer 2 的深度。深度層需要展示七元素相互作用帶來的品質效果——oracle 元素如何讓 user 確認缺口而非 agent 假設、output-compression 如何防止下游 averaging——而非元素的正確存在本身。Solidify 的深度門檻在 commit-structure 進入 scope 後系統性地提高；未讀 commit-structure 的 compile，深度評估以過低的 Layer 2 基線運作。
+
+[commit-structure-principles × sparse-principles] Commit-structure 要求所有 commit 必須具備七元素。Sparse-principles 的約束合法性評估應用於此：每個元素必須通過「移除後開放的是有效探索還是無效探索？」的檢驗。具體失效案例：terminal commit（無下游依賴的最後 commit）的 output-compression 元素無任何 chain 協調功能；強制要求關閉了「更簡潔的 terminal commit 設計」的探索空間，代價真實，收益為零。Sparse 提供評估七元素是否普遍必要的框架；commit-structure 識別七元素的設計義務。兩者同時在場：七元素的「普遍必要」宣告需要 sparse 框架的逐元素可選性評估，而非作為無條件規範接受。
+
+[commit-structure-principles × validation-principles] 每個 commit 的 validation 元素指定驗收此 commit 已完成的機制。Validation-principles 要求驗收雙向：正向（輸出具備屬性時通過）與反向（不具備屬性的輸出在此驗收機制下失敗）。不讀 validation-principles，validation 元素被設計為正向 check only（「確認輸出包含 X」），允許「意外含有 X 結構但未真正滿足 property」的輸出通過 commit 驗收。反向方向缺失使 validation 槽位形式存在但功能只有一半：能偵測「不夠」但無法偵測「虛假通過」。Commit-structure 提供 validation 槽位；validation-principles 確立槽位的雙向驗收要求。
+
+[rework-principles × abstraction-principles] Rework 迭代在持續無法關閉某個缺口時，誘導 agent 在 property claim 上添加限定條件（「此屬性在場景 X 下才成立」），以縮小承諾範圍來消除缺口。這是 abstraction-principles 定義的例外條款積累——正確回應是尋找更一般性的 property，不是在迭代後添加適用範圍限定。添加範圍限定看起來是對迭代的「合理收斂」，實則把抽象失效固化進 commit 設計中。兩者缺任一：缺 abstraction-principles，agent 把迭代無法收斂當成 property scope 問題，用限定解決；缺 rework-principles，abstraction-principles 無法識別迭代收斂失敗是要求 property 抽象提升的具體觸發形態。
+
+[rework-principles × applicability-principles] Rework 迭代的觸發判斷（「此輸出是否需要再次迭代？」）是適用性判斷，且易受表面特徵代理失效：agent 評估輸出是否「看起來完整」而非評估是否在結構上滿足 commit 的 intent 宣告屬性。表面特徵通過的輸出觸發「不需要 rework」的路由；property 未滿足但表面特徵通過的輸出不產生 rework 觸發。缺 applicability-principles，agent 不知道這個失效是路由域的表面特徵代理問題；缺 rework-principles，applicability-principles 沒有「rework 觸發判斷」這個具體的適用性判斷域。兩者同時在場：rework 觸發的正確評估基準是 property 結構性滿足，表面特徵在此域不是合法代理。
+
+[rework-principles × architecture-principles] Architecture-principles 定義 skill 的四欄位結構，要求 commits 清單包含輸出不變量的承諾；rework-principles 要求每個帶有品質屬性的 commit 必須設計入迭代循環（generate→evaluate→rework），而非依賴首次生成的充足性。一個 skill 可以通過 architecture-principles 的結構完整性 check（四欄位存在、commits 清單有內容）而每個 commit 都隱含了「一次生成即完成」的假設。Rework-principles 說明設計入迭代循環是設計義務而非執行細節；architecture-principles 確立義務的位置（commits 清單的 completeness-termination 設計）。兩者同時在場：skill 設計完整性的評估同時需要結構槽位存在與迭代機制設計入。
+
+[rework-principles × averaging-principles] Rework-principles 的兩個不變量在 averaging-principles 框架下是相同問題在不同層次的結構解法。不變量 B（下游 commit 接收壓縮狀態而非完整迭代歷史）防止下游對所有迭代版本取平均——迭代歷史傳遞讓下游 context 是所有版本的混合體而非最終達到 property 的版本。不變量 C（每次迭代只處理一個缺口）防止單次迭代對多個缺口同時稀釋修復力道——多缺口同時修是在問題清單上取平均。缺 averaging-principles，不變量 B 和 C 看起來是操作偏好；讀入後，它們被識別為 averaging-principles 在迭代機制層的必然要求，不是可選的執行規範。
+
+[rework-principles × commit-principles] Commit-principles 定義「commit 完成」含義：屬性已滿足，非步驟已遍歷；rework-principles 提供達成屬性滿足的機制義務：必須設計入迭代循環，可重做任意次直至達成。兩者共同定義 commit 完成語義：commit-principles 提供標準（property 滿足），rework-principles 提供達成機制（design-in iteration）。缺 rework-principles，agent 知道完成 = 屬性滿足，但以「首次生成品質夠好」作為達成策略，把品質義務轉移到生成品質而非設計入驗收迭代；缺 commit-principles，「必須迭代」的義務失去精確的終止標準，迭代到什麼算完成的定義缺失。
+
+[rework-principles × completeness-principles] Rework 的迭代終止條件是完整性宣告：「agent 無法識別進一步需要解決的缺口」。這是枚舉依賴型完整性，必須顯式標示強度——因為下游 commit 的 context-requirements 讀入上游壓縮狀態，隱性假設了某個完整性強度。未標示強度，枚舉依賴型 rework 終止宣告在 chain 傳遞中被下游以最強強度（結構保證型）解讀，導致下游 commit 基於被高估的品質保證執行。缺 rework-principles，completeness-principles 無法定位「迭代終止宣告」是需要強度標示的完整性宣告點；缺 completeness-principles，rework-principles 的迭代終止條件設計遺漏強度顯式化義務。
+
+[rework-principles × intent-principles] Rework 迭代的終止條件可被操作為「設計的 rework 步驟已執行完畢」（清單完成：generate 已執行、evaluate 已執行、修正已應用）而非「commit 的 property 已可觀察地在輸出中成立」（意圖達成）。兩者在形式上都「完成了 rework」，但前者是清單取代目標的 intent-principles 失效在 rework 域的具體形態。Intent-principles 的要求在 rework 域的具體形態是：即使 generate→evaluate→rework 步驟均完成，「輸出是否真正滿足 intent 元素宣告的屬性？」仍可以答「否」並觸發下一輪迭代。Rework-principles 定義迭代循環的結構；intent-principles 定義循環的合法退出條件。
+
+[rework-principles × invariance-principles] Rework 意味著 commit 可能經歷多條執行路徑（不同次數與方向的迭代）才達到最終輸出。Commit 的 intent 宣告的屬性必須路徑獨立——在任何達成 property 的迭代路徑上，屬性都在最終輸出中可觀察到。不讀 invariance-principles，agent 設計路徑依賴的 property（「輸出展示了迭代改進的軌跡」——只有沿特定迭代方向才成立），使某些 rework 路徑結構性地無法到達「commit 完成」，不是因為品質問題，而是 property 本身只對特定路徑序列成立。兩者同時在場：rework 的多路徑性要求 intent 元素的 property 必須在路徑獨立性測試下設計，否則迭代義務（rework-principles）與可達性（invariance-principles）之間出現結構性矛盾。
+
+[rework-principles × mechanism-derivability-principles] 評估提議 WOP 機制是否非可推導時，現有機制清單（推導測試的枚舉基礎）在 rework-principles 引入後必須納入「具備 rework 迭代設計的 commit chain」作為現有機制的一種。一個以「反覆精煉生成結果」為特徵的提議機制，若可被設計了 rework completeness-termination 的 commit chain 達到，在 rework 詞彙引入後是可推導的；但若在 rework-principles 引入前評估，可能被判為非可推導。機制引入的合法性依賴當時 scope 內的現有機制詞彙完整性；詞彙不完整讓推導測試在空間不完整的基礎上運作。兩者同時在場：推導測試必須以當時 scope 內的完整 principles 詞彙進行，rework-principles 加入後改變了推導測試的可比較空間。
+
+[rework-principles × oracle-principles] Rework 迭代的 evaluate 步驟識別缺口。Oracle-principles 把缺口識別分成兩類：agent 可結構性評估的缺口屬於 tool oracle；只有 user 能確認的缺口（意圖是否達成、判斷方向是否正確）屬於 user oracle。缺 oracle-principles，agent 以統一的「agent evaluate」流程處理所有缺口，把「輸出是否捕捉到正確意圖」當成結構性分析而非需要確認的 user oracle 問題。Rework 的不變量 C（每次一個缺口）在 oracle 框架下有更精確的語義：user oracle 型缺口和 tool oracle 型缺口必須用不同的確認機制處理，不能混在同一個 evaluate step 中以相同形式解決。兩者缺任一，rework 迭代在 user oracle 缺口上的處理義務不可見。
+
+[rework-principles × perspective-principles] Rework 的 evaluate 步驟（識別輸出是否有缺口）是視角依賴的判斷：同一個輸出，從「技術正確性」視角評估可能無缺口，從「使用者可理解性」視角評估可能缺口顯著。不宣告評估視角的 rework 迭代，在特定視角通過評估後宣告無缺口從而終止迭代——終止的是在該視角下的迭代，commit 的 property 可能在其他視角下仍未滿足。不同執行者以不同隱性視角評估，得到不同的迭代終止結論，且無法追溯分歧原因。Rework-principles 定義迭代的結構；perspective-principles 要求定義迭代終止的評估視角必須顯式化。
+
+[rework-principles × ratchet-principles] 當 rework 迭代的輸出是持久性 artifact，每次迭代產生一個可持久化版本。Ratchet-principles 要求持久化操作必須先確認「新版本明確優於現有版本」才能覆蓋。一個通過了 property evaluation（「此輸出滿足 commit 的 intent 屬性」）但不優於上一個迭代版本的輸出，在 ratchet 框架下不具備合法的持久化依據——property 滿足是 commit 完成的必要條件，不是覆蓋操作的充分條件。兩者缺任一，rework 迭代的持久化 commit 以 property satisfaction 作為唯一閘門，允許在 property 評估通過的同時品質退步而被持久化。
+
+[rework-principles × solidify-principles] 在 rework-principles 納入 scope 後，commit chain 的 Fixed Example 若要展示超越 Layer 2 基線的深度，必須展示迭代行為本身——缺口識別的精確性、修改方向的單一性、迭代關閉缺口的具體路徑——而非只展示一個在首次生成後所有元素完整的 commit chain。一個「設計完整但僅展示首次生成成功」的案例在 commit-structure 框架下是 Layer 2 合規示範，不是深度錨點。Solidify 要求的深度，在 rework scope 下具體化為：案例必須展示 generate→evaluate→rework 循環如何實際關閉一個具體缺口，以及 output-compression 如何承載迭代結果而非迭代歷史。
+
+[rework-principles × sparse-principles] Rework 的不變量 B（壓縮狀態而非完整迭代歷史）和不變量 C（每次只處理一個缺口）各自封閉了一條執行路徑。Sparse-principles 提供兩個封閉的結構性依據：不變量 B 封閉的路徑開放的是讓下游對所有迭代版本取平均的空間，是 averaging 失效的來源，不是有效探索——封閉有正當結構依據；不變量 C 封閉的路徑開放的是在多個未解問題上同時稀釋修復力道的空間，同樣是無效探索。缺 sparse-principles，兩個不變量是 rework 的操作規則；讀入後，它們是 sparse 框架確認的合法約束，有明確的代價/收益結構可以解釋而非依賴信任。
+
+[rework-principles × validation-principles] Rework 的 evaluate 步驟判斷輸出是否存在缺口，需要雙向驗收。正向方向：具備 property 的輸出應被識別為「無缺口」，不觸發 rework。反向方向：不具備 property 的輸出必須被識別為「有缺口」，觸發 rework。缺反向方向的 evaluate，允許評估機制對不具備 property 的輸出誤判為「無缺口」——迭代在 property 未滿足的情況下收斂，因為 evaluate 的正向通過率高（感覺上沒有缺口），但反向方向從未確認哪種輸出絕對不應通過。反向方向是確保 rework 迭代不收斂到偽滿足態的結構性閘門。Rework-principles 定義迭代結構；validation-principles 定義 evaluate 步驟的雙向必要性。
+
 ---
 
-此 Harness 的 edge 覆蓋以主觀判斷「已無新的結構性交叉」作為終止條件（枚舉依賴型完整性）。本次 compile 掃描了全部 C(16,2)=120 pairs，107 條 valid edge，13 條 null edge（val×sp, mec×int, mec×har, inv×har, mec×per, app×rat, abs×avg, cmt×avg, app×sol, abs×sol, mec×sol, app×cmt, app×inv）。可能系統性遺漏的 edge 類型：需要三方 principles 才能表達的命題（目前只掃描 pair）；高度不對稱的跨越結構（A 對 B 的單向依賴強於 B 對 A）。
+此 Harness 的 edge 覆蓋以主觀判斷「已無新的結構性交叉」作為終止條件（枚舉依賴型完整性）。本次 compile 掃描了全部 C(18,2)=153 pairs，138 條 valid edge，15 條 null edge（val×sp, mec×int, mec×har, inv×har, mec×per, app×rat, abs×avg, cmt×avg, app×sol, abs×sol, mec×sol, app×cmt, app×inv, cs×har, rew×har）。可能系統性遺漏的 edge 類型：需要三方 principles 才能表達的命題（目前只掃描 pair）；高度不對稱的跨越結構（A 對 B 的單向依賴強於 B 對 A）。
