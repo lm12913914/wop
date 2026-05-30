@@ -248,6 +248,9 @@ Domain 歸屬判斷
 - validation-principles × commit-principles（幾何設計型三屬性的驗收：泛化測試 + 邊界測試雙向驗收，缺一不構成完整驗收）
 - abstraction-principles × invariance-principles（描述型語言是表面特徵固化失效的抽象失效症狀；正確回應是追問底層判斷，而非對描述型案例追加例外）
 - harness-principles × architecture-principles（建造過程中路由到的 lens edges 效果燒入 commits / edges / oracle_decl）
+- rework-principles × architecture-principles — 候選標準未通過邊界壓測時，不得寫入（停留候選狀態）——rework 是設計義務：提取循環必須持續直到標準通過兩項壓測，不得以「大致符合」繞過；標準可寫入性是 property 條件（兩項壓測均通過），不是步驟計數
+- rework-principles × validation-principles — 邊界壓測義務的雙向結構：泛化測試（正向：新案例能依此標準判斷）與邊界測試（負向：邊界模糊案例也能判斷）各自防禦不同的標準失效方向（過於寬泛 vs 邊界未定義）；缺一不構成完整壓測
+- commit-principles × abstraction-principles — 描述型語言轉化的修復優先序：追問底層判斷條件（abstraction fix：找出「在何種可觀察情況下判為好/壞」）優先於改寫語言形式（formal fix）；表面特徵固化的失效根本在抽象層，不在語言措辭層
 
 ---
 

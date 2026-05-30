@@ -421,6 +421,7 @@ TodoWrite 義務
 - commit-principles × oracle-principles — 新規則雙向驗收中，維度 1 格式遵循（tool oracle）與維度 2 偏好捕捉（user oracle）的 oracle 歸屬分離，已在 oracle_decl 體現
 - invariance-principles × oracle-principles — 複合任務確認點分離：確認點 1（拓樸）與確認點 2（路由）分離是 oracle 歸屬不同的結構性保證；拓樸確認前的路由決策無法回溯至 user 確認的拓樸結構，違反核心不變量
 - completeness-principles × invariance-principles — 拓樸修正記錄義務：確認點 1 發生的修正不得靜默通過；修正必須即時寫入 topology.md（不得推遲）；此為不可逆信息的完整性保存義務（context 壓縮後無法恢復）
+- rework-principles × oracle-principles — Phase 0-B 缺口前置分流是 rew×ora 的直接應用：「oracle 缺口」（agent 結構性感知不到所需信息）與「品味缺口」（規則集未覆蓋情境）分屬不同 oracle 域，識別本身的 oracle 歸屬亦不同；兩者必須在執行前完成分流，後置補救不可替代前置義務
 
 ---
 

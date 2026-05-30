@@ -327,3 +327,5 @@ Null edge 合法性
 - [validation-principles × perspective-principles] — Phase 4 比對視角義務：雙向比對需顯式宣告評估視角，否則結論不具可靠傳遞性
 - [commit-principles × ratchet-principles] — Phase 4 維度合法性：比對維度需為輸出屬性測試而非執行路徑代理指標
 - [invariance-principles × ratchet-principles] — Phase 4 路徑獨立性：比對結論不得依賴評估起點的選擇
+- [rework-principles × architecture-principles] — Phase 2 命題改寫義務體現 rework 設計義務：命題若仍為查找表形式，必須重寫，不可標記為警告後保留；rework（改寫）是架構性義務而非可選優化
+- [commit-principles × abstraction-principles] — Phase 2 例外條款修復優先序：尋找更一般性跨越洞見是主要回應（abstraction fix），形式上移除例外語言是次要操作（formal fix）；abs×har 捕捉症狀識別，cmt×abs 補充修復優先序

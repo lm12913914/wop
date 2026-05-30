@@ -178,3 +178,4 @@ Context 擠壓保護
 - `commit-principles × ratchet-principles` — ratchet 對照維度須為輸出屬性測試（記憶功能性質），不得以執行路徑代理指標作比對依據
 - `invariance-principles × ratchet-principles` — ratchet 比對結論需路徑獨立：不同評估起點得到不同結論時，維度本身需重定義
 - `commit-principles × oracle-principles` — 記憶 commit 驗收 oracle 分層：可觀察性測試（tool）、保護屬性正確性（user），兩端不對稱不得合一
+- `commit-structure-principles × intent-principles` — 完整性終止條件「三層均已整合」是 property 條件；填入此條件 ≠ 人格深度真正達成——oracle_decl 中「agent 結構性感知不到記憶整合在回應中是否真正可辨識」是此 edge 的直接體現

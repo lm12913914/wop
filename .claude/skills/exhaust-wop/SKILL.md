@@ -191,3 +191,5 @@ description: >
 - sparse-principles × architecture-principles（edges 中只編碼不可從 principles 推導的信息依賴型約束，去除方法型規格）
 - harness-principles × architecture-principles（建造過程中路由到的 lens edges 效果燒入 commits / edges / oracle_decl）
 - averaging-principles × intent-principles（主觀枚舉終止需要補入閉合機制；統一框架整合是綜合步驟的合法形態）
+- rework-principles × architecture-principles — 交叉比對發現新方向後強制重新進入深探是 rework 設計義務（不是可選的進一步探索）；前沿耗盡後交叉比對的義務本身是架構性的，不可省略
+- rework-principles × intent-principles — 交叉比對是 intent 存活的確認機制：「前沿無新方向」≠「intent 已達成」，必須通過交叉比對確認 intent（耗盡所有高價值方向）才可宣告完整

@@ -175,3 +175,4 @@ description: >
 - [validation-principles × averaging-principles] — 整合段落的正向驗收（是主幹命題）與反向驗收（不是串接）雙向確認，對應原則約束型 commit 和禁區邊界
 - [oracle-principles × architecture-principles] — oracle_decl 欄位的 oracle gap 標注義務設計，對應保存型 commit 和 oracle_decl 欄位
 - [completeness-principles × architecture-principles] — 六類掃描的完整性強度（宣告依賴型），對應領域分割型 commit（宣告了六類且完成掃描即視為完整）
+- [commit-structure-principles × intent-principles] — 完整性終止條件「是否達到定向感」是 property 條件；填入終止條件 ≠ property 將被滿足——oracle_decl 中「agent 無法從輸出本身驗收定向感的達成」是此 edge 的直接體現

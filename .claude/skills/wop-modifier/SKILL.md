@@ -266,3 +266,4 @@ Ratchet 對照
 - abstraction-principles × commit-principles — commit 例外條款是 commit 領域的抽象失效症狀，需尋找更一般性輸出屬性
 - mechanism-derivability-principles × commit-principles — 非可導性須在輸出屬性層級確立，執行路徑不同不等於屬性不可導
 - validation-principles × perspective-principles — ratchet 比對前須顯式宣告評估視角，未宣告的比對結論不具可靠傳遞性
+- commit-principles × abstraction-principles — commit 例外條款的修復優先序：抽象修復（尋找更一般性輸出屬性）優先於形式修復（移除例外語言）；wop-modifier 修改 principles commits 時適用此優先序（已在 Edges 中體現：「需尋找能同時覆蓋原命題和例外的更一般性輸出屬性」）
