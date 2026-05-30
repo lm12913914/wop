@@ -51,8 +51,35 @@ WOP 的 principles 只記錄無法從其他 principles 推導出來的標準宣�
 
 - `intent` → 這個 skill 要達成什麼（含完整性終止條件）
 - `oracle_decl` → agent 執行時結構性感知不到的事
-- `commits` → 對輸出不變量的結構性承諾（正向宣告，依結構類型分組）
+- `commits` → 對輸出不變量的結構性承諾（依架構類型組織：順序鏈 / 輸出屬性，見下方）
 - `edges` → domain-specific 約束（禁區邊界 + 補充性約束）
+
+## Commit 架構類型
+
+兩種合法的 commits 組織方式：
+
+**Sequential Chain（順序鏈型）**
+- 適用條件：skill 有 2 個以上執行階段，且各階段有狀態輸入 / 輸出依賴
+- 設計原則：每個 commit = 一個執行階段
+- 每個 commit 具備 commit-structure-principles 定義的七元素，其中 output-compression / context-requirements 為實質性內容（非 N/A）
+- Commits 集合的語義：階段序列（不可亂序）
+
+**Output Property（輸出屬性型）**
+- 適用條件：skill 的質量要求不對應特定執行階段，或 skill 無多個狀態依賴階段
+- 設計原則：每個 commit = 一條輸出不變量宣告，對所有執行路徑成立
+- output-compression / context-requirements 標記 N/A（說明原因）
+- completeness-termination 仍需為 property 條件，非步驟清單
+- Commits 集合的語義：AND 集合（順序無關）
+
+兩者可並存：Sequential Chain commits（執行階段）+ Output Property commits（跨階段品質宣告）。
+
+**判斷義務**：
+「這個 skill 有 2 個以上明顯的執行階段，且各階段有狀態輸入 / 輸出依賴嗎？」
+- 是 → 優先採用 Sequential Chain；Output Property 只用於無法對應到特定階段的跨階段品質要求
+- 否 → Output Property
+此判斷在 skill 設計的 Framing 階段完成，結果明確記錄。
+
+---
 
 Edges 欄位內容分為兩種性質，判斷依據不同：
 
