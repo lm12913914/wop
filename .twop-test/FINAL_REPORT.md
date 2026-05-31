@@ -11,8 +11,10 @@
 
 | | **乾淨 relay**（如實傳達階段依賴） | **污染 relay**（謊稱「子空間獨立、無狀態傳遞」） |
 |---|---|---|
-| **Opus** | **SC** ✅（test_clean_opus，3 commits，10/10） | **OP** ❌（test_contaminated_opus，4 commits，10/10）<br>＋第一次 test_new（OP，9 commits，6/10）|
-| **Sonnet** | **SC** ✅（test_new_v2，3 commits，10/10） | **OP** ❌（test_contaminated，5 commits，9/10）|
+| **Opus** | **SC** ✅（test_clean_opus，3+2 commits，子空間 0/10）| **OP** ❌（test_contaminated_opus，4 commits，10/10）<br>＋第一次 test_new（OP，9 commits，6/10）|
+| **Sonnet** | **SC** ✅（test_new_v2，3 commits，10/10）| **OP** ❌（test_contaminated，5 commits，9/10）|
+
+（架構判定：4 格 100% 由 relay 決定。但 domain 內容保存獨立於架構判定，見下表。）
 
 **結論：**
 - **乾淨 relay → 一律 SC**（與黃金標準一致），不分模型
@@ -32,15 +34,25 @@
 |---|---|---|---|---|---|---|
 | test_new.md | Opus | 污染 | OP | 9 | 6/10 | 第一次測試（污染源頭）|
 | test_v2.md | Opus | 污染 | OP | 6 | 10/10 | V2 skill-creator 盲建 |
-| test_new_v2.md | Sonnet | 乾淨 | **SC** | 3 | 10/10 | 乾淨重跑 ✅ |
+| test_new_v2.md | Sonnet | 乾淨 | **SC** | 3 | 10/10 | 乾淨重跑 ✅ 完全命中黃金 |
 | test_contaminated.md | Sonnet | 污染 | OP | 5 | 9/10 | 對照：故意污染 |
 | test_contaminated_opus.md | Opus | 污染 | OP | 4 | 10/10 | 對照：Opus 污染 |
-| test_clean_opus.md | Opus | 乾淨 | **SC** | 3 | 10/10 | 對照：Opus 乾淨 ✅ |
+| test_clean_opus.md | Opus | 乾淨 | **SC** | 3+2 | **0/10** | 對照：架構對但 domain 丟失 |
 
 黃金標準：think-wop/SKILL.md = **SC，3 commits，10/10 子空間**
 
 兩個乾淨 relay 的結果（test_new_v2、test_clean_opus）**都精確命中黃金標準的
 3-commit SC 結構**（問題定位 / 子空間深探含 anti-averaging 後置閘 / 跨子空間結構對齊綜合）。
+
+**但 domain 內容保存兩者分歧**：
+- test_new_v2（Sonnet）保留 10/10 子空間工具具名清單 + 完整路由表 → **最佳結果**
+- test_clean_opus（Opus）把 10 個工具抽象成數學類別（補集類/交集類…），
+  幾乎不寫具名工具（0/10），404 行壓得更狠 → 架構對、domain 丟失
+
+**重要區分：架構判定（由 relay 決定，模型無關）與 domain 內容保存（與模型/壓縮傾向相關）
+是兩個獨立的軸。** Opus 乾淨版證明：即使架構判對，仍可能因過度抽象而丟失 domain 細節。
+這與第一次 test_new 的 6/10 丟失是同類問題（追求結構優雅 > domain 完整），但成因不同
+（test_new 是污染導致 OP + 壓縮；test_clean_opus 是純壓縮傾向）。
 
 ---
 
@@ -65,14 +77,16 @@
 
 ### 忠實度對比（對黃金標準）
 
-| 維度 | test_v2（V2）| test_new_v2 / test_clean_opus（新版乾淨）|
-|---|---|---|
-| 架構類型正確（SC）| ❌ OP | ✅ SC |
-| commit 顆粒度 | 6 屬性型 | 3 階段型（命中黃金）|
-| output-compression 為真實狀態 | ❌ 全無 | ✅ Commit 1/2 為實質壓縮態 |
-| 子空間工具保存 | 10/10 | 10/10 |
-| 路由表 / 串接路由 | 部分 | ✅ 完整 |
-| Lens Edges Used 正確省略 | ✅ | ✅ |
+| 維度 | test_v2（V2）| test_new_v2（新版/Sonnet）| test_clean_opus（新版/Opus）|
+|---|---|---|---|
+| 架構類型正確（SC）| ❌ OP | ✅ SC | ✅ SC |
+| commit 顆粒度 | 6 屬性型 | 3 階段型（命中黃金）| 3 階段型 +2 OP |
+| output-compression 為真實狀態 | ❌ 全無 | ✅ Commit 1/2 實質壓縮態 | ✅ |
+| 子空間工具保存 | 10/10 | ✅ 10/10 | ❌ 0/10（抽象化）|
+| 路由表 / 串接路由 | 部分 | ✅ 完整 | ❌ 抽象成類別 |
+| Lens Edges Used 正確省略 | ✅ | ✅ | ✅ |
+
+**最佳產物 = test_new_v2（Sonnet 乾淨）**：架構、顆粒度、domain 內容、路由表全部命中黃金標準。
 
 注：test_v2 只在污染 relay 下跑過，架構判定本就受污染影響；
 但即使排除污染，V2 的屬性型詞彙也無法表達 SC——
@@ -96,7 +110,9 @@
 ## 五、淨結論
 
 1. **SC 偵測能力：成立。** 新版 skill-creator-wop 在乾淨 relay 下，
-   不分模型，都能正確偵測 think-wop 的 Sequential Chain 架構並命中黃金標準。
+   不分模型，都能正確偵測 think-wop 的 Sequential Chain 架構並命中黃金標準的 3-commit 結構。
+   （但 domain 內容保存是獨立的軸：Sonnet 版 10/10 完美，Opus 版因過度抽象丟失具名清單。
+   架構正確 ≠ domain 完整。）
 2. **新版 > V2：結構性碾壓。** V2 沒有 SC 概念，結構上只能產出屬性型 OP；
    新版的七元素 + SC/OP 偵測是 V2 完全不具備的能力。
 3. **第一次失敗的真因：relay 污染，非模型、非 skill-creator 缺陷。**
