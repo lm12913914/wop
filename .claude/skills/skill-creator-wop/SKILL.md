@@ -120,11 +120,36 @@ skill-creator-wop 有 9 個執行階段，各階段有明確的狀態輸入/輸�
 - Framing 必須在任何 commit 定義前完成，此確認不得與 Commit 2 合併
 - 從 user 原始描述萃取意圖，agent 生成 framing 草稿並向 user 確認以下兩個問題（按序）：
   1. 「這個 skill 的 commits 是對什麼執行路徑範疇宣告路徑獨立的？」（確認 framing 邊界）
-  2. 「這個 skill 是否有 2 個以上明顯的執行階段，且各階段有狀態輸入/輸出依賴？」（確認架構類型）
-     是 → Sequential Chain：每個 commit = 一個執行階段，含 output-compression 和 context-requirements
-           設計動機：rework 能定位到具體失效階段精確修復，而非對整體輸出做 rework（rew×arc）
-     否 → Output Property：每個 commit = 一條輸出不變量宣告，output-compression / context-requirements 為 N/A
-     兩者可並存：先設計順序鏈 commits（各執行階段），再補充跨階段的輸出屬性 commits（品質宣告）
+  2. 架構類型識別（三步路由）：
+     Step 1：「執行次數是否在設計時確定（固定）？」
+       固定次數 → Step 2a
+       可變次數（由退出條件決定）→ Step 2b
+
+     Step 2a（固定次數）：「各 commit 之間是否有狀態輸入/輸出依賴？」
+       無依賴 → Output Property (OP)：每個 commit = 一條輸出不變量宣告，output-compression / context-requirements 為 N/A
+                 若所有 commit 操作類型相同（同質），通常折疊為單一 OP commit + 分散計量型結構類型
+       有依賴 → Sequential Chain (SC)：每個 commit = 一個執行階段，含 output-compression 和 context-requirements
+                 設計動機：rework 能定位到具體失效階段精確修復（rew×arc）
+                 若各階段操作類型相同（同質，如「N 次精練」），路由至 Iterator 型並以固定 N 次作為退出條件
+
+     Step 2b（可變次數）：「各次執行之間是否有狀態依賴？」
+       無依賴 → 動態屬性擴張型 (DynProp)：每個 commit = 執行時新發現的獨立不變量宣告（同 OP，但 commit 集合可變）
+                 退出條件：「無新屬性被發現」（枚舉依賴型強度，必須在 completeness-termination 中顯式標示）
+                 output-compression / context-requirements 為 N/A
+                 注：可變次數 + 無依賴 + 同質操作 = 不可能格子（合法的退出條件必然依賴某種累積狀態）
+       有依賴 → Step 3：「每次執行的操作類型是否相同（同質）？」
+           同質 → Iterator 型：commits 分為兩種——
+                   (a) 迭代不變量（per-iteration）：每次迭代後，迭代狀態不變量 P_iter 成立
+                       含 output-compression（當前累積狀態摘要）和 context-requirements（前次迭代 output-compression）
+                   (b) 終止不變量（at-termination）：退出循環時 P_term 成立（如「無更多可識別項目」）
+                       completeness-termination 必須標示：枚舉依賴型強度（「無更多」是感知邊界宣告，非結構保證）
+           異質 → 條件分支鏈型 (CondBranch)：每次根據當前狀態路由到不同類型操作，commits 分為兩種——
+                   (a) 路由不變量：「給定當前狀態，已選定適當操作類型，路由依據已記錄」
+                       含 output-compression（路由決策 + 當前狀態摘要）和 context-requirements（前次路由 output-compression）
+                   (b) 分支結果不變量：各可能操作類型的輸出不變量，以 OP commits 宣告
+                   注意：若路由邏輯已在 edges 中完整表達，可不升格——判斷依據：路由決策本身是否是 skill 的核心不變量
+
+     兩者可並存：先設計主架構類型 commits，再補充跨架段的輸出屬性 commits（品質宣告）
      結論記錄，作為 Commit 3 commit 設計的架構前提
 - 操作範圍限制：若目標 skill 目錄名稱以 `-principles` 結尾，在此 commit 立即停止並告知 user 應改用 wop-modifier
 - Framing 範疇邊界為 user oracle，不得由 agent 單方面宣告
@@ -135,9 +160,9 @@ skill-creator-wop 有 9 個執行階段，各階段有明確的狀態輸入/輸�
 - 正向：user 已對 framing（含操作範疇邊界 + 架構類型 + 完整性終止條件）明確表示確認
 - 反向：若 framing 僅由 agent 宣告未經 user 確認、或架構類型未確定，則此 commit 未通過
 
-**completeness-termination**：Framing 範疇邊界、架構類型（Sequential Chain / Output Property）、與完整性終止條件是否已獲 user 明確確認？
+**completeness-termination**：Framing 範疇邊界、架構類型（SC / OP / Iterator / CondBranch / DynProp）、與完整性終止條件是否已獲 user 明確確認？
 
-**output-compression**：`framing:[操作範疇一句話] arch:[SC|OP] termination:[終止條件問題形式] confirmed:true`
+**output-compression**：`framing:[操作範疇一句話] arch:[SC|OP|Iterator|CondBranch|DynProp] termination:[終止條件問題形式] confirmed:true`
 
 **context-requirements**：Commit 0 output-compression（domain 目錄結構 + 文件功能標記）
 
@@ -202,10 +227,10 @@ skill-creator-wop 有 9 個執行階段，各階段有明確的狀態輸入/輸�
     設計後追問：「走完所有設計步驟後，仍可對『property 是否成立？』答否嗎？」
     能答「否」→ 合法退出條件；不能 → 已退化為清單，必須重設計（rew×int）；
     completeness-termination 宣告須標示完整性強度（cs×com）：枚舉依賴型 / 宣告依賴型 / 結構保證型
-  - output-compression：若 arch=SC，必須為壓縮格式（~100 chars），非完整執行歷史（rew×arc Invariant B）；
-    若 arch=OP，標記 N/A 並說明原因
-  - context-requirements：若 arch=SC，顯式列出從前序 commit 接收的具體依賴，不得依賴 context 殘留；
-    若 arch=OP，標記 N/A
+  - output-compression：若 arch 為有狀態依賴型（SC / Iterator / CondBranch），必須為壓縮格式（~100 chars），非完整執行歷史（rew×arc Invariant B）；
+    若 arch 為無依賴型（OP / DynProp），標記 N/A 並說明原因
+  - context-requirements：若 arch 為有狀態依賴型（SC / Iterator / CondBranch），顯式列出從前序 commit 接收的具體依賴，不得依賴 context 殘留；
+    若 arch 為無依賴型（OP / DynProp），標記 N/A
 - 機制輸出的不變量必須是路徑獨立屬性（mec×inv）：
   「此機制在此特定執行路徑下產出 X」→ 路徑特定行為，非不變量，不得寫入 commits
 - commit 完整性義務（cmt×int）：
@@ -224,7 +249,7 @@ skill-creator-wop 有 9 個執行階段，各階段有明確的狀態輸入/輸�
 
 **completeness-termination**：所有結構類型對應的 commit 是否均已通過雙測試、七元素齊備且 user 確認意圖捕捉正確？
 
-**output-compression**：`passed:[commit 名稱清單] summaries:[每條 commit 的 intent 一句話] arch:[SC|OP]`
+**output-compression**：`passed:[commit 名稱清單] summaries:[每條 commit 的 intent 一句話] arch:[SC|OP|Iterator|CondBranch|DynProp]`
 
 **context-requirements**：Commit 2 output-compression（layer_results + to_write）；Commit 1 output-compression（framing 邊界 + arch，用以判斷 commit 是否越界及適用哪種 commit 設計）
 
@@ -259,12 +284,12 @@ skill-creator-wop 有 9 個執行階段，各階段有明確的狀態輸入/輸�
 
 ---
 
-### Commit 5：Context 乾淨確認（Sequential Chain skill 專用）
+### Commit 5：Context 乾淨確認（有狀態依賴架構專用）
 
-**intent**：所有 Sequential Chain commits 的狀態傳遞路徑已完全顯式化——每個 commit 的 output-compression 均為壓縮格式（~100 chars），每個 commit 的 context-requirements 均顯式指向前序 commit 的 output-compression，不存在任何依賴隱性 context 殘留的 commit。Output Property skill 標記此 commit 為 N/A 跳過。
+**intent**：所有「有狀態依賴」架構類型（Sequential Chain / Iterator型 / 條件分支鏈型）commits 的狀態傳遞路徑已完全顯式化——每個 commit 的 output-compression 均為壓縮格式（~100 chars），每個 commit 的 context-requirements 均顯式指向前序 commit 的 output-compression，不存在任何依賴隱性 context 殘留的 commit。Output Property / 動態屬性擴張型 skill 標記此 commit 為 N/A 跳過。
 
 **edges**：
-- 僅在 Commit 1 確認為 Sequential Chain 設計時執行；Output Property skill 標記此 commit 為 N/A 並跳過
+- 僅在 Commit 1 確認為「有狀態依賴」架構類型（SC / Iterator / CondBranch）時執行；OP / DynProp skill 標記此 commit 為 N/A 並跳過
 - 驗收範圍：Commits 0-3 的所有 output-compression 和 context-requirements 槽位
 - output-compression 不合法形式：「前序所有輸出的摘要」「完整執行歷史」等全量描述（違反 rew×arc Invariant B）
 - context-requirements 不合法形式：「當前 context 應包含 X」而未顯式引用前序 output-compression
@@ -275,7 +300,7 @@ skill-creator-wop 有 9 個執行階段，各階段有明確的狀態輸入/輸�
 - 某個 output-compression 的壓縮是否「足夠」讓下游在全新 context 中還原所需狀態：agent 初步判斷（tool oracle），充分性最終確認屬 user oracle
 
 **validation**：
-- 正向：所有 Sequential Chain commits 的 output-compression 均為壓縮格式（~100 chars）；所有 context-requirements 均顯式引用前序 commit 的 output-compression，無隱性依賴
+- 正向：所有有狀態依賴架構的 commits 的 output-compression 均為壓縮格式（~100 chars）；所有 context-requirements 均顯式引用前序 commit 的 output-compression，無隱性依賴
 - 反向：若任意 commit 的 output-compression 為完整歷史敘述，或任意 context-requirements 以「context 中應有」取代顯式引用，則此 commit 未通過
 
 **completeness-termination**：Commits 0-3 的所有 output-compression 是否均為壓縮格式，且所有 context-requirements 是否均顯式指向前序 output-compression？
@@ -316,7 +341,7 @@ skill-creator-wop 有 9 個執行階段，各階段有明確的狀態輸入/輸�
 
 **output-compression**：`fields:intent✓ oracle_decl✓ commits✓ edges✓ main_type:[類型] lens_verified:[通過|gaps:[清單]]`
 
-**context-requirements**：Commit 3 output-compression（passed + summaries + arch）；Commit 4 output-compression（new_commits，coverage-wop 補入的 commits）；Commit 5 output-compression（context_clean，確認 Sequential Chain 狀態傳遞已驗收）；Commit 1 output-compression（framing 邊界）
+**context-requirements**：Commit 3 output-compression（passed + summaries + arch）；Commit 4 output-compression（new_commits，coverage-wop 補入的 commits）；Commit 5 output-compression（context_clean，確認有狀態依賴架構的狀態傳遞已驗收）；Commit 1 output-compression（framing 邊界）
 
 ---
 
@@ -404,8 +429,8 @@ skill-creator-wop 有 9 個執行階段，各階段有明確的狀態輸入/輸�
   → Commit 0（探索充分性確認）完成後，才可進入 Commit 1
   → Commit 1（framing + 架構類型）確認後，才可進入 Commit 2
   → Commit 2（7層識別全部確認）完成後，才可進入 Commit 3
-  → Commit 3（所有 commit 雙測試通過）完成後，才可進入 Commit 4（coverage-wop，SC 與 OP 均執行）
-  → Commit 4（不變量空間完整確認）完成後，才可進入 Commit 5（SC skill）或直接 Commit 6
+  → Commit 3（所有 commit 雙測試通過）完成後，才可進入 Commit 4（coverage-wop，所有架構類型均執行）
+  → Commit 4（不變量空間完整確認）完成後，才可進入 Commit 5（有狀態依賴架構 skill）或直接 Commit 6
   → Commit 5 完成後，才可進入 Commit 6；Commit 6 完成後，才可進入 Commit 7；Commit 7 完成後，才可進入 Commit 8
   → 各 commit 序列不得亂序或跳過；Commit 6 和 Commit 7 必須按序執行
 
