@@ -72,7 +72,7 @@ Oracle Decl 邊界完整性
 
 **主類型宣告：Sequential Chain（順序鏈型）**
 
-skill-creator-wop 有 8 個執行階段，各階段有明確的狀態輸入/輸出依賴——domain 探索結果前置鎖定、framing 前置於 commit 定義、結構類型識別前置於 commit 草稿，屬 Sequential Chain。
+skill-creator-wop 有 9 個執行階段，各階段有明確的狀態輸入/輸出依賴——domain 探索結果前置鎖定、framing 前置於 commit 定義、結構類型識別前置於 commit 草稿、不變量完整性掃描前置於 context 驗收，屬 Sequential Chain。
 
 ---
 
@@ -230,7 +230,36 @@ skill-creator-wop 有 8 個執行階段，各階段有明確的狀態輸入/輸�
 
 ---
 
-### Commit 4：Context 乾淨確認（Sequential Chain skill 專用）
+### Commit 4：不變量完整性掃描（coverage-wop）
+
+**intent**：對 Commit 3 草擬的所有 commits，通過 coverage-wop 確認不變量空間已完整——不存在因維度組合遺漏而產生的設計缺口；coverage-wop 識別的所有 GAP/Partial 格子均已對應到新 commit 或附有 user 確認的不適用理由。
+
+**edges**：
+- 呼叫 /coverage-wop，以任務描述 + Commit 2 七層識別結論 + Commit 3 已草擬的 commits 作為討論 context
+- coverage-wop 執行完整三個 commits（維度識別確認 → 矩陣枚舉評估 → 缺漏輸出）
+- coverage-wop 識別的每個 GAP/Partial 格子必須在本 commit 內顯式處理：
+  - 確認為真實缺口 → 回到 Commit 3 補入對應 commit，再重新執行本 commit
+  - 確認為不適用 → 附理由記錄為「不可能格子」（user 確認排除理由）
+- coverage-wop 的「維度集合完整性確認」屬 user oracle，不得由 agent 自行宣告完整
+- 不得在 coverage-wop 未完成前繼續執行後續 commits
+
+**oracle**：
+- coverage-wop 識別的維度是否完整涵蓋了此 skill 的不變量空間（agent 識別維度，user 確認完整性）
+- 某 GAP 格子是否真實需要新 commit，還是現有 commits 的語義範疇已隱含覆蓋（user oracle）
+
+**validation**：
+- 正向：coverage-wop 三個 commits 均已完成；所有 GAP/Partial 格子均有顯式處理結論（補入新 commit 或附排除理由）；user 確認不變量空間完整
+- 反向：若 coverage-wop 中途中止、有 GAP 格子未顯式處理、或 user 未確認不變量空間完整，則此 commit 未通過
+
+**completeness-termination**：coverage-wop 所有 GAP/Partial 格子是否均已處理（補 commit 或附排除理由），且 user 確認不變量空間完整？
+
+**output-compression**：`coverage_dims:[維度清單] gaps_found:[N] gaps_resolved:[N] new_commits:[清單或none] user_confirmed:true`
+
+**context-requirements**：Commit 3 output-compression（passed commits 清單）；Commit 2 output-compression（layer_results，作為 coverage-wop 的主要 context）
+
+---
+
+### Commit 5：Context 乾淨確認（Sequential Chain skill 專用）
 
 **intent**：所有 Sequential Chain commits 的狀態傳遞路徑已完全顯式化——每個 commit 的 output-compression 均為壓縮格式（~100 chars），每個 commit 的 context-requirements 均顯式指向前序 commit 的 output-compression，不存在任何依賴隱性 context 殘留的 commit。Output Property skill 標記此 commit 為 N/A 跳過。
 
@@ -253,11 +282,11 @@ skill-creator-wop 有 8 個執行階段，各階段有明確的狀態輸入/輸�
 
 **output-compression**：`context_clean:[verified|gaps:[違規 commit 清單]] commits_verified:[數量] confirmed:true`
 
-**context-requirements**：Commit 3 output-compression（passed：確認哪些 commits 已完成定義，其 output-compression 需進入驗收範圍）
+**context-requirements**：Commit 3 output-compression（passed：確認哪些 commits 已完成定義，其 output-compression 需進入驗收範圍）；Commit 4 output-compression（new_commits，確認 coverage-wop 後補入的 commits 也納入驗收範圍）
 
 ---
 
-### Commit 5：四欄位組裝與 Oracle Decl / Edges 定義
+### Commit 6：四欄位組裝與 Oracle Decl / Edges 定義
 
 **intent**：skill 文件具備四個完整欄位（intent、oracle_decl、commits、edges），且 Oracle Decl 與 Edges 欄位已定義完整——Oracle Decl 涵蓋所有 agent 結構性感知不到的 user oracle 缺口，Edges 包含所有跨 commit 的執行約束；不存在任何欄位缺失或已路由 lens edge 無對應保護的空洞。
 
@@ -287,11 +316,11 @@ skill-creator-wop 有 8 個執行階段，各階段有明確的狀態輸入/輸�
 
 **output-compression**：`fields:intent✓ oracle_decl✓ commits✓ edges✓ main_type:[類型] lens_verified:[通過|gaps:[清單]]`
 
-**context-requirements**：Commit 3 output-compression（passed + summaries + arch）；Commit 4 output-compression（context_clean，確認 Sequential Chain 狀態傳遞已驗收）；Commit 1 output-compression（framing 邊界）
+**context-requirements**：Commit 3 output-compression（passed + summaries + arch）；Commit 4 output-compression（new_commits，coverage-wop 補入的 commits）；Commit 5 output-compression（context_clean，確認 Sequential Chain 狀態傳遞已驗收）；Commit 1 output-compression（framing 邊界）
 
 ---
 
-### Commit 6：Principles 效果驗證
+### Commit 7：Principles 效果驗證
 
 **intent**：skill 文件中已寫入的每條保護，其對應的 principle 效果已可在 commits / edges 中辨識；且 skill 中未出現任何理應由 principles 表達但被錯誤硬寫入的隱含 principle。
 
@@ -328,11 +357,11 @@ skill-creator-wop 有 8 個執行階段，各階段有明確的狀態輸入/輸�
 
 **output-compression**：`principles_coverage:verified|gaps:[清單] implicit_found:none|[清單] remediation:[修復動作] confirmed:true`
 
-**context-requirements**：Commit 5 output-compression（四欄位狀態）；Commit 0 output-compression（principles_coverage，用以對照）
+**context-requirements**：Commit 6 output-compression（四欄位狀態）；Commit 0 output-compression（principles_coverage，用以對照）
 
 ---
 
-### Commit 7：完整性終止驗收
+### Commit 8：完整性終止驗收
 
 **intent**：產出的 skill 讓 user 看完後能認出自己的原始意圖，每條 commit 對應 user 確認的結構類型與不變量對象，不包含任何 user 沒確認過的設計規格，且建造中路由到的每條 lens edge 效果在 skill 內容中可辨識。
 
@@ -360,7 +389,7 @@ skill-creator-wop 有 8 個執行階段，各階段有明確的狀態輸入/輸�
 
 **output-compression**：N/A（chain 終點；最終輸出為完整 skill 文件，持久化至對應目錄）
 
-**context-requirements**：Commit 6 output-compression；Commit 5 output-compression（四欄位狀態）；Commit 1 output-compression（framing 邊界）；Commit 3 output-compression（每條 commit 的 intent）
+**context-requirements**：Commit 7 output-compression；Commit 6 output-compression（四欄位狀態）；Commit 1 output-compression（framing 邊界）；Commit 3 output-compression（每條 commit 的 intent）
 
 ---
 
@@ -375,8 +404,9 @@ skill-creator-wop 有 8 個執行階段，各階段有明確的狀態輸入/輸�
   → Commit 0（探索充分性確認）完成後，才可進入 Commit 1
   → Commit 1（framing + 架構類型）確認後，才可進入 Commit 2
   → Commit 2（7層識別全部確認）完成後，才可進入 Commit 3
-  → Commit 3（所有 commit 雙測試通過）完成後，才可進入 Commit 4（SC skill）或直接 Commit 5
-  → Commit 5 完成後，才可進入 Commit 6；Commit 6 完成後，才可進入 Commit 7
+  → Commit 3（所有 commit 雙測試通過）完成後，才可進入 Commit 4（coverage-wop，SC 與 OP 均執行）
+  → Commit 4（不變量空間完整確認）完成後，才可進入 Commit 5（SC skill）或直接 Commit 6
+  → Commit 5 完成後，才可進入 Commit 6；Commit 6 完成後，才可進入 Commit 7；Commit 7 完成後，才可進入 Commit 8
   → 各 commit 序列不得亂序或跳過；Commit 6 和 Commit 7 必須按序執行
 
 相容性衝突
@@ -406,14 +436,15 @@ skill-creator-wop 有 8 個執行階段，各階段有明確的狀態輸入/輸�
 - Commit 1：Framing + 架構類型確認
 - Commit 2：7 層16種結構類型識別（完整走完，每層有顯式結論，對照本文「16種結構類型速查」）
 - Commit 3：Commit 定義（含雙測試：可觀察性測試 + 路徑獨立性測試）
-- Commit 5 中 Oracle Decl 定義 + Edges 定義部分
+- Commit 6 中 Oracle Decl 定義 + Edges 定義部分
 - Oracle 批次化義務（無法推導的問題合併為單一互動向 user 確認）
 
 **省略（標記為 temp / unverified）：**
 - Commit 0：Domain 探索改為 think-wop 單輪識別（不窮盡），結果直接進入 Commit 1
-- Commit 4：Context 乾淨確認
-- Commit 6：Principles 效果驗證 + 隱含 Principles 偵測
-- Commit 7：完整性終止驗收
+- Commit 4：不變量完整性掃描（coverage-wop）
+- Commit 5：Context 乾淨確認
+- Commit 7：Principles 效果驗證 + 隱含 Principles 偵測
+- Commit 8：完整性終止驗收
 - Fixed Examples
 
 **輸出格式：**
