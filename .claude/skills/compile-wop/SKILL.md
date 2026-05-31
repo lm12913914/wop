@@ -4,28 +4,14 @@ description: >
   整合多份 principles 文件，產出 Harness 文件（透鏡）。
   Harness 顯式化任何單一 principles 都無法單獨呈現的跨越視角。
   供需要讓 agent 攜帶整合性判斷框架的場景使用。
-  亦可作為獨立稽核模式（Audit），核查所有 -wop skill 的 Lens Edges Used。
 ---
 
 # compile-wop
 
 ## 呼叫模式
 
-**模式一：Compile（預設）**
 有新增或修改的 principles，需要重新掃描 edge。
-執行完整流程：Phase 0-4（Pair 掃描 + lens 覆蓋）→ Phase 5（Skill 更新掃描）
-
-**模式二：獨立稽核（Audit）**
-核查所有 -wop skill 的 Lens Edges Used 是否確實體現在 skill 內容中。
-跳過：Phase 0-4
-執行：
-  1. 讀入當前 lens（lens/SKILL.md）
-  2. 掃描所有 -wop skill：讀入 Lens Edges Used + 完整內容
-  3. 對每條 Lens Edges Used，在 lens 中找對應命題的跨越洞見
-  4. 核查命題跨越洞見是否體現在 Oracle Decl 或 Edges 區塊中
-     → 已體現 → 跳過
-     → 未體現 → 執行 skill-creator-wop Mode B 補入
-  5. 報告稽核結果（更新了哪些 skill、補入了什麼）
+執行完整流程：Phase 0-4（Pair 掃描 + lens 覆蓋）
 
 ---
 
@@ -48,10 +34,7 @@ description: >
 > 若存在現有 Harness，ratchet 四維度比對已完成且反向無退步？
 
 否 → 回到對應 Phase 補完
-是 → 輸出 Harness，覆蓋 lens/SKILL.md
-     → 執行 Phase 5（Skill 更新掃描）
-     → 確認：所有 -wop skill 的評估結果已逐一列出（掃描合法跳過時視為通過）
-     → 以上完成後才算本次 compile-wop 執行完畢
+是 → 輸出 Harness，覆蓋 lens/SKILL.md；本次執行完畢
 
 ---
 
@@ -76,11 +59,6 @@ Ratchet 比對結論
 
 Oracle_decl 邊界完整性
   → agent 結構性無法確認自身感知盲區已完整列出
-
-Skill 更新掃描的相關性判斷（Pass 1b + 主動相關性掃描）
-  → 相關表述的存在與否：tool oracle，agent 可自行掃描
-  → 體現充分性：lens edge 已由 user 在 compile 時確認其跨越洞見，
-    agent 可依此判斷，不得以「充分性不明」為由要求 user 再次確認
 ```
 
 ---
@@ -166,24 +144,6 @@ Skill 更新掃描的相關性判斷（Pass 1b + 主動相關性掃描）
 **output-compression**：`manifest: new_written=[n1], recheck_updated=[n2], stable_intact=[n3]; total=[N]; sync_with_lens:[confirmed]`
 **context-requirements**：從 Commit 1 取 `valid:[n_v]`、`null:[n_null]`、`stable_retained:[n_s]`（寫入數量基準）；從 Commit 3 取 `lens:[覆蓋完成|blocked]`（確認 lens 已就位後才更新 manifest）
 
-### Commit 5：Skill 更新掃描
-**intent**：所有 -wop skill 均已完成相關性評估，更新佇列非空時 skill-creator-wop Mode B 逐一審計已啟動，最終輸出所有 -wop skill 的完整評估清單。
-**edges**：
-- 必須在 lens 實際覆蓋後（Commit 3 完成）才執行
-- Pass 0：新增 principles → 所有 -wop skill 強制進更新佇列
-- Pass 1：讀取三個設計工具（compile-wop / skill-creator-wop / wop-modifier）的 Lens Edges Used，**基於 hash 比對**識別本次 compile 中任何文件有修改的 principles（不論語義是否改變）；若任一設計工具的 Lens Edges Used 中至少一條 edge 的任一端屬於本次有修改的 principles → 所有執行技能加入更新佇列
-- 主動相關性掃描：逐一 skill 問是否有結構性交集，不得批量跳過或以「無明顯交集」不評估
-- 更新佇列非空 → skill-creator-wop Mode B 逐一審計（不得合批）
-- 評估清單必須包含所有 -wop skill，缺席即等於未評估，整體掃描不合法
-- compile-wop 不直接寫入 skill 文件；skill-creator-wop Mode B 負責實際修改
-**oracle**：skill 體現充分性 → 依 user 已確認的 lens edge 判斷；oracle_decl 邊界完整性 → agent 結構性無法確認自身感知盲區已完整列出
-**validation**：
-- 正向：評估清單中出現所有已知 -wop skill；每個 skill 評估結論為「需更新」或「無交集（附理由）」；更新佇列非空時 skill-creator-wop Mode B 審計已逐一啟動
-- 反向：評估清單缺少某 -wop skill → 掃描不完整，Phase 5 不合法；批量跳過多個 skill 且無個別理由 → 主動相關性掃描形同虛設；更新佇列非空但未啟動審計 → skill 與新 lens 脫節
-**completeness-termination**：所有 -wop skill 是否均出現在評估清單中，且更新佇列中的每個 skill 是否已逐一啟動 skill-creator-wop Mode B 審計？
-**output-compression**：N/A（chain 終點）
-**context-requirements**：從 Commit 3 取 `lens:[覆蓋完成|blocked]`（Phase 5 前提條件）；從 Commit 4 取 `sync_with_lens:[confirmed]`（manifest 與 lens 已同步，掃描基準穩定）
-
 ---
 
 ## Edges
@@ -191,11 +151,10 @@ Skill 更新掃描的相關性判斷（Pass 1b + 主動相關性掃描）
 ```
 執行序列約束
 
-  前置步驟：讀入現有 lens（Compile 模式）
+  前置步驟：讀入現有 lens
     → 執行 Phase 0 前先讀入 lens/SKILL.md
     → 目的一：Phase 4 ratchet 比對的基準（現有 lens 品質）
     → 目的二：理解當前 valid edge 的措辭質量標準，作為本次 compile 的參照
-    → Audit 模式已有顯式讀入步驟，不重複
 
   Phase 0（Manifest 讀取 + Scope 確認）必須在 Phase 1 開始前閉合
     → 讀取現有 manifest（若存在），將所有 principles pair 分入三個 region：
@@ -258,53 +217,6 @@ Skill 更新掃描的相關性判斷（Pass 1b + 主動相關性掃描）
         比對結論不得依賴「從哪條 edge 出發評估整體 Harness」——
         若不同評估起點得到不同結論，該維度不是路徑獨立的輸出屬性，需重新定義
 
-  Phase 5（Skill 更新掃描，lens 實際發生覆蓋後才執行）
-
-    → 覆蓋未發生（本次 compile 無變動）→ 跳過 Phase 5
-
-    Pass 0（本次 compile 有新增 principles 時）：
-      → 識別「新增 principles」：在本次 scope 出現、但 manifest 中完全不存在的 principles
-      → 若有新增 principles → 所有 -wop skill 強制加入更新佇列
-          觸發原因：「新 principles [名稱] 加入 scope；新 principles × 現有 principles 的 edges
-                     可能影響任意 skill 的設計決策域，無法從 Lens Edges Used 預判範圍」
-      → 若無新增（僅有修改）→ 跳過 Pass 0，進入 Pass 1
-
-    Pass 1（設計工具的 Lens Edges Used）：
-      → 讀取三個設計工具（compile-wop / skill-creator-wop / wop-modifier）的 ## Lens Edges Used
-      → 比對本次 compile 中 hash 有變動的 principles
-      → 若任一設計工具的 Lens Edges Used 中至少一條 edge 的任一端屬於本次變動的 principles
-          → 所有執行技能加入更新佇列
-          → 觸發原因：「設計工具 [名稱] 依賴的 [principles 名稱] 有變動；設計工具的 lens 嵌入邏輯變動，
-                       所有由其建立的執行技能需重新審計三欄位」
-      → 三個設計工具均無觸發 → 跳過
-
-    （執行技能架構說明：執行技能不維護 Lens Edges Used；
-     設計工具在建立或更新執行技能時已將 lens 效果燒入三欄位（oracle_decl / edges / commits）；
-     Pass 1 只追蹤設計工具層，設計工具觸發即輻射所有執行技能）
-
-    主動相關性掃描（本次有新增或修改的 lens edge 時執行）：
-      → 對尚未在更新佇列中的 -wop skill，讀取完整內容
-      → 對每條新增或修改的 lens edge，問：
-          「這條 edge 的跨越洞見，是否與此 skill 有結構性交集？
-           燒入後其 edges 或 oracle_decl 會有實質改變嗎？」
-          是 → 加入更新佇列，記錄觸發原因
-          否 → 跳過
-
-    更新佇列非空時：
-      → 向 user 報告哪些 skill 將被更新，以及每個 skill 的觸發原因
-      → 依序對每個 skill 執行 skill-creator-wop Mode B
-          Mode B 完成條件：
-            新增的 lens edges 對此 skill 的 Oracle Decl、Edges、Commits 三欄是否有結構性含義，已逐一確認
-            Commits 中每條 commit 的七元素完整性（cs×arc）與迭代退出條件設計（rew×arc）已確認
-          僅審計 Oracle Decl 和 Edges 而跳過 Commits 審計 → Mode B 未完成
-
-    更新佇列為空時：
-      → 報告「所有受追蹤 skill 的依賴 edge 均未變動，無需更新」
-
-    掃描結束後，輸出所有 -wop skill 的評估清單：
-      → 每個 skill 一行，標明：加入更新佇列（觸發原因）或無需更新（具體不相交理由）
-      → 未出現在清單中的 -wop skill → 視同未評估，不得宣告掃描完成
-
 ---
 
 Anti-lookup-table 攔截
@@ -346,30 +258,8 @@ Null edge 合法性
 
 操作範圍
 
-  compile-wop 產出對象為 Harness 文件（lens）、manifest 文件，以及（Phase 5）受影響 skill 的更新
+  compile-wop 產出對象為 Harness 文件（lens）、manifest 文件
     → 不修改任何 principles 文件
-    → Skill 文件的修改透過 skill-creator-wop Mode B 執行，compile-wop 不直接寫入 skill 文件
     → 若掃描過程中偵測到隱含 principles 候選，記錄於回報，不自行修改任何文件
 ```
 
----
-
-## Lens Edges Used
-
-- [sparse-principles × harness-principles] — Null edge 合法性 commit + anti-manufactured-edge commit 直接體現：在無結構性交叉的 pair 上強行產出命題，代價真實、收益為零
-- [intent-principles × harness-principles] — Anti-lookup-table commit 直接體現：查找表是「清單取代目標」在 Harness 層的同構重現
-- [ratchet-principles × harness-principles] — Phase 4 Ratchet 比對的四個維度使用 harness 品質定義作為比對內容
-- [completeness-principles × harness-principles] — Harness completeness declaration commit 要求顯式標示覆蓋強度類型並說明系統性遺漏方向
-- [ratchet-principles × oracle-principles] — Phase 4 退步時的「向 user 呈現衝突」規則體現：內容品質的「明確優於」判斷屬於 user oracle 域
-- [oracle-principles × harness-principles] — Oracle Decl 第 2 條（命題抽象層次）體現：判斷命題是否表達了真正的跨越視角屬於 user oracle 域
-- [architecture-principles × harness-principles] — Intent 說明 Harness 是 principles 禁止互相引用架構規則的結構性必然產物
-- [validation-principles × ratchet-principles] — Phase 4 反向檢查（新版本是否在任何維度退步）是 Ratchet 比對的雙向驗收要求
-- [averaging-principles × intent-principles] — Phase 0 的三個 region 識別是子空間枚舉先行於操作的實例；pair 不被一視同仁處理
-- [validation-principles × harness-principles] — Phase 2 命題雙向驗收：命題需能抵抗退化為後期條件篩選，雙向確認缺一不得定稿
-- [abstraction-principles × harness-principles] — Phase 2 例外條款識別：命題中的例外條款是抽象失效症狀，需尋找更一般性跨越洞見
-- [commit-principles × harness-principles] — Phase 2 執行路徑診斷：查找表命題與執行路徑 commit 同構，以此作為識別工具
-- [validation-principles × perspective-principles] — Phase 4 比對視角義務：雙向比對需顯式宣告評估視角，否則結論不具可靠傳遞性
-- [commit-principles × ratchet-principles] — Phase 4 維度合法性：比對維度需為輸出屬性測試而非執行路徑代理指標
-- [invariance-principles × ratchet-principles] — Phase 4 路徑獨立性：比對結論不得依賴評估起點的選擇
-- [rework-principles × architecture-principles] — Phase 2 命題改寫義務體現 rework 設計義務：命題若仍為查找表形式，必須重寫，不可標記為警告後保留；rework（改寫）是架構性義務而非可選優化
-- [commit-principles × abstraction-principles] — Phase 2 例外條款修復優先序：尋找更一般性跨越洞見是主要回應（abstraction fix），形式上移除例外語言是次要操作（formal fix）；abs×har 捕捉症狀識別，cmt×abs 補充修復優先序
