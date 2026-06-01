@@ -94,6 +94,7 @@ skill-creator-wop 有 9 個執行階段，各階段有明確的狀態輸入/輸�
       - exhaust-wop：跑完所有高價值方向後才輸出；think-wop：對應數學空間結構化後深探
 - 充分性確認為 user oracle（兩條路徑均須顯式確認）：
   「以下是 domain 探索結果：[摘要]。這個結果充分到可以開始定義 commits 嗎？」
+  若 user 確認不充分 → 補充探索（延伸讀取目錄 / 重新呼叫探索工具）→ 再次向 user 確認；循環直至充分
 - 探索輸出必須以結構化方式呈現（文件清單 + 每個文件的功能標記 + domain 知識摘要），不接受「已知」的替代
 
 **oracle**：
@@ -153,6 +154,8 @@ skill-creator-wop 有 9 個執行階段，各階段有明確的狀態輸入/輸�
      結論記錄，作為 Commit 3 commit 設計的架構前提
 - 操作範圍限制：若目標 skill 目錄名稱以 `-principles` 結尾，在此 commit 立即停止並告知 user 應改用 wop-modifier
 - Framing 範疇邊界為 user oracle，不得由 agent 單方面宣告
+- 若 user 確認 framing 不符（操作範疇邊界有誤 / 架構類型識別錯誤 / 終止條件描述不準）
+  → 修正對應部分 → 重新向 user 確認；循環直至確認
 
 **oracle**：
 - user 實際意圖與 agent 萃取出的 framing 之間的落差（agent 從描述推測，最終判斷在 user）
@@ -205,6 +208,8 @@ skill-creator-wop 有 9 個執行階段，各階段有明確的狀態輸入/輸�
 **intent**：針對 Commit 2 確認的每個結構類型，所有對應的 commit 草稿均已通過雙測試（可觀察性測試 + 路徑獨立性測試），且每條 commit 的七元素結構齊備；不包含任何 user 未確認的設計規格。
 
 **edges**：
+- 每條 commit 的達成遵循迭代循環：draft → 雙測試 → 若任一失敗 → 識別具體缺口（以下分類）→ 修正 → 重新測試；
+  若 user 確認意圖未正確捕捉 → 修正 intent 或結構類型歸屬 → 重新確認；直至通過且 user 確認
 - 每條 commit 必須分別通過兩個獨立測試，缺任一不合法——批量通過不合法：
   1. 可觀察性測試：「僅憑觀察輸出本身，不依賴執行過程，能驗收這條 commit 嗎？」
      能 → 合法；不能 → 仍為路徑描述，必須轉換
@@ -229,7 +234,11 @@ skill-creator-wop 有 9 個執行階段，各階段有明確的狀態輸入/輸�
   - completeness-termination：必須為迭代退出條件（「property 是否成立？」），不得為步驟清單（cs×rew）；
     設計後追問：「走完所有設計步驟後，仍可對『property 是否成立？』答否嗎？」
     能答「否」→ 合法退出條件；不能 → 已退化為清單，必須重設計（rew×int）；
-    completeness-termination 宣告須標示完整性強度（cs×com）：枚舉依賴型 / 宣告依賴型 / 結構保證型
+    有品質要求的 commit 必須設計入迭代循環（生成→評估→重寫），completeness-termination 是迭代出口——
+      回答「否」時迭代繼續，不得以步驟完成替代 property 滿足（rew×int）；
+    completeness-termination 宣告須標示完整性強度（cs×com）：枚舉依賴型 / 宣告依賴型 / 結構保證型；
+    若此 commit 涉及枚舉操作且存在感知域不重疊的外部補全工具 →
+      completeness-termination 可升格標示宣告依賴型（收斂迴圈升格，工具無新增即收斂）
   - output-compression：若 arch 為有狀態依賴型（SC / Iterator / CondBranch），必須為壓縮格式（~100 chars），非完整執行歷史（rew×arc Invariant B）；
     若 arch 為無依賴型（OP / DynProp），標記 N/A 並說明原因
   - context-requirements：若 arch 為有狀態依賴型（SC / Iterator / CondBranch），顯式列出從前序 commit 接收的具體依賴，不得依賴 context 殘留；
@@ -335,7 +344,8 @@ skill-creator-wop 有 9 個執行階段，各階段有明確的狀態輸入/輸�
   整合所有跨 commit 的執行約束，向 user 確認後組入欄位；
   若 skill 有持久化輸出 → 確認 ratchet 對照步驟已加入 edges
 - Lens 效果可辨識性驗證：agent 掃描已路由的 lens edges，逐條確認在 skill 文件中是否有對應保護；
-  掃描為 tool oracle，是否已成立為 user oracle
+  掃描為 tool oracle，是否已成立為 user oracle；
+  若某 lens edge 無對應保護 → 補入對應欄位 → 重新確認此 edge 效果已可辨識，再繼續下一條
 - 四欄位缺任一，此 commit 未通過——不接受「先輸出部分再補完」
 - Commits 欄位起首必須以固定格式顯式宣告主類型
 - 所有 output property commits 之間必須為 AND 語義，不接受 OR 或優先序語義
@@ -366,7 +376,7 @@ skill-creator-wop 有 9 個執行階段，各階段有明確的狀態輸入/輸�
   Step 1：回溯建造過程中路由到的所有 lens edges
   Step 2：逐一確認效果存活——對每條 lens edge，問「這條 lens edge 的跨越視角，是否在產出 skill 的
     commits / edges / oracle_decl 至少一欄中可辨識？」
-    可辨識 → 通過；不可辨識 → 回溯補入對應 skill 欄位；確認無關則不計入
+    可辨識 → 通過；不可辨識 → 回溯補入對應 skill 欄位 → 重新確認此 edge 效果已可辨識，再繼續下一條；確認無關則不計入
 - 非可導性判斷義務（mec×cmt + app×arc）：
   判斷某條 edge 是否已在 principles 中成立時，須在輸出屬性層級進行——
   若 principles 能導出相同的輸出屬性（即使通過不同機制），此 edge 不構成 principles 缺口；
