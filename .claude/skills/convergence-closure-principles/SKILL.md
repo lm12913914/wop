@@ -1,8 +1,9 @@
 ---
 name: convergence-closure-principles
 description: >
-  定義收斂迴圈作為枚舉依賴型完整性升格機制的合法性標準。
-  供有感知邊界的枚舉操作、且存在外部補全工具時參照。
+  定義收斂迴圈作為枚舉依賴型完整性升格機制的合法性標準；
+  以及 Iterator型加法累積假設的顯式宣告義務。
+  供有感知邊界的枚舉操作、Iterator型 skill 設計時參照。
 ---
 
 # convergence-closure-principles
@@ -37,7 +38,25 @@ description: >
 - agent + 工具的聯合感知邊界對當前需求的閉合強度已足夠
 - 若需超出聯合感知邊界的保證強度，仍須升格 user oracle
 
+## Iterator 型加法累積假設的顯式宣告義務
+
+Iterator型 skill 若累積語義為加法累積（後輪輸出只補充現有累積，不修正或推翻任何已存在的項目），
+此假設必須顯式宣告：
+
+1. 在 skill 層 edges 或 Iterator per-iteration commit 的 edges 中標示：
+   「後輪不修正前輪」及此假設成立的根據
+
+2. 在 Iterator per-iteration commit 的 validation 中加入反向條件：
+   若後輪輸出與前輪累積出現邏輯矛盾，視為設計假設違反，
+   必須顯式標記，不得靜默併入累積
+
+加法假設的靜默存在是結構性風險：矛盾出現時若未被偵測，
+累積狀態的一致性被破壞而不可見。
+
 ## 職責邊界
 
-convergence-closure-principles 只定義收斂迴圈升格完整性強度的合法性標準。
+convergence-closure-principles 只定義：
+（1）收斂迴圈作為枚舉依賴型完整性升格機制的合法性標準；
+（2）Iterator型加法累積假設的顯式宣告義務。
 工具選用與迴圈觸發條件由各 skill 的 edges 決定。
+可修正累積語義（後輪可更新或推翻前輪項目）的具體設計協議由各 skill 的 commits 結構決定。

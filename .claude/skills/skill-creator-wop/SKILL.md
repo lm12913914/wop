@@ -149,6 +149,7 @@ skill-creator-wop 有 9 個執行階段，各階段有明確的狀態輸入/輸�
                      加法累積（後輪只補充，不修正前輪）→ output-compression 設計保留完整 cumulative；
                        validation 需加入反向：後輪洞見與前輪洞見出現矛盾時如何處理？若設計假設矛盾不發生，
                        須在 edges 中顯式宣告此假設（後輪洞見絕不推翻前輪）並說明根據；
+                       （義務根據：convergence-closure-principles §Iterator 型加法累積假設的顯式宣告義務）
                      可修正累積（後輪可更新或推翻前輪的特定項目）→ commits 設計必須同時包含修正/替換協議，
                        在 validation 中加入：後輪發現前輪項目失效時的識別方式與替換路徑」
            異質 → 條件分支鏈型 (CondBranch)：每次根據當前狀態路由到不同類型操作，commits 分為兩種——
