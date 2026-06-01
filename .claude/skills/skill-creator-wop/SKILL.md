@@ -221,7 +221,10 @@ skill-creator-wop 有 9 個執行階段，各階段有明確的狀態輸入/輸�
 - 每條 commit 的七元素必須齊備，且逐元素確認內容有效性（cs×arc）：
   - intent（property 宣告，雙測試完成後確認）
   - edges：commit 級執行約束
-  - oracle：此 commit 的感知缺口（槽位存在 ≠ 內容正確識別了 user oracle 缺口；cs×ora）
+  - oracle：此 commit 的感知缺口（槽位存在 ≠ 內容正確識別了 user oracle 缺口；cs×ora）；
+    感知邊界已由 completeness-termination 強度標示捕捉的不確定性，不屬於此槽位——
+    強度標示已向 user 透明化該限制，無需另行向 user 確認；
+    oracle 槽位只收錄需要 user 提供資訊才能解決的缺口
   - validation：驗收機制設計為雙向——正向識別通過 + 反向識別失敗（防止偽滿足態）；單向不得定稿（cs×val）
   - completeness-termination：必須為迭代退出條件（「property 是否成立？」），不得為步驟清單（cs×rew）；
     設計後追問：「走完所有設計步驟後，仍可對『property 是否成立？』答否嗎？」
@@ -319,7 +322,11 @@ skill-creator-wop 有 9 個執行階段，各階段有明確的狀態輸入/輸�
 - Oracle Decl 定義：
   候選提示：framing 中的歧義 / 涉及 user 判斷的面向 / commit 正確性只有 user 能驗收的部分；
   向 user 確認 oracle 邊界後，寫入 oracle_decl 欄位；
-  oracle 槽位存在不等於正確識別了 user oracle 缺口（cs×ora）——每條 oracle 需 user 確認措辭
+  oracle 槽位存在不等於正確識別了 user oracle 缺口（cs×ora）——每條 oracle 需 user 確認措辭；
+  感知邊界已由 completeness-termination 強度標示捕捉的項目，不屬於 Oracle Decl——
+    強度標示已向 user 透明化此限制，agent 無需 user 提供資訊即可繼續執行；
+    Oracle Decl 只收錄：agent 結構性感知不到、且需要 user 提供資訊才能解決的缺口
+    （如：子技能可用性、領域外知識、user 的精度要求或意圖判斷）
 - Edges 定義：
   整合所有跨 commit 的執行約束，向 user 確認後組入欄位；
   若 skill 有持久化輸出 → 確認 ratchet 對照步驟已加入 edges

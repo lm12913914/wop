@@ -1,6 +1,6 @@
 # lens manifest
 
-Scope: 18 principles files, C(18,2)=153 pairs.
+Scope: 20 principles files, C(18,2)=153 pairs (stable) + 37 new pairs (convergence-closure-principles + shell-delegation-principles).
 
 ## commit-structure-principles pairs（本次 recheck，cs 措辭補丁）
 
@@ -71,3 +71,55 @@ Scope: 18 principles files, C(18,2)=153 pairs.
 status: stable — 所有條目保留自上次 compile，本次未重新掃描（無涉 arc 之修改）。
 
 涵蓋的 principles 組合：abstraction, applicability, averaging, commit-principles, commit-structure-principles, completeness, harness, intent, invariance, mechanism-derivability, oracle, perspective, ratchet, rework, solidify, sparse, validation 之間的兩兩 valid edges（排除上述 null edges）。
+
+## convergence-closure-principles pairs（本次新增）
+
+| pair | status |
+|---|---|
+| convergence-closure-principles × abstraction-principles | null_edge |
+| convergence-closure-principles × applicability-principles | valid_edge |
+| convergence-closure-principles × architecture-principles | valid_edge |
+| convergence-closure-principles × averaging-principles | valid_edge |
+| convergence-closure-principles × commit-principles | valid_edge |
+| convergence-closure-principles × commit-structure-principles | valid_edge |
+| convergence-closure-principles × completeness-principles | valid_edge |
+| convergence-closure-principles × harness-principles | null_edge |
+| convergence-closure-principles × intent-principles | valid_edge |
+| convergence-closure-principles × invariance-principles | valid_edge |
+| convergence-closure-principles × mechanism-derivability-principles | valid_edge |
+| convergence-closure-principles × oracle-principles | valid_edge |
+| convergence-closure-principles × perspective-principles | valid_edge |
+| convergence-closure-principles × ratchet-principles | null_edge |
+| convergence-closure-principles × rework-principles | valid_edge |
+| convergence-closure-principles × solidify-principles | null_edge |
+| convergence-closure-principles × sparse-principles | valid_edge |
+| convergence-closure-principles × validation-principles | valid_edge |
+
+## shell-delegation-principles pairs（本次新增）
+
+| pair | status |
+|---|---|
+| shell-delegation-principles × abstraction-principles | valid_edge |
+| shell-delegation-principles × applicability-principles | valid_edge |
+| shell-delegation-principles × architecture-principles | valid_edge |
+| shell-delegation-principles × averaging-principles | valid_edge |
+| shell-delegation-principles × commit-principles | valid_edge |
+| shell-delegation-principles × commit-structure-principles | valid_edge |
+| shell-delegation-principles × completeness-principles | valid_edge |
+| shell-delegation-principles × harness-principles | null_edge |
+| shell-delegation-principles × intent-principles | valid_edge |
+| shell-delegation-principles × invariance-principles | valid_edge |
+| shell-delegation-principles × mechanism-derivability-principles | valid_edge |
+| shell-delegation-principles × oracle-principles | valid_edge |
+| shell-delegation-principles × perspective-principles | valid_edge |
+| shell-delegation-principles × ratchet-principles | null_edge |
+| shell-delegation-principles × rework-principles | valid_edge |
+| shell-delegation-principles × solidify-principles | null_edge |
+| shell-delegation-principles × sparse-principles | valid_edge |
+| shell-delegation-principles × validation-principles | valid_edge |
+
+## convergence-closure-principles × shell-delegation-principles
+
+| pair | status |
+|---|---|
+| convergence-closure-principles × shell-delegation-principles | valid_edge |

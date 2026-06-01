@@ -288,4 +288,66 @@ description: >
 
 ---
 
-此 Harness 的 edge 覆蓋以主觀判斷「已無新的結構性交叉」作為終止條件（枚舉依賴型完整性）。前次 compile 掃描全部 C(18,2)=153 pairs；本次 recheck 因 architecture-principles 新增 Commit 架構類型定義，重新掃描 17 組 arc pairs，其中 3 組 edge 更新（[commit-principles × architecture-principles]、[invariance-principles × architecture-principles]、[commit-structure-principles × architecture-principles]），各自新增 Sequential Chain vs Output Property 架構類型區分對跨越語義的影響；136 組非 arc pairs 保持 stable。當前總計：138 條 valid edge，15 條 null edge（val×sp, mec×int, mec×har, inv×har, mec×per, app×rat, abs×avg, cmt×avg, app×sol, abs×sol, mec×sol, app×cmt, app×inv, cs×har, rew×har）。可能系統性遺漏的 edge 類型：需要三方 principles 才能表達的命題；高度不對稱的跨越結構。
+[convergence-closure-principles × applicability-principles] 收斂迴圈是否適用，必須從任務的結構性診斷出發（感知邊界確實存在、外部補全工具的感知域確實與 agent 不重疊），而非以表面特徵代理（任務涉及枚舉，因此應用收斂迴圈）。以表面特徵觸發收斂迴圈，產生的是機制套用而非機制適用：若感知邊界實際上不存在，迴圈運行後宣告的「宣告依賴型」完整性只是形式標籤，沒有任何結構依據。收斂迴圈的合法性測試必須在結構層：兩個必要條件（感知邊界確實限制枚舉 + 工具感知域確實不重疊）從任務性質出發診斷，不得以「看起來是枚舉操作」替代。
+
+[convergence-closure-principles × architecture-principles] 收斂迴圈是執行機制——屬於 edges，不屬於 commits。以「輸出必須透過收斂迭代產生」作為 commit，是執行路徑偽裝成輸出屬性。合法的位置是在 completeness-termination 元素中標示升格後的強度（宣告依賴型，在迴圈集合內完整），而非在 edges 中重新指定迴圈機制——因為迴圈機制本身已由 convergence-closure-principles 定義，agent 可從 principles 推導，再次在 skill 的 edges 中指定是耦合，不是 user oracle 內容。
+
+[convergence-closure-principles × averaging-principles] Averaging 的子空間枚舉依賴一個隱含的完整性假設：agent 枚舉結束意味著所有相關子空間已覆蓋。這個假設在 agent 的感知邊界內成立，但感知邊界之外的子空間被靜默排除。收斂迴圈提供了 averaging 子空間枚舉在感知邊界問題上的系統性升級路徑：將 agent 枚舉的子空間集合送入外部補全工具，重複直至穩定，所達成的完整性強度高於 averaging 單獨可達的水準。缺少此視角，讀 averaging 的 agent 把子空間枚舉的完整性強度固定在枚舉依賴型；讀入 convergence-closure 後，才能看到透過外部工具收斂可以將枚舉完整性升格為宣告依賴型。
+
+[convergence-closure-principles × commit-principles] 「輸出必須由收斂迴圈產生」是執行路徑描述，不是輸出屬性宣告——違反 commit-principles。收斂迴圈合法反映在 commit 中的唯一方式是升格後的完整性強度宣告（「此枚舉輸出的完整性強度為宣告依賴型，達成條件：外部補全工具在最後一輪未新增任何元素」）。這是輸出屬性（輸出達到了某個完整性強度），不是執行路徑（跑了幾輪迴圈）。缺少此視角，agent 把「設計入收斂迴圈」寫進 commit，通過了 commit-principles 之外的審查，卻植入了執行路徑依賴。
+
+[convergence-closure-principles × commit-structure-principles] 收斂迴圈影響 commit 的 completeness-termination 元素：若設計入收斂迴圈，termination condition 的強度標示必須反映升格後的結果——「宣告依賴型（迴圈收斂集合內完整）」而非「枚舉依賴型」。若 completeness-termination 仍標示枚舉依賴型而收斂迴圈已作為執行機制運行，強度標示低估了實際達成的完整性；若標示宣告依賴型但收斂迴圈未實際運行或工具感知域與 agent 重疊，強度標示高估了保證。commit-structure-principles 提供 completeness-termination 作為強度標示的容器；convergence-closure-principles 提供升格後的正確標示內容。兩者缺任一，completeness-termination 的完整性強度在收斂迴圈存在時無法被準確設計。
+
+[convergence-closure-principles × completeness-principles] 收斂迴圈提供了一個具體的強度升格操作：枚舉依賴型 → 宣告依賴型（在聯合感知邊界內完整）。completeness-principles 要求任何「完整」宣告必須顯式標示強度；convergence-closure-principles 提供了這個強度的具體來源與上限（聯合感知邊界）。使用了收斂迴圈但仍標示枚舉依賴型的輸出是低估；未使用收斂迴圈卻標示宣告依賴型是高估。兩者同時成立才能識別：強度標示的準確性需要同時知道「收斂迴圈是否運行到真正收斂」與「運行後的正確強度是什麼」。
+
+[convergence-closure-principles × intent-principles] 當收斂迴圈是枚舉操作的閉合機制時，skill 的完整性終止條件的退出事件從「agent 主觀感知沒有更多了」變為「外部補全工具在最後一輪未新增任何元素」。intent-principles 要求終止條件必須是執行迴圈的真正出口，且目標達成才能宣告完成；若終止條件的措辭仍描述「agent 完成枚舉」而實際機制是收斂迴圈，intent 與執行機制之間出現結構性錯位——agent 可能在迴圈未收斂時誤判達成終止條件，因為「agent 認為已枚舉完畢」先於「工具不再新增」出現。
+
+[convergence-closure-principles × invariance-principles] 收斂迴圈創造多輪執行路徑：迴圈可能運行一次、兩次或更多次，每次都是一條有效的執行路徑。包含收斂迴圈的 skill 的 commits 所宣告的輸出屬性，必須對所有這些路徑都成立——無論迴圈跑了幾輪才收斂，輸出的不變量必須相同。如果某個屬性只在迴圈跑了特定次數後成立，它是執行路徑依賴的偽不變量，不得進入 commits。兩者同時成立才能看到：收斂迴圈的路徑多樣性要求 invariance 測試對迴圈次數維度也進行驗證。
+
+[convergence-closure-principles × mechanism-derivability-principles] 收斂迴圈的非可推導性主張建立在：「外部補全工具的感知域與 agent 不重疊，因此聯合枚舉能達到 agent 單獨枚舉無法達到的集合覆蓋」——這個結構性不變量無法從現有 completeness-principles 單獨推導，因為 completeness-principles 只定義強度標示，不定義強度升格的具體機制。以「反覆呼叫工具」作為操作的機制引入，其非可推導性必須在不變量層測試：「現有機制組合能否達到『在工具未新增時宣告集合收斂』這個具體不變量？」若僅以執行方式差異（迴圈形式與線性形式不同）作為非可推導依據，不通過此測試。
+
+[convergence-closure-principles × oracle-principles] 收斂迴圈能否替代 user oracle 確認「所有相關元素已枚舉完畢」，是一個 oracle 歸屬判斷：替代合法的條件是 agent + 工具的聯合感知邊界對當前需求的閉合強度已足夠。這個「足夠」是 user oracle——依賴 user 對精確度要求、風險容忍度和情境的判斷，不是 agent 結構性可以自行確認的。若 agent 自行判斷「收斂迴圈已足夠，無需 user 確認」，它代替 user 做了一個 oracle 域的判斷，且這個判斷的依據是 agent 自身的感知邊界估計。Oracle-principles 提供歸屬分類；convergence-closure-principles 提供替代條件。兩者缺任一，agent 可能在聯合感知邊界強度不足的情況下自行宣告枚舉完整而繞過 user oracle。
+
+[convergence-closure-principles × perspective-principles] 收斂迴圈認證的「宣告依賴型完整性」是在聯合感知邊界內成立的完整性，而「什麼構成相關元素」是視角依賴的判斷。從高精度要求視角看，迴圈穩定後的集合可能仍遺漏了重要元素；從探索性視角看，集合已足夠。收斂迴圈本身不解決視角問題，它在給定的聯合感知邊界內升格完整性強度，但「聯合感知邊界是否覆蓋了此視角下的所有相關元素」仍是視角依賴的判斷，需要 user 持有的視角假設顯式化才能評估其充分性。
+
+[convergence-closure-principles × rework-principles] 收斂迴圈和 rework 迭代都是重複執行的機制，但結構模型不同。Rework：識別一個具體缺口 → 修復 → 驗收閉合 → 下一個缺口，是缺口定向的順序迭代。收斂迴圈：agent 枚舉全集 → 工具補全差集 → 合并 → 再枚舉，是集合擴展的批次迭代，終止事件是工具無新增而非缺口清單清空。兩者不可互換：以收斂迴圈模型處理 commit 的 rework（把「找到新元素」當做缺口並一次修全部）是 rework-principles 的多缺口同時修違規；以 rework 模型實現收斂迴圈（逐一確認工具新增的每個元素後才運行下一輪）是不必要的順序化，喪失了批次枚舉的結構效率。
+
+[convergence-closure-principles × sparse-principles] 在 skill 的 edges 中指定「必須執行收斂迴圈直至穩定」是執行路徑約束。Sparse 框架的評估問題：移除此指定後，agent 讀入 convergence-closure-principles 仍能推導出在感知邊界存在時應執行收斂迴圈嗎？若能，edges 中的指定是耦合（principles 可推導的內容被重複指定）；若不能（例如 skill 有特殊的工具選擇或收斂判定標準），才屬於合法的 user oracle 內容。此測試揭示：收斂迴圈的一般性機制在 principles 中可推導，但 skill 的具體收斂工具選擇、收斂判定標準、迴圈觸發條件可能是 user oracle；前者不應進入 edges，後者可以。
+
+[convergence-closure-principles × validation-principles] 收斂迴圈的終止宣告（「工具在最後一輪未新增任何元素，迴圈已收斂」）需要雙向驗收。正向：工具確實返回了空差集 Δ=∅。反向：若再執行一輪，工具確實不會新增任何元素（即收斂是穩定的，不是偶然的）。只完成正向驗收允許「工具在特定運行下恰好返回空集，但若再運行一次可能返回新元素」的假收斂宣告通過。反向方向是收斂宣告強度的實際來源：若反向驗收無法執行（工具不確定性高），則收斂宣告的強度僅為「在本次運行條件下宣告依賴型」，需要在 completeness-termination 中如實標示。
+
+[shell-delegation-principles × abstraction-principles] 空殼技能的路由規則遇到未覆蓋的子技能類型時，正確回應是尋找更一般性的路由抽象以同時覆蓋現有類型與新類型，而非追加例外條款（「路由到 X 子技能，除了類型 Y 路由到 Z」）。例外條款的積累是路由抽象失效的症狀：正確路由分類的維度未被找到。以例外延伸現有路由規則，結果是越來越複雜的特殊情況清單；以更一般性的分類維度重構路由規則，例外需求自動消失。缺少此視角，空殼技能的路由規則在遇到新子技能類型時傾向於追加例外，抽象失效被當成設計細化而非設計缺陷。
+
+[shell-delegation-principles × applicability-principles] 判斷某個 skill 是否適合設計為空殼技能，必須從任務的結構性本質出發（編排層與執行層之間是否存在真正的可替換性）而非表面特徵（skill 呼叫了多個子操作，因此「看起來應該是」空殼）。以表面特徵觸發空殼設計，產生的是架構形式上的空殼，但執行層實際上不可替換——commits 被人為弱化以滿足路徑獨立要求，實際上只有一條路徑是現實可行的。正確的診斷問題：若子技能不可用，agent 直接執行能否以相同的 commits 通過驗收？是 → 空殼設計有真實依據；否 → 空殼形式是架構偽裝。
+
+[shell-delegation-principles × architecture-principles] 空殼宣告（自身為空殼並定義路由規則）屬於執行路徑，合法位置是 edges，不是 commits。路徑獨立義務（commits 必須對委派路徑和 agent 直接執行路徑均成立）是 commits 欄位的不變量設計義務：空殼技能的 commits 必須描述在兩條路徑下均可觀察到的輸出屬性，不得依賴「子技能將提供更好的結果」作為 commit 的成立依據。兩者的複合義務是：空殼宣告屬於 edges（architecture 的執行路徑判斷），而 commits 設計必須在假設「agent 直接執行」的最弱路徑下通過驗收（shell-delegation 的路徑獨立要求）。
+
+[shell-delegation-principles × averaging-principles] 空殼技能將子空間深探委派給子技能時，反均值化責任的承擔位置變得模糊：若子技能提供更強的深探保證，深度不均值化是子技能的特性而非空殼的結構性承諾。空殼的 commits 只能承諾在 agent 直接執行路徑下可達的深度保證——若子技能的深度增益高於 agent 直接執行，這個增益屬於 oracle_decl 中的品質差異聲明，不屬於 commits。在 averaging-principles 框架下，空殼技能的反均值化義務是：commits 承諾的子空間探索深度必須在 agent 直接執行路徑下可驗收，不得依賴子技能深度作為支撐。
+
+[shell-delegation-principles × commit-principles] 空殼技能的 commits 中可能出現的路徑條件屬性（「若委派路徑則輸出達到 X 深度，否則達到 Y 深度」）是路徑依賴的條件宣告，不是路徑獨立的輸出屬性。Commit-principles 要求 commits 描述輸出屬性（可從輸出本身觀察，不依賴執行路徑）；shell-delegation-principles 要求 commits 在兩條路徑下均成立。兩者共同確立：若某個屬性只在委派路徑成立，它是委派增強效果（路徑依賴），既不是合法 commit（違反 commit-principles），也不通過路徑獨立測試（違反 shell-delegation-principles）。正確處理是：將委派路徑的增強效果移入 oracle_decl 的品質差異聲明。
+
+[shell-delegation-principles × commit-structure-principles] 空殼技能的每個 commit 的 context-requirements 元素不得依賴子技能輸出的存在：若某個 commit 需要「子技能 X 的深探結果」作為上游 context，該 commit 已嵌入了路徑依賴，違反路徑獨立義務。context-requirements 必須可在 agent 直接執行路徑下滿足——meaning 只能引用空殼技能自身的前序 commit 輸出，不依賴任何子技能的輸出狀態。此測試可作為路徑獨立性的快速診斷：檢查每個 commit 的 context-requirements，若出現「需要子技能的某某結果」，即為路徑依賴嵌入的信號。
+
+[shell-delegation-principles × completeness-principles] 空殼技能的 completeness-termination 強度必須以 agent 直接執行路徑的能力上限為基準。若 agent 直接執行路徑的完整性是枚舉依賴型，commit 的 completeness-termination 就必須標示枚舉依賴型——即使委派路徑能達到宣告依賴型。把委派路徑的完整性強度標示在 completeness-termination 上，讓 user 誤以為在無子技能時也有該強度保證；委派路徑的更強完整性是 oracle_decl 中的增強聲明，不是 commit 的基準強度。兩者同時成立才能識別：空殼技能的完整性強度必須在兩條路徑下分別評估，基準強度來自最弱路徑（agent 直接執行），增量屬於 oracle 聲明。
+
+[shell-delegation-principles × intent-principles] 空殼技能的 intent 必須以在兩條執行路徑下均可達到的目標描述。「對每個子空間進行子技能級別的深探」若只在委派路徑可達，是路徑限制型 intent，不是空殼技能合法的目標——這會讓 completeness-termination 在 agent 直接執行路徑下結構性地無法達到而宣告關閉。合法的空殼 intent 描述的是「能在兩條路徑下均可驗收的完整性目標」，委派路徑帶來的品質提升在 oracle_decl 中聲明。Intent-principles 要求終止條件是可以答「是」的問題；shell-delegation-principles 要求終止條件在兩條路徑下都可以答「是」。
+
+[shell-delegation-principles × invariance-principles] Shell-delegation-principles 的路徑獨立義務（commits 必須對委派路徑和 agent 直接執行路徑均成立）是 invariance-principles 在空殼技能架構下的具體實例：兩條執行路徑是兩類有效執行路徑，輸出不變量必須對所有有效執行路徑成立。反過來，invariance-principles 的路徑獨立性測試在空殼技能中有明確的兩路徑測試模板：正向確認委派路徑下屬性成立；反向確認 agent 直接執行路徑下屬性同樣成立。缺少 shell-delegation-principles，invariance 的路徑測試可能只以「已知的執行路徑」測試，遺漏了「委派路徑 / 直接路徑」這個對空殼技能尤其關鍵的路徑維度。
+
+[shell-delegation-principles × mechanism-derivability-principles] 空殼委派作為設計模式的非可推導性測試：路由規則形式（「存在子技能則委派，否則 agent 直接執行」）能否由 architecture-principles（執行路徑在 edges）+ invariance-principles（路徑獨立屬性在 commits）推導？可以推導路由規則的結構形式，但不能推導的是：子技能可用性和品質差異屬於 user oracle 這一點——oracle-principles 不自動將「某子技能是否可用」分類為 user oracle，這需要 shell-delegation-principles 明確宣告。非可推導的核心貢獻是 oracle 歸屬的顯式化，而非路由規則的結構本身。
+
+[shell-delegation-principles × oracle-principles] 空殼技能的 oracle_decl 必須宣告：「某操作是否存在對應子技能，且 agent 直接執行的品質是否充分」為 user oracle。Oracle-principles 的歸屬標準：agent 結構性感知不到的事。子技能在 runtime 是否存在，agent 無法從 principles 推導，符合歸屬標準。品質充分性（agent 直接執行夠不夠好）是內容決策，依賴 user 的精度要求和情境，同樣符合歸屬標準。兩者同時成立才能識別：空殼技能的 oracle_decl 中這一條是結構性必要的，不是設計謹慎——缺少它，空殼技能對「應委派還是直接執行」的路由決定缺少 user 確認的機制基礎。
+
+[shell-delegation-principles × perspective-principles] 「agent 直接執行的品質是否充分」是視角依賴的判斷：高精度視角下不夠充分；探索性視角下夠充分。Shell-delegation-principles 將此歸屬為 user oracle；perspective-principles 進一步說明：user 的充分性判斷本身攜帶視角假設，且這個假設必須被顯式化才能讓判斷有跨使用情境的可信度。空殼技能設計者不應在 oracle_decl 中預設「充分性」的含義，或以單一精度標準代替 user 的視角依賴判斷；而應讓 user 在實際使用情境中持有顯式的精度要求，再據此判斷是否需要子技能委派。
+
+[shell-delegation-principles × rework-principles] 若委派路徑的子技能輸出未通過 commit 驗收，空殼技能的 rework 機制需要明確設計：是以 agent 直接執行替代委派（路由切換），還是要求子技能重做（rework 委派本身），還是返回上一層識別新缺口（rework 框架內的缺口定位）？以路由切換作為 rework 手段時，必須確保切換後仍在同一 commit 的 intent 目標下——不是以更弱路徑的結果繞過 commit，而是以另一條路徑達到相同 commit。缺少此設計，commit 驗收失敗後空殼技能無明確的修復路徑，rework-principles 的迭代義務在委派路徑失敗時形式上無法履行。
+
+[shell-delegation-principles × sparse-principles] 空殼委派路由規則（「存在子技能時必須委派」）是一條執行路徑約束。Sparse 評估：移除此規定後，agent 的有效探索空間擴大了嗎？擴大的空間是：「存在子技能時仍選擇 agent 直接執行」。若這條路徑在品質上確實劣於委派，被封閉的是無效探索——路由規則合法。但品質判斷是視角依賴的 user oracle（shell-delegation-principles 的宣告），這正是路由規則的 sparse 合法性依賴 user oracle 確認的原因：若 user 認為在某情境下 agent 直接執行品質充分，則「必須委派」規則在該情境下封閉的是有效探索。路由義務的合法性不是絕對的，是條件於 user 對品質充分性的判斷。
+
+[shell-delegation-principles × validation-principles] 空殼技能的每個 commit 的驗收必須在兩條執行路徑下各自獨立完成：正向測試委派路徑（子技能可用時 commit 成立），反向測試 agent 直接執行路徑（子技能不可用時 commit 仍然成立）。只完成委派路徑的驗收允許只在一條路徑成立的屬性進入 commits——這是 shell-delegation-principles 明確禁止的路徑依賴 commit。validation-principles 的雙向要求在空殼技能中具體化為：「反向」的含義不是否定正向，而是切換執行路徑後重測：commit 在沒有子技能可用的情況下是否仍然通過驗收？這是路徑獨立性測試的 validation 層實例化。
+
+[convergence-closure-principles × shell-delegation-principles] 空殼技能可能將收斂迴圈用於識別相關子技能：agent 枚舉已知子技能類型 → 外部工具補全 → 再枚舉 → 至穩定。這創造了兩個機制的組合：收斂迴圈升格了子技能識別的完整性強度（宣告依賴型），空殼路由基於收斂後的穩定清單委派。但路徑獨立義務（shell-delegation）與迴圈結果的聯合感知邊界（convergence-closure）之間存在張力：若不同情境下迴圈收斂到不同的子技能清單，空殼的 commits 必須在所有這些清單下均成立——commits 的設計不得假設特定的迴圈結果，否則 commit 本身攜帶了對收斂結果的隱式路徑依賴。
+
+---
+
+此 Harness 的 edge 覆蓋以主觀判斷「已無新的結構性交叉」作為終止條件（枚舉依賴型完整性）。本次 compile 在前次 18 principles 基礎上新增 convergence-closure-principles 與 shell-delegation-principles，掃描新增 37 pairs（new pairs）；舊有 153 pairs 保持 stable。其中 null edges（新增）：convergence-closure × abstraction, convergence-closure × harness, convergence-closure × ratchet, convergence-closure × solidify, shell-delegation × harness, shell-delegation × ratchet, shell-delegation × solidify（7 條）；其餘 30 pairs 均為 valid edges。當前總計：168 條 valid edge，22 條 null edge（原 15 條 + 新 7 條）。可能系統性遺漏的 edge 類型：需要三方 principles 才能表達的命題；高度不對稱的跨越結構。

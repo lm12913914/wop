@@ -398,6 +398,12 @@ commit-structure-principles
 
 invariance-principles
   → 輸出不變量識別標準：對所有有效執行路徑都成立的輸出屬性才是真正的不變量
+
+convergence-closure-principles
+  → 收斂迴圈作為枚舉依賴型完整性升格機制的合法性標準：agent 枚舉 → 外部補全工具 → 再枚舉 → 至穩定，強度升格為宣告依賴型
+
+shell-delegation-principles
+  → 空殼技能設計合法性標準：編排層與執行層解耦；子技能存在時委派，否則 agent 直接執行；兩條路徑均須滿足相同 commits
 ```
 
 **新增 principles 時，在此處補上路徑——wop-modifier 負責維護這份清單。**
