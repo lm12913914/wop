@@ -250,6 +250,11 @@ skill-creator-wop 有 9 個執行階段，各階段有明確的狀態輸入/輸�
     completeness-termination 宣告須標示完整性強度（cs×com）：枚舉依賴型 / 宣告依賴型 / 結構保證型；
     若此 commit 涉及枚舉操作且存在感知域不重疊的外部補全工具 →
       completeness-termination 可升格標示宣告依賴型（收斂迴圈升格，工具無新增即收斂）
+    枚舉依賴型操作化義務（標示枚舉依賴型後立即追問）：
+    「agent 判斷『無更多可識別項目』的依據是什麼？
+      新增 vs 重述的可觀察區別已定義（如：命題與現有集合不同構、方向的結構邏輯不被現有清單涵蓋）
+        → 將此可觀察標準顯式寫入 completeness-termination 問題句或 edges；
+      無可觀察區別定義（依賴 agent 感知印象）→ 在 oracle_decl 標記此判斷為感知邊界缺口」
   - output-compression：若 arch 為有狀態依賴型（SC / Iterator / CondBranch），必須為壓縮格式（~100 chars），非完整執行歷史（rew×arc Invariant B）；
     若 arch 為無依賴型（OP / DynProp），標記 N/A 並說明原因
   - context-requirements：若 arch 為有狀態依賴型（SC / Iterator / CondBranch），顯式列出從前序 commit 接收的具體依賴，不得依賴 context 殘留；
@@ -261,6 +266,19 @@ skill-creator-wop 有 9 個執行階段，各階段有明確的狀態輸入/輸�
       （傳入哪些約束、子技能輸出被哪些外層條件過濾或格式化）；
     子技能獨立執行，不受外層 context 約束（委派為黑盒）→ 在 oracle_decl 中標記：
       子技能的輸出可能不滿足外層框架要求，屬外層無法保證的結構性缺口」
+- 域枚舉閾值義務（commits 中存在開放域方向枚舉時立即執行）：
+  若某條 commit 的執行涉及從開放域中枚舉「高價值方向」或「相關項目」，必須追問：
+  「什麼可觀察標準判斷某個方向為高價值或相關？
+    標準已定義（如：結構邏輯不被現有清單涵蓋、對輸出有可區分影響）→ 寫入 edges；
+    標準未定義（純粹依賴 agent 感知判斷）→ 在 oracle_decl 標記：
+      此枚舉的高價值判斷為感知邊界缺口，存在漏掉有效方向的結構性風險」
+- per-element 輸出密度義務（commits 中存在 per-element 輸出結構時立即執行）：
+  若某條 commit 的輸出要求每個 [類型X] 各自對應一個段落或區塊，必須追問：
+  「每個段落/區塊的最低內容密度是什麼？
+    有可觀察最低標準（如：每段必須展開該類型X的結構邏輯、不可以單句或條列取代散文展開）
+      → 寫入 edges；
+    無最低標準（段落深度無要求）→ 在 oracle_decl 或 edges 中顯式宣告：
+      per-element 結構的段落深度可能與探索深度不成比例，為已知設計風險」
 - 機制輸出的不變量必須是路徑獨立屬性（mec×inv）：
   「此機制在此特定執行路徑下產出 X」→ 路徑特定行為，非不變量，不得寫入 commits
 - commit 完整性義務（cmt×int）：
