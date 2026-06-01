@@ -296,13 +296,13 @@ description: >
 
 [convergence-closure-principles × commit-principles] 「輸出必須由收斂迴圈產生」是執行路徑描述，不是輸出屬性宣告——違反 commit-principles。收斂迴圈合法反映在 commit 中的唯一方式是升格後的完整性強度宣告（「此枚舉輸出的完整性強度為宣告依賴型，達成條件：外部補全工具在最後一輪未新增任何元素」）。這是輸出屬性（輸出達到了某個完整性強度），不是執行路徑（跑了幾輪迴圈）。缺少此視角，agent 把「設計入收斂迴圈」寫進 commit，通過了 commit-principles 之外的審查，卻植入了執行路徑依賴。
 
-[convergence-closure-principles × commit-structure-principles] 收斂迴圈影響 commit 的 completeness-termination 元素：若設計入收斂迴圈，termination condition 的強度標示必須反映升格後的結果——「宣告依賴型（迴圈收斂集合內完整）」而非「枚舉依賴型」。若 completeness-termination 仍標示枚舉依賴型而收斂迴圈已作為執行機制運行，強度標示低估了實際達成的完整性；若標示宣告依賴型但收斂迴圈未實際運行或工具感知域與 agent 重疊，強度標示高估了保證。commit-structure-principles 提供 completeness-termination 作為強度標示的容器；convergence-closure-principles 提供升格後的正確標示內容。兩者缺任一，completeness-termination 的完整性強度在收斂迴圈存在時無法被準確設計。
+[convergence-closure-principles × commit-structure-principles] 收斂迴圈與加法累積假設各自影響 commit 結構的不同元素，且觸發條件不同。收斂迴圈 → completeness-termination：強度標示必須反映升格後的結果（宣告依賴型，迴圈收斂集合內完整）而非枚舉依賴型；低估（迴圈已跑但仍標枚舉依賴型）或高估（未跑迴圈但標宣告依賴型）均為設計缺陷。加法累積假設 → validation：反向驗收條件必須顯式設計為「後輪輸出與前輪累積出現邏輯矛盾時，視為設計假設違反，不得靜默併入」——此義務在 validation 元素中，而非在 completeness-termination 中。若 agent 只知道收斂迴圈影響 completeness-termination，可能正確設計了強度標示卻遺漏了 validation 的反向條件；若只知道 validation 需要雙向驗收，可能不知道加法累積假設的反向方向有 specific 要求內容。commit-structure-principles 提供七元素容器；convergence-closure-principles 在兩個不同元素上各自有具體義務，且兩者的觸發條件不可互換。
 
 [convergence-closure-principles × completeness-principles] 收斂迴圈提供了一個具體的強度升格操作：枚舉依賴型 → 宣告依賴型（在聯合感知邊界內完整）。completeness-principles 要求任何「完整」宣告必須顯式標示強度；convergence-closure-principles 提供了這個強度的具體來源與上限（聯合感知邊界）。使用了收斂迴圈但仍標示枚舉依賴型的輸出是低估；未使用收斂迴圈卻標示宣告依賴型是高估。兩者同時成立才能識別：強度標示的準確性需要同時知道「收斂迴圈是否運行到真正收斂」與「運行後的正確強度是什麼」。
 
 [convergence-closure-principles × intent-principles] 當收斂迴圈是枚舉操作的閉合機制時，skill 的完整性終止條件的退出事件從「agent 主觀感知沒有更多了」變為「外部補全工具在最後一輪未新增任何元素」。intent-principles 要求終止條件必須是執行迴圈的真正出口，且目標達成才能宣告完成；若終止條件的措辭仍描述「agent 完成枚舉」而實際機制是收斂迴圈，intent 與執行機制之間出現結構性錯位——agent 可能在迴圈未收斂時誤判達成終止條件，因為「agent 認為已枚舉完畢」先於「工具不再新增」出現。
 
-[convergence-closure-principles × invariance-principles] 收斂迴圈創造多輪執行路徑：迴圈可能運行一次、兩次或更多次，每次都是一條有效的執行路徑。包含收斂迴圈的 skill 的 commits 所宣告的輸出屬性，必須對所有這些路徑都成立——無論迴圈跑了幾輪才收斂，輸出的不變量必須相同。如果某個屬性只在迴圈跑了特定次數後成立，它是執行路徑依賴的偽不變量，不得進入 commits。兩者同時成立才能看到：收斂迴圈的路徑多樣性要求 invariance 測試對迴圈次數維度也進行驗證。
+[convergence-closure-principles × invariance-principles] 收斂迴圈創造多輪執行路徑：迴圈可能運行一次、兩次或更多次，每次都是一條有效的執行路徑。commits 宣告的輸出屬性必須對所有路徑成立——路徑多樣性要求 invariance 測試對迴圈次數維度也進行驗證。加法累積假設自身也必須通過路徑獨立性測試：「後輪不修正前輪」的假設若僅在特定輸入類型下成立（如子空間邏輯獨立性成立時），而在另一類輸入下可能產生矛盾，則此假設不是路徑獨立的全局架構承諾，而是條件性的設計前提——必須在 edges 中標示其成立的輸入前提，不得寫成無條件的全局宣告。兩者缺任一，agent 可能把條件性的加法假設寫成全局宣告而不察覺，令矛盾在超出假設有效範圍的輸入上靜默發生。
 
 [convergence-closure-principles × mechanism-derivability-principles] 收斂迴圈的非可推導性主張建立在：「外部補全工具的感知域與 agent 不重疊，因此聯合枚舉能達到 agent 單獨枚舉無法達到的集合覆蓋」——這個結構性不變量無法從現有 completeness-principles 單獨推導，因為 completeness-principles 只定義強度標示，不定義強度升格的具體機制。以「反覆呼叫工具」作為操作的機制引入，其非可推導性必須在不變量層測試：「現有機制組合能否達到『在工具未新增時宣告集合收斂』這個具體不變量？」若僅以執行方式差異（迴圈形式與線性形式不同）作為非可推導依據，不通過此測試。
 
@@ -314,7 +314,9 @@ description: >
 
 [convergence-closure-principles × sparse-principles] 在 skill 的 edges 中指定「必須執行收斂迴圈直至穩定」是執行路徑約束。Sparse 框架的評估問題：移除此指定後，agent 讀入 convergence-closure-principles 仍能推導出在感知邊界存在時應執行收斂迴圈嗎？若能，edges 中的指定是耦合（principles 可推導的內容被重複指定）；若不能（例如 skill 有特殊的工具選擇或收斂判定標準），才屬於合法的 user oracle 內容。此測試揭示：收斂迴圈的一般性機制在 principles 中可推導，但 skill 的具體收斂工具選擇、收斂判定標準、迴圈觸發條件可能是 user oracle；前者不應進入 edges，後者可以。
 
-[convergence-closure-principles × validation-principles] 收斂迴圈的終止宣告（「工具在最後一輪未新增任何元素，迴圈已收斂」）需要雙向驗收。正向：工具確實返回了空差集 Δ=∅。反向：若再執行一輪，工具確實不會新增任何元素（即收斂是穩定的，不是偶然的）。只完成正向驗收允許「工具在特定運行下恰好返回空集，但若再運行一次可能返回新元素」的假收斂宣告通過。反向方向是收斂宣告強度的實際來源：若反向驗收無法執行（工具不確定性高），則收斂宣告的強度僅為「在本次運行條件下宣告依賴型」，需要在 completeness-termination 中如實標示。
+[convergence-closure-principles × validation-principles] convergence-closure-principles 對 validation-principles 的雙向驗收要求創造兩個不同的應用點，各自有不同的反向方向內容。收斂終止宣告的反向：若再執行一輪，工具確實不會新增任何元素（收斂穩定而非偶然）。加法累積假設的反向：若後輪輸出與前輪累積出現邏輯矛盾，必須標記為設計假設違反，不得靜默接受——此方向的具體內容（「要偵測矛盾並標記違反」）不能從 validation-principles 的通用雙向要求推導，只有同時讀 convergence-closure 的加法累積義務才能識別。只知道 validation 需要雙向驗收的 agent，在設計加法累積假設的反向驗收時，可能以通用的「檢查輸出是否合格」替代，而非確保「矛盾必須被偵測並標記違反」——兩個方向的失效形態不同，防禦機制因此不同。
+
+[convergence-closure-principles × abstraction-principles] Iterator skill 的加法累積假設被違反（後輪輸出與前輪累積出現邏輯矛盾）時，正確的修復方向是修正累積模型——尋找能同時覆蓋兩輪洞見的更一般性累積語義（如可修正累積），而非在加法假設上追加例外（「除了 X 情況以外，後輪不修正前輪」）。abstraction-principles 宣告例外條款是抽象失效的症狀；convergence-closure-principles 的加法假設違反信號提供了在 Iterator 累積語義這個具體層的觸發點。若只讀 abstraction-principles，不知道矛盾出現在加法累積語境下是特定類型的抽象失效觸發；若只讀 convergence-closure-principles，知道矛盾須標記違反，但不知道後續修復的正確路徑是修正累積模型而非追加例外。兩者缺任一，矛盾出現後的修復決策沿著錯誤路徑（例外補丁）進行，而加法假設的根本抽象失效被掩蓋。
 
 [shell-delegation-principles × abstraction-principles] 空殼技能的路由規則遇到未覆蓋的子技能類型時，正確回應是尋找更一般性的路由抽象以同時覆蓋現有類型與新類型，而非追加例外條款（「路由到 X 子技能，除了類型 Y 路由到 Z」）。例外條款的積累是路由抽象失效的症狀：正確路由分類的維度未被找到。以例外延伸現有路由規則，結果是越來越複雜的特殊情況清單；以更一般性的分類維度重構路由規則，例外需求自動消失。缺少此視角，空殼技能的路由規則在遇到新子技能類型時傾向於追加例外，抽象失效被當成設計細化而非設計缺陷。
 
@@ -350,4 +352,4 @@ description: >
 
 ---
 
-此 Harness 的 edge 覆蓋以主觀判斷「已無新的結構性交叉」作為終止條件（枚舉依賴型完整性）。本次 compile 在前次 18 principles 基礎上新增 convergence-closure-principles 與 shell-delegation-principles，掃描新增 37 pairs（new pairs）；舊有 153 pairs 保持 stable。其中 null edges（新增）：convergence-closure × abstraction, convergence-closure × harness, convergence-closure × ratchet, convergence-closure × solidify, shell-delegation × harness, shell-delegation × ratchet, shell-delegation × solidify（7 條）；其餘 30 pairs 均為 valid edges。當前總計：168 條 valid edge，22 條 null edge（原 15 條 + 新 7 條）。可能系統性遺漏的 edge 類型：需要三方 principles 才能表達的命題；高度不對稱的跨越結構。
+此 Harness 的 edge 覆蓋以主觀判斷「已無新的結構性交叉」作為終止條件（枚舉依賴型完整性）。本次 compile 因 convergence-closure-principles 新增 §Iterator型加法累積假設宣告義務，對所有 convergence-closure 相關 19 pairs 執行 recheck：3 條 valid edge 更新（× commit-structure-principles、× invariance-principles、× validation-principles），1 條 null edge 翻轉為 valid（× abstraction-principles，加法假設違反 → 修正累積模型而非追加例外）。舊有 153 stable pairs 保持不變。Null edges：convergence-closure × harness, convergence-closure × ratchet, convergence-closure × solidify, shell-delegation × harness, shell-delegation × ratchet, shell-delegation × solidify（6 條，原 convergence-closure × abstraction 已轉為 valid）。當前總計：169 條 valid edge，21 條 null edge。可能系統性遺漏的 edge 類型：需要三方 principles 才能表達的命題；高度不對稱的跨越結構。
