@@ -144,6 +144,13 @@ skill-creator-wop 有 9 個執行階段，各階段有明確的狀態輸入/輸�
                        含 output-compression（當前累積狀態摘要）和 context-requirements（前次迭代 output-compression）
                    (b) 終止不變量（at-termination）：退出循環時 P_term 成立（如「無更多可識別項目」）
                        completeness-termination 必須標示：枚舉依賴型強度（「無更多」是感知邊界宣告，非結構保證）
+                   Iterator 型累積語義追問（Iterator 確認後立即執行）：
+                   「每輪執行產生的累積狀態（cumulative state）的更新語義是什麼？
+                     加法累積（後輪只補充，不修正前輪）→ output-compression 設計保留完整 cumulative；
+                       validation 需加入反向：後輪洞見與前輪洞見出現矛盾時如何處理？若設計假設矛盾不發生，
+                       須在 edges 中顯式宣告此假設（後輪洞見絕不推翻前輪）並說明根據；
+                     可修正累積（後輪可更新或推翻前輪的特定項目）→ commits 設計必須同時包含修正/替換協議，
+                       在 validation 中加入：後輪發現前輪項目失效時的識別方式與替換路徑」
            異質 → 條件分支鏈型 (CondBranch)：每次根據當前狀態路由到不同類型操作，commits 分為兩種——
                    (a) 路由不變量：「給定當前狀態，已選定適當操作類型，路由依據已記錄」
                        含 output-compression（路由決策 + 當前狀態摘要）和 context-requirements（前次路由 output-compression）
@@ -151,6 +158,10 @@ skill-creator-wop 有 9 個執行階段，各階段有明確的狀態輸入/輸�
                    注意：若路由邏輯已在 edges 中完整表達，可不升格——判斷依據：路由決策本身是否是 skill 的核心不變量
 
      兩者可並存：先設計主架構類型 commits，再補充跨架段的輸出屬性 commits（品質宣告）
+     Iterator + Sequential Chain 組合追問（組合確認後立即執行）：
+     Sequential Chain 末段 commit 執行後，其輸出是否可能發現需要再次進入 Iterator 的新方向或殘差？
+       若是 → commits 設計必須包含 chain→iterator 的顯式反饋路徑（說明什麼條件觸發、如何傳遞狀態）；
+       若否 → 在 edges 中顯式宣告「chain 為不可逆終點，chain 輸出不觸發新的迭代」並說明根據
      結論記錄，作為 Commit 3 commit 設計的架構前提
 - 操作範圍限制：若目標 skill 目錄名稱以 `-principles` 結尾，在此 commit 立即停止並告知 user 應改用 wop-modifier
 - Framing 範疇邊界為 user oracle，不得由 agent 單方面宣告
@@ -243,6 +254,13 @@ skill-creator-wop 有 9 個執行階段，各階段有明確的狀態輸入/輸�
     若 arch 為無依賴型（OP / DynProp），標記 N/A 並說明原因
   - context-requirements：若 arch 為有狀態依賴型（SC / Iterator / CondBranch），顯式列出從前序 commit 接收的具體依賴，不得依賴 context 殘留；
     若 arch 為無依賴型（OP / DynProp），標記 N/A
+- 委派子技能追問（commits 中存在委派調用時立即執行）：
+  若某條 commit 的執行機制包含委派給子技能（sub-skill / 外部工具），必須追問：
+  「外層 skill 的 context 約束（如探索框架、目標前提、格式要求）如何傳遞給子技能？
+    子技能以外層約束為前提執行（約束介面已定義）→ 在該 commit 的 edges 中顯式記錄約束介面規格
+      （傳入哪些約束、子技能輸出被哪些外層條件過濾或格式化）；
+    子技能獨立執行，不受外層 context 約束（委派為黑盒）→ 在 oracle_decl 中標記：
+      子技能的輸出可能不滿足外層框架要求，屬外層無法保證的結構性缺口」
 - 機制輸出的不變量必須是路徑獨立屬性（mec×inv）：
   「此機制在此特定執行路徑下產出 X」→ 路徑特定行為，非不變量，不得寫入 commits
 - commit 完整性義務（cmt×int）：
