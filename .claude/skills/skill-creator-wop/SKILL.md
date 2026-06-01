@@ -268,6 +268,10 @@ skill-creator-wop 有 9 個執行階段，各階段有明確的狀態輸入/輸�
 - coverage-wop 識別的每個 GAP/Partial 格子必須在本 commit 內顯式處理：
   - 確認為真實缺口 → 回到 Commit 3 補入對應 commit，再重新執行本 commit
   - 確認為不適用 → 附理由記錄為「不可能格子」（user 確認排除理由）
+- 本 commit 的執行結構是收斂迴圈：
+    agent 提交目前 commits 清單 → coverage-wop 掃描補全差集 Δ
+    → 若 Δ≠∅ 則補入 commits 後重新執行 → 直到 Δ=∅（coverage-wop 無新 GAP）
+  完整性強度：宣告依賴型（coverage-wop 無新增時，在 agent + coverage-wop 聯合感知邊界內完整）
 - coverage-wop 的「維度集合完整性確認」屬 user oracle，不得由 agent 自行宣告完整
 - 不得在 coverage-wop 未完成前繼續執行後續 commits
 
@@ -279,7 +283,7 @@ skill-creator-wop 有 9 個執行階段，各階段有明確的狀態輸入/輸�
 - 正向：coverage-wop 三個 commits 均已完成；所有 GAP/Partial 格子均有顯式處理結論（補入新 commit 或附排除理由）；user 確認不變量空間完整
 - 反向：若 coverage-wop 中途中止、有 GAP 格子未顯式處理、或 user 未確認不變量空間完整，則此 commit 未通過
 
-**completeness-termination**：coverage-wop 所有 GAP/Partial 格子是否均已處理（補 commit 或附排除理由），且 user 確認不變量空間完整？
+**completeness-termination**：coverage-wop 所有 GAP/Partial 格子是否均已處理（補 commit 或附排除理由），且 user 確認不變量空間完整？（宣告依賴型：coverage-wop 無新 GAP 時，在 agent + coverage-wop 聯合感知邊界內完整）
 
 **output-compression**：`coverage_dims:[維度清單] gaps_found:[N] gaps_resolved:[N] new_commits:[清單或none] user_confirmed:true`
 
