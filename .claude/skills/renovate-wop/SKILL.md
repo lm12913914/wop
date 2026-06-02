@@ -83,14 +83,17 @@ renovate-wop 有 3 個執行階段，Phase 1（能力萃取）的輸出（能力
 
 ### Phase 2：乾淨設計執行（Clean Design Execution）
 
-**intent**：一份新版 SKILL.md 已由乾淨 context subagent 產出——subagent 只接收從能力清單轉化的行為需求 brief（不含任何現有設計細節），且完整執行了 skill-creator-wop 的全 9-commit 流程；執行者在擔任 oracle 期間始終只從「這個 skill 應該能做什麼」的角度回答，無設計錨定語言。
+**intent**：一份新版 SKILL.md 已由乾淨 context subagent 產出——subagent 只接收從能力清單轉化的行為需求 brief（不含任何現有設計細節），且完整執行了 skill-creator-wop 的全 9-commit 流程；執行者在擔任 oracle 期間以能力清單補洞察、以原有 skill 內文補細節，但輸出給 subagent 的永遠是行為描述語言，無設計錨定語言。
 
 **edges**：
 - Domain brief 建構：將能力清單轉化為行為需求陳述，每項需求以「此 skill 應能 [行為]」語言撰寫；禁止在 brief 中出現：目標 skill 名稱、架構類型名稱（SC/OP/Iterator 等）、commit 數量、七元素名稱、任何來自舊版 SKILL.md 的結構性內容
 - Subagent 隔離協議：subagent 只收到 domain brief；執行者不告知 subagent 自己正在翻新任何現有 skill
-- Oracle 回答協議：
-  - 合法回答形式：「這個 skill 應該能夠 [行為]」「使用者需要 [功能]」「失敗情境是 [條件]」
-  - 禁止語言（完整清單）：「現有設計」「目前版本」「舊版」「原本」「之前有」「現在的 skill」「已經有」，及任何引用舊版 SKILL.md 具體內容的語言
+- Oracle 雙來源協議：執行者回答 subagent 問題時，可同時參照兩個來源——
+  - **能力清單（Phase 1 產出）**：補洞察，提供更豐富的行為方向與失效模式識別
+  - **原有 skill 內文（SKILL.md 原文）**：補細節，防止萃取步驟遺漏的能力或邊界條件被丟失
+  - 執行者作為語義過濾介面：兩個來源均可查閱，但翻譯後才輸出——從「這個 skill 應該能做什麼」的角度表達，不暴露結構語言
+  - 合法回答形式：「這個 skill 應該能夠 [行為]」「使用者需要 [功能]」「失敗情境是 [條件]」「這個能力的邊界條件是 [條件]」
+  - 禁止語言（完整清單）：「現有設計」「目前版本」「舊版」「原本」「之前有」「現在的 skill」「已經有」，及任何引用舊版 SKILL.md 具體結構（commit 名稱、架構類型、七元素名稱等）的語言
   - 若執行者發現某回應含禁止語言，必須立即重新回答並記錄
 - Subagent 完整性義務：subagent 必須完成 skill-creator-wop 全 9 個 commits（C0–C8）；部分完成不允許
 - 隔離審計：subagent 完成後，執行者逐條審計所有 oracle 回應，確認無禁止語言；若發現任何違反，Phase 2 必須重新開始（以全新 subagent context）
@@ -108,7 +111,7 @@ renovate-wop 有 3 個執行階段，Phase 1（能力萃取）的輸出（能力
 
 **output-compression**：`phase:2 new_skill_path:[path] subagent_complete:true isolation_audit:clean oracle_responses:[N] confirmed:true`
 
-**context-requirements**：Phase 1 output-compression（能力清單項目數與感知終止依據，用於建構 domain brief）
+**context-requirements**：Phase 1 output-compression（能力清單項目數與感知終止依據，用於建構 domain brief）；目標 skill 的原始 SKILL.md 全文（oracle 雙來源之一，用於補細節；執行者持有但不轉發給 subagent）
 
 ---
 
