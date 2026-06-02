@@ -18,6 +18,8 @@ WOP 的解法：commits 宣告「輸出必須是什麼形狀」，不寫「每�
 
 **一個意料之外的觀察**：完整運行的 WOP 系統在結構上等價於一個 agent——lens 是 system prompt、proxy-wop 是 orchestrator、taste-standards 是記憶、skill 系統是工具集。但這個架構從來不是被設計出來的：WOP 從「怎麼寫出好約束」這個問題出發，跟著原則走到底，memory、routing、orchestration 自然從第一性原理裡長出來。這說明 agent 的核心組件不是設計選擇，而是足夠嚴格的約束系統的必然結果。與手寫 agent 的根本差異：WOP 的路由是推斷的，不是 hardcoded 的——新增 skill 不需要修改 orchestrator。
 
+**Sequential Chain 的排序來源**：SC 架構中，commits 的排序義務來自問題域的邏輯依賴——下游 commit 的不變量以上游的滿足為邏輯前提，在上游未滿足時無從評估——而非設計者的執行偏好。排序反映問題域的結構事實，不是對 LLM 執行順序的規格化：每個 commit 內部的達成方式完全開放，被約束的只有 LLM 無從繞過的問題域邏輯結構。
+
 ---
 
 ## 三層架構
