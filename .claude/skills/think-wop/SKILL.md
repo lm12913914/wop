@@ -124,6 +124,8 @@ think-wop 的執行由當前狀態路由到不同類型操作（框架判斷、�
 
 *升級路由*：若當前子空間操作持續失真（結論無法在此子空間內閉合），顯式宣告失真原因，切換到更合適的子空間（見 Commit B 升級路由 edges）
 
+*操作中框架重訪*：若操作進行中發現，繼續所需的前提在當前 Commit A 框架假設下無法建立（如因果映射的 scope 全部節點因假設失效而無法雙向確認；或問題的可答型前提因假設失效而崩潰）→ 暫停操作，顯式宣告：「Commit A 的框架假設 [X] 在操作中無法維持，修訂為 [Y]」；非強約束維度假設失效：宣告修訂後繼續；強約束維度假設失效：升格 user oracle，確認後再繼續；修訂結果記入當輪 output-compression
+
 **oracle**：
 - 各操作模式終止條件是否真正成立（如「張力已充分展開」），在 domain 知識密集型問題中屬 user oracle
 - 分割完整性宣告的強度（強保證 vs 弱保證）依賴問題域知識（user oracle when uncertain）
@@ -287,6 +289,34 @@ think-wop 的執行由當前狀態路由到不同類型操作（框架判斷、�
 
 ---
 
+### Commit J：後置框架一致性核查（保存型）
+
+**intent**：所有子空間操作完成後，Commit A 的框架假設（含 assume+declare 的假設宣告）已對照所有操作結論核查——若操作結論與框架假設一致，核查通過並記錄；若存在矛盾，矛盾已以顯式修訂或升格 user oracle 的方式處理完畢，後置流程接收的是已核查的框架狀態。
+
+**edges**：
+- 僅在所有 Commit C 循環完成後（三向核查第②問最後一次回答「不觸發串接」）執行；不得在操作途中執行
+- 核查步驟：對照 Commit A output-compression 的 assumptions 清單，逐一問：「此操作結論是否與此假設一致，或反駁了此假設？」
+- 若無矛盾：標記 `frame_check:pass`，繼續後置流程
+- 若有矛盾：
+  - 可推斷假設失效（非強約束維度）→ 顯式宣告：「Commit A 假設 [X] 與操作結論 [Y] 矛盾，修訂為 [Z]」，標記 `frame_check:modified`，繼續
+  - 強約束維度假設失效 → 升格 user oracle，等待確認後決定是否重做 Commit A；標記 `frame_check:escalated`，暫停執行
+- 若 Commit A 的 strategy 為 `clear`（無假設宣告）：此 commit 標記為 N/A，直接跳過
+
+**oracle**：
+- 假設修訂幅度是否足以觸發子空間重選（修訂後重做 Commit A 是否會選不同子空間）→ agent 無法單方面確認，若不確定須升格 user oracle
+
+**validation**：
+- 正向：核查記錄已出現（frame_check:pass / modified / escalated / N/A 之一），若有矛盾，處理路徑已完成
+- 反向：若在 Commit A strategy 非 clear 的情況下，直接進入 Commit E 而無 Commit J 核查記錄，或矛盾存在但靜默跳過，則此 commit 未通過
+
+**completeness-termination**：Commit A 的所有框架假設是否已對照操作結論核查，矛盾處理路徑是否完成？（宣告依賴型：假設集合由 Commit A output-compression 的 assumptions 欄位定義）
+
+**output-compression**：`frame_check:[pass|modified:摘要|escalated|N/A] assumptions_reviewed:[N] contradictions:[0|N:摘要]`
+
+**context-requirements**：Commit A output-compression（strategy + assumptions 清單）；最後一輪 Commit C output-compression（cumulative，作為對照基準）；若有多子空間：Commit H output-compression（invariants + tension_boundary）
+
+---
+
 ## Edges
 
 ```
@@ -304,7 +334,8 @@ think-wop 的執行由當前狀態路由到不同類型操作（框架判斷、�
   → 收斂型操作（假說競爭/選項收斂/關鍵收斂/必要條件測試）必須在 Commit C 內完成 Commit D 的分層要求
   → 商空間的關鍵收斂階段必須執行 Commit I（性質判斷）才能宣告此輪收斂完成
   → 多子空間情境下（三向核查第②問曾觸發串接）：Commit H 在所有子空間操作完成後執行
-  → Commit E（後置移除測試）在所有子空間操作後執行
+  → Commit J（後置框架一致性核查）在 Commit H 之後（無多子空間時：最後一輪 Commit C 之後）執行，先於 Commit E；若 Commit A strategy 為 clear 則標記 N/A 跳過
+  → Commit E（後置移除測試）在 Commit J 之後執行
   → Commit F（語言淨化）在 Commit E 之後執行
   → Commit G（可行動輸出）是最終輸出步驟
 
