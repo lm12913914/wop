@@ -93,7 +93,7 @@ coverage-wop 有 3 個執行階段，各階段有明確的狀態輸入/輸出依
 - 正向：所有維度已列出且附值域；每對維度已通過正交性測試（含邊界案例的 user 確認）；user 已確認維度集合完整；所有維度均為離散值域
 - 反向：若任意維度對未執行正交性測試、或正交性邊界案例未升格 user 確認、或 user 未確認維度集合完整，則此 commit 未通過
 
-**completeness-termination**：所有維度是否均已通過正交性測試，且 user 確認維度集合完整（無遺漏維度）？
+**completeness-termination**（宣告依賴型：維度集合完整性依賴 user 確認，agent 感知邊界無法自行保證無遺漏維度）：所有維度是否均已通過正交性測試，且 user 確認維度集合完整（無遺漏維度）？
 
 **output-compression**：`dims:[維度名:值域] count:[N] orthogonality:verified user_confirmed:true matrix_size:[N₁×N₂×...]`
 
@@ -125,7 +125,7 @@ coverage-wop 有 3 個執行階段，各階段有明確的狀態輸入/輸出依
 - 正向：所有笛卡爾積格子已顯式列出；每個格子均有明確狀態（已覆蓋/partial/未覆蓋/不可能）；「已覆蓋」格子均附 context 引用；「不可能」格子均附 user 確認的排除理由；邊界案例均已升格 user 確認
 - 反向：若任意格子缺少狀態評估、或「已覆蓋」無引用、或「不可能」無 user 確認排除理由、或格子總數少於笛卡爾積數，則此 commit 未通過
 
-**completeness-termination**：所有笛卡爾積格子是否均已評估，且所有「已覆蓋」格子均附有 context 引用、所有「不可能」格子均附有 user 確認的排除理由？
+**completeness-termination**（結構保證型：格子全集由 Commit 0 維度集合的笛卡爾積客觀計算，不存在感知邊界；宣告依賴型：「不可能」格子的排除理由依賴 user 確認）：所有笛卡爾積格子是否均已評估，且所有「已覆蓋」格子均附有 context 引用、所有「不可能」格子均附有 user 確認的排除理由？
 
 **output-compression**：`covered:[N]引用✓ partial:[N]缺引用 gap:[N] impossible:[N]user排除✓ pending_oracle:[邊界案例清單或none]`
 
@@ -158,7 +158,7 @@ coverage-wop 有 3 個執行階段，各階段有明確的狀態輸入/輸出依
 - 正向：每個缺漏格子條目包含完整 [格子座標|現有覆蓋說明|具體補足問題] 三部分；輸出缺漏格子集合與 Commit 1 的 gap+partial 集合精確一致（不遺漏、不新增）；補足方向未停留在維度層級；系統性缺漏模式（若有）已標記；輸出包含整體覆蓋摘要
 - 反向：若任一缺漏格子條目缺少 [座標|現狀|補足問題] 任一部分、或缺漏格子清單遺漏 Commit 1 的 gap/partial、或輸出出現 Commit 1 未標記的新格子、或補足方向停留在維度層級、或未包含整體覆蓋摘要，則此 commit 未通過
 
-**completeness-termination**：每個缺漏格子是否均已附有可直接在討論中新增的具體補足問題（非泛化陳述），且輸出包含整體覆蓋摘要？
+**completeness-termination**（宣告依賴型：以 Commit 1 標記的 gap+partial 集合為宣告集合，遍歷此集合即視為在感知邊界內完整）：每個缺漏格子是否均已附有可直接在討論中新增的具體補足問題（非泛化陳述），且輸出包含整體覆蓋摘要？
 
 **output-compression**：N/A（chain 終點；最終輸出為缺漏格子清單 + 補足方向 + 覆蓋摘要，直接呈現給 user）
 
@@ -215,54 +215,3 @@ coverage-wop 有 3 個執行階段，各階段有明確的狀態輸入/輸出依
     → 不合法形式：「應考慮 [維度名稱] 的影響」
     → 此約束不因格子數量過多而豁免——每個缺漏格子均須滿足
 ```
-
----
-
-## Lens Edges Used
-
-- **[completeness-principles × averaging-principles]** — **used**
-  完整性宣告前必須枚舉子空間的原則，直接驅動 Commit 1 的「格子枚舉義務」設計——
-  所有笛卡爾積格子必須顯式列出，禁止「顯然不重要」的靜默跳過，
-  正是完整性宣告前必先枚舉子空間的具體落地。
-
-- **[oracle-principles × averaging-principles]** — **used**
-  枚舉充分性的判斷屬於 oracle 域，直接驅動 Oracle Decl 中三條核心缺口設計：
-  維度集合完整性、格子觸及判斷的邊界案例、「不可能格子」排除，
-  均需 user oracle 確認，agent 不得自行宣告充分性。
-
-- **[invariance-principles × averaging-principles]** — **used**
-  格子覆蓋評估的結論必須與評估起點無關，體現在「覆蓋判斷接地義務」邊緣：
-  「已覆蓋」必須引用具體段落，確保評估結論不因閱讀順序或評估者不同而改變——
-  無法引用即降為 partial，保持評估的路徑獨立性。
-
-- **[sparse-principles × completeness-principles]** — **used**
-  稀疏判斷（跳過格子）與完整性要求的張力，是 coverage-wop 的核心結構性張力。
-  Edges 中「格子跳過義務」與「格子枚舉義務」直接回應此張力——
-  整條 chain 不允許以稀疏假設替代顯式評估。
-
-- **[validation-principles × completeness-principles]** — **used**
-  三個 commits 均設計雙向 validation：
-  正向識別通過的特徵（完整枚舉 + 引用 + user 確認），
-  反向識別失敗的特徵（格子缺失、無引用仍標已覆蓋、排除無理由）——
-  雙向 validation 確保完整性宣告不淪為單向正向描述的偽滿足態。
-
-- **[perspective-principles × completeness-principles]** — **used**
-  完整性宣告需顯式宣告評估視角，體現在 Commit 0 的「維度確認前置義務」：
-  必須向 user 確認維度集合完整性，即顯式宣告「從哪些維度進行覆蓋掃描」——
-  未確認評估視角，完整性宣告無效。
-
-- **[abstraction-principles × completeness-principles]** — **used**
-  維度識別中「更一般性」的抽象質量，體現在 Commit 0 的正交性測試義務：
-  若兩個維度語義相關（一個蘊含另一個），需要合併或重新抽象，
-  確保每個維度在正確的抽象層次上被識別，不因過細（偽維度）或過粗（維度混合）導致矩陣失效。
-
-- **[oracle-principles × harness-principles]** — **used**
-  缺口識別的 oracle 歸屬，體現在 Oracle Decl 的三層分工設計：
-  agent 能做的（識別明確觸及、提出排除候選）是 tool oracle；
-  需要 user 確認的（邊界案例、排除決定、維度完整性）是 user oracle——
-  harness 層的查找表命題在此表現為「agent 不得自行宣告缺口或排除的完整性」。
-
-- **[ratchet-principles × completeness-principles]** — **not used**
-  維度覆蓋宣告的 ratchet 比對主要用於多版本/持久化場景——
-  coverage-wop 是單次分析型 skill，不涉及「本次宣告是否優於前次宣告」的版本比較；
-  ratchet 機制在此 skill 無適用對象。
