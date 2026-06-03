@@ -217,9 +217,40 @@ Iterator（Commits 1–2）管理 revision cycles；SC 外層序列（Commit 2 �
 
 **completeness-termination**：E/F/G 已完成且輸出符合 think-wop 可行動格式？（宣告依賴型）
 
-**output-compression**：N/A（chain 終點）
+**output-compression**：`terminal_phase:[E✓F✓G✓] conclusion_clean:[T|F]`
 
 **context-requirements**：Commit 2 output-compression（termination:success）；最終輪 Commit 1 output-compression（操作結論摘要）
+
+---
+
+### Commit 10（SC post-termination）：人類可讀輸出渲染
+
+**intent**：以 original_q 的問法與語氣為格式錨點，將 Commit 9 的思考結論渲染為對人類直接可讀的最終輸出——不含任何執行記錄、系統狀態、WOP 術語或 cycle 計數；回答形式由問題性質決定，而非由執行架構決定。
+
+**edges**：
+- original_q 格式錨點：問建議 → 給具體建議；問比較 → 給比較結果與條件分支；問診斷 → 給診斷步驟；格式必須對應問法，不得以抽象分析取代具體回答
+- 禁止內容清單（任一項出現即判定此 commit 未通過）：
+  - cycle 計數標籤（「Cycle 1」「Cycle 2」等）
+  - frame_check 結果、back-edge 觸發記錄、fire_counter 值
+  - 任何「執行摘要」「執行記錄」「結構記錄」類段落標題或內容
+  - 假設清單（以 A1/A2/B1 等方式標記的 framing 假設）
+  - provisional-think-wop 或 think-wop 的任何系統術語（含 commit 名稱、模式名稱、路由語言）
+- 若 Commit 9 的 Commit G 輸出不含上述禁止內容，可直接採用；若仍含禁止內容，必須重新渲染——以 original_q 為唯一錨點重寫輸出，不得在重寫中引入新的分析方向
+- 累積結論必須在輸出末尾以可一眼辨識的形式呈現，不得嵌入分析段落中
+- 輸出長度與問題複雜度匹配：簡單問題不需要長篇分析，複雜問題需要完整條件分支
+
+**oracle**：
+- 輸出格式是否真正匹配 original_q 的問法（agent 初步判斷 tool oracle；是否對人類真正易讀為 user oracle）
+
+**validation**：
+- 正向：禁止內容清單中任一項均未出現；回答格式與 original_q 問法相符；累積結論在末尾可辨識
+- 反向：若對外輸出含任一禁止內容、或格式與問法明顯不符（如問具體建議卻只給抽象框架），則此 commit 未通過
+
+**completeness-termination**：對外輸出是否完全不含禁止內容，且格式符合 original_q 問法，且累積結論可辨識？（宣告依賴型，以禁止內容清單為宣告集合）
+
+**output-compression**：N/A（chain 終點）
+
+**context-requirements**：Commit 9 output-compression（conclusion_clean 狀態）；Commit 9 的 Commit G 輸出（思考結論原文）；original_q（格式錨點）
 
 ---
 
@@ -233,7 +264,8 @@ Iterator（Commits 1–2）管理 revision cycles；SC 外層序列（Commit 2 �
 SC 外層序列
   → 最後一輪 Commit 1 完成後，才可執行 Commit 2（Termination）
   → Commit 2 宣告 success 後，才可執行 Commit 9（TerminalOutput）
-  → Commit 2 宣告 failure 時，Commit 9 標記 N/A，不執行
+  → Commit 9 完成後，才可執行 Commit 10（HumanOutput）
+  → Commit 2 宣告 failure 時，Commit 9 與 Commit 10 均標記 N/A，不執行
 
 Iterator 內部委派範圍
   → 每輪 Commit 1 呼叫 think-wop 的範圍限定為 A→B→C→J
