@@ -4,316 +4,253 @@ description: >
   思考問題的統一入口。
   對任意問題選擇對應的數學空間結構，在子空間內深探，
   不因未劃分子空間而退化為 averaging。
+  支援 framing 在思考過程中被修訂（J→A back-edge）；
+  多輪相關性剪枝與 context revisit 偵測確保收斂，最多重試 10 次。
 ---
 
 # think-wop
 
 ## Intent
 
-接收可答型問題，在正確的數學子空間內深探後輸出可行動答案，不因未劃分子空間而退化為整體平均；最終輸出具備條件-行動連結（if X then do Y）結構，末尾有可辨識的累積結論段落。
+接收可答型問題，在允許 framing 修訂的思考過程中（revision cycle + J→A back-edge 機制），輸出與最終收斂 framing 語義一致的可行動答案；最終輸出具備 if-then 結構與可辨識的累積結論段落。若 framing 在 10 輪內未收斂，輸出明確的失敗報告（說明哪條 back-edge 達到上限及已嘗試的修訂軌跡）。
 
 ---
 
 ## Oracle Decl
 
 ```
-必要框架維度（強約束維度）識別邊界
-  → 哪些缺失維度屬於「強約束維度」（如多方關係脈絡、用戶立場等）需升格 user 確認，
-    哪些維度可用假設後宣告策略繼續執行——此邊界 agent 無法從問題本身單方面確認
-  → 對應 framing-principles 的必要框架維度定義（user oracle）
+Think-wop 子技能介面相容性
+  → think-wop 依賴 internal-think-wop 的 frame_check 輸出格式可被解讀
+  → internal-think-wop 版本更新若改變輸出格式，agent 結構性感知不到此不相容
+  → sub-skill 黑盒風險（user oracle）
 
-操作模式終止條件的充分性
-  → 各操作模式的終止條件是否真正成立（如「對立面張力已充分展開」「假說競爭已分出勝者」）
-    在 domain 知識密集型問題中依賴外部確認，agent 無法單方面宣告充分性（user oracle）
+Think-wop 終態輸出品質
+  → Commit 9 委派 internal-think-wop 執行 E/F/G，但最終 cycle 的操作結論
+    是否達到 internal-think-wop E/F/G 的輸入品質要求，agent 無法事前確認
+  → sub-skill 黑盒風險（user oracle）
 
-跨子空間不變屬性識別完整性
-  → 多子空間情境下，跨子空間結構性不變屬性的識別是否已覆蓋所有應識別的維度
-  → agent 只能確認已識別的部分；是否有遺漏，依賴 user 對問題域的知識（user oracle）
-
-外部規範來源
-  → framing-principles 作為必要框架維度定義的規範來源（引用，非執行時調用）
+Original question 語義漂移的邊界判定
+  → A₁...Aₙ 的 framing 修訂是否已導致問題本身語義漂移（修訂的是假設而非問題），
+    tool oracle 可初步判斷；邊界情況升格 user oracle
 ```
 
 ---
 
 ## Commits
 
-**主類型宣告：CondBranch（條件分支鏈型）**
+**主類型宣告：Iterator + SC 組合型（含 back-edge cyclic 語義擴展）**
 
-think-wop 的執行由當前狀態路由到不同類型操作（框架判斷、子空間選擇、不同子空間操作模式、後置測試、跨子空間對齊），操作類型異質，且各操作之間有狀態依賴，屬 CondBranch 型。路由不變量記錄於 edges，各分支結果以 Output Property commits 宣告。
-
----
-
-### Commit A：框架完整性（序列完整型 + 領域分割型）
-
-**intent**：輸出在呈現任何子空間操作前，框架判斷已完成——問題是否允許兩個合理 agent 選擇不同思考方式的模糊程度已評估，缺失維度的可推斷性測試結果已顯式記錄（「可從 context 推斷」或「真正缺失」），必要框架維度已升格 user 確認或採用假設後宣告策略繼續執行。
-
-**edges**：
-- 框架判斷必須在任何子空間選擇和操作前完成；此序列不得逆轉
-- 可推斷性測試必須先於任何假設後宣告執行；可推斷維度不得誤判為缺失維度（防止要求不必要的 user 確認）
-- 必要框架維度（多方關係脈絡、用戶立場等強約束維度）必須升格 user oracle，不得用假設後宣告策略替代
-- 框架模糊但維度可推斷時：執行假設後宣告（明確宣告假設內容）然後繼續執行，不得以枚舉選項作為最終回應
-- 框架清晰時：直接進入子空間選擇
-
-**oracle**：
-- 哪些維度屬於強約束維度（必升格 user oracle）vs 可假設後宣告維度，依賴 user 情境知識（user oracle）
-
-**validation**：
-- 正向：輸出中包含框架判斷結論記錄（清晰 / 模糊+可推斷+假設宣告 / 模糊+缺失+user確認），位置在任何子空間操作之前
-- 反向：若子空間操作內容出現在框架判斷記錄之前，或框架模糊時以枚舉選項替代假設後宣告作為最終輸出，則此 commit 未通過
-
-**completeness-termination**：框架判斷結論是否已在輸出中顯式出現，位置先於任何子空間操作？（宣告依賴型）
-
-**output-compression**：`framing_done:T|F ambiguous_dims:[清單] strategy:[clear|infer+declare|missing+oracle] assumptions:[宣告列表]`
-
-**context-requirements**：原始問題輸入
+Iterator（Commits 1–2）管理 revision cycles；SC 外層序列（Commit 2 → Commit 9）確保終止後才執行 terminal phase；OP 型不變量（Commits 3–8）跨越所有 cycles 持續有效。Provisional commits（A/B/C/J，在每輪 internal-think-wop 委派內執行）cycle-local 不可撤銷；global commits（E/F/G，在 Commit 9 執行）全局不可撤銷。
 
 ---
 
-### Commit B：子空間類型選定宣告（數學保證型）
+### Commit 1（Iterator per-iteration）：Cycle 執行
 
-**intent**：輸出在任何子空間操作開始前，已顯式宣告選定的子空間類型（7種結構之一：補集/交集/有向圖/差集迭代/商空間/距離空間/笛卡爾積），且宣告包含選定理由（問題空間結構與該子空間類型的匹配依據）。
+**intent**：每個 revision cycle 完成了完整的 internal-think-wop A→B→C→J 執行（委派，停在 J），在 J 的 frame_check 結果基礎上做出了 back-edge 觸發決策，cycle state 已更新；不存在在 J 輸出前做出觸發決策的情況。
 
 **edges**：
-- 7種子空間結構窮盡問題的空間類型；選定必須落在此封閉集合內
-- 結構確認後才開始操作；不得在操作途中更換子空間而不重新宣告
-- 若選定後操作過程中發現子空間失真（升級路由觸發）：必須顯式宣告舊子空間失真原因、新選定子空間類型及切換理由，然後在新子空間重新操作
-- 串接路由（前者操作輸出滿足特定條件時自動觸發後者）：必須在串接點顯式宣告觸發條件已成立，以及後續選定的子空間類型
+- internal-think-wop 呼叫約束介面：傳入 `{original_problem, current_framing, accumulated_global_commits_summary}`；執行範圍限定為 A→B→C→J，禁止執行 E/F/G
+- 首輪初始化（無前輪 output-compression 時）：back-edge state 初始化為 `{fire_counter:0, context_history:[], active_flag:true}`；不得依賴 context 殘留
+- 觸發決策序列（J 輸出後才執行，按序）：
+  1. frame_check = pass → 不觸發，cycle 成功結束
+  2. frame_check = modified：
+     (a) 相關性剪枝：給定當前 global commits，此 back-edge 觸發前提是否仍可滿足？否 → active=false，結束
+     (b) Context revisit：此次 context 是否與 context_history 中某次語義等價？是 → active=false，結束
+     (c) fire_counter++ → ≥ 10？是 → 宣告失敗終止；否 → 觸發 back-edge，context transfer：`{矛盾描述（一句話）+ global commits 摘要（壓縮）}`，更新 state，進入下一輪
+  3. frame_check = escalated（強約束維度失效）：暫停執行，輸出「等待 user 確認：[矛盾描述]」；user 確認修訂 → 進入 modified 決策路徑；user 確認不修訂 → 視為 pass，cycle 結束
 
-**oracle**：
-- 問題空間結構歸屬判斷（tool oracle 初步分析），當空間結構語義模糊時升格 user oracle 確認
+**oracle**：internal-think-wop 子技能的 frame_check 輸出格式是否可被可靠解讀（記入 oracle_decl）
 
 **validation**：
-- 正向：輸出中包含明確的子空間類型宣告及匹配理由，位置先於任何操作內容
-- 反向：若出現任何子空間操作內容但無前置的子空間類型宣告，或宣告無匹配理由，則此 commit 未通過
+- 正向：包含 internal-think-wop 執行記錄 + J frame_check 結果 + 觸發決策記錄 + 更新後 cycle state
+- 反向：若觸發決策在 J 輸出前做出、或 cycle state 未更新、或 E/F/G 在此 commit 內執行，則此 commit 未通過
 
-**completeness-termination**：子空間類型宣告是否在操作前出現，且包含匹配理由？（宣告依賴型）
+**completeness-termination**：J 結果已出現，觸發決策已記錄，state 已更新？（宣告依賴型）
 
-**output-compression**：`subspace:[7種之一] rationale:[結構匹配依據一句話] confirmed:T`
+**output-compression**：`cycle:[N] frame_check:[pass|modified|escalated] back_edge:[triggered|pruned:reason|pass] counters:[{id:count}] active_edges:[list]`
 
-**context-requirements**：Commit A output-compression（framing_done + strategy + assumptions）
+**context-requirements**：前輪 Commit 1 output-compression（cycle state）；首輪：目標問題輸入
 
 ---
 
-### Commit C：子空間操作完整性（幾何設計型 per-element + 領域分割型 + 共振回聲型）
+### Commit 2（Iterator at-termination）：終止狀態宣告
 
-**intent**：每個執行的子空間操作，其輸出具備該操作模式的特定完整性機制（終止條件已成立）；操作終止前已執行三向核查（三個問題均有顯式答案）；每次操作完成後，累積結論段落以可辨識的形式出現在輸出末尾。
+**intent**：整個執行的終止狀態已宣告為 {success} 或 {failure} 之一，附有可觀察的支撐依據；E/F/G 只在 success 宣告後執行。
 
-**edges**：
+**edges**：終止宣告必須先於 Commit 9；不允許「部分成功」「大致通過」等非許可終止狀態
 
-*各子空間操作模式的完整性機制*：
-- 補集類：探索對立面之間的張力；攻擊現有結論找反例。終止條件：對立面張力已充分展開，且反例已測試（含「反例不存在」的顯式宣告）
-- 交集類：假說競爭找勝者；選項收斂找最佳。終止條件：四區域均已操作完畢（A∩B 識別兩者共有屬性並排除整體空間 averaging 的主要污染源；A\B 識別只有甲成立的屬性；B\A 識別只有乙成立的屬性；¬(A∪B) 識別使用者可能期望從此選擇中獲得、但兩個選項均無法提供的能力或保障——不是「兩個選項共同面對的背景條件」，而是「此類選擇本身的能力邊界」），且勝出假說或最佳選項已確認，理由已記錄
-- 有向圖類：因果映射。操作前必須顯式宣告知識領域邊界（scope）；每輪節點完成雙向確認（輸入源和輸出目標各自確認）；scope 外節點標示「可能存在未知輸入/輸出」，不宣告閉合。終止條件：scope 內所有節點的雙向確認已完成
-- 差集迭代類：必要條件測試（移除某因素後方案是否失敗）。終止條件：所有宣告因素已通過「移除測試」
-- 商空間類：廣度發散產生候選，收斂到單一最重要的點。廣度發散前完成分割完整性宣告（強保證：數學結構窮舉；弱保證：非窮舉式探索+說明可能未覆蓋的候選方向）；終止條件：關鍵收斂點已確認（見 Commit I）
-- 距離空間類：概念邊界突破，重定框架到更高抽象層。終止時完成三點宣告（原本性質/突破後重定框/觸發概念）；重定框後抽象層次必須高於操作前（同層替換不構成邊界突破）
-- 笛卡爾積類：系統性多維情境組合。終止條件：宣告維度的所有組合已覆蓋（或弱保證：已覆蓋的組合範圍已顯式宣告）
-
-*三向核查（每個操作模式終止前執行）*：
-1. 模式本身的終止條件是否成立？
-2. 是否觸發下一個操作模式的串接條件？（觸發條件定義在 edges 中）
-3. 累積結論是否已對原始問題給出可行動的回答？
-
-*累積結論*：每次子空間操作完成後，在輸出末尾以可辨識形式呈現累積結論；串接情境下更新為統一框架版本（不得只嵌在確認文字中）
-
-*串接路由觸發條件示例*：
-- 補集操作完成後，對立面張力揭示了新的因果鏈 → 觸發有向圖操作
-- 交集收斂找到假說後，需要因果驗證 → 觸發有向圖操作
-- 商空間廣度發散完成後 → 觸發關鍵收斂（Commit I）→ 視性質判斷決定是否串接距離空間
-
-*升級路由*：若當前子空間操作持續失真（結論無法在此子空間內閉合），顯式宣告失真原因，切換到更合適的子空間（見 Commit B 升級路由 edges）
-
-*操作中框架重訪*：若操作進行中發現，繼續所需的前提在當前 Commit A 框架假設下無法建立（如因果映射的 scope 全部節點因假設失效而無法雙向確認；或問題的可答型前提因假設失效而崩潰）→ 暫停操作，顯式宣告：「Commit A 的框架假設 [X] 在操作中無法維持，修訂為 [Y]」；非強約束維度假設失效：宣告修訂後繼續；強約束維度假設失效：升格 user oracle，確認後再繼續；修訂結果記入當輪 output-compression
-
-**oracle**：
-- 各操作模式終止條件是否真正成立（如「張力已充分展開」），在 domain 知識密集型問題中屬 user oracle
-- 分割完整性宣告的強度（強保證 vs 弱保證）依賴問題域知識（user oracle when uncertain）
+**oracle**：N/A（success/failure 判斷均為 tool oracle，計數與集合狀態可觀察）
 
 **validation**：
-- 正向：每個子空間操作輸出包含三向核查的三個問題各自的顯式答案，且操作完成後有可辨識的累積結論段落
-- 反向：若操作輸出缺少三向核查任意一問的顯式答案，或缺少累積結論段落，或累積結論只嵌在確認文字中而無可辨識標示，則此 commit 未通過
+- 正向：輸出包含 success（依據 active_edges=∅）或 failure（依據 counter=10 的 edge ID）
+- 反向：若終止宣告缺依據，或 E/F/G 在 failure 後執行，則此 commit 未通過
 
-**completeness-termination**：三向核查三問均已有顯式答案，且累積結論段落已在操作末尾可辨識出現？（宣告依賴型）
+**completeness-termination**：success 或 failure 宣告是否有明確可觀察依據？（宣告依賴型）
 
-**output-compression**：`op_mode:[模式] termination:T|F relay_check:[①T/F,②T/F,③T/F] trigger_next:[none|子空間類型] cumulative:[統一框架版本一句話]`
+**output-compression**：`termination:[success|failure:edge_id] evidence:[active_edges=∅|counter=10:id]`
 
-**context-requirements**：Commit B output-compression（subspace confirmed）
+**context-requirements**：所有前輪 Commit 1 output-compression（active_edges + counter 狀態）
 
 ---
 
-### Commit D：結構-評估層次分離（層次一致型 + 保存型）
+### Commit 3（OP，數學保證型）：終止空間完備性
 
-**intent**：收斂型操作模式（假說競爭、選項收斂、關鍵收斂、必要條件測試）的輸出，結構性結論已在評估性因素進入前完成；評估性判斷在輸出中標示「依賴 user 情境」；顯式宣告哪些因素被歸入評估性層及排除理由。
+**intent**：每個 back-edge 的生命週期必然終止於三種狀態之一——相關性剪枝（active=false，依據：global commits 使觸發前提不可滿足）/ context revisit 剪枝（active=false，依據：context 語義等價）/ fire_counter=10（依據：計數記錄）——不存在任何 back-edge 落在三種之外。
 
-**edges**：
-- 結構性結論先完成，評估性因素後加入，兩層必須可辨識
-- 評估性判斷必須標示「依賴 user 情境」，不得以未標示的形式混入結構性結論
-- 迴避型結論（「取決於個人偏好」「視情況而定」）不構成有效的結構性結論——若出現此類措辭，必須識別其屬於評估性層並標示，同時確保結構性結論已在其前完成
-- 此 commit 僅適用於收斂型操作模式；探索型模式（如有向圖因果映射）不在此 commit 範圍內
+**edges**：N/A（OP commit）
 
-**oracle**：
-- 哪些因素屬於「評估性（情境依賴）」vs「結構性（問題固有）」，在邊界情況依賴 user 確認（user oracle）
+**oracle**：相關性剪枝的判斷正確性（tool oracle）
 
 **validation**：
-- 正向：收斂型操作輸出中可辨識結構性結論段落和評估性因素段落的分層，評估性因素有「依賴 user 情境」標示，並有「歸入評估性層的理由」說明
-- 反向：若收斂型操作輸出中評估性因素與結構性結論混合且無分層標示，或出現迴避型結論且無結構性結論先行，則此 commit 未通過
+- 正向：每個 back-edge 執行結束時的狀態記錄顯示落在三種終止狀態之一
+- 反向：若存在某 back-edge 既非已剪除也非 counter=10，則此 commit 未通過
 
-**completeness-termination**：收斂型操作的結構性結論是否在評估性因素之前完成，且評估性因素是否已標示「依賴 user 情境」？（宣告依賴型）
+**completeness-termination**：所有 back-edges 均有明確終止狀態記錄？（宣告依賴型，以 back-edge 集合為宣告集）
 
-**output-compression**：`structural_complete:T|F eval_flagged:T|F layers_explicit:T|F eval_factors:[清單]`
-
-**context-requirements**：Commit C output-compression（op_mode + termination + cumulative）
+**output-compression**：N/A　　**context-requirements**：N/A
 
 ---
 
-### Commit E：後置移除測試（原則約束型）
+### Commit 4（OP，原則約束型）：語義邊界禁區與分類完整性
 
-**intent**：最終輸出中不包含裝飾性覆蓋的片段——即不存在「移除子空間及數學結構引用後，內容不發生實質變化」的片段；裝飾性覆蓋片段已被識別並在輸出前重新操作替換。
+**intent**：輸出中不包含以下任何模式：(a) E/F/G 在 active_edges 非空時執行，(b) 某 back-edge 的 fire_counter > 10 但執行繼續，(c) 某 provisional commit 的結果在其所在 cycle 結束前被宣告跨輪不可撤銷；且所有執行中的 commits 均已分類為 provisional（A/B/C/J）或 global（E/F/G）之一，無未分類。
 
-**edges**：
-- 移除測試邏輯：逐片段移除子空間標籤和數學結構引用；若移除後片段內容不變，判定為裝飾性覆蓋，必須回到對應子空間重新操作，產出實質性的子空間操作結論後替換
-- 此測試在輸出任何片段前執行；不得以「事後補救」方式在片段已呈現後執行
-- 移除測試覆蓋所有宣稱在特定子空間內生成的輸出片段
+**edges**：N/A（OP commit）
 
-**oracle**：
-- 「移除後輸出是否有實質變化」在語義邊界情況依賴判斷（tool oracle 初步，邊界情況升格 user oracle）
+**oracle**：N/A
 
 **validation**：
-- 正向：最終輸出不包含任何移除子空間引用後內容完全不變的片段
-- 反向：若存在某片段在移除子空間標籤後與原內容完全相同，則此 commit 未通過；「相同」指語義等價而非字面等同
+- 正向：無三種禁止模式；每個 commit 執行記錄有 provisional/global 標記
+- 反向：若任一禁止模式出現，或任一 commit 無分類標記，則此 commit 未通過
 
-**completeness-termination**：所有輸出片段是否均通過移除測試（不含裝飾性覆蓋）？（宣告依賴型）
+**completeness-termination**：三種禁止模式均未出現，且所有 commits 均有分類標記？（宣告依賴型）
 
-**output-compression**：`removal_test:pass|fail fragments_checked:[N] decorative_found:[N] reop_done:T|F`
-
-**context-requirements**：Commit C output-compression
+**output-compression**：N/A　　**context-requirements**：N/A
 
 ---
 
-### Commit F：對外輸出語言淨化（原則約束型）
+### Commit 5（OP，漸進型 + 幾何設計型 per-element）：Back-edge 狀態結構與單調性
 
-**intent**：最終對外輸出中不包含任何系統術語（操作模式名稱、路由語言、子空間類型名稱的原始系統標籤），所有系統概念已替換為對應的實質描述。
+**intent**：每個 back-edge 的狀態記錄包含完整四元素結構 `{edge_id, fire_counter[0–10], context_history[], active_flag[T/F]}`；active back-edge set 的大小在整個執行過程中單調非增（剪枝後元素數不逆轉增加）。
 
-**edges**：
-- 需替換的系統術語包含（非窮舉）：子空間類型名稱（補集/交集/有向圖/差集迭代/商空間/距離空間/笛卡爾積）、操作模式名稱（廣度發散/關鍵收斂/概念邊界突破/假說競爭/選項收斂/因果映射/必要條件測試）、路由語言（串接路由/升級路由/三向核查）
-- 替換為實質描述示例：「在正反對立的可能性之間探索張力」替換「補集操作」；「系統性探索各種因果連結」替換「有向圖操作」；「測試移除某個因素後方案是否失敗」替換「差集迭代」
-- 對外輸出段落指：呈現給 user 作為答案的段落；內部操作記錄（如三向核查執行記錄）若不作為答案呈現則不受此約束
+**edges**：N/A（OP commit）
 
-**oracle**：
-- 「系統術語 vs 實質描述」的邊界在語義模糊時需判斷（tool oracle 初步，edge case 升格 user oracle）
+**oracle**：N/A
 
 **validation**：
-- 正向：對外輸出段落不包含任何上述系統術語的原始標籤形式
-- 反向：若在對外輸出段落中發現「補集」「交集」「有向圖」「差集迭代」「商空間」「距離空間」「笛卡爾積」「串接路由」「升級路由」「三向核查」等原始系統標籤，則此 commit 未通過
+- 正向：每個 back-edge 狀態含四元素；active set 大小序列在所有時間戳單調非增
+- 反向：若某 back-edge 狀態記錄缺少任一元素，或 active set 在某點增加，則此 commit 未通過
 
-**completeness-termination**：對外輸出是否不含系統術語原始標籤？（宣告依賴型）
+**completeness-termination**：所有 back-edge 狀態含四元素，且 active set 單調非增？（宣告依賴型）
 
-**output-compression**：`language_clean:T|F terms_replaced:[N] problematic_terms:[如有]`
-
-**context-requirements**：Commit E output-compression
+**output-compression**：N/A　　**context-requirements**：N/A
 
 ---
 
-### Commit G：可行動輸出結構（幾何設計型 + 共振回聲型）
+### Commit 6（OP，關係拓樸型 + 層次一致型）：Back-edge 拓樸與可追溯性
 
-**intent**：最終輸出具備條件-行動連結形式（if X then do Y）的可行動答案；末尾有以可辨識格式標示的累積結論段落；若所有合理思考方式試過仍未收斂，輸出標示「未完成」並說明無法收斂的原因及需要哪些信息才能繼續。
+**intent**：J→A back-edge 在執行前已顯式宣告（方向：J 指向 A）；每次觸發時 context transfer 的內容格式為「矛盾描述（一句話）+ 當前 global commits 摘要（壓縮）」而非完整執行歷史；且每次 back-edge 觸發後，A₂ 的 framing 修訂理由可在 J 的矛盾描述中找到直接根據。
 
-**edges**：
-- if-then 結構可以有多個條件分支；每個分支必須有明確的行動指向（do Y），不得只有描述
-- 累積結論段落必須以可辨識的格式標示出現在輸出末尾（與操作過程段落有明確區隔），串接情境下為統一框架版本
-- 「未完成」情境：必須說明（a）哪些思考方式已嘗試；（b）為何未能收斂；（c）需要哪些具體信息才能繼續
-- 最終輸出不得以迴避型結論（「取決於個人偏好」）替代 if-then 結構
+**edges**：N/A（OP commit）
 
-**oracle**：
-- 最終答案是否真正具備可行動性（vs 描述性陳述），在問題類型邊界情況依賴判斷（部分 user oracle）
+**oracle**：A₂ 修訂理由與 J 矛盾描述的語義可追溯性（邊界情況 tool oracle）
 
 **validation**：
-- 正向：輸出末尾有可辨識的累積結論段落，且主體包含至少一個 if-then 結構（或「未完成」標示附有原因說明和所需信息）
-- 反向：若輸出結尾無可辨識的累積結論段落，或主體只有描述性陳述且無 if-then 結構，或「未完成」標示無原因說明，則此 commit 未通過
+- 正向：執行前有 J→A 宣告；每次觸發的 context transfer 內容符合格式；A₂ 的每次修訂有 J 根據
+- 反向：若 context transfer 為完整歷史，或 A₂ 引入 J 未偵測到的新假設，則此 commit 未通過
 
-**completeness-termination**：if-then 結構（或「未完成」標示附說明）是否出現，且累積結論段落是否在末尾可辨識？（宣告依賴型）
+**completeness-termination**：J→A 宣告是否存在，context 格式是否正確，A₂→J 可追溯性是否成立？（宣告依賴型）
+
+**output-compression**：N/A　　**context-requirements**：N/A
+
+---
+
+### Commit 7（OP，保存型）：原始問題與 Global Commits 保存
+
+**intent**：A₁…Aₙ 的所有 framing 修訂中，original_q 的語義核心保持不變（修訂的是 framing 假設，不是問題本身）；每輪 cycle 的 context-requirements 中包含前序所有 global commits 摘要，不遺失。
+
+**edges**：N/A（OP commit）
+
+**oracle**：original_q 語義是否漂移（邊界情況升格 user oracle）
+
+**validation**：
+- 正向：各輪 A 的 original_q 語義一致；每輪 context-requirements 含 global commits 摘要
+- 反向：若某輪 original_q 與首輪語義不同，或某輪缺 global commits，則此 commit 未通過
+
+**completeness-termination**：original_q 跨輪語義一致，global commits 在每輪可取用？（宣告依賴型）
+
+**output-compression**：N/A　　**context-requirements**：N/A
+
+---
+
+### Commit 8（OP，分散計量型）：Per-edge Counter ≤ 10
+
+**intent**：每個 back-edge 各自的 fire_counter 在整個執行中不超過 10（個體上界，非所有 back-edge 的總量）；任一 back-edge 的 counter 達到 10 時，執行立即終止並宣告失敗。
+
+**edges**：N/A（OP commit）
+
+**oracle**：N/A（計數為 tool oracle，自動可觀察）
+
+**validation**：
+- 正向：所有 back-edge 的 fire_counter 在所有記錄中 ≤ 10；counter=10 的情況對應失敗宣告
+- 反向：若某 back-edge 的 counter > 10 但執行繼續，則此 commit 未通過
+
+**completeness-termination**：所有 back-edge counter ≤ 10，counter=10 是否觸發失敗終止？（宣告依賴型）
+
+**output-compression**：N/A　　**context-requirements**：N/A
+
+---
+
+### Commit 9（SC post-termination）：TerminalOutput
+
+**intent**：success termination 宣告後，最終 cycle 的操作結論已完成 E（移除測試）→ F（語言淨化）→ G（可行動輸出）的 terminal 處理，輸出具備 if-then 結構與可辨識的累積結論段落；failure 時此 commit 標記 N/A，不執行。
+
+**edges**：
+- 必須在 Commit 2 宣告 success 後才可執行；failure termination 後禁止執行
+- 委派給 internal-think-wop 的 terminal phase（E/F/G），傳入最終 cycle 的操作結論摘要
+
+**oracle**：最終 cycle 的操作結論是否達到 internal-think-wop E/F/G 輸入品質要求（記入 oracle_decl）
+
+**validation**：
+- 正向：包含 E/F/G 執行結果，具備 if-then 結構和累積結論段落
+- 反向：若在 failure 後執行，或輸出缺 if-then 結構，則此 commit 未通過
+
+**completeness-termination**：E/F/G 已完成且輸出符合 internal-think-wop 可行動格式？（宣告依賴型）
+
+**output-compression**：`terminal_phase:[E✓F✓G✓] conclusion_clean:[T|F]`
+
+**context-requirements**：Commit 2 output-compression（termination:success）；最終輪 Commit 1 output-compression（操作結論摘要）
+
+---
+
+### Commit 10（SC post-termination）：人類可讀輸出渲染
+
+**intent**：以 original_q 的問法與語氣為格式錨點，將 Commit 9 的思考結論渲染為對人類直接可讀的最終輸出——不含任何執行記錄、系統狀態、WOP 術語或 cycle 計數；回答形式由問題性質決定，而非由執行架構決定。
+
+**edges**：
+- original_q 格式錨點：問建議 → 給具體建議；問比較 → 給比較結果與條件分支；問診斷 → 給診斷步驟；格式必須對應問法，不得以抽象分析取代具體回答
+- 禁止內容清單（任一項出現即判定此 commit 未通過）：
+  - cycle 計數標籤（「Cycle 1」「Cycle 2」等）
+  - frame_check 結果、back-edge 觸發記錄、fire_counter 值
+  - 任何「執行摘要」「執行記錄」「結構記錄」類段落標題或內容
+  - 假設清單（以 A1/A2/B1 等方式標記的 framing 假設）
+  - think-wop 或 internal-think-wop 的任何系統術語（含 commit 名稱、模式名稱、路由語言）
+- 若 Commit 9 的 Commit G 輸出不含上述禁止內容，可直接採用；若仍含禁止內容，必須重新渲染——以 original_q 為唯一錨點重寫輸出，不得在重寫中引入新的分析方向
+- 累積結論必須在輸出末尾以可一眼辨識的形式呈現，不得嵌入分析段落中
+- 輸出長度與問題複雜度匹配：簡單問題不需要長篇分析，複雜問題需要完整條件分支
+
+**oracle**：
+- 輸出格式是否真正匹配 original_q 的問法（agent 初步判斷 tool oracle；是否對人類真正易讀為 user oracle）
+
+**validation**：
+- 正向：禁止內容清單中任一項均未出現；回答格式與 original_q 問法相符；累積結論在末尾可辨識
+- 反向：若對外輸出含任一禁止內容、或格式與問法明顯不符（如問具體建議卻只給抽象框架），則此 commit 未通過
+
+**completeness-termination**：對外輸出是否完全不含禁止內容，且格式符合 original_q 問法，且累積結論可辨識？（宣告依賴型，以禁止內容清單為宣告集合）
 
 **output-compression**：N/A（chain 終點）
 
-**context-requirements**：Commit F output-compression；Commit D output-compression（layers_explicit 確認）
-
----
-
-### Commit H：跨子空間結構對齊（關係拓樸型 + 保存型）
-
-**intent**：若已探索多個子空間，跨子空間結構對齊已完成——在所有子空間結果中結構性不變的屬性已顯式識別，子空間間的張力邊界已顯式宣告；最終累積結論為統一框架版本，而非各子空間結論的並列串接。
-
-**edges**：
-- 此 commit 僅在已探索多個子空間時執行；單一子空間情境標記此 commit 為 N/A
-- 跨子空間不變屬性識別：找出在所有已探索子空間結果中均成立的結構性屬性，顯式宣告
-- 張力邊界宣告：哪個子空間在哪個維度上得出不同的結論，必須顯式宣告——不得取平均，不得以「各有道理」迴避
-- 統一框架：以跨子空間不變屬性為核心，張力邊界為邊界標示，組成統一框架；不是各子空間結論的串接（即使加了過渡語）
-
-**oracle**：
-- 跨子空間不變屬性的識別是否完整（tool oracle 初步，user oracle 確認）
-
-**validation**：
-- 正向：多子空間情境下，輸出包含跨子空間不變屬性的顯式宣告和張力邊界的顯式宣告，累積結論為統一框架形式
-- 反向：若累積結論只是各子空間結論的並列列舉（即使有連接詞），或未宣告任何跨子空間不變屬性，則此 commit 未通過
-
-**completeness-termination**：跨子空間不變屬性是否已顯式識別，張力邊界是否已宣告，統一框架是否已形成？（宣告依賴型）
-
-**output-compression**：`multi_subspace:T|F invariants:[清單] tension_boundary:[清單] unified:T|F`
-
-**context-requirements**：所有已完成子空間的 Commit C output-compression
-
----
-
-### Commit I：關鍵收斂輸出性質判斷（序列完整型，商空間專屬）
-
-**intent**：商空間的關鍵收斂操作終止前，已顯式判斷當前收斂輸出的性質（「問題/需求」vs「可行動選項」），並基於此判斷顯式決定是否串接距離空間的概念邊界突破操作。
-
-**edges**：
-- 此 commit 僅在商空間的關鍵收斂階段執行
-- 性質判斷邏輯：輸出若指向「仍需要重新框架才能回答的問題」→ 性質為問題/需求 → 串接距離空間；輸出若指向「可直接執行的選項」→ 性質為可行動選項 → 可直接進入 Commit G
-- 性質判斷必須在收斂宣告之前執行；不得先宣告收斂再補判斷
-
-**oracle**：
-- 「問題/需求」vs「可行動選項」在語義邊界情況依賴判斷（user oracle when borderline）
-
-**validation**：
-- 正向：關鍵收斂操作輸出包含顯式的性質判斷（問題/需求 or 可行動選項）及後續路由決定（串接距離空間 or 直接輸出）
-- 反向：若關鍵收斂操作輸出無此性質判斷直接宣告收斂，或性質判斷在收斂宣告之後才出現，則此 commit 未通過
-
-**completeness-termination**：性質判斷是否已顯式出現，且後續路由決定已記錄？（宣告依賴型）
-
-**output-compression**：`nature:[problem|actionable] relay_to_boundary:T|F rationale:[一句話]`
-
-**context-requirements**：Commit C output-compression（op_mode=商空間）
-
----
-
-### Commit J：後置框架一致性核查（保存型）
-
-**intent**：所有子空間操作完成後，Commit A 的框架假設（含 assume+declare 的假設宣告）已對照所有操作結論核查——若操作結論與框架假設一致，核查通過並記錄；若存在矛盾，矛盾已以顯式修訂或升格 user oracle 的方式處理完畢，後置流程接收的是已核查的框架狀態。
-
-**edges**：
-- 僅在所有 Commit C 循環完成後（三向核查第②問最後一次回答「不觸發串接」）執行；不得在操作途中執行
-- 核查步驟：對照 Commit A output-compression 的 assumptions 清單，逐一問：「此操作結論是否與此假設一致，或反駁了此假設？」
-- 若無矛盾：標記 `frame_check:pass`，繼續後置流程
-- 若有矛盾：
-  - 可推斷假設失效（非強約束維度）→ 顯式宣告：「Commit A 假設 [X] 與操作結論 [Y] 矛盾，修訂為 [Z]」，標記 `frame_check:modified`，繼續
-  - 強約束維度假設失效 → 升格 user oracle，等待確認後決定是否重做 Commit A；標記 `frame_check:escalated`，暫停執行
-- 若 Commit A 的 strategy 為 `clear`（無假設宣告）：此 commit 標記為 N/A，直接跳過
-
-**oracle**：
-- 假設修訂幅度是否足以觸發子空間重選（修訂後重做 Commit A 是否會選不同子空間）→ agent 無法單方面確認，若不確定須升格 user oracle
-
-**validation**：
-- 正向：核查記錄已出現（frame_check:pass / modified / escalated / N/A 之一），若有矛盾，處理路徑已完成
-- 反向：若在 Commit A strategy 非 clear 的情況下，直接進入 Commit E 而無 Commit J 核查記錄，或矛盾存在但靜默跳過，則此 commit 未通過
-
-**completeness-termination**：Commit A 的所有框架假設是否已對照操作結論核查，矛盾處理路徑是否完成？（宣告依賴型：假設集合由 Commit A output-compression 的 assumptions 欄位定義）
-
-**output-compression**：`frame_check:[pass|modified:摘要|escalated|N/A] assumptions_reviewed:[N] contradictions:[0|N:摘要]`
-
-**context-requirements**：Commit A output-compression（strategy + assumptions 清單）；最後一輪 Commit C output-compression（cumulative，作為對照基準）；若有多子空間：Commit H output-compression（invariants + tension_boundary）
+**context-requirements**：Commit 9 output-compression（conclusion_clean 狀態）；Commit 9 的 Commit G 輸出（思考結論原文）；original_q（格式錨點）
 
 ---
 
@@ -321,41 +258,33 @@ think-wop 的執行由當前狀態路由到不同類型操作（框架判斷、�
 
 ```
 讀入 lens 前置義務
-  → 讀入 lens/SKILL.md 必須是執行任何操作前的第一個動作
-  → lens 跨越視角是設計判斷的前提框架，不是執行中的查找表
+  → lens/SKILL.md 必須是執行前的第一個動作
+  → lens 跨越視角是所有設計判斷的前提框架，不是執行中的查找表
 
-執行序列約束（CondBranch 路由不變量）
-  → Commit A（框架判斷）完成後，才可進入 Commit B（子空間選擇）
-  → Commit B（子空間宣告）完成後，才可進入 Commit C（子空間操作）
-  → Commit C（每次子空間操作）完成後，視三向核查第②問結果：
-      - 若觸發串接：顯式宣告觸發條件 → 進入 Commit B（重新選定子空間）→ 再次 Commit C
-      - 若觸發升級：顯式宣告失真原因 → 進入 Commit B（切換子空間）→ 再次 Commit C
-      - 若不觸發：繼續執行後置流程
-  → 收斂型操作（假說競爭/選項收斂/關鍵收斂/必要條件測試）必須在 Commit C 內完成 Commit D 的分層要求
-  → 商空間的關鍵收斂階段必須執行 Commit I（性質判斷）才能宣告此輪收斂完成
-  → 多子空間情境下（三向核查第②問曾觸發串接）：Commit H 在所有子空間操作完成後執行
-  → Commit J（後置框架一致性核查）在 Commit H 之後（無多子空間時：最後一輪 Commit C 之後）執行，先於 Commit E；若 Commit A strategy 為 clear 則標記 N/A 跳過
-  → Commit E（後置移除測試）在 Commit J 之後執行
-  → Commit F（語言淨化）在 Commit E 之後執行
-  → Commit G（可行動輸出）是最終輸出步驟
+SC 外層序列
+  → 最後一輪 Commit 1 完成後，才可執行 Commit 2（Termination）
+  → Commit 2 宣告 success 後，才可執行 Commit 9（TerminalOutput）
+  → Commit 9 完成後，才可執行 Commit 10（HumanOutput）
+  → Commit 2 宣告 failure 時，Commit 9 與 Commit 10 均標記 N/A，不執行
+
+Iterator 內部委派範圍
+  → 每輪 Commit 1 呼叫 internal-think-wop 的範圍限定為 A→B→C→J
+  → E/F/G 不得在 Commit 1 的委派範圍內執行
+
+Back-edge context transfer 格式
+  → 每次觸發傳入 A₂ 的內容只能是：矛盾描述（一句話）+ global commits 摘要（壓縮）
+  → 禁止傳入完整執行歷史（rework-principles Invariant B）
 
 輸入要求
-  → 輸入必須為可答型問題；若接收到開放探索型問題（如「XX 是什麼」），必須先提示呼叫者將其翻譯為可答型問題（如「在 XX 情境下，應選擇 A 還是 B？」），不得直接執行
-  → 可答型問題的判斷標準：問題有明確的對比方向或可評估的標準，允許「更好/更差」「是/否」「優先 A/優先 B」等類型的答案
+  → 輸入必須為可答型問題（同 internal-think-wop）；開放探索型問題須先翻譯為可答型
 
-框架判斷中的可推斷性測試義務
-  → 框架模糊時，必須先執行可推斷性測試（「此維度能否從 context 推斷？」）
-  → 可推斷 → 推斷後執行假設後宣告，然後繼續
-  → 真正缺失（無法推斷） → 區分是否為強約束維度：
-      強約束維度（多方關係脈絡/用戶立場等）→ 升格 user oracle（停止等待確認）
-      非強約束維度 → 執行假設後宣告，繼續執行
+失敗時行為
+  → Commit 2 宣告 failure 後：輸出失敗報告，說明哪條 back-edge 達到 10 次
+    及每輪修訂摘要（供 user 診斷 framing 為何未收斂）
+  → 不執行 Commit 9，不產出思考結論
 
-串接路由不得跳過前者的完整輸出
-  → 任何串接路由觸發時，必須完整輸出前者的操作結論（含三向核查完整記錄和累積結論），不得直接跳入後者
-
-評估性因素與結構性結論的分層時機
-  → 結構性結論必須在評估性因素引入前完成，兩者不得在同一段落中無分層地混合
-
-framing-principles 引用
-  → framing-principles 作為強約束維度識別的規範來源；此引用在設計時固化，不在執行時調用 framing-principles skill
+升級候選備忘（日後考慮提升至 WOP principles）
+  → Cyclic commit 設計：active back-edge set 必須單調非增
+  → Cyclic commit 設計：每個 commit 的 irrevocability scope 必須顯式宣告
+    （cycle-local 或 global）
 ```
