@@ -29,7 +29,7 @@ ground-wop 有 5 個執行階段。Phase 1 與 Phase 2 Part A 可平行（無狀
 
 ---
 
-### Phase 1：Oracle 維度填補（主 agent；可與 Phase 2 Part A 平行）
+### Phase 1：Oracle 維度填補（獨立 subagent；可與 Phase 2 Part A 平行）
 
 **intent**：目標技能 oracle_decl 中所有 user oracle 項目均已有對應 tool oracle 自答值——elicit-wop 執行提問框架（結構性覆蓋效益來自框架本身），由 agent 以 tool oracle 自答所有問題。
 
@@ -151,7 +151,7 @@ ground-wop 有 5 個執行階段。Phase 1 與 Phase 2 Part A 可平行（無狀
 
 ---
 
-### Phase 5：接地執行（主 agent）
+### Phase 5：接地執行（獨立 subagent）
 
 **intent**：exec list 中的每條 commit 已按序執行，遵守接地執行框架中的 oracle 感知邊界與 edges 執行約束（[A-invariants] 頂層 edges、[A-commit-edges]、[B-edges]）；所有 tool oracle 填補自動接受。
 
@@ -200,9 +200,10 @@ Commits 邊條萃取義務
   → Phase 3 的子空間分析工具固定為 think-wop；Phase 4 的覆蓋工具固定為 coverage-wop；不路由至其他工具
 
 Subagent 架構
-  → Phase 2、3、4 各自開獨立 subagent，context 互不污染
-  → Phase 1（elicit 互動）、Phase 5（就地補問）由主 agent 執行
-  → Phase 1 與 Phase 2 subagent 可同時開啟，Phase 2 Part A 先行，Phase 2 Part B 等 Phase 1 完成後繼續
+  → Phase 1、2、3、4、5 各自開獨立 subagent，context 互不污染
+  → Phase 1 與 Phase 2 subagent 可同時開啟，Phase 2 Part A 先行，Phase 2 Part B 等 Phase 1 output-compression 傳入後執行
+  → 各 phase 之間的狀態傳遞靠 output-compression 而非 context 殘留
+  → Phase 1 獨立 context 確保 elicit-wop 在不受後續 phase context 壓縮的情況下完整執行
 
 Tool Oracle 自答設計根據
   → 結構性覆蓋效益來源：elicit-wop 的提問框架本身——elicit-wop 生成問題 = 識別出維度 = 強制覆蓋該維度；此效益與 user 是否回答無關
