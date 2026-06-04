@@ -468,7 +468,13 @@ internal-think-wop → think-wop 的對外輸出淨化版（去除系統術語�
 compile-wop        → 整合所有 principles，產出 lens
 renovate-wop       → 對現有 skill 進行乾淨 context 翻新，保存所有能力
 coverage-wop       → 不變量空間補全掃描（輸出屬性維度矩陣枚舉）
+```
 
+**新增基礎建設工具時**：必須同步更新兩處（wop-modifier 負責維護）：
+1. 上方清單（此處）
+2. `.claude/scripts/wop-submit.sh` 的排除清單——hook rule 2 明確列舉基礎建設工具名稱，漏更新會導致新工具被 ground-wop 代理執行
+
+```
 【執行工具】透過 ground-wop 執行，或作為 ground-wop 的組成環節
 
 ground-wop         → 統一執行層：動態生成 commits（Mode B 自問自答 / Mode A user 提供 A-source）
