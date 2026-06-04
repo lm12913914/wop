@@ -470,9 +470,7 @@ renovate-wop       → 對現有 skill 進行乾淨 context 翻新，保存所�
 coverage-wop       → 不變量空間補全掃描（輸出屬性維度矩陣枚舉）
 ```
 
-**新增基礎建設工具時**：必須同步更新兩處（wop-modifier 負責維護）：
-1. 上方清單（此處）
-2. `.claude/scripts/wop-submit.sh` 的排除清單——hook rule 2 明確列舉基礎建設工具名稱，漏更新會導致新工具被 ground-wop 代理執行
+**新增基礎建設工具時**：此清單與 `wop-submit.sh` 排除清單須同步更新——skill-creator-wop Commit 8 已內建此義務，由建立 skill 的流程保證。
 
 ```
 【執行工具】透過 ground-wop 執行，或作為 ground-wop 的組成環節

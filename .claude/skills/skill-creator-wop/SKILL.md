@@ -456,6 +456,12 @@ skill-creator-wop 有 9 個執行階段，各階段有明確的狀態輸入/輸�
   結構性 gap（格式錯誤、元素缺失）→ agent 可自行診斷（tool oracle）
   意圖語義 gap（「此 property 是否真正覆蓋 user 意圖的核心屬性？」）→ user oracle，必須升格確認
   不得以 tool oracle 流程處理意圖語義 gap——此為最常見的 oracle 混用點
+- **基礎建設工具分類義務**：若此 skill 屬於基礎建設工具（直接呼叫、不透過 ground-wop 的穩定性優先工具），
+  在終止前必須同步更新兩處：
+  1. `.claude/skills/wop/SKILL.md` 的基礎建設工具清單
+  2. `.claude/scripts/wop-submit.sh` 的 hook rule 2 排除清單
+  漏更新任一處將導致新工具被 ground-wop 代理執行，違反基礎建設穩定性前提。
+  判斷依據：此 skill 的 commits 本身是規格（而非 B-source 默認值），且穩定性優先於 context-grounded 可變性。
 **oracle**：
 - oracle_decl 邊界：agent 無法確認感知盲區的完整範圍（user oracle）——此 commit 是整條 chain 中 user oracle 密度最高的點
 - 完整性終止四個問題中，「認出自己的原始意圖」的判斷完全在 user，agent 無法代為回答
