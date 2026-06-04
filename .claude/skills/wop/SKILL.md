@@ -32,7 +32,7 @@ WOP = Warrant Output Properties（保證輸出屬性）。Warrant 精確捕捉�
 > Hook 機制說明：
 > - UserPromptSubmit hook：每輪開始前注入條件（`wop-submit.sh`）
 >   1. lens 尚未讀入時，必須先呼叫 lens skill（阻斷性）
->   2. 執行 WOP skill 時，預設以 ground-wop B-source mode 執行（skill commits 為執行規格，coverage-wop 補全缺口）；user 明確指定 A-source mode 時才改由 think-wop 動態生成 commits
+>   2. 執行 WOP skill 時，以 ground-wop Mode B 為預設（跳過 elicitation，agent 自問自答 oracle，think-wop + coverage-wop 結構效益完整保留）；user 明確指定 Mode A 時才進入 elicitation 互動
 > - Flag file `.claude/.wop-active` 存在時 hook 才注入；呼叫此 skill 即視為啟用。
 
 ---
@@ -153,29 +153,29 @@ WOP skill 的 `commits` 在設計時有兩種來源性質：
 
 **A-source（任務情境錨定）**：commits 由 user 提供的任務情境、domain knowledge、具體約束在執行時動態生成——每次執行的 commits 都針對當前任務量身設計。
 
-`ground-wop` 是 WOP 的統一執行層，有兩種模式：
+`ground-wop` 是 WOP 的統一執行層。**在兩種模式下，skill 的 `commits` 段落都被排除**——commits 是設計時的 B-source 假設具體化，ground-wop 每次執行都以 think-wop 重新生成；skill 檔案裡留著的 commits 只是 template，不進入執行。
 
-**B-source mode（預設）**：commits 來自 skill 的設計規格，直接使用；coverage-wop 補全遺漏維度後執行。
+兩種模式的差異在於 **oracle 問題的回答者**：
 
-```
-Phase 1（可選）：elicit-wop — 萃取任務 context
-Phase 2：讀入 skill 完整四欄位（含 commits）
-Phase 3：以 skill commits 為執行規格（跳過 think-wop 動態生成）
-Phase 4：coverage-wop 掃描補全遺漏的不變量維度
-Phase 5：執行，持續遵守 oracle_decl 與 edges
-```
-
-**A-source mode（明確指定）**：commits 由 think-wop 從任務情境動態生成，取代 skill 的設計規格。
+**Mode B（B-source，預設）**：跳過 elicitation，agent 自問自答所有 oracle 問題（以訓練分佈默認值填補）。think-wop + coverage-wop 的結構性保護仍完整運作——「形成問題 = 識別出維度 = 強制覆蓋」，不論 user 是否提供具體答案。
 
 ```
-Phase 1（可選）：elicit-wop — 萃取 A-source：任務目標、domain 約束、精度要求
-Phase 2：讀入目標 skill 的穩定不變量（intent / oracle_decl / edges）— 不讀 commits
-Phase 3：think-wop 從 A-source + skill 不變量動態生成當次執行的 commits
-Phase 4：coverage-wop 掃描補全遺漏的不變量維度
-Phase 5：以動態 commits 執行，持續遵守 oracle_decl 與 edges
+Phase 0：路由確認（Mode B）
+Phase 2：讀入 skill（排除 commits 段落）
+Phase 3：think-wop 以空情境動態生成 commits（agent 自問自答）
+Phase 4：coverage-wop 掃描補全遺漏維度
+Phase 5：執行，B-source 填補自動接受
 ```
 
-**A-source mode 的 Commits 禁止繼承**：切換到 A-source mode 時，skill 的 `commits` 欄位從不被讀取——commits 每次執行都從 A-source 重新生成。
+**Mode A（A-source，明確指定）**：先跑 elicit-wop，user 實際回答 oracle 問題，建立 A-source 表後再生成 commits。
+
+```
+Phase 0：路由確認（Mode A）
+Phase 1 ∥ Phase 2：elicit-wop 建立 A-source 表 / 讀入 skill（排除 commits 段落）
+Phase 3：think-wop 以 A-source 表動態生成 commits
+Phase 4：coverage-wop 掃描補全遺漏維度
+Phase 5：執行，A-source 缺口就地補問
+```
 
 **基礎建設例外**：`skill-creator-wop` / `think-wop` / `internal-think-wop` / `compile-wop` / `renovate-wop` 直接呼叫，不透過 ground-wop。這些工具的 commits 本身就是規格（不是 B-source 默認值），穩定性優先於 context-grounded 可變性。
 
