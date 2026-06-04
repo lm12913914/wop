@@ -150,7 +150,7 @@ description: >
 
   wop-modifier 的操作範圍僅限目錄名稱以 -principles 結尾的 skill
     → 判斷依據：目錄名稱，與文件內容的概念層（edges/oracle/intent 等）無關
-    → 目錄名稱不以 -principles 結尾（如 proxy-wop、exhaust-wop）→ 屬於 skill
+    → 目錄名稱不以 -principles 結尾（如 explain-wop、think-wop）→ 屬於 skill
       立即停止並改用 skill-creator-wop
     → 不得以「此次修改涉及 principles 相關概念」作為使用 wop-modifier 的依據
 

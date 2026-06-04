@@ -2,7 +2,7 @@
 name: skill-creator-wop
 description: >
   從 user 意圖出發，完成 domain 探索（正式探索或從現有對話 context 萃取），引導建立 WOP 合規的 skill。
-  核心能力：domain 探索（exhaust-wop / think-wop）、對話 context 萃取、不變量對象識別、
+  核心能力：domain 探索（think-wop + coverage-wop 收斂迴圈）、對話 context 萃取、不變量對象識別、
   方法型語言攔截、commits 雙測試驗證、7層16結構類型識別、principles 效果驗證。
   觸發方式：建立新 skill。
 ---
@@ -86,12 +86,12 @@ skill-creator-wop 有 9 個執行階段，各階段有明確的狀態輸入/輸�
 - 路由決策（讀完目錄樹後執行）：
   - 若當前 session context 包含對此 domain 的豐富討論（高價值方向、設計約束、考量均已在對話中顯式耗盡）
     → 對話萃取路徑：從 context 識別並結構化 domain 知識，形成等效於正式探索的結構化摘要；
-      不另行呼叫 exhaust-wop / think-wop；「已知」不等於「對話中已耗盡」——需顯式引用 context 段落
-  - 否 → 正式探索路徑：依 domain 性質選擇工具並執行：
-      - domain 有明確的高價值方向集合（可枚舉）→ exhaust-wop
-      - domain 有數學結構可識別（空間、關係、邏輯）→ think-wop
-      - 兩者皆可時，優先 exhaust-wop
-      - exhaust-wop：跑完所有高價值方向後才輸出；think-wop：對應數學空間結構化後深探
+      不另行呼叫 think-wop；「已知」不等於「對話中已耗盡」——需顯式引用 context 段落
+  - 否 → 正式探索路徑：think-wop + coverage-wop 收斂迴圈：
+      - Step 1：以「[domain] 有哪些重要的設計方向與結構約束？」呼叫 think-wop 深探
+      - Step 2：以當前累積的 domain 知識為 context，呼叫 coverage-wop 掃描缺口維度
+      - Step 3：coverage-wop 識別出未覆蓋方向（Δ≠∅）→ 以缺口為問題補充後回到 Step 1
+      - Step 4：coverage-wop 無新方向（Δ=∅）→ 探索收斂（宣告依賴型完整性）
 - 充分性確認為 user oracle（兩條路徑均須顯式確認）：
   「以下是 domain 探索結果：[摘要]。這個結果充分到可以開始定義 commits 嗎？」
   若 user 確認不充分 → 補充探索（延伸讀取目錄 / 重新呼叫探索工具）→ 再次向 user 確認；循環直至充分
