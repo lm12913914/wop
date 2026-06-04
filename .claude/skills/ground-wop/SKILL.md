@@ -18,7 +18,7 @@ oracle_decl user oracle 分類完整性
   → 可能遺漏某些 user oracle 項目，或誤將 tool oracle 納入強制維度
   → 邊界案例須向 user 確認後再分類
 
-A-source 覆蓋充分性（以 oracle_decl 為基準）
+Oracle 維度覆蓋充分性（以 oracle_decl 為基準）
   → 強制維度清單覆蓋了 oracle_decl 的 user oracle 項目，但不超出 oracle_decl 本身的範圍
   → 若目標技能的 oracle_decl 本身有遺漏，此覆蓋保證不超出 oracle_decl 的完整性
 ```
@@ -96,7 +96,7 @@ ground-wop 有 6 個執行階段（含初始路由）。Phase 1 與 Phase 2 可�
 - 開獨立 subagent 執行
 - 讀取目標技能的 SKILL.md，提取 commits 段落以外的所有內容
 - 「commits 段落已排除」是唯一過濾條件，不枚舉欄位名稱——技能可能有任意欄位結構
-- commits 排除理由：commits 是設計時的 B-source 假設具體化，在當前任務的 A-source 情境下適用性無保證
+- commits 排除理由：commits 是設計時的 B-source 假設具體化，在當前任務情境下適用性無保證；每次執行必須從情境重新生成
 - 驗收為 tool oracle：「commits 段落是否已排除、其餘內容是否完整」，不需 user 介入
 
 **oracle**：N/A
@@ -146,7 +146,7 @@ ground-wop 有 6 個執行階段（含初始路由）。Phase 1 與 Phase 2 可�
 - 開獨立 subagent 執行
 - 呼叫 coverage-wop，輸入：動態 commits（Phase 3）+ 技能不變量（Phase 2）+ Phase 1 oracle context（Mode A：user 回答；Mode B：B-source 自答）
 - 每個 GAP/Partial 格子顯式處理：真實缺口 → 補入新 commit；不適用 → 附理由記錄
-- exec list 不需 user 確認（coverage-wop 結構性保證 + Phase 1 A-source 充分性已足夠）
+- exec list 不需 user 確認（coverage-wop 結構性保證 + Phase 1 oracle context 充分性已足夠）
 
 **oracle**：coverage-wop 維度識別完整性（coverage-wop 自身的宣告依賴型機制保證）
 
