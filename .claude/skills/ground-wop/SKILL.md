@@ -2,7 +2,7 @@
 
 ## Intent
 
-對任意技能的任意執行，以 per-task A-source 取代技能預設 B-source commits，動態產生上下文接地的執行清單——以 elicit-wop 建立 A-source 表（可選）、讀取技能所有非 commits 內容、think-wop 生成接地 commits、coverage-wop 補缺、依清單執行。即使在純結構性加強模式（無 A-source 互動），提問框架的結構性覆蓋效益仍完整保留。
+對任意技能的任意執行，以 per-task oracle context 取代技能預設 B-source commits，動態產生上下文接地的執行清單——elicit-wop 生成問題並填補 oracle 維度（Mode A：user 回答；Mode B：agent 自答）、讀取技能所有非 commits 內容、think-wop 生成接地 commits、coverage-wop 補缺、依清單執行。兩種模式均完整觸發提問框架的結構性覆蓋效益。
 
 ---
 
@@ -134,7 +134,7 @@ ground-wop 有 6 個執行階段（含初始路由）。Phase 1 與 Phase 2 可�
 
 **output-compression**：`phase:3 commits:[N] all_output_properties:true`
 
-**context-requirements**：Phase 1 output-compression（A-source 表，Mode A）；Phase 2 output-compression（技能不變量）
+**context-requirements**：Phase 1 output-compression（oracle context）；Phase 2 output-compression（技能不變量）
 
 ---
 
@@ -144,7 +144,7 @@ ground-wop 有 6 個執行階段（含初始路由）。Phase 1 與 Phase 2 可�
 
 **edges**：
 - 開獨立 subagent 執行
-- 呼叫 coverage-wop，輸入：動態 commits（Phase 3）+ 技能不變量（Phase 2）+ A-source 表（Phase 1，Mode A）或任務材料（Mode B）
+- 呼叫 coverage-wop，輸入：動態 commits（Phase 3）+ 技能不變量（Phase 2）+ Phase 1 oracle context（Mode A：user 回答；Mode B：B-source 自答）
 - 每個 GAP/Partial 格子顯式處理：真實缺口 → 補入新 commit；不適用 → 附理由記錄
 - exec list 不需 user 確認（coverage-wop 結構性保證 + Phase 1 A-source 充分性已足夠）
 
@@ -158,7 +158,7 @@ ground-wop 有 6 個執行階段（含初始路由）。Phase 1 與 Phase 2 可�
 
 **output-compression**：`phase:4 gaps_found:[N] gaps_resolved:[N] exec_list:[final_N_commits]`
 
-**context-requirements**：Phase 3 output-compression（動態 commits）；Phase 2 output-compression（技能不變量）；Phase 1 output-compression（A-source 表，Mode A）
+**context-requirements**：Phase 3 output-compression（動態 commits）；Phase 2 output-compression（技能不變量）；Phase 1 output-compression（oracle context）
 
 ---
 
@@ -183,7 +183,7 @@ ground-wop 有 6 個執行階段（含初始路由）。Phase 1 與 Phase 2 可�
 
 **output-compression**：N/A（chain 終點）
 
-**context-requirements**：Phase 4 output-compression（exec list）；Phase 2 output-compression（技能不變量，含 oracle/edges）；Phase 1 output-compression（A-source 表，Mode A）
+**context-requirements**：Phase 4 output-compression（exec list）；Phase 2 output-compression（技能不變量，含 oracle/edges）；Phase 1 output-compression（oracle context）
 
 ---
 
@@ -191,9 +191,9 @@ ground-wop 有 6 個執行階段（含初始路由）。Phase 1 與 Phase 2 可�
 
 ```
 階段序列約束
-  → Phase 0 → Phase 1（Mode A）∥ Phase 2 → Phase 3 → Phase 4 → Phase 5
+  → Phase 0 → Phase 1 ∥ Phase 2 → Phase 3 → Phase 4 → Phase 5
   → Phase 1 與 Phase 2 無狀態依賴，可平行；兩者均完成後才可進入 Phase 3
-  → Mode B 跳過 Phase 1，直接 Phase 2 → Phase 3 → Phase 4 → Phase 5
+  → Mode A / Mode B 差異只在 Phase 1 的回答者，不影響階段序列
 
 Commits 禁止繼承
   → 目標技能的 commits 段落不得用於 Phase 5 執行
@@ -207,7 +207,7 @@ Commits 禁止繼承
 Subagent 架構
   → Phase 2、3、4 各自開獨立 subagent，context 互不污染
   → Phase 0（路由）、Phase 1（elicit 互動）、Phase 5（就地補問）由主 agent 執行
-  → Phase 1（Mode A）與 Phase 2 subagent 可同時開啟，平行進行
+  → Phase 1 與 Phase 2 subagent 可同時開啟，平行進行
 
 純結構性加強模式的設計根據
   → Mode B 的結構性效益來源：elicit-wop 的提問框架本身——elicit-wop 生成問題 = 識別出維度 = 強制覆蓋該維度；此效益與 user 是否回答無關
