@@ -83,15 +83,22 @@ ground-wop 有 5 個執行階段。Phase 1 與 Phase 2 Part A 可平行（無狀
     - 動態 edges [B]：oracle context 各維度對應的執行義務
     - 動態 oracle_decl [B]：elicit 識別的感知邊界缺口（對應此次執行情境）
   - Part B 產出：動態 intent + [B-edges] + [B-oracle-gaps]
-- **Part C（無目標技能時專用，在 Part B 完成後執行）：**
-  - 呼叫 coverage-wop，輸入：任務描述 + 動態 intent（Part B 產出）+ oracle context
-  - coverage-wop 問：「此類任務的輸出需要覆蓋哪些正交品質維度（例如安全性、效能、正確性、可維護性、風格）？」
-  - coverage-wop 識別的每個非 N/A 維度 = 一個 [dynamic-invariant]（此次執行應保護的輸出屬性）
-  - Part C 產出：[dynamic-invariants]（任務類型覆蓋維度表，含每個維度的可觀察判斷標準）
-  - 若有目標技能：標記 Part C 為 N/A，[dynamic-invariants] = N/A
+- **Part C（Part B 完成後執行，有無目標技能均執行）：**
+  - 呼叫 coverage-wop，問：「此類任務的輸出需要覆蓋哪些正交品質維度？」
+  - **無目標技能時**：
+    - 輸入：任務描述 + 動態 intent + oracle context
+    - coverage-wop 識別所有相關維度 → 每個非 N/A 維度 = 一個 [dynamic-invariant]
+    - Part C 產出：[dynamic-invariants]（全維度表，含可觀察判斷標準）
+  - **有目標技能時**：
+    - 輸入：任務描述 + 動態 intent + oracle context + [A-commit-edges]（作為「已覆蓋項」背景）
+    - coverage-wop 問：「給定以上已有執行義務，哪些品質維度尚未被顯式覆蓋？」
+    - agent 對每個 coverage-wop 識別的維度判斷：若 [A-commit-edges] 中無對應項目 → 列為 [dynamic-supplement-dims]
+    - Part C 產出：[dynamic-supplement-dims]（delta 維度表，可為空）
+    - delta 判斷為 tool oracle；邊界案例（某 edge 是否隱含覆蓋某維度）升格 user 確認
 - **合併（Part A/B/C 均完成後執行）：**
-  - [A-invariants] + [A-commit-edges] + [B-edges] + [B-oracle-gaps] = 接地執行框架
+  - [A-invariants] + [A-commit-edges] + [B-edges] + [B-oracle-gaps] = 接地執行框架（主框架）
   - 標記每條 edge 的來源（[A] 技能提取 / [B] elicit 推導 / [合併] 兩者一致）
+  - 若有目標技能：附加 [dynamic-supplement-dims] 作為補充維度（可為空）
   - 若無目標技能：[A-invariants] = 空，[A-commit-edges] = 空，接地執行框架來自 [B] + [dynamic-invariants]
 - 驗收為 tool oracle：commits 萃取對象是 edges 欄位而非 commit 結構，不需 user 介入
 
@@ -99,12 +106,13 @@ ground-wop 有 5 個執行階段。Phase 1 與 Phase 2 Part A 可平行（無狀
 
 **validation**：
 - 正向（有目標技能）：完整 SKILL.md 已讀入；commits 段落已遍歷並萃取每條 commit 的 edges 欄位；[B] 推導已完成（動態 intent + [B-edges] + [B-oracle-gaps]）；合併執行框架標記來源
+- 正向（有目標技能）：完整 SKILL.md 已讀入；[B] 推導已完成；coverage-wop 已執行並產出 [dynamic-supplement-dims]（可為空）；合併執行框架標記來源
 - 正向（無目標技能）：[B] 推導已完成；coverage-wop 已識別 [dynamic-invariants]；合併執行框架來自 [B] + [dynamic-invariants]
-- 反向：若無目標技能但 [dynamic-invariants] 未執行、或 commits 段落完全跳過（未萃取 edges）、或合併框架缺少來源標記，則此 phase 未通過
+- 反向：若 Part C 未執行（無論有無技能）、或無目標技能但 [dynamic-invariants] 未產出、或有目標技能但 delta 判斷未完成，則此 phase 未通過
 
-**completeness-termination**（宣告依賴型）：[A] 全元素提取是否完成（或確認無目標技能）？[B] 推導是否完成？無目標技能時 [dynamic-invariants] 是否已由 coverage-wop 產出？合併執行框架是否已產出？
+**completeness-termination**（宣告依賴型）：[A] 全元素提取是否完成（或確認無目標技能）？[B] 推導是否完成？Part C coverage-wop 是否執行並產出結果？合併執行框架是否已產出？
 
-**output-compression**：`phase:2 skill:[skill_name|none] A_invariants:[true|N/A] A_commit_edges:[N條|N/A] A_arch_type:[SC|OP|Iterator|CondBranch|DynProp|N/A] A_iter_state:[格式描述|N/A] B_edges:[N條] dynamic_invariants:[N維度|N/A] merged_framework:true`
+**output-compression**：`phase:2 skill:[skill_name|none] A_invariants:[true|N/A] A_commit_edges:[N條|N/A] A_arch_type:[SC|OP|Iterator|CondBranch|DynProp|N/A] A_iter_state:[格式描述|N/A] B_edges:[N條] dynamic_invariants:[N維度|N/A] dynamic_supplement_dims:[N維度|none] merged_framework:true`
 
 **context-requirements**：Phase 1 output-compression（oracle context，用於 Part B 推導）
 
@@ -117,9 +125,11 @@ ground-wop 有 5 個執行階段。Phase 1 與 Phase 2 Part A 可平行（無狀
 **edges**：
 - 開獨立 subagent 執行
 - **3a（圖拓樸實例化）**：
-  - 輸入 [A-arch-type] + [A-iter-state]（若 Iterator 型）+ oracle context
-  - 確定 exec graph 拓樸：節點數、邊（含 back-edge 是否存在）、Iterator 型退出條件的具體觸發條件
-  - 若 [A-arch-type] 為 N/A（無目標技能）：
+  - **有目標技能時**：
+    - 主圖從 [A-arch-type] 實例化（節點數、邊、back-edge、退出條件同前）
+    - 若 [dynamic-supplement-dims] 非空：將每個補充維度追加為獨立 OP 節點，掛在主圖末端（不修改主圖內部結構）
+    - 補充節點標記來源：[C-supplement]
+  - **無目標技能時**：
     - 輸入 [dynamic-invariants]（Phase 2 Part C 產出）+ 動態 intent + oracle context
     - 以 [dynamic-invariants] 維度數確定節點數（每個獨立維度 = 一個節點）
     - 以維度間依賴關係選擇拓樸：維度有執行順序依賴 → SC；維度彼此獨立 → OP；維度需迭代精化 → Iterator
@@ -217,10 +227,13 @@ Commits 邊條萃取義務
   → [B] 推導是接地執行框架的核心——沒有 [B] 推導，oracle context 的信息無法進入執行約束層
   → 無目標技能時：Part B + Part C 共同完成框架推導（Part B 提供 oracle 義務，Part C 提供品質維度）
 
-[dynamic-invariants] 義務（無目標技能時）
-  → Phase 2 Part C 必須用 coverage-wop 識別任務類型的正交品質維度，產出 [dynamic-invariants]
-  → [dynamic-invariants] 是 Phase 3a 拓樸實例化的節點種子；沒有 [dynamic-invariants]，Phase 3a 只能從「動態 intent」猜測拓樸，容易 average 成平面泛化清單
-  → [dynamic-invariants] 的完整性屬宣告依賴型（以 coverage-wop 維度表為宣告集合）；Phase 5 輸出起始處須標示此強度
+Part C coverage-wop 執行義務（有無目標技能均適用）
+  → Phase 2 Part C 必須執行 coverage-wop，不得因有目標技能而跳過
+  → 有目標技能時：coverage-wop 以 [A-commit-edges] 為「已覆蓋項」背景，產出 [dynamic-supplement-dims]（delta，可為空）
+  → 無目標技能時：coverage-wop 產出 [dynamic-invariants]（全維度表）
+  → [dynamic-invariants] / [dynamic-supplement-dims] 的完整性屬宣告依賴型（以 coverage-wop 維度表為宣告集合）
+  → 有補充維度時，Phase 3a 將其追加為 OP 節點；Phase 5 輸出補充維度段落時標示來源：[C-supplement]
+  → 無目標技能時，Phase 5 輸出起始處標示：「以動態推導不變量執行（宣告依賴型強度）」
 
 基礎設施層宣告
   → ground-wop 依賴三個工具：elicit-wop（Phase 1）/ think-wop（Phase 3）/ coverage-wop（Phase 4）
