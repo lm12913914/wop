@@ -60,17 +60,21 @@ elicit-wop 執行次數由退出條件（無新 B-source 缺口 + user 確認）
 
 ### Iter-B（termination invariant）
 
-**intent**：終止時，維度-資訊表交叉核查識別出的 B-source 缺口數為零，且 user 已明確確認目前資訊表足以執行任務。
+**intent**：終止時，維度-資訊表交叉核查識別出的 B-source 缺口數為零，coverage-wop 終止掃描亦未識別出新維度或組合層缺口，且 user 已明確確認目前資訊表足以執行任務。
 
-**edges**：「無新缺口」不構成自動終止，必須另行向 user 確認充分性；user 確認前禁止宣告收斂；若確認不充分，繼續下一輪。
+**edges**：
+- 當三步核查首次出現零 B-source 缺口時，必須先呼叫 coverage-wop（context：任務描述 + 完整資訊表）執行終止前掃描，再進行 user 確認
+- coverage-wop 識別出新維度或組合層缺口 → 補入問題集（以封閉式問題格式生成）、回答（B-mode 自答或 user 回答）、更新資訊表 → 繼續下一輪 Iter-A（不宣告收斂）
+- coverage-wop 無新缺口 → 進入 user 充分性確認；user 確認前禁止宣告收斂
+- 若 user 確認不充分，繼續下一輪
 
-**oracle**：收斂充分性（執行者識別「無新缺口」，user 確認「足以執行」）。
+**oracle**：收斂充分性（執行者識別「無新缺口且 coverage-wop 掃描乾淨」，user 確認「足以執行」）。
 
 **validation**：
-- 正向：當輪三步核查缺口清單為空，且 user 已明確回答「足以執行任務」
-- 反向：若以「無新缺口」替代 user 確認即宣告終止，或 user 確認「尚不充分」但仍終止，則未通過
+- 正向：當輪三步核查缺口清單為空，coverage-wop 終止掃描已執行且無新缺口，且 user 已明確回答「足以執行任務」
+- 反向：若以「無新缺口」替代 user 確認即宣告終止、或跳過 coverage-wop 終止掃描直接宣告收斂、或 user 確認「尚不充分」但仍終止，則未通過
 
-**completeness-termination**（宣告依賴型）：B-source 缺口是否為零，且 user 是否已明確確認資訊表充分？
+**completeness-termination**（宣告依賴型）：B-source 缺口是否為零，coverage-wop 終止掃描是否已執行且無新缺口，且 user 是否已明確確認資訊表充分？
 
 **output-compression**：N/A（iterator 終點；最終輸出為完整資訊表，持久化至任務 context）
 
@@ -174,7 +178,13 @@ elicit-wop 執行次數由退出條件（無新 B-source 缺口 + user 確認）
   → 開放式問題不合法；若缺口無法以封閉式問題捕捉，
     必須拆分為多個最小問題
 
+Coverage-wop 終止前掃描義務
+  → 當三步核查首次出現零 B-source 缺口時，必須先呼叫 coverage-wop（context：任務描述 + 完整資訊表）執行終止前掃描
+  → coverage-wop 識別出新維度或組合層缺口 → 補入封閉式問題、回答、更新資訊表 → 繼續下一輪迭代（不宣告收斂）
+  → coverage-wop 無新缺口 → 方可進入 user 充分性確認
+  → 直接以「三步核查零缺口」跳過此掃描宣告收斂 → 非法
+
 收斂確認義務
-  → 「無新缺口」不構成自動終止；終止前必須向 user 確認資訊表是否足以執行任務
+  → 「無新缺口且 coverage-wop 掃描乾淨」仍不構成自動終止；終止前必須向 user 確認資訊表是否足以執行任務
   → 未收到 user 明確確認前，禁止宣告收斂
 ```
