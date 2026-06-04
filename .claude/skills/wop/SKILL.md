@@ -34,7 +34,6 @@ WOP = Warrant Output Properties（保證輸出屬性）。Warrant 精確捕捉�
 >   1. lens 尚未讀入時，必須先呼叫 lens skill
 >   2. 任務執行必須以 proxy-wop 為入口（例外：以 WOP 系統本身為操作對象的任務可直呼對應 skill）
 > - Flag file `.claude/.wop-active` 存在時 hook 才注入；呼叫此 skill 即視為啟用。
-> - 與 personality-wop 共用同一個 UserPromptSubmit hook 觸發點，兩者獨立運作。
 
 ---
 
