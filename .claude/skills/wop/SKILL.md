@@ -427,9 +427,6 @@ convergence-closure-principles
 skill-creator-wop  → 從模糊意圖出發，引導建立 WOP 合規的 skill
 wop-modifier       → 診斷和修改現有 principles 文件
 compile-wop        → 整合所有 principles，產出 lens
-taste-mining       → 提取 user 對指定 domain 的隱性品味標準，供 proxy-wop 的 commit 推導使用
-proxy-wop          → 以 user 的品味標準為基礎，代替 user 面對任何任務
-compile-taste-wop  → 整合所有品味 domain 標準，產出品味 lens 供 proxy-wop routing
 ```
 
 ---
@@ -444,14 +441,6 @@ compile-taste-wop  → 整合所有品味 domain 標準，產出品味 lens 供 
 | 修改現有 principles | `/wop-modifier` |
 | 重新 compile Harness（lens） | `/compile-wop` |
 | 了解 WOP 系統 | `/wop` |
-
-**品味標準工具：**
-
-| 目標 | 呼叫 |
-|---|---|
-| 以品味標準代替你執行任務 | `/proxy-wop` |
-| 提取某領域的品味標準 | `/taste-mining` |
-| 編譯跨 domain 品味 lens | `/compile-taste-wop` |
 
 **判斷某條約束是否合法：**
 
