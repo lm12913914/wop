@@ -30,8 +30,9 @@ WOP = Warrant Output Properties（保證輸出屬性）。Warrant 精確捕捉�
 4. 若 flag file 已存在，跳過，繼續執行使用者的指令。
 
 > Hook 機制說明：
-> - UserPromptSubmit hook：每輪開始前注入阻斷性條件（`wop-submit.sh`）
->   1. lens 尚未讀入時，必須先呼叫 lens skill
+> - UserPromptSubmit hook：每輪開始前注入條件（`wop-submit.sh`）
+>   1. lens 尚未讀入時，必須先呼叫 lens skill（阻斷性）
+>   2. 執行 WOP skill 時，預設 B-source mode（直接執行 skill commits）；user 明確指定 ground-wop 或 A-source mode 才切換
 > - Flag file `.claude/.wop-active` 存在時 hook 才注入；呼叫此 skill 即視為啟用。
 
 ---
