@@ -67,6 +67,7 @@ ground-wop 有 5 個執行階段。Phase 1 與 Phase 2 Part A 可平行（無狀
 
 **edges**：
 - 開獨立 subagent 執行
+- **Subagent 前置**：讀入 lens/SKILL.md 全文（lens 跨越視角是所有設計判斷的前提框架，Part C 的 coverage-wop 需要 lens 視角才能識別跨原則維度）
 - **Part A（有目標技能時執行；可與 Phase 1 平行）：**
   - 讀取目標技能完整 SKILL.md（含 commits 段落，不過濾任何段落）
   - 技能不變量提取：intent、oracle_decl、edges 欄位 = [A-invariants]（完整保留）
