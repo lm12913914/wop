@@ -30,9 +30,8 @@ WOP = Warrant Output Properties（保證輸出屬性）。Warrant 精確捕捉�
 4. 若 flag file 已存在，跳過，繼續執行使用者的指令。
 
 > Hook 機制說明：
-> - UserPromptSubmit hook：每輪開始前注入兩條阻斷性條件（`wop-submit.sh`）
+> - UserPromptSubmit hook：每輪開始前注入阻斷性條件（`wop-submit.sh`）
 >   1. lens 尚未讀入時，必須先呼叫 lens skill
->   2. 任務執行必須以 proxy-wop 為入口（例外：以 WOP 系統本身為操作對象的任務可直呼對應 skill）
 > - Flag file `.claude/.wop-active` 存在時 hook 才注入；呼叫此 skill 即視為啟用。
 
 ---
@@ -142,6 +141,30 @@ Layer 3 — Fixed Examples（深度錨點）
 `lens` 是所有 principles 的 compile 產物，包含任何單一 principles 都無法單獨呈現的跨越視角。透過 UserPromptSubmit hook 常駐注入，在所有判斷中持續使用。
 
 讀入 lens 後，以 `[A × B]` 標注做 context 路由——決定需要深讀哪些 principles——再執行任務。
+
+---
+
+## Ground-WOP 執行層
+
+WOP skill 的 `commits` 在設計時有兩種來源性質：
+
+**B-source（訓練分佈默認）**：commits 是設計者在 design-time 寫定的規格，agent 執行時從 B-source 取用——起點固定，但每次執行都從訓練分佈中間值出發。
+
+**A-source（任務情境錨定）**：commits 由 user 提供的任務情境、domain knowledge、具體約束在執行時動態生成——每次執行的 commits 都針對當前任務量身設計。
+
+`ground-wop` 是 WOP 的 A-source 執行層，流程如下：
+
+```
+Phase 1（可選）：elicit-wop — 萃取 A-source：任務目標、domain 約束、精度要求
+Phase 2：讀入目標 skill 的穩定不變量（intent / oracle_decl / edges）— 不讀 commits
+Phase 3：think-wop 從 A-source + skill 不變量動態生成當次執行的 commits
+Phase 4：coverage-wop 掃描 commits 空間，補全遺漏的不變量維度
+Phase 5：以動態 commits 執行，持續遵守 oracle_decl 與 edges
+```
+
+**Commits 禁止繼承**：目標 skill 的 `commits` 欄位在 ground-wop 中從不被讀取——commits 每次執行都從 A-source 重新生成。skill 的 `intent`、`oracle_decl`、`edges` 是穩定不變量，ground-wop 讀入並持續遵守。
+
+**基礎建設例外**：`skill-creator-wop` / `think-wop` / `internal-think-wop` / `compile-wop` / `renovate-wop` 直接呼叫，不透過 ground-wop。這些工具的 commits 本身就是規格（不是 B-source 默認值），穩定性優先於 context-grounded 可變性。
 
 ---
 
@@ -424,9 +447,23 @@ convergence-closure-principles
 **Skills**（可執行工具，以下僅供人類參考，不列入 principles index）
 
 ```
-skill-creator-wop  → 從模糊意圖出發，引導建立 WOP 合規的 skill
-wop-modifier       → 診斷和修改現有 principles 文件
+【基礎建設工具】直接呼叫，不透過 ground-wop；穩定性優先
+
+skill-creator-wop  → 從模糊意圖出發，引導建立 WOP 合規的 skill（9-commit 流程）
+think-wop          → 對任意問題選擇正確思考模式並在對應子空間深探
+internal-think-wop → think-wop 的對外輸出淨化版（去除系統術語）
 compile-wop        → 整合所有 principles，產出 lens
+renovate-wop       → 對現有 skill 進行乾淨 context 翻新，保存所有能力
+
+【執行工具】透過 ground-wop 執行，或作為 ground-wop 的組成環節
+
+ground-wop         → A-source 執行層：動態生成 commits，取代 B-source 設計默認
+elicit-wop         → 萃取任務的 A-source context（ground-wop Phase 1，可選）
+coverage-wop       → 不變量空間補全掃描（ground-wop Phase 4）
+
+【設計工具】
+
+wop-modifier       → 診斷和修改現有 principles 文件
 ```
 
 ---
