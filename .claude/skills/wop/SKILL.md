@@ -433,7 +433,6 @@ compile-wop        → 整合所有 principles，產出 lens
 taste-mining       → 提取 user 對指定 domain 的隱性品味標準，供 proxy-wop 的 commit 推導使用
 proxy-wop          → 以 user 的品味標準為基礎，代替 user 面對任何任務
 compile-taste-wop  → 整合所有品味 domain 標準，產出品味 lens 供 proxy-wop routing
-novel-wop          → 通用小說生成 skill：commit-chain 架構，無類型預設，codex:rescue 做生成，Claude 做評估與重寫
 ```
 
 ---
