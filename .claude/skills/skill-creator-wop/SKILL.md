@@ -128,16 +128,23 @@ skill-creator-wop 有 9 個執行階段，各階段有明確的狀態輸入/輸�
 
      Step 2a（固定次數）：「各 commit 之間是否有狀態輸入/輸出依賴？」
        無依賴 → Output Property (OP)：每個 commit = 一條輸出不變量宣告，output-compression / context-requirements 為 N/A
+                 OP 適用於操作同質（各 commit 為同類型不變量）與異質（各 commit 性質不同但互相獨立）兩種情形
                  若所有 commit 操作類型相同（同質），通常折疊為單一 OP commit + 分散計量型結構類型
        有依賴 → Sequential Chain (SC)：每個 commit = 一個執行階段，含 output-compression 和 context-requirements
                  設計動機：rework 能定位到具體失效階段精確修復（rew×arc）
-                 若各階段操作類型相同（同質，如「N 次精練」），路由至 Iterator 型並以固定 N 次作為退出條件
+                 若各階段操作類型相同（同質，如「N 次精練」），仍以 SC 設計（固定次數不得誤路由至 Iterator）；
+                   Iterator 是次數可變的；固定 N 次同質鏈是 SC 的合法子情形
 
      Step 2b（可變次數）：「各次執行之間是否有狀態依賴？」
-       無依賴 → 動態屬性擴張型 (DynProp)：每個 commit = 執行時新發現的獨立不變量宣告（同 OP，但 commit 集合可變）
-                 退出條件：「無新屬性被發現」（枚舉依賴型強度，必須在 completeness-termination 中顯式標示）
-                 output-compression / context-requirements 為 N/A
-                 注：可變次數 + 無依賴 + 同質操作 = 不可能格子（合法的退出條件必然依賴某種累積狀態）
+       無依賴 → Step 3b：「每次執行的操作類型是否相同（同質）？」
+           同質 → 動態屬性擴張型 (DynProp)：每個 commit = 執行時新發現的同類型獨立不變量宣告（同 OP，但 commit 集合可變）
+                   退出條件：「無新屬性被發現」（枚舉依賴型強度，必須在 completeness-termination 中顯式標示）
+                   output-compression / context-requirements 為 N/A
+           異質 → 動態無狀態分支型 (DynBranch)：每個 commit = 執行時獨立決定（不依賴前次輸出）需要執行的異質操作
+                   結構特徵：每次路由依據原始輸入，不消費前次執行輸出；各操作之間無資料流
+                   退出條件：「無新操作類型需要執行」（枚舉依賴型強度，必須在 completeness-termination 中顯式標示）
+                   與 CondBranch 的差別：CondBranch 每次路由依賴前次輸出狀態；DynBranch 每次路由獨立
+                   output-compression / context-requirements 為 N/A
        有依賴 → Step 3：「每次執行的操作類型是否相同（同質）？」
            同質 → Iterator 型：commits 分為兩種——
                    (a) 迭代不變量（per-iteration）：每次迭代後，迭代狀態不變量 P_iter 成立
@@ -175,9 +182,9 @@ skill-creator-wop 有 9 個執行階段，各階段有明確的狀態輸入/輸�
 - 正向：user 已對 framing（含操作範疇邊界 + 架構類型 + 完整性終止條件）明確表示確認
 - 反向：若 framing 僅由 agent 宣告未經 user 確認、或架構類型未確定，則此 commit 未通過
 
-**completeness-termination**：Framing 範疇邊界、架構類型（SC / OP / Iterator / CondBranch / DynProp）、與完整性終止條件是否已獲 user 明確確認？
+**completeness-termination**：Framing 範疇邊界、架構類型（SC / OP / Iterator / CondBranch / DynProp / DynBranch）、與完整性終止條件是否已獲 user 明確確認？
 
-**output-compression**：`framing:[操作範疇一句話] arch:[SC|OP|Iterator|CondBranch|DynProp] termination:[終止條件問題形式] confirmed:true`
+**output-compression**：`framing:[操作範疇一句話] arch:[SC|OP|Iterator|CondBranch|DynProp|DynBranch] termination:[終止條件問題形式] confirmed:true`
 
 **context-requirements**：Commit 0 output-compression（domain 目錄結構 + 文件功能標記）
 
@@ -257,9 +264,9 @@ skill-creator-wop 有 9 個執行階段，各階段有明確的狀態輸入/輸�
         → 將此可觀察標準顯式寫入 completeness-termination 問題句或 edges；
       無可觀察區別定義（依賴 agent 感知印象）→ 在 oracle_decl 標記此判斷為感知邊界缺口」
   - output-compression：若 arch 為有狀態依賴型（SC / Iterator / CondBranch），必須為壓縮格式（~100 chars），非完整執行歷史（rew×arc Invariant B）；
-    若 arch 為無依賴型（OP / DynProp），標記 N/A 並說明原因
+    若 arch 為無依賴型（OP / DynProp / DynBranch），標記 N/A 並說明原因
   - context-requirements：若 arch 為有狀態依賴型（SC / Iterator / CondBranch），顯式列出從前序 commit 接收的具體依賴，不得依賴 context 殘留；
-    若 arch 為無依賴型（OP / DynProp），標記 N/A
+    若 arch 為無依賴型（OP / DynProp / DynBranch），標記 N/A
 - 委派子技能追問（commits 中存在委派調用時立即執行）：
   若某條 commit 的執行機制包含委派給子技能（sub-skill / 外部工具），必須追問：
   「外層 skill 的 context 約束（如探索框架、目標前提、格式要求）如何傳遞給子技能？
