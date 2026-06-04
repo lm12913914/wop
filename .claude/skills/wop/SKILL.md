@@ -32,7 +32,7 @@ WOP = Warrant Output Properties（保證輸出屬性）。Warrant 精確捕捉�
 > Hook 機制說明：
 > - UserPromptSubmit hook：每輪開始前注入條件（`wop-submit.sh`）
 >   1. lens 尚未讀入時，必須先呼叫 lens skill（阻斷性）
->   2. 執行非基礎建設的 WOP skill 時，以 ground-wop Mode B 為預設（跳過 elicitation，agent 自問自答 oracle）；user 明確指定 Mode A 時進入 elicitation 互動。基礎建設工具（skill-creator-wop / think-wop / internal-think-wop / compile-wop / renovate-wop / coverage-wop）直接呼叫，不透過 ground-wop
+>   2. 執行非基礎建設的 WOP skill 時，以 ground-wop Mode B 為預設（elicit-wop 仍運行，問題由 agent B-source 自答；結構覆蓋效益完整保留）；user 明確指定 Mode A 時 elicit-wop 問題改由 user 回答。基礎建設工具（skill-creator-wop / think-wop / internal-think-wop / compile-wop / renovate-wop / coverage-wop）直接呼叫，不透過 ground-wop
 > - Flag file `.claude/.wop-active` 存在時 hook 才注入；呼叫此 skill 即視為啟用。
 
 ---
@@ -157,12 +157,12 @@ WOP skill 的 `commits` 在設計時有兩種來源性質：
 
 兩種模式的差異在於 **oracle 問題的回答者**：
 
-**Mode B（B-source，預設）**：跳過 elicitation，agent 自問自答所有 oracle 問題（以訓練分佈默認值填補）。think-wop + coverage-wop 的結構性保護仍完整運作——「形成問題 = 識別出維度 = 強制覆蓋」，不論 user 是否提供具體答案。
+**Mode B（B-source，預設）**：elicit-wop 仍運行生成問題（結構覆蓋效益來源），問題由 agent 以 B-source 自答，不等待 user 輸入。「elicit-wop 生成問題 = 識別出維度 = 強制覆蓋」，與 user 是否回答無關。
 
 ```
 Phase 0：路由確認（Mode B）
-Phase 2：讀入 skill（排除 commits 段落）
-Phase 3：think-wop 以空情境動態生成 commits（agent 自問自答）
+Phase 1 ∥ Phase 2：elicit-wop 生成問題、agent 自答 / 讀入 skill（排除 commits 段落）
+Phase 3：think-wop 以 B-source oracle context 動態生成 commits
 Phase 4：coverage-wop 掃描補全遺漏維度
 Phase 5：執行，B-source 填補自動接受
 ```

@@ -35,12 +35,12 @@ ground-wop 有 6 個執行階段（含初始路由）。Phase 1 與 Phase 2 可�
 
 ### Phase 0：模式路由
 
-**intent**：在進入任何執行前，user 已明確選擇模式——（A）完整 A-source 模式（含 elicit-wop 互動）或（B）純結構性加強模式（Phase 1 由 agent 自問自答 oracle 問題；think-wop + coverage-wop 結構效益完整保留）。
+**intent**：在進入任何執行前，user 已明確選擇模式——（A）完整 A-source 模式（elicit-wop 問題由 user 回答）或（B）純結構性加強模式（elicit-wop 仍執行，問題由 agent 自答；結構覆蓋效益完整保留）。
 
 **edges**：
-- 向 user 提問：「要完整執行（含互動提供 A-source）/ 只用結構性加強（跳過 elicitation）？」
-- 選 A → Phase 1（elicit-wop 互動）∥ Phase 2 → Phase 3 → Phase 4 → Phase 5
-- 選 B → Phase 1（B-source 自答）∥ Phase 2 → Phase 3 → Phase 4 → Phase 5
+- 向 user 提問：「要完整執行（含互動提供 A-source）/ 只用結構性加強（elicit-wop 由 agent 自答）？」
+- 選 A → Phase 1（elicit-wop，user 回答）∥ Phase 2 → Phase 3 → Phase 4 → Phase 5
+- 選 B → Phase 1（elicit-wop，agent 自答）∥ Phase 2 → Phase 3 → Phase 4 → Phase 5
 
 **oracle**：N/A
 
@@ -58,7 +58,7 @@ ground-wop 有 6 個執行階段（含初始路由）。Phase 1 與 Phase 2 可�
 
 ### Phase 1：Oracle 維度填補（主 agent；可與 Phase 2 平行）
 
-**intent**：目標技能 oracle_decl 中所有 user oracle 項目均已有對應值——Mode A 由 user 透過 elicit-wop 提供，Mode B 由 agent 以 B-source 自答；兩種模式都必須先形成問題再填值，不得跳過問題形成步驟。
+**intent**：目標技能 oracle_decl 中所有 user oracle 項目均已有對應值——兩種模式均呼叫 elicit-wop（結構覆蓋效益來自 elicit-wop 的提問框架），差異只在答案來源：Mode A 由 user 回答，Mode B 由 agent 以 B-source 自答。
 
 **edges**：
 - **Pre-step**（兩種模式均執行）：
@@ -66,13 +66,10 @@ ground-wop 有 6 個執行階段（含初始路由）。Phase 1 與 Phase 2 可�
   - 識別其中屬於「需要 user 提供資訊才能解決」的項目（user oracle）；tool oracle 項目排除
   - 邊界案例（該項是否真需要 user 提供資訊）須向 user 確認後再分類
   - 將 user oracle 項目整理為「強制維度清單」
-- **Mode A 路徑**：
-  - 呼叫 elicit-wop，帶入：強制維度清單（必須覆蓋）+ 技能 intent（背景脈絡）
-  - elicit-wop 終止前，確認強制維度清單中每個項目均有 user 提供的 A-source 值
-- **Mode B 路徑**：
-  - 對強制維度清單中每個項目，以 B-source 自答：根據任務描述、技能 intent、訓練知識，給出最合理的填補值
-  - 自答完整性：每個強制維度項目均須有對應值（即使是「不適用於此任務」也需顯式填入，不得留空）
-  - 自答結果即為此 Phase 的 oracle context 輸出
+- **兩種模式均執行**：呼叫 elicit-wop，帶入強制維度清單（必須覆蓋）+ 技能 intent（背景脈絡）
+- **Mode A**：elicit-wop 生成每個問題後等待 user 回答；收集 user 提供的 A-source 值
+- **Mode B**：elicit-wop 生成每個問題後由 agent 立即自答（B-source：根據任務描述、技能 intent、訓練知識給出最合理填補值）；不等待 user 輸入
+- elicit-wop 終止前，確認強制維度清單中每個項目均有對應值（無論來源）
 - 此 phase 不影響 Phase 2（可平行進行）
 
 **oracle**：
@@ -213,11 +210,11 @@ Subagent 架構
   → Phase 1（Mode A）與 Phase 2 subagent 可同時開啟，平行進行
 
 純結構性加強模式的設計根據
-  → Mode B 的結構性效益來源：Phase 1 仍執行問題形成步驟（識別 oracle_decl user oracle 項目並逐一自答），形成問題 = 識別出維度 = 強制覆蓋該維度
-  → 原則：B-source 自問自答與完全跳過 Phase 1，在輸出結構上有質的差別——
-    形成問題（即使 B-source 自答）= 識別出維度 = think-wop 的情境輸入包含此維度 = 強制覆蓋；
-    跳過 Phase 1 = 維度從未被識別 = averaging 發生。
-  → Mode B 禁止直接跳過 Phase 1：跳過 Phase 1 等同於完全不問，不是「結構性加強」，是 averaging
+  → Mode B 的結構性效益來源：elicit-wop 的提問框架本身——elicit-wop 生成問題 = 識別出維度 = 強制覆蓋該維度；此效益與 user 是否回答無關
+  → 原則：elicit-wop 運行（即使 agent 自答）與跳過 elicit-wop，在輸出結構上有質的差別——
+    elicit-wop 生成問題 = 維度被識別 = think-wop 情境輸入包含此維度 = 強制覆蓋；
+    跳過 elicit-wop = 維度從未被識別 = averaging 發生
+  → Mode B 禁止跳過 elicit-wop：跳過 elicit-wop 等同於完全不問，不是「結構性加強」，是 averaging
 
 B-source 缺口處理
   → Mode A：發現缺口 → 就地封閉式問題 → 補入 A-source 表 → 繼續；不重走 Phase 1
