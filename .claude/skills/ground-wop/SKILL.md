@@ -13,9 +13,14 @@
   → 執行中發現 A-source 缺口時，B-source 填補是否可接受由 user 判斷
   → 就地封閉式問題，不重走 Phase 1
 
-A-source 充分性（委派給 elicit-wop）
-  → elicit-wop 的 Iter-B 內建 user 確認機制，ground-wop 不重複確認
-  → 充分性的枚舉依賴型強度由 elicit-wop 的 oracle decl 承擔
+oracle_decl user oracle 分類完整性
+  → 從目標技能 oracle_decl 識別哪些項目屬於「需要 user 提供資訊」是 agent 的分類操作
+  → 可能遺漏某些 user oracle 項目，或誤將 tool oracle 納入強制維度
+  → 邊界案例須向 user 確認後再分類
+
+A-source 覆蓋充分性（以 oracle_decl 為基準）
+  → 強制維度清單覆蓋了 oracle_decl 的 user oracle 項目，但不超出 oracle_decl 本身的範圍
+  → 若目標技能的 oracle_decl 本身有遺漏，此覆蓋保證不超出 oracle_decl 的完整性
 ```
 
 ---
@@ -53,21 +58,29 @@ ground-wop 有 6 個執行階段（含初始路由）。Phase 1 與 Phase 2 可�
 
 ### Phase 1：A-source 建立（Mode A；主 agent；可與 Phase 2 平行）
 
-**intent**：elicit-wop 已完成迭代並以其內建 Iter-B 終止條件確認 A-source 表充分——ground-wop 不在此 phase 加入額外確認。
+**intent**：目標技能 oracle_decl 中所有 user oracle 項目均已有對應 A-source 值，且 elicit-wop 已正常終止——A-source 充分性的宣告集合為 oracle_decl 的 user oracle 項目，遍歷即視為在此集合內完整。
 
 **edges**：
-- 主 agent 先快速讀取目標技能的 intent 與 oracle_decl，作為 elicit-wop 的維度提示；此讀取不影響 Phase 2（Phase 2 subagent 做完整提取）
-- 呼叫 elicit-wop，帶入上述維度提示；信任 elicit-wop 的 Iter-B 終止條件
+- **Pre-step**（呼叫 elicit-wop 前執行）：
+  - 讀取目標技能的 oracle_decl 欄位
+  - 識別其中屬於「需要 user 提供資訊才能解決」的項目（user oracle）；tool oracle 項目排除
+  - 邊界案例（該項是否真需要 user 提供資訊）須向 user 確認後再分類
+  - 將 user oracle 項目整理為「強制維度清單」
+- 呼叫 elicit-wop，帶入：強制維度清單（必須覆蓋）+ 技能 intent（背景脈絡）
+- elicit-wop 的 Iter-B 終止前，必須確認強制維度清單中每個項目均有 A-source 值；未全部覆蓋前不得終止
+- 此讀取不影響 Phase 2（Phase 2 subagent 做完整提取，可平行進行）
 
-**oracle**：A-source 充分性（枚舉依賴型；委派給 elicit-wop）
+**oracle**：
+- oracle_decl 項目的 user oracle vs tool oracle 分類（agent 判斷，邊界案例升格 user 確認）
+- 強制維度清單是否完整（oracle_decl 本身可能有遺漏，此覆蓋不超出 oracle_decl 範圍）
 
 **validation**：
-- 正向：elicit-wop 已正常終止（Iter-B 成立）；A-source 表存在且非空
-- 反向：若 elicit-wop 被強制中止（未到 Iter-B），則此 phase 未通過
+- 正向：強制維度清單已從 oracle_decl user oracle 項目產出；elicit-wop 已正常終止；清單中每個項目均有對應 A-source 值
+- 反向：若強制維度清單未產出、或 elicit-wop 在強制維度未全覆蓋前終止、或邊界分類案例未向 user 確認，則此 phase 未通過
 
-**completeness-termination**（枚舉依賴型）：elicit-wop 是否已正常終止？
+**completeness-termination**（宣告依賴型）：oracle_decl 的所有 user oracle 項目是否均有對應 A-source 值，且 elicit-wop 是否已正常終止？
 
-**output-compression**：`phase:1 asource_dims:[N] elicit_terminated:true`
+**output-compression**：`phase:1 mandatory_dims:[N from oracle_decl] asource_coverage:[N/N covered] elicit_terminated:true`
 
 **context-requirements**：Phase 0 output-compression（確認為 Mode A）
 
