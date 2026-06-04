@@ -1,6 +1,6 @@
 # lens manifest
 
-Scope: 20 principles files, C(18,2)=153 pairs (stable) + 37 new pairs (convergence-closure-principles + shell-delegation-principles).
+Scope: 19 principles files, C(18,2)=153 pairs (stable) + 18 new pairs (convergence-closure-principles).
 
 ## commit-structure-principles pairs（本次 recheck，cs 措辭補丁）
 
@@ -95,31 +95,3 @@ status: stable — 所有條目保留自上次 compile，本次未重新掃描�
 | convergence-closure-principles × sparse-principles | valid_edge |
 | convergence-closure-principles × validation-principles | valid_edge |
 
-## shell-delegation-principles pairs（本次新增）
-
-| pair | status |
-|---|---|
-| shell-delegation-principles × abstraction-principles | valid_edge |
-| shell-delegation-principles × applicability-principles | valid_edge |
-| shell-delegation-principles × architecture-principles | valid_edge |
-| shell-delegation-principles × averaging-principles | valid_edge |
-| shell-delegation-principles × commit-principles | valid_edge |
-| shell-delegation-principles × commit-structure-principles | valid_edge |
-| shell-delegation-principles × completeness-principles | valid_edge |
-| shell-delegation-principles × harness-principles | null_edge |
-| shell-delegation-principles × intent-principles | valid_edge |
-| shell-delegation-principles × invariance-principles | valid_edge |
-| shell-delegation-principles × mechanism-derivability-principles | valid_edge |
-| shell-delegation-principles × oracle-principles | valid_edge |
-| shell-delegation-principles × perspective-principles | valid_edge |
-| shell-delegation-principles × ratchet-principles | null_edge |
-| shell-delegation-principles × rework-principles | valid_edge |
-| shell-delegation-principles × solidify-principles | null_edge |
-| shell-delegation-principles × sparse-principles | valid_edge |
-| shell-delegation-principles × validation-principles | valid_edge |
-
-## convergence-closure-principles × shell-delegation-principles
-
-| pair | status |
-|---|---|
-| convergence-closure-principles × shell-delegation-principles | valid_edge |
