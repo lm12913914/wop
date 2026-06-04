@@ -32,7 +32,7 @@ WOP = Warrant Output Properties（保證輸出屬性）。Warrant 精確捕捉�
 > Hook 機制說明：
 > - UserPromptSubmit hook：每輪開始前注入條件（`wop-submit.sh`）
 >   1. lens 尚未讀入時，必須先呼叫 lens skill（阻斷性）
->   2. 執行 WOP skill 時，以 ground-wop Mode B 為預設（跳過 elicitation，agent 自問自答 oracle，think-wop + coverage-wop 結構效益完整保留）；user 明確指定 Mode A 時才進入 elicitation 互動
+>   2. 執行非基礎建設的 WOP skill 時，以 ground-wop Mode B 為預設（跳過 elicitation，agent 自問自答 oracle）；user 明確指定 Mode A 時進入 elicitation 互動。基礎建設工具（skill-creator-wop / think-wop / internal-think-wop / compile-wop / renovate-wop / coverage-wop）直接呼叫，不透過 ground-wop
 > - Flag file `.claude/.wop-active` 存在時 hook 才注入；呼叫此 skill 即視為啟用。
 
 ---
@@ -467,12 +467,12 @@ think-wop          → 對任意問題選擇正確思考模式並在對應子空
 internal-think-wop → think-wop 的對外輸出淨化版（去除系統術語）
 compile-wop        → 整合所有 principles，產出 lens
 renovate-wop       → 對現有 skill 進行乾淨 context 翻新，保存所有能力
+coverage-wop       → 不變量空間補全掃描（輸出屬性維度矩陣枚舉）
 
 【執行工具】透過 ground-wop 執行，或作為 ground-wop 的組成環節
 
-ground-wop         → A-source 執行層：動態生成 commits，取代 B-source 設計默認
-elicit-wop         → 萃取任務的 A-source context（ground-wop Phase 1，可選）
-coverage-wop       → 不變量空間補全掃描（ground-wop Phase 4）
+ground-wop         → 統一執行層：動態生成 commits（Mode B 自問自答 / Mode A user 提供 A-source）
+elicit-wop         → 萃取任務的 A-source context（ground-wop Phase 1，Mode A 專用）
 
 【設計工具】
 
