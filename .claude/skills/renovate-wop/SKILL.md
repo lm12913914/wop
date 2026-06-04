@@ -3,7 +3,7 @@ name: renovate-wop
 description: >
   對任意現有 WOP skill，以乾淨 context subagent 執行翻新，保存舊版所有能力並產出更好的設計。
   三階段：能力萃取 → 乾淨設計執行 → 多輪退化驗收。
-  不向 subagent 洩漏任何現有設計細節；新版本必須通過靜態能力驗收才能覆寫。
+  不向 subagent 洩漏任何現有設計細節；新版本必須在靜態與動態比較上全方位勝出才能覆寫。
   觸發時機：需要翻新現有 skill 而非從零建立。
 ---
 
@@ -11,7 +11,7 @@ description: >
 
 ## Intent
 
-對任意現有 WOP skill 進行結構性翻新：萃取舊版所有行為能力、以完全隔離的 subagent 重新設計、並透過多輪靜態能力驗收確保新版本在所有能力維度上不低於舊版。
+對任意現有 WOP skill 進行結構性翻新：萃取舊版所有行為能力、以完全隔離的 subagent 重新設計、並透過多輪靜態與動態比較驗收退化，確保新版本在所有能力維度上不低於舊版，且至少在一個架構面向上明確更好。
 
 ---
 
@@ -26,12 +26,16 @@ Subagent 隔離審計
   → 執行者無法自我認證 oracle 回應是否完全無設計錨定語言
   → Phase 2 完成後，審計方法與結論須向 user 呈現確認
 
+動態比較測試任務代表性
+  → 執行者選擇測試任務，但只有 user 能確認該任務代表此 skill 的核心使用情境
+  → 每輪動態比較前，向 user 確認測試任務選擇
+
 靜態比較 "partial" 裁定
   → 某能力項目在新版中「部分覆蓋」是否算「通過」或「缺失」，屬 user 判斷
   → 每個 partial 裁定須向 user 確認
 
 最終覆寫決策
-  → 是否以新版覆寫舊版 SKILL.md，完全由 user 在收到靜態驗收報告後決定
+  → 是否以新版覆寫舊版 SKILL.md、是否刪除中間產物，完全由 user 在收到完整比較報告後決定
   → 報告送出後等待 user 明確確認，不得預設任何行動
 ```
 
@@ -111,50 +115,60 @@ renovate-wop 有 3 個執行階段，Phase 1（能力萃取）的輸出（能力
 
 ---
 
-### Phase 3：多輪靜態能力驗收（Multi-round Static Acceptance）
+### Phase 3：多輪退化驗收（Multi-round Regression Acceptance）
 
 此 commit 為 Iterator 型，最多 5 輪；每輪包含迭代不變量（3a）和終止不變量（3b）。
 
-**加法累積假設**：後輪比較觀察只累加，不推翻前輪已關閉的項目。若後輪發現前輪已標為「通過」的能力項目重新出現缺失，必須標記為設計假設違反，不得靜默接受。
+**加法累積假設**：後輪比較觀察只累加，不推翻前輪已關閉的項目。若後輪發現前輪已標為「通過」的能力項目在新輪中重新出現退化，必須標記為設計假設違反，不得靜默接受。
 
-**intent（3a — 每輪不變量）**：當輪的靜態比較（能力清單逐項對照新版 SKILL.md）已完成，每個能力項目均有明確裁定，當輪裁定已記錄。
+**intent（3a — 每輪不變量）**：當輪的靜態比較（能力清單逐項對照新版 SKILL.md）和動態比較（分別以新舊版 skill 執行 subagent、比較兩份產物品質）均已完成，產物已持久化儲存，當輪裁定已記錄——任何輪次不得在缺少靜態或動態比較任一的情況下宣告完成。
 
-**intent（3b — 終止不變量）**：在終止時，唯有以下兩種狀態之一被宣告：（a）靜態比較所有能力項目 present（或 user 確認 partial 算通過）→ 宣告成功；（b）已完成 5 輪仍有 absent 項目 → 宣告失敗。不允許任何其他終止狀態。
+**intent（3b — 終止不變量）**：在終止時，唯有以下兩種狀態之一被宣告：（a）靜態比較全部通過且動態比較在所有觀察維度上新版勝出或持平且至少一個維度明確更好 → 宣告成功；（b）已完成 5 輪仍有退化項目 → 宣告失敗。不允許任何其他終止狀態。
 
 **edges**：
 - **靜態比較**：能力清單每個項目作為一行；每行裁定：present（完整覆蓋）/ partial（部分覆蓋）/ absent（未覆蓋）；partial 裁定須向 user 確認是否算「通過」
-- **Ratchet 遞進比較**（第 2 輪起）：必須顯式對照前輪已識別的 absent/partial 項目，確認當輪是否有改善；改善與否須記入當輪裁定
-- **成功終止條件**：全部能力清單項目 present（或 user 確認 partial 算通過）
-- **失敗終止條件**：第 5 輪結束後任何能力項目 absent → 宣告失敗，不得宣告部分成功
-- **加法累積違反偵測**：若後輪觀察顯示前輪已關閉的項目重新出現缺失，立即標記「加法假設違反」，暫停執行，向 user 報告並等待指示
+- **動態比較**：
+  - 執行者向 user 確認測試任務選擇（代表性確認）
+  - 分別開兩個 subagent：一個讀舊版 SKILL.md 執行、一個讀新版 SKILL.md 執行，使用相同測試任務
+  - 以 think-wop subagent 直接讀取兩份產物文件進行結構性比較，產出初始判斷表（含各維度的新舊裁定）
+  - 將 think-wop 初始判斷表輸入 coverage-wop，識別判斷表尚未覆蓋的正交評估維度，產出補充判斷項清單；補充維度直接用於評估，無需 user 確認（即使部分維度最終無法區分新舊版，仍記入總表並附「無差異」裁定）
+  - 對兩份產物逐一執行補充判斷項評估，結果與初始判斷表合併為當輪完整判斷總表
+  - 最終裁定依判斷總表（初始維度 + coverage-wop 補充維度）全面進行，不得僅依初始判斷表宣告勝負
+  - 不得以整體印象替代逐維度比較
+- **每輪產物儲存**：進入下一輪前，必須持久化儲存：當輪 SKILL.md 文字快照 + 舊版 subagent 動態產物 + 新版 subagent 動態產物；產物遺失導致當輪無效
+- **Ratchet 遞進比較**（第 2 輪起）：必須顯式對照前輪已識別的退化點，確認當輪是否有改善；改善與否須記入當輪裁定
+- **成功終止條件**：全部能力清單項目 present（或 user 確認 partial 算通過）AND 判斷總表（初始維度 + coverage-wop 補充維度）全維度新版 ≥ 舊版 AND 至少一個維度明確更好
+- **失敗終止條件**：第 5 輪結束後任何能力項目 absent 或動態比較在任何維度新版明確劣於舊版 → 宣告失敗，不得宣告部分成功
+- **加法累積違反偵測**：若後輪觀察顯示前輪已關閉的退化項目重新出現，立即標記「加法假設違反」，暫停執行，向 user 報告並等待指示
 - **終止後行動**：
-  1. 向 user 提供完整靜態驗收報告（各輪裁定結果、改善軌跡）
-  2. 等待 user 確認是否以新版覆寫舊版 SKILL.md
-  3. 未收到 user 明確確認前，禁止任何覆寫操作
+  1. 向 user 提供完整比較報告（各輪靜態+動態結果、退化項清單、改善軌跡）
+  2. 等待 user 確認：（a）是否刪除中間產物（b）是否以新版覆寫舊版 SKILL.md
+  3. 未收到 user 明確確認前，禁止任何覆寫或刪除操作
 
 **oracle**：
+- 動態比較測試任務的代表性（執行者選擇，user 確認）
 - Static "partial" 裁定應算通過或缺失（user 判斷）
-- 靜態驗收報告是否足以讓 user 做覆寫決策
+- 完整比較報告是否足以讓 user 做覆寫決策
 
 **validation（3a）**：
-- 正向：當輪包含靜態比較表（每個能力項目各一行）AND 所有 partial 裁定已向 user 確認 AND 當輪裁定記錄
-- 反向：若當輪未完成靜態比較即宣告完成、或任何 partial 裁定未向 user 確認，則此輪未通過
+- 正向：當輪包含靜態比較表（每個能力項目各一行）AND 動態比較輸出對（兩份 subagent 產物）AND think-wop 初始判斷表 AND coverage-wop 補充判斷項清單 AND 補充維度評估結果（無差異者附「無差異」裁定）AND 合併完整判斷總表 AND 持久化儲存完成 AND 當輪裁定記錄
+- 反向：若當輪缺少靜態或動態比較任一即宣告完成、或缺少 think-wop 初始判斷表、或未執行 coverage-wop 補充維度評估、或判斷總表未整合補充維度結果、或產物在進入下一輪前未儲存、或任何 partial 裁定未向 user 確認，則此輪未通過
 
 **validation（3b）**：
-- 正向：終止狀態符合成功或失敗之一（有明確依據），靜態驗收報告已送出，user 明確確認後續行動
-- 反向：若宣告「部分成功」或「大致通過」等非許可狀態、或在 user 確認前執行覆寫，則此 commit 未通過
+- 正向：終止狀態符合成功或失敗之一（有明確依據），完整比較報告已送出，user 明確確認後續行動
+- 反向：若宣告「部分成功」或「大致通過」等非許可狀態、或未同時參考靜態與動態結果即宣告終止、或在 user 確認前執行覆寫或刪除，則此 commit 未通過
 
-**completeness-termination（3a）**：當輪是否包含靜態比較表（所有能力項目），且裁定已記錄？（**宣告依賴型**：靜態比較以能力清單為宣告集合；遍歷清單即視為在此集合內完整。）
+**completeness-termination（3a）**：當輪是否包含靜態比較表（所有能力項目）、動態比較產物對、持久化產物，且裁定已記錄？（**宣告依賴型**：靜態比較以能力清單為宣告集合；遍歷清單即視為在此集合內完整。）
 
-**completeness-termination（3b）**：是否已達成兩個許可終止狀態之一（全部 present 或第 5 輪耗盡），且 user 已確認後續行動？（**宣告依賴型**：終止條件以定義的成功/失敗標準為宣告集合；對照能力清單即可核查。）
+**completeness-termination（3b）**：是否已達成兩個許可終止狀態之一（全維度勝出或第 5 輪耗盡），且 user 已確認後續行動？（**宣告依賴型**：終止條件以定義的成功/失敗標準為宣告集合；對照儲存產物即可核查。）
 
-**output-compression（3a）**：`phase:3 round:[N] static:[pass_count/total absent_count:N] verdict:[improving|stalled]`
+**output-compression（3a）**：`phase:3 round:[N] static:[pass_count/total] dynamic:[win|tie|regression on dims] artifacts_stored:true verdict:[improving|regressing|neutral]`
 
-**output-compression（3b）**：`phase:3 termination:[success|failure] rounds_completed:[N] final_static:[all_pass|absent:[list]] user_confirmed_overwrite:[Y/N]`
+**output-compression（3b）**：`phase:3 termination:[success|failure] rounds_completed:[N] final_static:[all_pass|gaps:[list]] final_dynamic:[all_win|regressions:[dims]] user_confirmed_action:[delete_artifacts:Y/N overwrite:Y/N]`
 
 **context-requirements（3a）**：Phase 2 output-compression（新版 SKILL.md 路徑）；Phase 1 output-compression（能力清單，作為靜態比較參照集合）；前輪 output-compression（用於 ratchet 遞進比較，第 1 輪無此依賴）
 
-**context-requirements（3b）**：所有前輪 output-compression（用於核實輪數與累積缺失/改善記錄）
+**context-requirements（3b）**：所有前輪 output-compression（用於核實輪數與累積退化/改善記錄）
 
 ---
 
@@ -176,14 +190,19 @@ Subagent 隔離全域約束
     以及任何引用舊版 SKILL.md 具體內容（commit 名稱、架構類型、具體設計元素）的語言
 
 覆寫保護
-  → 新版 SKILL.md 只能在 user 收到靜態驗收報告且明確確認後才可覆寫舊版
-  → 在 user 確認前，任何覆寫操作均被禁止
-  → Phase 3 宣告失敗（5 輪耗盡仍有 absent 項目）時：交付失敗報告、不覆寫舊版、等待 user 指示下一步
+  → 新版 SKILL.md 只能在 user 收到完整比較報告且明確確認後才可覆寫舊版
+  → 在 user 確認前，任何覆寫或刪除操作均被禁止
+  → Phase 3 宣告失敗（5 輪耗盡仍有退化）時：交付失敗報告、不覆寫舊版、等待 user 指示下一步
 
 Phase 3 終止狀態枚舉
-  → 唯有「所有能力項目 present 成功」或「第 5 輪耗盡失敗」兩種終止狀態
+  → 唯有「全維度勝出成功」或「第 5 輪耗盡失敗」兩種終止狀態
   → 「部分成功」「大致可以」「大部分通過」等非許可狀態：識別為設計失效，立即回到 Phase 3 繼續迭代
     或（若已達第 5 輪）宣告失敗
+
+中間產物持久化義務
+  → Phase 3 每輪進入下一輪前，當輪三份產物（SKILL.md 快照、舊版動態產物、新版動態產物）必須持久化儲存
+  → 任何輪次的產物遺失導致該輪無效，無法作為 ratchet 比較基準
+  → 儲存格式：文件或顯式文字記錄均可，但必須可在全新 context 中識別和引用
 
 SC → Iterator 邊界
   → Phase 3（Iterator）為整條 chain 的終止點
@@ -193,7 +212,15 @@ SC → Iterator 邊界
 加法累積假設宣告（Phase 3 Iterator）
   → 後輪觀察只累加，不推翻前輪已關閉項目的結論
   → 若後輪觀察與前輪已關閉結論矛盾，立即標記為「加法假設違反」並暫停執行，向 user 報告
+  → 此假設的有效前提：能力項目的評估結論在不同測試任務下具有跨路徑一致性；若測試任務差異過大導致一致性不成立，此假設即告失效
+
+動態比較維度記錄義務
+  → 每輪動態比較必須以明確維度（而非整體印象）記錄品質差異
+  → 判斷總表包含兩個來源：think-wop 初始維度（由 think-wop subagent 直接讀取產物文件後產出）+ coverage-wop 補充維度（由 coverage-wop 從初始判斷表識別未覆蓋正交維度後產出）
+  → 維度例示（初始）：能力覆蓋完整性、執行結構清晰度、oracle 機制有效性、edges 約束精確性
+  → 「整體感覺新版更好」不構成有效動態比較記錄
 
 持久化輸出 Ratchet 閘門
-  → 覆寫舊版 SKILL.md 前，必須確認新版靜態比較所有能力項目均 present（或 user 確認 partial 算通過）
+  → 覆寫舊版 SKILL.md 前，必須確認新版在靜態比較（所有能力項目 present）AND 動態比較（所有維度 ≥ 舊版且至少一維明確更好）上均通過
+  → 兩個閘門獨立，不可互相替代：靜態全過不等於動態全過，反之亦然
 ```
