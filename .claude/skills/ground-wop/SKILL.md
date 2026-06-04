@@ -74,7 +74,9 @@ ground-wop 有 5 個執行階段。Phase 1 與 Phase 2 Part A 可平行（無狀
     - 萃取義務：commit edges 是 domain-specific 執行義務宣告，在 oracle context 替換後仍有效
     - 不萃取對象：commit 的 intent、validation、completeness-termination 等（這些是設計時具體化，不繼承）
     - commits 本身不繼承至 Phase 5 執行；僅萃取其 edges 欄位
-  - Part A 產出：[A-invariants] + [A-commit-edges]
+  - 架構類型萃取：提取 commits 段落起首的「主類型宣告」+ 終止 commit 的 completeness-termination 退出條件結構 = [A-arch-type]
+  - Iterator 狀態語義萃取（僅 Iterator 型）：提取每輪 commit 的 output-compression 格式 + context-requirements 指向 = [A-iter-state]（非 Iterator 型標記 N/A）
+  - Part A 產出：[A-invariants] + [A-commit-edges] + [A-arch-type] + [A-iter-state]
 - **Part B（需 Phase 1 完成後執行）：**
   - 從 Phase 1 elicit oracle context 推導：
     - 動態 intent：此次執行的成功條件（從 oracle context 各維度識別）；取代目標技能靜態 intent 成為 Phase 3 的執行目標；靜態 intent 僅作 domain 背景參照，不直接驅動 think-wop
@@ -96,35 +98,40 @@ ground-wop 有 5 個執行階段。Phase 1 與 Phase 2 Part A 可平行（無狀
 
 **completeness-termination**（宣告依賴型）：[A] 全元素提取是否完成（或確認無目標技能）？[B] 推導是否完成？合併執行框架是否已產出？
 
-**output-compression**：`phase:2 skill:[skill_name|none] A_invariants:[true|N/A] A_commit_edges:[N條|N/A] B_edges:[N條] merged_framework:true`
+**output-compression**：`phase:2 skill:[skill_name|none] A_invariants:[true|N/A] A_commit_edges:[N條|N/A] A_arch_type:[SC|OP|Iterator|CondBranch|DynProp|N/A] A_iter_state:[格式描述|N/A] B_edges:[N條] merged_framework:true`
 
 **context-requirements**：Phase 1 output-compression（oracle context，用於 Part B 推導）
 
 ---
 
-### Phase 3：動態 Commits 生成（獨立 subagent）
+### Phase 3：Exec Graph 生成（獨立 subagent）
 
-**intent**：think-wop 已以 Phase 1 oracle context + Phase 2 接地執行框架（含 [A-commit-edges] + [B-edges] + 動態 intent）為輸入，產生一組動態 commits——每條是路徑獨立的輸出不變量宣告，在此次任務情境下有實質內容，且滿足接地執行框架中的 [A] 和 [B] 邊條義務。
+**intent**：exec graph 已產出——3a 依 [A-arch-type] 確定圖拓樸（節點數、邊、back-edge 是否存在、Iterator 退出條件具體化），3b 以 think-wop 填充每個節點的實質內容；每個節點是路徑獨立的輸出不變量宣告，在此次任務情境下有實質內容，且滿足接地執行框架中的 [A] 和 [B] 邊條義務。
 
 **edges**：
 - 開獨立 subagent 執行
-- 呼叫 think-wop，問題形式：「執行 [動態 intent] 於 [任務描述]，以 [oracle context] 為情境，需要哪些輸出不變量才能確保品質？」
-- think-wop 輸入：Phase 1 oracle context + Phase 2 接地執行框架 + 任務材料
-- 每條動態 commit 必須是路徑獨立的輸出屬性宣告，不得是執行步驟描述
-- 生成的 commits 須反映 [A-commit-edges] 中的執行義務（[A] 邊條轉化為輸出屬性約束）
-- think-wop 的三向核查由 think-wop 自身保證，subagent 不另行驗收
+- **3a（圖拓樸實例化）**：
+  - 輸入 [A-arch-type] + [A-iter-state]（若 Iterator 型）+ oracle context
+  - 確定 exec graph 拓樸：節點數、邊（含 back-edge 是否存在）、Iterator 型退出條件的具體觸發條件
+  - 若 [A-arch-type] 為 N/A（無目標技能）：從動態 intent + oracle context 推導最適合的圖拓樸
+  - 圖拓樸固定後才進入 3b，不得跳過
+- **3b（節點填充）**：
+  - 對每個節點，以 think-wop 填充：輸入為「此節點在 graph 中的位置 + oracle context + 該節點對應的 [A-commit-edges]（若有）」
+  - think-wop 問題形式：「在 [graph 位置]，以 [oracle context] 為情境，需要哪些輸出不變量確保此節點目標達成？」
+  - 每個節點必須是路徑獨立的輸出屬性宣告，不得是執行步驟描述
+  - think-wop 的三向核查由 think-wop 自身保證，subagent 不另行驗收
 
 **oracle**：think-wop 子空間路由是否最有成效（think-wop 自身的三向核查覆蓋此判斷）
 
 **validation**：
-- 正向：think-wop 已完成並產出 commits 清單；每條 commit 為路徑獨立的輸出屬性宣告；commits 能反映 [A-commit-edges] 的執行義務
-- 反向：若動態 commits 與目標技能原 commits 無實質差異（情境未反映於 commits）、含執行步驟描述、或未反映 [A-commit-edges] 義務，則此 phase 未通過
+- 正向：3a 已固定圖拓樸（有 [A-arch-type] 依據或有推導根據）；3b 已填充所有節點；每個節點為路徑獨立的輸出屬性宣告；節點能反映 [A-commit-edges] 的執行義務
+- 反向：若 3a 被跳過（直接生成平面清單，無圖結構）、節點含執行步驟描述、或未反映 [A-commit-edges] 義務，則此 phase 未通過
 
-**completeness-termination**（宣告依賴型）：think-wop 是否已完成並產出動態 commits 清單？
+**completeness-termination**（宣告依賴型）：3a 圖拓樸是否已固定，3b 所有節點是否均已填充？
 
-**output-compression**：`phase:3 commits:[N] all_output_properties:true`
+**output-compression**：`phase:3 exec_graph:[topology:[SC|OP|Iterator|CondBranch|DynProp] nodes:[N] back_edge:[Y|N] exit_cond:[描述|N/A]] nodes_filled:true`
 
-**context-requirements**：Phase 1 output-compression（oracle context）；Phase 2 output-compression（接地執行框架）
+**context-requirements**：Phase 1 output-compression（oracle context）；Phase 2 output-compression（接地執行框架，含 [A-arch-type] + [A-iter-state]）
 
 ---
 
@@ -134,7 +141,7 @@ ground-wop 有 5 個執行階段。Phase 1 與 Phase 2 Part A 可平行（無狀
 
 **edges**：
 - 開獨立 subagent 執行
-- 呼叫 coverage-wop，輸入：動態 commits（Phase 3）+ Phase 2 接地執行框架 + Phase 1 oracle context
+- 呼叫 coverage-wop，輸入：exec graph 節點（Phase 3）+ Phase 2 接地執行框架 + Phase 1 oracle context
 - 每個 GAP/Partial 格子顯式處理：真實缺口 → 補入新 commit；不適用 → 附理由記錄為「不可能格子」
 
 **oracle**：coverage-wop 維度識別完整性（coverage-wop 自身的宣告依賴型機制保證）
@@ -145,7 +152,7 @@ ground-wop 有 5 個執行階段。Phase 1 與 Phase 2 Part A 可平行（無狀
 
 **completeness-termination**（宣告依賴型）：coverage-wop 是否已完成，所有 GAP 是否已顯式處理？
 
-**output-compression**：`phase:4 gaps_found:[N] gaps_resolved:[N] exec_list:[final_N_commits]`
+**output-compression**：`phase:4 gaps_found:[N] gaps_resolved:[N] exec_graph:[final_N_nodes]`
 
 **context-requirements**：Phase 3 output-compression（動態 commits）；Phase 2 output-compression（接地執行框架）；Phase 1 output-compression（oracle context）
 
@@ -153,7 +160,7 @@ ground-wop 有 5 個執行階段。Phase 1 與 Phase 2 Part A 可平行（無狀
 
 ### Phase 5：接地執行（獨立 subagent）
 
-**intent**：exec list 中的每條 commit 已按序執行，遵守接地執行框架中的 oracle 感知邊界與 edges 執行約束（[A-invariants] 頂層 edges、[A-commit-edges]、[B-edges]）；所有 tool oracle 填補自動接受。
+**intent**：exec graph 中的每個節點已按圖結構執行（Iterator 型包含回邊循環直至退出條件成立），遵守接地執行框架中的 oracle 感知邊界與 edges 執行約束（[A-invariants] 頂層 edges、[A-commit-edges]、[B-edges]）；所有 tool oracle 填補自動接受。
 
 **edges**：
 - 按 exec list 序執行每條 commit
@@ -171,7 +178,7 @@ ground-wop 有 5 個執行階段。Phase 1 與 Phase 2 Part A 可平行（無狀
 
 **output-compression**：N/A（chain 終點）
 
-**context-requirements**：Phase 4 output-compression（exec list）；Phase 2 output-compression（接地執行框架，含 oracle/edges）；Phase 1 output-compression（oracle context）
+**context-requirements**：Phase 4 output-compression（exec graph）；Phase 2 output-compression（接地執行框架，含 oracle/edges 及 [A-arch-type]）；Phase 1 output-compression（oracle context）
 
 ---
 
@@ -188,6 +195,11 @@ Commits 邊條萃取義務
   → 萃取對象是執行義務宣告（edges 欄位），不是 commit 結構（intent / validation / completeness-termination 等）
   → commits 本身不得直接繼承至 Phase 5 執行——commits 是設計時的泛化假設具體化（以訓練知識為基礎，非當前情境特定）；每次執行必須從情境重新生成（Phases 3-4）
   → commits 邊條萃取是「在不繼承 commits 的前提下保留其 domain-specific 執行義務」的機制
+
+架構類型萃取義務
+  → Phase 2 Part A 必須同時萃取 [A-arch-type]（主類型宣告 + 退出條件結構）
+  → Iterator 型額外萃取 [A-iter-state]（output-compression 格式 + context-requirements 指向）
+  → [A-arch-type] 是 Phase 3a 圖拓樸實例化的前置；沒有 [A-arch-type]，Phase 3 生成 exec graph 時會 average 成平面清單（丟失 Iterator 回邊、SC 狀態鏈等結構）
 
 [B] 推導義務
   → Phase 2 Part B 必須從 Phase 1 elicit oracle context 推導動態 intent / edges / oracle_decl
