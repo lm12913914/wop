@@ -67,7 +67,7 @@ ground-wop 有 5 個執行階段。Phase 1 與 Phase 2 Part A 可平行（無狀
 
 **edges**：
 - 開獨立 subagent 執行
-- **Subagent 前置**：讀入 lens/SKILL.md 全文（lens 跨越視角是所有設計判斷的前提框架，Part C 的 coverage-wop 需要 lens 視角才能識別跨原則維度）
+- **Subagent 前置**：讀入 lens/SKILL.md 全文（全域 Subagent 架構義務；Phase 2 尤其需要 lens 使 Part C coverage-wop 能識別跨原則維度）
 - **Part A（有目標技能時執行；可與 Phase 1 平行）：**
   - 讀取目標技能完整 SKILL.md（含 commits 段落，不過濾任何段落）
   - 技能不變量提取：intent、oracle_decl、edges 欄位 = [A-invariants]（完整保留）
@@ -243,6 +243,7 @@ Part C coverage-wop 執行義務（有無目標技能均適用）
 
 Subagent 架構
   → Phase 1、2、3、4、5 各自開獨立 subagent，context 互不污染
+  → **每個 subagent 的第一個動作**：讀入 lens/SKILL.md 全文（lens 跨越視角是所有 WOP 相關判斷的前提框架；未讀 lens 的 subagent 在識別維度、推導 intent、填充節點、掃缺口、執行時均可能在整體空間 average 而不自知）
   → Phase 1 與 Phase 2 subagent 可同時開啟，Phase 2 Part A 先行，Phase 2 Part B 等 Phase 1 output-compression 傳入後執行
   → 各 phase 之間的狀態傳遞靠 output-compression 而非 context 殘留
   → Phase 1 獨立 context 確保 elicit-wop 在不受後續 phase context 壓縮的情況下完整執行
