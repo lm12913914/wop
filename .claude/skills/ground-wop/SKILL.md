@@ -63,7 +63,7 @@ ground-wop 有 5 個執行階段。Phase 1 與 Phase 2 Part A 可平行（無狀
 
 ### Phase 2：全元素讀取 + 執行框架推導（獨立 subagent）
 
-**intent**：目標技能的全元素已完整提取，commits 邊條已萃取為 [A-commit-edges]，elicit oracle context 已推導為動態 intent / edges / oracle_decl（[B] 來源），兩者合併為接地執行框架——若無目標技能，接地執行框架全部來自 [B] 推導。
+**intent**：目標技能的全元素已完整提取，commits 邊條已萃取為 [A-commit-edges]，elicit oracle context 已推導為動態 intent / edges / oracle_decl（[B] 來源），兩者合併為接地執行框架——若無目標技能，接地執行框架全部來自 [B] 推導，且以 coverage-wop 識別的任務型品質維度作為 [dynamic-invariants]，為 Phase 3a 提供結構化的節點種子。
 
 **edges**：
 - 開獨立 subagent 執行
@@ -76,29 +76,35 @@ ground-wop 有 5 個執行階段。Phase 1 與 Phase 2 Part A 可平行（無狀
     - commits 本身不繼承至 Phase 5 執行；僅萃取其 edges 欄位
   - 架構類型萃取：提取 commits 段落起首的「主類型宣告」+ 終止 commit 的 completeness-termination 退出條件結構 = [A-arch-type]
   - Iterator 狀態語義萃取（僅 Iterator 型）：提取每輪 commit 的 output-compression 格式 + context-requirements 指向 = [A-iter-state]（非 Iterator 型標記 N/A）
-  - Part A 產出：[A-invariants] + [A-commit-edges] + [A-arch-type] + [A-iter-state]
+  - Part A 產出：[A-invariants] + [A-commit-edges] + [A-arch-type] + [A-iter-state]；[dynamic-invariants] = N/A
 - **Part B（需 Phase 1 完成後執行）：**
   - 從 Phase 1 elicit oracle context 推導：
     - 動態 intent：此次執行的成功條件（從 oracle context 各維度識別）；取代目標技能靜態 intent 成為 Phase 3 的執行目標；靜態 intent 僅作 domain 背景參照，不直接驅動 think-wop
     - 動態 edges [B]：oracle context 各維度對應的執行義務
     - 動態 oracle_decl [B]：elicit 識別的感知邊界缺口（對應此次執行情境）
   - Part B 產出：動態 intent + [B-edges] + [B-oracle-gaps]
-- **合併（Part A + Part B 均完成後執行）：**
+- **Part C（無目標技能時專用，在 Part B 完成後執行）：**
+  - 呼叫 coverage-wop，輸入：任務描述 + 動態 intent（Part B 產出）+ oracle context
+  - coverage-wop 問：「此類任務的輸出需要覆蓋哪些正交品質維度（例如安全性、效能、正確性、可維護性、風格）？」
+  - coverage-wop 識別的每個非 N/A 維度 = 一個 [dynamic-invariant]（此次執行應保護的輸出屬性）
+  - Part C 產出：[dynamic-invariants]（任務類型覆蓋維度表，含每個維度的可觀察判斷標準）
+  - 若有目標技能：標記 Part C 為 N/A，[dynamic-invariants] = N/A
+- **合併（Part A/B/C 均完成後執行）：**
   - [A-invariants] + [A-commit-edges] + [B-edges] + [B-oracle-gaps] = 接地執行框架
   - 標記每條 edge 的來源（[A] 技能提取 / [B] elicit 推導 / [合併] 兩者一致）
-  - 若無目標技能：[A-invariants] = 空，[A-commit-edges] = 空，接地執行框架全部來自 [B]
+  - 若無目標技能：[A-invariants] = 空，[A-commit-edges] = 空，接地執行框架來自 [B] + [dynamic-invariants]
 - 驗收為 tool oracle：commits 萃取對象是 edges 欄位而非 commit 結構，不需 user 介入
 
 **oracle**：N/A（tool oracle 驗收）
 
 **validation**：
 - 正向（有目標技能）：完整 SKILL.md 已讀入；commits 段落已遍歷並萃取每條 commit 的 edges 欄位；[B] 推導已完成（動態 intent + [B-edges] + [B-oracle-gaps]）；合併執行框架標記來源
-- 正向（無目標技能）：[B] 推導已完成；合併執行框架全部標記 [B]
-- 反向：若 commits 段落完全跳過（未萃取 edges）、[B] 推導未執行、或合併框架缺少來源標記，則此 phase 未通過
+- 正向（無目標技能）：[B] 推導已完成；coverage-wop 已識別 [dynamic-invariants]；合併執行框架來自 [B] + [dynamic-invariants]
+- 反向：若無目標技能但 [dynamic-invariants] 未執行、或 commits 段落完全跳過（未萃取 edges）、或合併框架缺少來源標記，則此 phase 未通過
 
-**completeness-termination**（宣告依賴型）：[A] 全元素提取是否完成（或確認無目標技能）？[B] 推導是否完成？合併執行框架是否已產出？
+**completeness-termination**（宣告依賴型）：[A] 全元素提取是否完成（或確認無目標技能）？[B] 推導是否完成？無目標技能時 [dynamic-invariants] 是否已由 coverage-wop 產出？合併執行框架是否已產出？
 
-**output-compression**：`phase:2 skill:[skill_name|none] A_invariants:[true|N/A] A_commit_edges:[N條|N/A] A_arch_type:[SC|OP|Iterator|CondBranch|DynProp|N/A] A_iter_state:[格式描述|N/A] B_edges:[N條] merged_framework:true`
+**output-compression**：`phase:2 skill:[skill_name|none] A_invariants:[true|N/A] A_commit_edges:[N條|N/A] A_arch_type:[SC|OP|Iterator|CondBranch|DynProp|N/A] A_iter_state:[格式描述|N/A] B_edges:[N條] dynamic_invariants:[N維度|N/A] merged_framework:true`
 
 **context-requirements**：Phase 1 output-compression（oracle context，用於 Part B 推導）
 
@@ -113,7 +119,12 @@ ground-wop 有 5 個執行階段。Phase 1 與 Phase 2 Part A 可平行（無狀
 - **3a（圖拓樸實例化）**：
   - 輸入 [A-arch-type] + [A-iter-state]（若 Iterator 型）+ oracle context
   - 確定 exec graph 拓樸：節點數、邊（含 back-edge 是否存在）、Iterator 型退出條件的具體觸發條件
-  - 若 [A-arch-type] 為 N/A（無目標技能）：從動態 intent + oracle context 推導最適合的圖拓樸
+  - 若 [A-arch-type] 為 N/A（無目標技能）：
+    - 輸入 [dynamic-invariants]（Phase 2 Part C 產出）+ 動態 intent + oracle context
+    - 以 [dynamic-invariants] 維度數確定節點數（每個獨立維度 = 一個節點）
+    - 以維度間依賴關係選擇拓樸：維度有執行順序依賴 → SC；維度彼此獨立 → OP；維度需迭代精化 → Iterator
+    - 執行強度標示義務：動態推導不變量屬宣告依賴型強度（宣告集合 = [dynamic-invariants] 維度表）
+    - Phase 5 輸出起始處標示：「以動態推導不變量執行（宣告依賴型強度）」
   - 圖拓樸固定後才進入 3b，不得跳過
 - **3b（節點填充）**：
   - 對每個節點，以 think-wop 填充：輸入為「此節點在 graph 中的位置 + oracle context + 該節點對應的 [A-commit-edges]（若有）」
@@ -204,7 +215,12 @@ Commits 邊條萃取義務
 [B] 推導義務
   → Phase 2 Part B 必須從 Phase 1 elicit oracle context 推導動態 intent / edges / oracle_decl
   → [B] 推導是接地執行框架的核心——沒有 [B] 推導，oracle context 的信息無法進入執行約束層
-  → 無目標技能時：[B] 推導是 Phase 2 唯一執行的操作，接地執行框架全部來自 [B]
+  → 無目標技能時：Part B + Part C 共同完成框架推導（Part B 提供 oracle 義務，Part C 提供品質維度）
+
+[dynamic-invariants] 義務（無目標技能時）
+  → Phase 2 Part C 必須用 coverage-wop 識別任務類型的正交品質維度，產出 [dynamic-invariants]
+  → [dynamic-invariants] 是 Phase 3a 拓樸實例化的節點種子；沒有 [dynamic-invariants]，Phase 3a 只能從「動態 intent」猜測拓樸，容易 average 成平面泛化清單
+  → [dynamic-invariants] 的完整性屬宣告依賴型（以 coverage-wop 維度表為宣告集合）；Phase 5 輸出起始處須標示此強度
 
 基礎設施層宣告
   → ground-wop 依賴三個工具：elicit-wop（Phase 1）/ think-wop（Phase 3）/ coverage-wop（Phase 4）
