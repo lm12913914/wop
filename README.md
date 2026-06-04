@@ -16,7 +16,7 @@
 
 WOP 的解法：commits 宣告「輸出必須是什麼形狀」，不寫「每步怎麼走」的導航指令。edges 可以有執行路徑，條件是 agent 讀入 principles 後推導不出來——推導得出就是耦合，應從 skill 移除。終止條件對應 intent，不對應步驟清單。
 
-**一個意料之外的觀察**：完整運行的 WOP 系統在結構上等價於一個 agent——lens 是 system prompt、proxy-wop 是 orchestrator、taste-standards 是記憶、skill 系統是工具集。但這個架構從來不是被設計出來的：WOP 從「怎麼寫出好約束」這個問題出發，跟著原則走到底，memory、routing、orchestration 自然從第一性原理裡長出來。這說明 agent 的核心組件不是設計選擇，而是足夠嚴格的約束系統的必然結果。與手寫 agent 的根本差異：WOP 的路由是推斷的，不是 hardcoded 的——新增 skill 不需要修改 orchestrator。
+**一個意料之外的觀察**：完整運行的 WOP 系統在結構上等價於一個 agent——lens 是 system prompt、ground-wop 是 execution orchestrator、skill 系統是工具集。但這個架構從來不是被設計出來的：WOP 從「怎麼寫出好約束」這個問題出發，跟著原則走到底，routing、orchestration 自然從第一性原理裡長出來。這說明 agent 的核心組件不是設計選擇，而是足夠嚴格的約束系統的必然結果。與手寫 agent 的根本差異：WOP 的路由是推斷的，不是 hardcoded 的——新增 skill 不需要修改 orchestrator。
 
 **Sequential Chain 的排序來源**：SC 架構中，commits 的排序義務來自問題域的邏輯依賴——下游 commit 的不變量以上游的滿足為邏輯前提，在上游未滿足時無從評估——而非設計者的執行偏好。排序反映問題域的結構事實，不是對 LLM 執行順序的規格化：每個 commit 內部的達成方式完全開放，被約束的只有 LLM 無從繞過的問題域邏輯結構。
 
@@ -44,67 +44,43 @@ Layer 3 — Fixed Examples（深度錨點）
 ```
 intent      → 以可驗收結果表達，不以清單表達
 oracle_decl → agent 執行時結構性感知不到的事
-edges       → domain-specific 約束（禁區邊界 + 不可從 principles 推導的執行路徑）
 commits     → 對輸出不變量的結構性承諾（正向宣告，依結構類型分組）
+edges       → domain-specific 約束（禁區邊界 + 不可從 principles 推導的執行路徑）
 ```
 
 ---
 
-## 任務執行入口：proxy-wop
+## 任務執行：ground-wop
 
-所有任務執行以 `proxy-wop` 為強制入口。UserPromptSubmit hook 在每輪開始時自動注入此要求。
+ground-wop 是所有非基礎建設 skill 的執行入口。每次執行，ground-wop 透過 think-wop 從任務情境動態生成 commits，再以 coverage-wop 補全遺漏維度——目標 skill 的 commits 欄位不進入執行，僅作為設計時參考。
 
-**例外：** 任何以 WOP 系統本身為操作對象的任務（修改／讀取 skill、principles、hooks、CLAUDE.md 等 WOP 架構組件）可直呼對應 skill。
+兩種執行模式由 **oracle 問題的回答者** 決定：
 
 ```
 任意任務
   │
-  └── proxy-wop（強制入口）
+  └── ground-wop
         │
-        ├── 讀入品味 lens → 識別相關 domain → 充分性檢查
+        ├── Mode B（預設）
+        │     think-wop 以任務情境生成 commits → coverage-wop 補全
+        │     oracle 問題 agent 自問自答
         │
-        ├── 有 WOP skill + 品味標準 → 向你提出三選一（A / B / C）
-        ├── 只有 WOP skill          → 提計畫 → 執行
-        ├── 只有品味標準            → 合成 temp-skill → 提計畫 → 執行
-        ├── 兩者皆無                → 詢問是否先建立標準
-        │
-        └── 執行後詢問補充案例 → 更新標準 → 更新品味 lens
+        └── Mode A（明確指定）
+              elicit-wop 建立 A-source 表 → think-wop 以 A-source 生成 commits → coverage-wop 補全
+              oracle 問題由 user 實際回答
 ```
 
----
-
-## 品味標準系統
-
-WOP 提供一套以**你自己的判斷標準**代替你執行任意任務的機制。proxy-wop 執行時自動讀入相關 domain 標準並套用。
-
-```
-.claude/taste-standards/
-  ├── {domain}.md     ← 各領域的品味邊界型標準（taste-mining 產出）
-  ├── lens.md         ← 跨 domain cross-proposition（compile-taste-wop 產出）
-  └── .lens-manifest.json
-```
-
-**跨 domain 組合：** 品味 lens 的 cross-proposition（如 `[code-review × writing]`）在任務需要時作為獨立標準進入執行計畫，而非只是兩份標準的並列引用。
-
-**尚無品味標準時：** proxy-wop 詢問是否先建立標準（`/taste-mining`），或直接依 agent 判斷執行並記錄此維度未覆蓋。這是設計預期行為，目的是系統性地暴露未覆蓋的 domain，引導品味標準庫成長。
+**基礎建設工具**（skill-creator-wop / think-wop / internal-think-wop / compile-wop / renovate-wop / coverage-wop）直接呼叫，不透過 ground-wop。
 
 ---
 
 ## 如何開始
 
-**WOP skill 設計工具：**
-
 | 目標 | 呼叫 |
 |---|---|
-| 建立新 skill 或修改現有 skill | `/skill-creator-wop` |
+| 執行任意 WOP skill | `/ground-wop` |
+| 建立新 skill | `/skill-creator-wop` |
 | 修改現有 principles | `/wop-modifier` |
 | 重新 compile Harness（lens） | `/compile-wop` |
+| 翻新現有 skill | `/renovate-wop` |
 | 了解 WOP 系統 | `/wop` |
-
-**品味標準工具：**
-
-| 目標 | 呼叫 |
-|---|---|
-| 以品味標準代替你執行任務 | `/proxy-wop` |
-| 提取某領域的品味標準 | `/taste-mining` |
-| 編譯跨 domain 品味 lens | `/compile-taste-wop` |
