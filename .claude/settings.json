@@ -2,11 +2,10 @@
   "hooks": {
     "UserPromptSubmit": [
       {
-        "matcher": "",
         "hooks": [
           {
             "type": "command",
-            "command": "bash .claude/scripts/wop-submit.sh"
+            "command": ".claude/scripts/wop-submit.sh"
           }
         ]
       }

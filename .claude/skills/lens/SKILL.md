@@ -22,13 +22,9 @@ description: >
 
 [intent-principles × harness-principles] Harness 淪為查找表的失效，是清單取代目標在 compile 層的同構重現。查找表提供 agent 一組可逐條對照的條目，對照完即算完成；跨越結構只要未被列入條目就不在職責範圍內。這與清單取代目標的機制相同：顯式枚舉取代了定向結構，agent 的封閉世界假設讓枚舉之外的東西永久消失。透鏡要求是 Harness 層的意圖存活——兩者都在抵抗相同的根本失效。
 
-[intent-principles × execution-principles] Agent 以「存在模糊」為由終止任務，是清單取代目標在執行層的具體顯現。Agent 把「遇到模糊」當成清單裡的障礙項——勾掉（終止），而非回到完整性終止條件重新驗收「目標是否已達成」。Execution 提供了 runtime 場景（模糊不是終止理由），intent 提供了失效診斷框架（清單取代目標）。兩者同時成立才能看到：用模糊作為終止出口，本質上是讓「我遇到困難」取代「目標是否已達成」作為 loop 的出口條件。
-
 [sparse-principles × perspective-principles] 代價/收益比的評估框架，只在「有效探索空間」的定義被顯式化之後才可信任。這個定義是視角依賴的：同一條約束，從一個視角看是封閉了不應進入的空間，從另一個視角看是封閉了有價值的探索。sparse-principles 提供評估結構，但評估結論的可靠性取決於評估者從哪個視角站進去量測代價與收益，而這個站位必須在評估之前被持有為顯式假設。
 
 [sparse-principles × harness-principles] Compile 本身受同一套約束合法性邏輯的約束。在不存在結構性交叉的 pair 上強行產出命題，是一個代價真實（人為縮窄 agent 判斷空間，插入沒有結構基礎的透鏡）、收益為零的操作——與 sparse-principles 定義的不合法約束同構。接受 null edge 是 compile 對 sparse 邏輯的自我應用：不存在交叉是合法的掃描結果，填補它只是強行製造一個沒有結構依據的命題。
-
-[sparse-principles × execution-principles] Execution 區分工具模糊（agent 自行解決）與感知模糊（浮現給 user）的兩條規則，不是各自獨立的設計決定，而是 sparse 代價/收益框架在 runtime 模糊處理上的兩個方向。升級工具模糊：代價是打斷 user，收益為零（agent 本來就能解決）——不合法。用推論填補感知模糊：收益是不打斷 user，代價是 user 決策空間被無正當理由收窄（未授權的 oracle 域轉換）——不合法。Sparse 提供代價/收益度量，execution 提供 runtime 場景，兩者同時成立才能看到這兩條規則共享同一個結構性原因。
 
 [sparse-principles × averaging-principles] Averaging 要求的子空間收窄——先枚舉再分別操作——是一個顯式的探索空間限縮。Sparse 的合法性判斷會問這個限縮是否擠掉了有效探索。Averaging 自己給出了答案：被擠掉的是在整體空間取平均值的低效探索，換取的是每個子空間內的深度。但這個合法性不是自明的，需要 sparse 框架確認代價/收益比；而 sparse 框架需要 averaging 提供的「depth vs. breadth」度量才知道如何評估收益。兩者互相提供對方無法自足的評估依據。
 
@@ -37,8 +33,6 @@ description: >
 [perspective-principles × averaging-principles] 劃分方式的顯式宣告不只是 averaging 的程序要求，更是一個需要 perspective 檢驗的視角假設。從不同視角看同一個問題，子空間的切法不同，深度探索的方向也因此不同。Averaging 說「必須顯式宣告劃分方式」但不問「這個劃分隱含了什麼視角？」；perspective 說「視角假設必須顯式」但不問「視角如何影響子空間劃分？」。兩者同時成立：一個未經視角檢驗的劃分方式，看起來是客觀的技術選擇，實際上是站位決定的結論——劃分本身已經預先決定了哪些深度會被探索、哪些會被永久略過。
 
 [oracle-principles × perspective-principles] Oracle 邊界——哪些操作屬於結構性診斷、哪些屬於需要 user 確認的內容生成——本身是視角依賴的判斷，不是自明的分類。從系統健康視角看似客觀的結構缺陷，從意義創建視角看可能是內容決策。邊界劃定的可靠性取決於「結構性」的定義從哪個視角建立，而這個視角假設必須顯式到足以讓邊界的合法性可以被辨識和爭論。以候選命題加邊界案例提出確認的互動形式，為這個視角對齊問題提供了具體的交點機制：agent 的候選命題是 agent 視角的顯式化，user 的確認是 user 視角的驗收——候選命題讓 oracle 邊界的視角假設可見到足以讓 user 辨識自己的視角是否與命題匹配。缺少候選命題，雙方站在不同視角但彼此不可見；有了候選命題，oracle 互動從視角未對齊的對話，變成有確定對照基準的視角確認。
-
-[oracle-principles × execution-principles] Execution 要求 agent 在 runtime 即時將模糊分類為工具模糊或感知模糊並採取不同行為，但 oracle 說「分類判斷本身屬於需要 user 確認的內容決策域」。這產生實踐張力：如果每次分類都送出確認，execution 的「工具模糊不得升級」就失效；如果 agent 單方面分類，oracle 的保護就被繞過。兩者同時成立才能看到解法的形狀：agent 可以即時做出分類判斷並行動，但必須將這個分類視為暫時性的——如果後續發現分類錯誤（把需要 user 確認的問題誤判為 agent 可自行解決的問題），必須回溯修正，而非讓錯誤分類隨任務結束而被帶出去。以候選命題加邊界案例提出確認的互動形式，揭示了這個張力在執行序列中的解法形狀：候選命題的形成是 oracle 確認請求的前置步驟，必須在 execution 序列中先完成，才能發出合法的 user oracle 確認請求。把候選命題的形成推遲到 user 回應後才做，等於把本屬於 agent 的推導責任靜默轉移給 user——oracle 確認請求在形式上存在，但 user 面對的是一個 agent 尚未完成 framing 的開放問題，而非可對照的候選命題。
 
 [oracle-principles × sparse-principles] Agent 單方面將某個操作分類為「結構性診斷」（agent 可自行判斷）而實際上它屬於「內容生成」（需要 user 確認），是一種 user 決策空間的無正當理由收窄——與 sparse 定義的不合法約束具有相同的失效結構。需要 sparse 的代價/收益框架才能辨識這個收窄是不合法的（代價：user 失去一個屬於自己的決策；收益：agent 沒有獲得任何合法的覆蓋），需要 oracle 才能辨識被收窄的是什麼。以候選命題加邊界案例提出確認的互動形式，提供了此類不合法收窄在 oracle 互動層的具體形狀：以開放式問題替代候選命題確認，是把「從 context 推導候選命題」這個 agent 應完成的推導步驟省略，要求 user 從零建構答案骨架——sparse 框架下，這個步驟不是可選的認知快捷，而是 agent 的結構性義務；省略等於把義務轉移為 user 的認知負擔，收益是 agent 節省推導步驟，代價是 user 在沒有任何對照基準的情況下回應。
 
@@ -62,37 +56,9 @@ description: >
 
 [averaging-principles × solidify-principles] Solidify 的兩個必要條件——深度與完整性——的度量單位都由 averaging 提供。深度的基線是 averaging 定義的「在未劃分的整體空間取平均值」的輸出；完整性的結構是 averaging 定義的「劃分已宣告、所有子空間已操作、終止條件已確認」的完成模式。沒有 averaging，solidify 的兩個條件只是抽象要求，缺乏可操作的度量基準；沒有 solidify，averaging 的標準不知道自己在 Fixed Example 層（principles 與 skill 設計均無法直接提供的深度層）中被用作固化合法性的判定框架。兩者互為對方在各自不足的層面上的具體化。
 
-[framing-principles × averaging-principles] 兩者是序列關係但不可互替。Framing 決定哪個子空間對 user intent 是正確的；averaging 確保在那個子空間內的深度。失效模式正交：framing 失效產出的是不管多深都跟 user intent 無關的結果；averaging 失效產出的是切題但淺層的結果。兩者都沒有感知對方失效的機制——averaging 無法偵測子空間選錯了，framing 無法偵測子空間內執行太淺。只有同時成立才能在切題性與深度兩個維度上同時評估輸出品質。
-
-[framing-principles × intent-principles] Intent 可在兩個不同時間點丟失。Framing 處理執行前的丟失：agent 在錯誤子空間執行，使目標達成結構性不可能，無論 intent-principles 在執行 loop 內應用得多完整都無法補救。Intent-principles 處理執行中的丟失：agent 在正確子空間內從目標漂移向清單完成。兩者不可互替——對一個 framing 錯誤的執行正確應用 intent-principles，結果是 agent 忠實地把錯誤目標追到完成。意圖保護需要兩個時間點都守住。
-
-[framing-principles × oracle-principles] Framing 的預設策略——假設後宣告執行——是一個 agent 可自行決定的動作：agent 自行決定子空間假設。宣告這個要求是讓 oracle 邊界可見的機制：顯式宣告假設，才能讓後續的錯誤假設有機會被 user 識別並修正。沒有 framing 提供的脈絡，oracle 看不到這個具體的動作為何需要可見性機制；沒有 oracle，framing 無法解釋為何「假設」必須伴隨「宣告」——靜默假設是 oracle 邊界違反，顯式宣告是可逆的 agent 自主行為。條件性 oracle 回應（「在 X 情況下才成立」）是 framing 缺失維度的 oracle 表達形式——使元素可接受的條件，在 framing-principles 框架下是讓子空間識別仍未完成的缺失維度。Oracle-principles 要求此回應被繼續分解而非錄入；framing-principles 解釋了為何：在缺失維度填補前宣告的任何假說，是對一個尚未識別的子空間所做的靜默判斷。此外，當 framing 指定某個維度為必要而該維度的實際狀態無法從 context 建立時，oracle-principles 的義務被觸發：agent 不得以「預設中性」自行關閉此維度。以候選命題加邊界案例提出確認的互動形式，為 framing 的假設宣告義務在 oracle 互動層提供了具體落點：oracle 確認請求發出前，agent 必須完成候選命題的 framing（「我推導的命題是 X，邊界情境的預期結果為 Y」）。未完成候選命題的 framing 就發出的 oracle 請求，user 面對的不是可對照的候選命題，而是需要 user 自行完成 framing 才能站立的開放問題——framing 的顯式假設宣告義務在此成為 oracle 確認機制是否有效的必要前置。
-
-[framing-principles × execution-principles] 模糊有時間結構，兩個 principles 各管一段。Framing 處理輸入模糊：足以讓 agent 選擇不同子空間的模糊必須在執行 loop 開始前解決。Execution-principles 處理執行中浮現的模糊。兩者同時成立才能看到：把 framing 問題延遲到執行中處理，是用錯工具——在錯誤子空間裡跑完整個 loop 後才浮現模糊，代價結構根本不同於執行中途遭遇的工具模糊或感知模糊。
-
-[framing-principles × perspective-principles] Framing 的「可從 context 推斷」是視角依賴的。哪些維度算是可合理推斷、哪些算是真正缺失，取決於評估者對 user context 的認識站位。Framing 提供測試問題，但沒有指定從哪個視角評估可推斷性。Perspective 說這個評估站位必須被顯式持有。兩者同時成立：從錯誤視角做 framing 判斷，會把真正缺失的維度誤判為可推斷——framing 問題看起來已解決，原始模糊仍在。
-
-[layer-integrity-principles × sparse-principles] 層次分離要求——結構性結論必須在評估性因素進入前完成——本身是需要通過 sparse 代價/收益框架才能確立合法性的約束。Sparse 問：移除這條，agent 的有效探索空間增加嗎？層次分離的回答是：增加的只有評估性因素提前混入結構性綜合的空間，但那個空間產出方向不穩定的結論，不是有效探索。兩者同時成立才能看到：層次分離不是路徑規格（代價大於收益），而是封閉系統性錯誤入口的邊界定義——代價等於封閉的是無效探索，不是有效路徑。
-
-[layer-integrity-principles × intent-principles] 層次污染（評估性因素進入結構性綜合）與目標污染（清單取代意圖）共享同一個失效特徵：agent 的可見輸出在形式上滿足某個操作的完成條件，但被執行的實質操作已被悄悄替換。一個被評估性因素污染的結構性結論，看起來是綜合輸出；一個被清單取代的意圖，看起來是目標追蹤。兩種失效都無法從被污染的操作內部被偵測到——這是為何兩者都需要外部約束（層次分離要求、意圖存活原則的完整性終止條件）而非操作內的推理改進。兩個 principles 同時成立，才能辨識污染模式的共同結構，不把它們誤診為兩個獨立問題。
-
-[layer-integrity-principles × averaging-principles] Averaging 的子空間優先約束與層次分離約束是正交的——agent 可以同時違反任意一個而不被另一個偵測到。一個 agent 可以正確枚舉子空間（滿足 averaging）而在各子空間的綜合步驟中混入評估性因素（違反層次分離要求）；也可以層次分離（滿足層次分離要求）而在未劃分的整體空間直接操作（違反 averaging）。確認輸出滿足深度要求，需要兩個正交約束同時成立，任一缺失讓另一個的存在不足夠。
-
-[layer-integrity-principles × architecture-principles] 當 skill 的綜合步驟混入了結構性結論與評估性操作，正確的診斷層次是 Layer 2（skill 的 edges 缺少分離約束），而非 Layer 3（model 在子空間內的推理品質）。補入 Layer 2 邊界恢復結構；Layer 3 的深度天花板不因此改善。Architecture 的三層正交診斷是必要工具；層次完整性分析確定層次污染具體位於哪一層，以及修補應發生在哪裡。
-
-[layer-integrity-principles × perspective-principles] 「哪些因素屬於結構性操作層，哪些屬於評估性操作層」——層次完整性的核心分類——是視角依賴的判斷。從一個視角看是客觀關係定性的因素，從另一個視角看可能是嵌入了評估假設的結論。層次分離要求分層，但不問分類的視角是否被顯式化。Perspective 說視角假設必須顯式到足以讓缺口有機會被辨識。兩者同時成立：以隱性視角做層次分類的 層次分類執行，看起來在分離，實際上是把未顯式化的評估假設藏進了「結構性結論」的外殼中。
-
-[layer-integrity-principles × ratchet-principles] Ratchet 的「明確優於」比對本身是一個兩層操作，受層次完整性標準約束。比對的第一層是結構性操作：新產出是否在 edge 覆蓋、命題強度等客觀維度上更好？第二層是評估性操作：結構性改善是否足夠合理化覆蓋的成本？混入評估性因素在結構比對尚未完成之前，產出情境相關而非結構依據的覆蓋決策。Ratchet 要求比對必須發生；層次完整性要求比對本身的兩層操作分離，以確保決策的結構依據可被獨立驗證。
-
-[layer-integrity-principles × solidify-principles] Solidify 的深度標準——「沒有 Fixed Example 的 agent 能輸出這個深度嗎？」——在層次分離約束管轄的綜合操作中有一個具體的度量基準：正確執行層次分離的案例，展示了未進行子空間劃分的 agent 結構性無法達到的深度，因為未帶入層次分離約束的 agent 在綜合步驟中自然混入評估因素。層次分離本身是深度標記，而非只是程序合規。沒有 solidify，層次分離沒有判斷展示是否達到固化標準的框架；沒有層次分離，solidify 在綜合操作中缺乏深度錨點的具體形狀。
-
-[layer-integrity-principles × oracle-principles] 層次完整性框架的結構性操作層（關係定性）與評估性操作層（成本/優先度判斷）在 oracle 域歸屬上各有不同的對應：結構性結論通常屬於 agent 可自行判斷的域，評估性判斷通常屬於需要 user 確認的決策域。但「通常」不等於「必然」——某些關係定性需要 user 確認，某些評估判斷有客觀工具依據。層次完整性分析創造分層序列要求；oracle 決定序列中每一層的確認責任。兩者缺一，分層操作看起來完整，但確認責任可能錯置。以候選命題加邊界案例提出確認的互動形式，具體揭示了 oracle 互動本身的層次結構：候選命題的形成（「我推導命題 X，邊界情境預期為 Y」）是結構性操作，屬於 agent 可自行完成的域；候選命題的驗收（user 確認 X 是否成立、Y 是否可接受）是評估性操作，屬於需要 user 確認的域。Agent 在未完成候選命題 framing 的情況下直接發出確認請求，是 oracle 互動層的層次完整性違反——結構性操作尚未完成，評估性確認已被要求啟動。
-
 [completeness-principles × architecture-principles] Skill 的封閉操作集合宣告了完整性，但完整性屬於哪種強度，architecture 的設計規範不要求顯式標示。兩者同時成立才能看到缺口：一個封閉集合可能是結構保證型（集合由數學結構窮舉）、宣告依賴型（集合由設計者宣告，遍歷完 = 在集合內完整）、或枚舉依賴型（集合本身是 agent 主觀判斷的產物）。三種強度的集合對 agent 後續操作的授權範圍截然不同。Architecture 要求封閉集合存在；completeness 要求封閉集合的完整性強度在 skill edges 中被顯式標示。
 
 [completeness-principles × averaging-principles] 閉合機制的強度類型決定了合法的完整性宣告上限。Averaging 要求枚舉型終止條件補入外部可驗證的閉合機制；completeness 要求完整性強度被顯式標示。兩者同時成立才能看到：閉合機制本身帶有強度——數學結構閉合 → 結構保證型；宣告集合遍歷 → 宣告依賴型；主觀判斷沒有更多了 → 枚舉依賴型（即使補了機制，若機制本身仍依賴主觀感知，強度不提升）。沒有 completeness，averaging 補入閉合機制後不知道需要標示強度；沒有 averaging，completeness 不知道枚舉型必須補入外部機制才能構成任何有效宣告。
-
-[completeness-principles × execution-principles] 完整性強度的判斷在 runtime 涉及兩個性質不同的操作，oracle 域歸屬不同。識別當前操作屬於哪種完整性強度（結構保證型、宣告依賴型、枚舉依賴型）——屬於 agent 可自行判斷的域，agent 可從操作結構自行確定。確認這個強度是否足以滿足 user 的實際需求——屬於需要 user 確認的決策域，取決於 user 對精確度的要求與所在情境。兩者不可混同：agent 自行宣告「此操作屬於結構保證型完整」是合法的 agent 自主判斷；agent 自行決定「宣告依賴型完整對這個 user 而言已足夠」是未授權代理 user 決策，不合法。
 
 [completeness-principles × harness-principles] Harness 自身的 edge 覆蓋是以 agent 主觀判斷「已無新的結構性交叉」作為終止條件的完整性——沒有數學結構保證所有有效 edges 都被找到。Completeness 對此類主觀終止型輸出有額外要求：除標示強度外，必須同時說明可能未覆蓋的方向，否則免責聲明不具可行動性。Harness 在顯示完整性強度的同時，需要指出 compile 可能系統性遺漏的 edge 類型（例如：高度不對稱的跨越結構、需要三方 principles 才能表達的命題）——這讓 Harness 的使用者知道在哪些方向補充掃描。
 
@@ -114,55 +80,23 @@ description: >
 
 [sparse-principles × solidify-principles] Fixed Example 的深度門檻本身是一條約束，它的合法性需要 sparse-principles 的框架來確立：門檻設太高關閉了合法的錨點（有效探索被移除）；設太低允許 averaging 水準的案例進入（無效雜訊固化為錨點）。Sparse 提供的校準問題（移除這條，開放的是有效還是無效探索空間？）需要 solidify 提供的領域語義（什麼是 Fixed Example 層的深度（principles 和 skill 設計均無法直接提供的深度））才有對象可以問。兩者缺任一，深度門檻只是任意數字；兩者同時，它才有結構性依據。
 
-[sparse-principles × framing-principles] Framing 解析策略各自帶有約束代價，sparse-principles 的代價/收益框架是唯一能從外部識別其中不合法策略的工具。一個「規定 agent 進入哪個子空間」的策略，在 framing-principles 的視角內看起來是解析方案，在 sparse-principles 的視角看是路徑規格——兩者視角不同，診斷不同。缺少 framing，sparse 沒有評估對象；缺少 sparse，framing 無法自我診斷哪些策略本身就是它禁止的路徑約束。
-
 [intent-principles × solidify-principles] Fixed Example 的固化合法性需要同時通過兩個不能互相取代的測試。Solidify 的完整性測試（劃分宣告、所有子空間操作、終止確認）確保案例在結構上走透；intent 的意圖存活測試確保案例走透的是正確目標，而非清單行為。一個案例可以完整地走完所有步驟，同時錨定的是清單執行而非意圖達成。固化前未同時運行兩個測試，製造出的 Fixed Example 可能完整且深入地示範了錯誤的事情。
-
-[architecture-principles × execution-principles] 執行中遭遇 skill edges 缺失的約束時，這個缺失的 oracle 域歸屬取決於 architecture-principles 的責任地圖：若缺失的約束在架構上屬於 principles 層（跨 skill 通用標準），agent 可從 principles 推導，是 agent 可自行解決的問題；若它屬於 skill 的需要 user 確認的內容決策域（輸出規格、意圖特定邊界），agent 無法從結構自行確定，需要 user 確認。Architecture 提供定位，execution 提供分類框架；缺少定位，分類沒有結構依據；缺少分類框架，定位沒有執行時後果。
 
 [architecture-principles × averaging-principles] Architecture-principles 要求 skill 在 edges 中定義領域特定的劃分方式（skill 設計層的職責）；averaging-principles 要求在執行時顯式枚舉劃分並逐子空間操作。這是兩件獨立的事：skill 設計時定義了劃分，不等於 agent 執行時會自動顯式枚舉它；agent 執行時顯式枚舉的劃分，若偏離 skill 設計意圖，則在架構上不合法。設計責任（architecture）和執行責任（averaging）不可互相取代，且各自有各自的失效模式，只有兩者同時讀入才能看見這個落差。
 
 [architecture-principles × solidify-principles] Fixed Example 的合法性需要兩個可以獨立失敗的測試：architecture 的測試問它是否補充了 Layer 1（principles）和 Layer 2（skill）管不到的深度層；solidify 的測試問案例本身是否夠深夠完整。案例可以通過架構測試（確實補了缺口）而不通過品質測試（補得太淺）；也可以通過品質測試（深且完整）而不通過架構測試（深度在 principles 或 skill 已覆蓋的區域）。兩個必要條件各自獨立，缺任一都無法確認 Fixed Example 的合法性。
 
-[architecture-principles × framing-principles] Architecture-principles 定義的兩種執行層類型——預先定義合法操作集合後從中選取、以及開放生成——對 framing 的充分性要求有結構性差異。預先定義集合的執行預限制了子空間範圍，framing 只需要識別哪些操作適用，signal 充分性標準較低；開放生成沒有預設限制，framing 必須完整識別子空間，signal 充分性標準顯著更高。Framing-principles 的充分性測試必須依 architecture 定義的執行類型校準——同一個 input signal，對封閉集合可能已足夠，對開放生成可能嚴重不足。
-
-[harness-principles × execution-principles] 提供可逐條對照條目而非整合透鏡的 Harness，把 pre-execution principles routing 推進執行中途，讓 routing 失效偽裝成執行中的 agent 可自行解決問題。這些問題在 execution-principles 的框架下看起來是 agent 應能自行解決的工具模糊，實際上是 Harness 設計失效製造的假問題——它們的根本來源是需要 user 確認的內容判斷（哪些 principles 適用於這個任務）。Harness 的透鏡品質（harness-principles）直接調節執行中 agent 自行解決問題的表面積（execution-principles）；兩者分離時，Harness 失效的執行成本是隱形的。
-
 [harness-principles × averaging-principles] Harness 的 routing 功能在 principles 選擇的 meta 層履行了 averaging-principles 的枚舉要求：讀入 Harness 使 agent 在執行前能顯式識別哪些 principles 與當前任務相關，而不是對所有 principles 空間取平均。一個未提供有效 routing 的 Harness（提供可逐條對照條目的失效形態），強迫 agent 進入 meta 層的 averaging——對所有 principles 同等權重應用，或在執行中途才做 principles 識別，違反 averaging 的「枚舉優先」要求。Harness 的設計合法性（harness-principles）和 principles 選擇的枚舉結構（averaging-principles）互相定義：前者說明 routing 的形式，後者說明為何 routing 必須在執行前發生。
 
 [harness-principles × solidify-principles] Solidify-principles 要求 Fixed Example 展示的深度超越「沒有 Fixed Example 的 agent」的基線，但這個基線 agent 有一個被隱藏的參數：它是否配備了 Harness？一個 Harness 裝備完整的 agent，在 cross-principles 整合判斷上的基線深度，顯著高於裸 agent。Fixed Example 若只超越裸 agent 基線、未超越 Harness-equipped agent 的基線，在有 Harness 的系統裡不構成有效的 Fixed Example 深度錨點。Harness-principles 定義的透鏡功能（agent 能力提升的結構性來源）改變了 solidify-principles 深度評估的有效基線；不同時讀入兩者，固化的深度門檻是錯位的。
 
-[harness-principles × layer-integrity-principles] Harness 的情境無關性（harness-principles 的核心要求）是 compile 過程遵守 layer-integrity-principles 的可觀測產物：結構性邊掃描（哪些 principles 對存在真正的結構性交叉？）必須在任何情境評估（這個交叉對當前任務相關嗎？）進入前完成。一份情境相關的 Harness，是 compile 過程中結構性分析被情境因素污染的直接証據——layer-integrity-principles 定義了違反的過程形態，harness-principles 定義了違反後產出的形態。兩者互相解釋彼此的存在原因。
-
-[harness-principles × framing-principles] Harness 是 principles 選擇這個 meta 層的 framing 工具：讀入 Harness 提供了識別哪個 principles 子空間相關所需的 signal，這是 framing-principles 的充分性要求在 meta 層的實例。一份有豐富跨 principles 洞見但 routing signal 不足的 Harness，讓 agent 擁有知識但缺乏 framing 依據，無法正確識別相關 principles——它同時失敗於 harness-principles（透鏡要求）和 framing-principles（充分性要求），但失敗原因不同。Harness 設計需要同時通過透鏡測試（harness-principles）和 meta 層 framing 充分性測試（framing-principles）；缺任一只看見問題的一半。
-
-[perspective-principles × execution-principles] 隱性視角假設（perspective-principles 的禁止對象）在執行中系統性地製造 oracle 分類錯誤（execution-principles 的關鍵操作）。當視角假設未被宣告，agent 面對的模糊看起來是 agent 可自行解決的——「哪個視角？」這個問題似乎可以從 context 推斷；但實際上它需要 user 確認——只有 user 知道意圖站在哪個視角。Agent「選一個視角繼續」在形式上完成了自主解決，實質上是未授權的 oracle 域越界。Perspective-principles 防止假設被隱藏；execution-principles 揭示假設被隱藏後的執行代價是 oracle 分類系統性錯誤。
-
 [perspective-principles × solidify-principles] Fixed Example 展示的深度是視角特定的：它在特定的問題站位上展示了超越 averaging 的深度，但這個站位若不顯式聲明，讀取案例的 agent 無法判斷自己的當前視角是否與案例吻合——錨定功能在不同視角下是不可靠的。Solidify-principles 的深度標準必須從顯式聲明的視角評估（perspective-principles 的要求），否則「足夠深」這個判斷自身就是視角依賴而未宣告的結論。一個視角隱含的 Fixed Example，深度表面上達標，實際上只對特定視角的 agent 有錨定效果。
-
-[ratchet-principles × execution-principles] Ratchet 比對產出不確定結果（新舊版本無法明確判斷孰優孰劣）時，ratchet-principles 說「維持現有」；但這不是終結動作——execution-principles 揭示了它的後續義務：比對不確定性屬於需要 user 確認的決策域，agent 無法從結構自行確定「哪個版本更好地服務於意圖」，必須浮現給 user。「維持現有」是安全預設行為，不是 oracle 問題的解答。缺少 execution-principles，ratchet 的「維持現有」看起來是完整的決策規則；加入 execution-principles，它被揭示為一個暫時性行為，後面仍有浮現義務。
 
 [ratchet-principles × averaging-principles] Ratchet 的比對操作本身必須遵循 averaging-principles 的枚舉要求：對整體輸出做比對（未枚舉子空間）等同於 averaging，可能以整體持平的結論掩蓋子空間層面的局部退步。新版本在覆蓋子空間改善而在深度子空間退步的情況下，整體比對可能稱之為「持平」，子空間比對揭示的是「深度維度明確退步」。Ratchet-principles 要求比對必須發生；averaging-principles 要求比對本身必須是子空間層級的，而非整體平均化的結論——缺任一，比對形式上完成但可能結構上失效。
 
 [ratchet-principles × solidify-principles] 固化（solidify-principles）是一種持久化覆蓋操作，ratchet-principles 的要求完全適用：深度比對必須有顯式標準，且測試方向必須是雙向的——不只是「這個案例值得成為 Fixed Example？」，也必須是「這個案例值得取代現有的 Fixed Example？」。一個隱性感受的「這個更好」，在 ratchet 框架下是不合法的覆蓋依據，即使它通過了 solidify 的深度和完整性測試。固化的雙重屬性（品質操作 + 持久化覆蓋）只有同時讀入兩個 principles 才可見。
 
-[ratchet-principles × framing-principles] Framing 失敗（framing-principles 的違反）讓後續的 ratchet 比對（ratchet-principles 的要求）在結構上失效：在錯誤子空間執行產生的輸出，與正確子空間建立的比對基準，分屬不同子空間——跨子空間邊界的比對在結構上沒有意義。Ratchet-principles 要求比對必須在覆蓋前發生；framing-principles 的充分性要求是這個比對在結構上有效的前提條件。Framing 失敗不是 ratchet 決策場景，它是 ratchet 前置條件的失效——這個依賴方向只有兩者同時讀入才可見。
-
 [oracle-principles × solidify-principles] Solidify-principles 的兩個必要條件在 oracle-principles 的框架下有截然不同的確認責任。結構完整性（劃分已宣告、所有子空間已操作、終止條件已確認）是 agent 可自行核查的域：agent 可從執行軌跡自行驗證，不需要 user 介入。深度評估（「這個案例是否展示了超越 averaging 基線的深度？」）是需要 user 確認的決策域：它依賴 user 對 skill 深度標準的意圖，agent 結構性無法自行確認。未讀入 oracle-principles，solidify 的兩個條件看起來對稱可並行驗證；讀入後，固化流程需要在深度評估這個節點顯式地浮現給 user 確認。
-
-[execution-principles × averaging-principles] Averaging-principles 要求在執行前識別並顯式枚舉劃分方式，而這個識別步驟本身可能產生模糊——「我不確定如何劃分這個空間」。Execution-principles 的 oracle 分類框架必須應用於此：若劃分結構內建於任務（agent 可從任務定性自行確定），這是 agent 可自行解決的問題，解決並繼續；若劃分取決於 user 意圖（不同劃分方式對 user 意義不同），這是需要 user 確認的問題，必須浮現。錯誤分類製造不必要打斷或製造不服務 user 意圖的劃分——兩種方向的錯誤各自只有同時讀入兩個 principles 才可見。
-
-[execution-principles × solidify-principles] Solidify-principles 的深度評估屬於需要 user 確認的決策域，因此它在 execution-principles 的框架下有具體的執行後果：固化決策不能是 agent 在執行中途靜默自行完成的動作，它必須在執行流程中產生一個顯式的浮現暫停點。Execution-principles 定義了需要 user 確認的問題在執行中的合法行為（浮現，不得用推論填補）；solidify-principles 定義了固化操作的存在；兩者同時成立才能建立：固化是執行流程中的結構性暫停點，不是 agent 可以自行決定的內部動作。
-
-[execution-principles × layer-integrity-principles] Execution-principles 的核心操作——將模糊分類為 agent 可自行解決或需要浮現給 user——本身是一個結構性操作，受 layer-integrity-principles 的層次完整性要求約束：分類必須在評估性因素（浮現的代價、任務緊迫性、打斷的成本）進入前完成。「浮現代價太高所以歸為 agent 可自行解決」是把評估性判斷混入了結構性分類——layer-integrity-principles 定義的違反；這個模糊被錯誤地關閉為 agent 可自行解決，而非正確地被識別為需要 user 確認然後評估成本。Layer-integrity-principles 要求分類操作保持層次純度；execution-principles 定義了被保護的是哪個操作。
-
-[solidify-principles × framing-principles] Fixed Example 的深度錨定是子空間特定的：它展示的深度假設了特定的子空間情境，這個情境若不在案例中顯式宣告（framing-principles 的要求），讀取案例的未來 agent 無法判斷自己是否在相同子空間——錨定的可靠性對不匹配視角的 agent 是未知的。Solidify-principles 定義了 Fixed Example 作為深度錨點的功能；framing-principles 定義了這個錨點要可靠地被讀取，必須包含顯式的子空間 framing。Fixed Example 設計必須同時滿足品質要求（solidify）和可讀性要求（framing）；缺任一，錨定功能形式存在但實際失效。
-
-[layer-integrity-principles × completeness-principles] 識別完整性類型（completeness-principles 的三種：結構保證型、宣告依賴型、枚舉依賴型）是一個結構性操作，layer-integrity-principles 要求它必須在任何評估性判斷（「這個強度對我們的目的足夠嗎？」）進入前先閉合。評估性問題預設了「哪種類型」已被確認；在類型未閉合時進入充分性評估，等同於以隱性假設（通常是最強類型）替代了結構性確認。缺少 layer-integrity-principles，completeness 的三種類型看起來是可以同時被考量的選項；加入 layer-integrity-principles，類型識別被確立為必須先閉合的結構性操作。
-
-[layer-integrity-principles × framing-principles] 子空間識別（framing-principles 的核心要求）是一個在 layer-integrity-principles 要求下必須有二元閉合的結構性操作：子空間識別了或沒有識別，沒有「差不多識別了」的中間狀態。「差不多 framed 了」混合了結構性問題（子空間識別是否完成？）和評估性問題（識別的精確度是否對我們的目的足夠？），layer-integrity-principles 禁止這種混合——結構性問題必須以二元閉合完成，才能進入充分性的評估性判斷。Framing-principles 定義識別的內容；layer-integrity-principles 揭示識別是需要二元閉合的結構性操作，不是程度問題。此外，子空間活躍性判斷（此類問題是否存在）是結構性操作層；輸入可答性判斷（材料是否有答案）是評估性操作層。以可答性替代活躍性，讓評估性因素在結構性操作尚未完成前提前閉合——跨層污染在子空間識別步驟中的第二個具體形狀（第一個是程度問題取代二元閉合）。兩個 principles 缺任一，見不到：oracle gap 靜默略過不是 framing 充分性問題，而是評估性因素污染了結構性活躍性確認。
-
-[completeness-principles × framing-principles] Framing 充分性宣告（「我已識別正確的子空間」）是一種完整性宣告，必須繼承 completeness-principles 的強度顯式化要求。Framing 充分性可以是結構保證型（任務定義讓子空間無歧義）、宣告依賴型（agent 明確命名所採用的假設子空間）、或枚舉依賴型（agent 判斷已收斂到某個子空間）。未宣告強度時，user 採用最強假設（結構保證型），而 agent 可能只達到了枚舉依賴型識別。兩者同時成立才能看到：framing 的充分性宣告也需要強度誠實性。
 
 [validation-principles × completeness-principles] 行為推斷型提取中，雙向驗證（正向：正案例符合此規則；反向：反案例違反此規則）是讓完整性強度從枚舉依賴型升格為宣告依賴型的結構性閘門。completeness-principles 定義升格的條件，validation-principles 定義任何升格宣告必須通過雙向驗收才算有效——兩者缺一無法表達這個命題。只完成正向驗證後宣告「宣告依賴型完整」，是隱性降格操作：宣告的強度高於操作結構所能支撐的強度，但 agent 在沒有這條命題的情況下不會察覺這個缺口。
 
@@ -170,39 +104,15 @@ description: >
 
 [validation-principles × ratchet-principles] Ratchet 的「明確優於」判斷需要雙向驗收才能有效：正向（新版本在宣告的比對維度上確實優於舊版本）和反向（新版本在非宣告維度上沒有明確退步）必須同時通過。只完成正向驗收的「明確優於」宣告，允許局部改善掩蓋整體退步——在 edge 覆蓋上改善的同時靜默退步於命題深度，整體比對形式通過，實質批准了品質降格的覆蓋。Ratchet-principles 定義比對必須發生；validation-principles 定義比對必須在兩個方向上閉合。
 
-[validation-principles × layer-integrity-principles] 層次分離的有效性需要雙向驗收：正向確認（評估性因素在結構性結論閉合前確實未進入）和反向確認（結構性分析本身未嵌入隱性評估假設）必須同時通過。缺少反向，「結構性結論」可能是把評估假設以結構語言偽裝後的產物——agent 完成了層次分離的形式要求，但把評估假設藏進了結構性外殼，且不產生可見的失效信號。Layer-integrity-principles 定義分層要求；validation-principles 定義分層有效性的確認必須覆蓋兩個方向。
-
 [validation-principles × intent-principles] Intent 的完整性終止條件需要雙向驗收才能成為有效閘門：正向確認（清單完成後目標確實可以宣告達成）是必要的但不足夠；反向確認（目標不能在清單未完成的情況下被意外宣告達成）防止終止條件從充分條件退化為必要條件。只驗收正向的終止條件允許「過充足」路徑——若任何單一子空間的結果已足以觸發終止，終止條件在反向失效，但 agent 在沒有 validation-principles 的情況下不會察覺需要問這個方向的問題。
-
-[validation-principles × execution-principles] 執行中的 oracle 分類需要雙向驗收：正向確認（「這確實是 agent 可自行解決的問題，我能解決」）和反向確認（「這不是被我誤判為 agent 可自行解決的需要 user 確認的問題」）必須同時通過。只確認正向，讓感覺能解決的需要 user 確認的問題有了不被偵測的通道——agent 把框架選擇、視角假設等屬於需要 user 確認的問題靜默關閉，execution-principles 的分類框架被形式滿足但實質繞過。Execution-principles 定義分類後的行為規範；validation-principles 定義分類本身的有效性需要雙向確認。
 
 [validation-principles × averaging-principles] 合法的綜合輸出（統一框架）與不合法的串接輸出在形式上可以非常相似——加了連接詞的串接在表面上涵蓋所有子空間。正向驗收（這是統一框架嗎？）無法偵測外觀整合的串接；反向方向才能捕捉它：若這個輸出實際上是串接，驗收應當失敗。Averaging 定義統一框架 vs 串接的判斷問題；validation 定義品質驗收必須雙向。兩者缺任一，見不到：綜合步驟的 validate 必須包含反向測試，且反向方向是專門針對外觀整合的串接設計的。
 
-[validation-principles × framing-principles] 活躍判斷的失效有兩個方向：假陽性（不活躍誤判為活躍）和假陰性（活躍以可答性為由被靜默略過）。正向驗收只能偵測前者，偵測不到後者。反向測試才能捕捉：是否有活躍但因材料不可答而被靜默略過的子空間？Framing 定義活躍判斷的正確基準（問題存在性，非可答性）；validation 定義驗收必須雙向。兩者缺任一，見不到：活躍判斷的 validate 必須加入反向方向，且反向是專門針對 oracle gap 靜默略過的具體失效形狀。
-
-[phase-splitting-principles × sparse-principles] Phase-splitting 的「充分細緻性」要求——識別到合法內部邊界就必須切分——需要通過 sparse 框架才能確立它是邊界定義而非路徑規格。Sparse 問：移除「必須切」，開放的是什麼探索空間？開放的是「選擇性忽略合法邊界」的空間，但這個空間的探索結果是錯誤的 phase 識別，不是有效探索。缺少 sparse，agent 可能把強制切分視為過度約束而跳過；缺少 phase-splitting，sparse 沒有具體域可以問這個問題。
-
-[phase-splitting-principles × framing-principles] Phase 識別是 meta 層的 framing 問題：在執行任何 phase 之前，input signal 必須足以識別所有合法的 phase 邊界——否則是在 meta 層犯了 framing 錯誤。Framing 說子空間識別失敗等於深度失效；phase-splitting 定義了 phase 子空間識別的充分性標準（自包含移交產物）。兩者同時成立才能看到：mid-execution 才識別出 phase 邊界，不是 adaptive planning，是 framing 失效在執行中途浮現。
-
-[phase-splitting-principles × intent-principles] Phase-splitting 要求每個 phase 的終止條件獨立；但獨立性是必要條件，不是充分條件——intent 要求終止條件必須是 phase 目標的驗收，不能是步驟完成的清單閉合。一個在 phase-splitting 意義上合法的終止條件（獨立於後續 phase），仍可能違反 intent-principles（清單勾完 = phase 完成，而非目標達成）。兩個閘各自防禦不同的失效，不可互替。
-
-[phase-splitting-principles × oracle-principles] Phase-splitting 的「自包含」判斷在 oracle 域上不對稱：產物結構性完整性（格式、內容是否完整）屬於 agent 可自行判斷的域；「後續 phase 是否真的只需要此產物、不依賴前置執行 context」取決於 user 對任務結構的意圖，屬於需要 user 確認的決策域。Phase-splitting 提供判斷標準，oracle 劃分標準內的兩個子判斷各自屬於哪個域。缺少這個交叉，agent 把整個 phase 邊界合法性判斷歸為 agent 可自行完成的域，靜默越界。
-
-[phase-splitting-principles × averaging-principles] Phase 識別是 averaging 要求在任務規劃層的實例：執行任何 phase 之前，必須先完成所有 phase 的識別（枚舉），再逐一執行（操作）。Averaging 要求枚舉優先於操作；phase-splitting 定義了「合法 phase」的識別標準。兩者同時成立才能看到：「執行中途才識別下一個 phase」是對 averaging 枚舉優先要求的違反，在任務規劃層的具體形狀。
-
-[phase-splitting-principles × completeness-principles] 「所有合法 phase 邊界已識別」的宣告是以 agent 主觀判斷「已無新的合法邊界」作為終止條件的完整性——沒有數學結構保證所有邊界都被找到。Completeness 要求此類輸出必須顯式標示強度，並說明可能遺漏的方向；phase-splitting 的充分細緻性要求是這個完整性宣告的具體對象。缺少這個交叉，phase 識別「完成」的宣告看起來是結構保證型，實際上只是 agent 的主觀感知邊界。
-
-[phase-splitting-principles × validation-principles] 驗收 phase 邊界合法性需要雙向驗收：正向（後續 phase 確實可以用此產物執行）和反向（後續 phase 確實不需要前置執行 context）是兩個不同的測試，必須同時通過。只做正向確認的邊界，可能通過了「產物足夠」但沒有排除「context 也是隱性依賴」——後者是實質不同的失效方向。
-
-[phase-splitting-principles × perspective-principles] Phase-splitting 的「自包含移交產物」判斷是視角依賴的：從生產 phase 的 agent 視角看足夠的產物，從接收 phase 的全新 agent 視角可能不足夠——因為兩者對「需要什麼才能執行」的認識起點不同。Perspective 說這個視角假設必須被顯式持有；phase-splitting 提供了這個視角假設需要被問到的具體域。缺少這個交叉，「自包含性」判斷看起來是客觀標準，實際上是評估者站位決定的結論。
+[validation-principles × architecture-principles] Commits（skill 的結構性承諾）宣告輸出的不變量，而任何宣告需要通過雙向驗收才算有效確認（validation-principles）。正向驗收（輸出確實具備宣告的不變量）在設計時通常被意識到；反向驗收（宣告的不變量沒有意外排除合法的輸出）卻在 commits 措辭過窄時 silent 失效——architecture 掃描確認 commits 欄位存在且以結構類型分組，但無法偵測宣告本身是否排除了應通過的輸出類型。Architecture-principles 定義 commits 欄位的結構性承諾角色；validation-principles 要求這些宣告必須通過雙向測試才算有效設計。缺任一，commits 設計的合法性只以單向形式確認，反向失效不可見。
 
 [applicability-principles × averaging-principles] 以任務外觀、輸出形式等表面特徵代替任務性質進行工具路由，是在路由 meta 層做了 averaging-principles 禁止的同一件事：agent 沒有逐一枚舉任務性質的各個維度再分別評估工具適合程度，而是取最易存取的整體信號直接決定路由。Averaging-principles 在輸出生成層要求先枚舉子空間再分別操作；applicability-principles 識別出相同的結構缺陷在路由選擇層的形態——被跳過的枚舉步驟是任務性質維度，而非輸出子空間。兩個 principles 各自只能看到自己管轄層的 averaging 失效，只有同時成立才能識別這兩層是同一個失效的不同實例。
 
-[applicability-principles × framing-principles] 以任務外觀確認工具適用性的路由判斷，在 framing 充分性測試中製造假陽性：agent 以「輸出形式已知、任務看起來清楚」確認子空間已識別，充分性測試在形式上通過，但識別依賴的是任務外觀而非任務性質。Framing-principles 的充分性判斷問題要求確認 signal 是否足以讓合理 agent 收斂到同一子空間；applicability-principles 識別出任務外觀是其中最常見的假陽性來源——「輸出形式確定」不等於「子空間已識別」，但兩者在表面特徵路由下不可區分。只有同時成立才能看到 framing 充分性測試的可靠性前提是工具路由不能依賴表面特徵。
-
 [applicability-principles × oracle-principles] 任務性質真正無法從 context 推斷時，適用性判斷觸發需要外部確認的問題——不是能力問題，而是 agent 結構性感知不到「此任務需要什麼類型的認知操作」，任何以任務外觀填補這個缺口的嘗試均不合法。Oracle-principles 提供升格的操作形式（agent 先形成候選命題，user 確認候選命題是否成立），applicability-principles 提供觸發條件（任務性質無法從 context 推斷、表面特徵不得代理填補）。缺少觸發條件，oracle 有互動形式但不知何時因工具路由需求而啟動；缺少操作形式，applicability 知道要升格但沒有合法的互動機制。
-
-[applicability-principles × layer-integrity-principles] 在尚未識別任務性質的情況下，以任務外觀等表面特徵直接閉合「應路由到此工具嗎？」這個問題，是路由層的層次完整性違反：任務性質識別（結構性操作——這個任務需要什麼類型的認知操作？）尚未完成，路由決策（評估性操作——此工具是否服務於已識別的認知操作？）已以表面特徵代理閉合。Layer-integrity-principles 定義此混入為禁止的操作序列；applicability-principles 具體說明路由層的結構性操作是什麼以及表面特徵路由如何讓評估性結論在結構性操作完成前被宣告。兩者缺任一，路由層的層次混入在各自的診斷框架下都不可見。
 
 [applicability-principles × perspective-principles] 以輸出形式或任務表面複雜度判斷工具適用性，隱含了一個從未宣告的視角假設：「任務外觀決定工具需求」。這個視角假設是隱性的——agent 直接從中行動而不宣告它——這是 perspective-principles 定義的不合法形態。Perspective-principles 要求視角假設顯式化到足以讓缺口有機會被辨識；applicability-principles 識別這個隱性假設的具體內容，並宣告它為不合法代理。工具路由的系統性偏誤，根本上是一個隱性視角假設問題，而非工具評估品質問題，後者的診斷方向會持續偏離根本原因。
 
@@ -212,37 +122,9 @@ description: >
 
 [applicability-principles × validation-principles] 驗收工具路由判斷的品質需要雙向測試：正向（以任務性質為標準時，適用工具確實被識別出來）和反向（以任務外觀等表面特徵為標準時，無法通過適用性標準）必須同時通過。只驗收正向，允許以表面特徵恰好給出正確答案的路由判斷無聲通過——判斷建立在不合法依據上，但輸出恰好正確，驗收看不到問題。反向方向的具體測試是「同一個路由決定，能否用表面特徵推論單獨達到？」——這是讓路由標準不合法性顯現的唯一形態。Validation-principles 確立雙向形式要求；applicability-principles 識別反向方向在路由驗收中的具體測試內容。
 
-[applicability-principles × grounding-principles] 以任務外觀等表面特徵代替任務性質做出的路由判斷，在驗收步驟中形成閉合迴路：當驗收問「你的適用性判斷正確嗎？」，回答這個問題需要評估「任務性質是否被正確識別」——但同一個以表面特徵為依據的路由框架回答這個問題，用相同的表面特徵推論得到「判斷正確」，不產生矛盾信號，失效不可見於執行內部。Applicability-principles 識別判斷的偏差來源（以表面特徵代替任務性質）；grounding-principles 識別驗收步驟在結構上無法捕捉此偏差的原因（用被核查的判斷框架回答判斷品質問題）。兩者缺任一，失效鏈只能看到一半。
-
 [applicability-principles × completeness-principles] 「已正確評估所有工具的適用性」這個完整性宣告，在評估標準是任務外觀等表面特徵時，連宣告依賴型完整也不成立——宣告集合（評估標準集）本身已是不合法的代理指標，遍歷一個不合法的標準集無法保證覆蓋任務性質所定義的適用範圍。Completeness-principles 提供完整性強度分類框架；applicability-principles 識別當評估標準本身不合法時，宣告強度的正確表述是「在不合法標準集內完整，不保證覆蓋任務性質所定義的適用域」。兩者缺任一，完整性宣告的有效強度在評估標準不合法的情況下無法被準確表達。
 
 [applicability-principles × sparse-principles] Skill edges 中編碼了以任務外觀等表面特徵代替任務性質的路由約束（如「若輸出為說明性文字，不路由到思考型工具」）在 sparse 框架下是不合法約束：移除後開放的是以任務性質合法路由的探索空間（有效探索），代價是真實的（阻斷合法路由），收益為零（以任務外觀為標準不構成對路由品質的結構性保證）。Sparse-principles 提供約束合法性評估框架；applicability-principles 識別表面特徵路由標準是最常以 skill edge 約束形式固化的不合法指標，也是 sparse 框架在路由域中需要識別的最常見隱蔽違規形態。
-
-[grounding-principles × completeness-principles] 用同一判斷框架核查「此判斷是否正確」的驗收步驟，在完整性強度上有結構性上限：最高只能宣告「此步驟已執行」（宣告依賴型），無法宣告「核查結果可信因此判斷正確」（結構保證型）——後者要求參照點獨立於被核查的判斷框架，而此類自我參照的驗收步驟在結構上不滿足這個前提。Completeness-principles 提供三種完整性強度的分類框架；grounding-principles 識別此類驗收步驟所在的強度上限，並確立這個上限是結構性的，不因執行更徹底而提升。缺任一，設計者可以在 validate 欄位填入自我參照的判斷品質核查，並誠實地宣告結構保證型完整性，卻沒有工具識別這是一個超出結構能力的宣告。
-
-[grounding-principles × averaging-principles] 在枚舉型操作中，「我是否已枚舉所有子空間？」這個完整性核查，是用同一套枚舉判斷核查枚舉是否完整的自我參照驗收：若枚舉系統性地遺漏某個維度，同一遺漏框架回答「沒有更多了」，不產生矛盾信號。Averaging-principles 要求補入外部可驗證的閉合機制；grounding-principles 提供這個要求的結構性原因——外部閉合機制將自我參照的完整性核查轉化為參照點獨立的核查，使枚舉終止條件具有結構可靠性，而非依賴 agent 的主觀感知邊界。缺 grounding，averaging 的閉合機制要求看起來是謹慎措施；有了 grounding，它是結構性必要的可靠性轉化路徑。
-
-[grounding-principles × oracle-principles] 當某個判斷品質的核查步驟無法被轉化為參照點獨立的可觀察標準時，它必須升格為需要外部確認的問題——不是因為判斷內容不確定，而是因為用同一判斷框架核查自身品質在結構上不可靠：框架出現系統性偏差時，核查不產生矛盾信號。Oracle-principles 提供升格的操作形式（agent 先形成候選命題，user 確認候選命題是否成立）；grounding-principles 識別升格觸發條件（判斷品質的自我參照核查且無外部可觀察的轉化路徑）。缺少觸發條件，oracle 有升格機制但不識別這類核查是必須升格的具體情況；缺少操作形式，grounding 知道何時需要升格但沒有合法的互動機制。
-
-[grounding-principles × framing-principles] 子空間識別的充分性驗證——「我已識別正確的子空間嗎？」——是用同一 framing 判斷核查自身正確性的自我參照驗收：系統性偏差的 framing 以相同偏差回答充分性問題，不產生矛盾信號。Framing-principles 確立充分性要求，並宣告執行前必須確認信號充分；grounding-principles 揭示充分性驗證本身有結構性可靠性問題——解法路徑是將充分性標準外化為可觀察指標（使核查參照點獨立於 framing 判斷），或在任務性質真正模糊時升格為外部確認。缺 grounding，framing 充分性測試的可靠性看起來取決於執行謹慎程度，而非核查結構。
-
-[grounding-principles × validation-principles] 雙向驗收（validation-principles 的形式要求）對用同一判斷框架核查自身品質的驗收步驟而言是必要條件但不充分條件：即使正向和反向都測試了，若兩個方向均由同一偏差框架回答，雙向迴路在系統性偏差狀態下閉合，不產生矛盾信號。對此類自我參照的驗收步驟，雙向測試本身必須以外化的可觀察標準為基礎，才讓雙向形式有實質意義；有形式沒有參照點獨立性的雙向驗收，和單向一樣無法偵測框架偏差。Validation-principles 確立方向覆蓋要求；grounding-principles 確立方向覆蓋的可靠性前提是參照點獨立性，而非形式本身。
-
-[grounding-principles × ratchet-principles] Ratchet 的「明確優於」比對分解為兩種性質不同的子判斷：「新輸出是否滿足已宣告的比對維度清單？」這是可觀察標準的核查，參照點獨立於品質判斷；「這些結構改善是否實質代表更好？」這是用品質判斷核查品質的自我參照問題，在未外化前不可靠。Ratchet-principles 要求外化比對維度；grounding-principles 說明這個要求的結構性原因——維度外化是將自我參照的品質判斷轉化為可觀察標準核查的路徑，讓「更好？」的問題具有參照點獨立性。缺 grounding，ratchet 的外化要求看起來是程序謹慎；有了 grounding，它是結構性必要的可靠性轉化。
-
-[grounding-principles × intent-principles] 完整性終止條件的充分性驗證——「完成清單後目標仍可以答否嗎？」——是用目標追蹤框架核查自身是否正確追蹤目標的自我參照驗收：若清單取代目標已發生，同一替換回答充分性問題，「此終止條件充分嗎？」由已替換了目標的框架回答「充分」，不產生矛盾信號。Intent-principles 要求設計能讓執行 loop 真正以目標達成為出口的終止條件；grounding-principles 揭示終止條件的充分性驗證本身是自我參照問題，其可靠性需要將「目標達成」外化為與清單完成獨立的可觀察標記，而非依賴目標追蹤框架的自我確認。
-
-[grounding-principles × layer-integrity-principles] 「結構性結論中沒有評估性污染」的驗證是用結構/評估分類框架核查自身分類是否正確的自我參照驗收：將評估假設嵌入結構性外殼的輸出，以同一分類框架回答「是否已層次分離」得到「已分離」，不產生矛盾信號。Layer-integrity-principles 定義污染的形態和分層要求；grounding-principles 解釋污染缺失的驗證需要將可觀察的污染標記外化（例如：若「結構性結論」隨情境不同而改變方向，是評估假設已滲入結構層的可觀察標記），使核查參照點獨立於分類框架本身。缺 grounding，層次分離的驗證看起來是執行深度問題；有了 grounding，它被識別為需要外化可觀察標記的結構性核查問題。
-
-[grounding-principles × execution-principles] 執行時將模糊分類為「agent 自行解決」或「需要浮現給 user」，在事後驗證「此分類是否正確？」時，是用同一分類框架核查自身分類品質的自我參照驗收：系統性將需要 user 確認的問題誤判為 agent 可自行解決的問題，以相同誤判框架回答「分類正確嗎？」得到「正確」，不產生矛盾信號。解法路徑：將分類標準外化為可觀察清單（哪些可觀察特徵表明這是 agent 可解決的模糊，哪些表明需要浮現？），使分類核查的參照點獨立於分類判斷。Execution-principles 定義分類行為；grounding-principles 識別分類的事後驗證有自我參照的結構性可靠性問題。
-
-[grounding-principles × solidify-principles] 「此案例的輸出深度是否超過未配備 Fixed Example 的 agent 的輸出基線？」是用同一深度估計核查自身深度是否充分的自我參照驗收：系統性低估深度充分性標準的 agent，允許淺層案例通過固化門檻而不產生矛盾信號。解法路徑：在固化評估前將深度標準外化為可觀察的認知操作清單（此案例是否展示了未配備 Fixed Example 的 agent 結構性無法產出的具體操作？），使深度核查的參照點獨立於評估者的深度直覺。Solidify-principles 要求深度超越 averaging 基線；grounding-principles 揭示此要求的驗證是自我參照問題，需要外化標準才可靠。
-
-[grounding-principles × architecture-principles] Skill 的 validate 欄位可以通過 architecture-principles 的結構掃描（欄位存在、格式正確、包含完整性終止條件）同時包含全部「用被核查的判斷框架核查判斷品質」的自我參照驗收步驟而無外部錨點——architecture 合規在形式上，validate 在結構可靠性上失效。Architecture-principles 保證 validate 欄位的形式；grounding-principles 定義一個與形式合規正交的可靠性維度：validate 步驟的參照點是否獨立於被核查的判斷過程。Skill 設計的完整架構審查需要兩個獨立維度，缺任一只能看見問題的一半。
-
-[grounding-principles × harness-principles] Harness 透鏡品質的驗證——「讀完後 agent 的判斷空間改變了嗎？而非步驟數減少了？」——是用 agent 的判斷能力評估 agent 判斷能力是否改變的自我參照驗收：具備有限判斷能力的 agent 在評估 Harness 是否提升了自己的判斷能力時，不可靠地得到肯定答案。這是 compile-wop 要求 user 確認每個命題候選的結構性原因——不只是 oracle 域的程序謹慎，更是自我參照核查不可靠性的直接後果。Harness-principles 建立 user 確認的程序必要性；grounding-principles 說明此確認是結構性必要（自我參照核查不可靠），不得因執行謹慎而省略。
-
-[grounding-principles × perspective-principles] 「回答此驗收問題是否依賴同一套判斷框架？」這個分類本身是視角依賴的：「同一套框架」的邊界怎麼劃，取決於評估者對框架範圍的隱性假設——這個假設必須被顯式持有。隱性的框架邊界假設可以讓用同一判斷框架核查自身品質的驗收步驟看起來像參照點獨立的可觀察核查：評估者不意識到自己仍在使用同一框架，因為框架邊界從未宣告。Perspective-principles 要求視角假設顯式到足以讓缺口有機會被辨識；grounding-principles 提供一個視角假設的隱匿特別重要的具體域：若判斷框架邊界的視角假設不顯式，驗收步驟的可靠性分類本身就建立在未宣告的假設上。
 
 [abstraction-principles × sparse-principles] 例外條款的增殖是抽象失效的症狀，sparse-principles 的框架可以直接識別每一條例外追加為代價真實、收益為零的不合法操作：代價是永久封閉了通往更一般性抽象的探索路徑（agent 把例外當成合法出口，不再尋找能同時覆蓋兩個案例的更大抽象），收益是零（例外條款本身不提供任何結構性保證，只是把失效的抽象打了一個補丁）。Abstraction-principles 定義正確回應（尋找更一般性抽象）；sparse-principles 解釋例外條款在探索空間結構上的失效形態。兩者缺任一，例外條款的合法性問題只能以直覺判斷，而無法在代價/收益結構下評估。
 
@@ -254,40 +136,188 @@ description: >
 
 [abstraction-principles × architecture-principles] 例外條款的系統性積累是 WOP 架構層的可觀察診斷信號：skill edges 中逐步增加的例外條款，比任何顯式失效更早地表明此 skill 的核心抽象在某個維度上已無法完整覆蓋新案例。Architecture-principles 定義三層失效模式各自可獨立診斷；abstraction-principles 提供的診斷工具（例外條款積累 = 抽象失效症狀）是 Layer 2 失效的最早可觀察指標，在 skill 輸出品質明顯退化之前就已可偵測。兩者同時成立才能看到：及時識別例外條款積累可以在架構退化擴散到 Layer 1/3 之前啟動修復，而非等到失效已在多層顯現才診斷。
 
-[ordering-principles × intent-principles] 方法型步驟順序（ordering-principles 定義的違反）是清單取代目標（intent-principles 的失效）在 skill 設計層的具體形態：步驟序列的存在理由變成了「先做 A 再做 B」這個流程慣例，而不是「B 所需的信息在 A 之前不可用」這個信息依賴；步驟遍歷完成變成了任務完成的替代判斷。兩個失效的根本結構相同：顯式枚舉（方法型步驟清單）取代了定向結構（信息依賴型約束），agent 的封閉世界假設讓「清單遍歷完成」變成「任務完成」的等同表達。Intent-principles 提供失效診斷框架；ordering-principles 提供 skill 設計層的可觀察診斷標準（步驟順序是否有信息依賴依據？）。
-
-[ordering-principles × sparse-principles] 方法型步驟順序在 sparse-principles 框架下是可直接識別的不合法約束：移除方法型步驟約束後開放的探索空間，正是有效探索空間（agent 可以根據信息可用性自行決定執行路徑），而非無效探索。代價（步驟固定順序封閉了 agent 的合法路徑選擇）是真實的，收益為零——若存在信息依賴，ordering-principles 說此順序是自然成立的，不需要被規定；若不存在信息依賴，固定順序封閉的是真實的有效路徑。Ordering-principles 提供識別方法型順序的域特定標準；sparse-principles 提供評估其合法性的通用代價/收益框架。兩者同時成立：每一條方法型順序約束都可以通過 sparse 測試被識別為不合法。
-
-[ordering-principles × architecture-principles] 信息依賴型步驟順序（ordering-principles 定義的合法順序）在 architecture-principles 的三層框架下屬於 Layer 1 可推導的內容：若 B 的執行確實需要 A 的輸出，這個順序不需要在 skill edges 中規定——agent 在面對任務時可以從信息可用性自然推導。將可推導的信息依賴順序編碼為 skill 的顯式約束，是在 Layer 2（skill）中記錄 Layer 1（principles 推導）可以覆蓋的內容，這是 architecture-principles 定義的層次混淆。Ordering-principles 說信息依賴型順序合法；architecture-principles 說合法但可推導的內容不需要在 skill 中顯式編碼——兩者同時成立才能看到哪些步驟順序記錄是必要的，哪些是冗餘的。
-
-[ordering-principles × phase-splitting-principles] Phase 邊界的合法性判斷（phase-splitting-principles）與 phase 執行順序的合法性判斷（ordering-principles）共享同一個信息依賴測試：「後續 phase 是否需要前置 phase 的自包含移交產物？」是 phase 邊界合法性的定義（phase-splitting），同時也是前置 phase 必須在後置 phase 之前執行的信息依賴理由（ordering）。兩個 principles 在同一個測試點共振：phase 邊界的合法性充分條件，正好也是 phase 執行順序的信息依賴充分依據——識別合法 phase 邊界即同時識別了合法執行順序，無需獨立聲明。
-
-[ordering-principles × layer-integrity-principles] Layer-integrity-principles 要求結構性操作在評估性操作之前閉合，而這個「結構性優先於評估性」的序列要求，在 ordering-principles 的框架下是信息依賴型（合法）而非方法型（不合法）：評估性操作的輸入需要結構性操作的輸出，因此結構性操作必須先執行，不是因為慣例，而是因為信息依賴。Ordering-principles 提供判斷框架（此順序是信息依賴型還是方法型？）；layer-integrity-principles 的分層要求在這個框架下獲得信息依賴的合法性依據，而不是被識別為一條方法型規格被清除。兩者缺任一，分層順序的合法性無法從結構性原因推導，只能作為外加規則被記住。
-
-[ordering-principles × evaluation-gated-principles] 評估閘（evaluation-gated-principles 的核心要求）在結構上就是信息依賴型順序（ordering-principles 的合法形態）的迭代域實例：迭代 N+1 所需的方向信息（差距診斷的結論）在評估步驟執行前不存在，因此評估必須在推進前發生——這不是方法型順序（「先評估再推進」的慣例），而是信息依賴型順序（「推進的方向需要評估的輸出」）。兩者同時成立才能看到：無評估的盲目推進不只是 evaluation-gated-principles 的違反，也是 ordering-principles 的違反——推進步驟的前提信息不可用，但步驟仍然被強行執行，是方法型執行在迭代域的具體顯現。
-
 [mechanism-derivability-principles × architecture-principles] Architecture-principles 的三層設計規範（只記錄 Layer 2 skill 中不可從 Layer 1 principles 推導的內容）與 mechanism-derivability-principles 的引入閘門（只引入無法從現有機制推導的新節點）共享同一個「只記錄不可推導的」核心邏輯，但分別應用在不同層次：architecture 在 skill 設計層判斷是否需要顯式編碼；mechanism-derivability 在 WOP 架構層判斷是否需要新機制節點。兩者同時成立才能看到：WOP 系統本身的自我應用——判斷一個新機制是否需要引入，正是對現有機制的充分性評估，這個評估本身必須以 architecture-principles 的可推導性判斷為工具。
 
 [mechanism-derivability-principles × sparse-principles] 引入一個可推導的 WOP 機制，在 sparse-principles 框架下是可直接識別的不合法操作：代價真實（新節點製造冗餘，複雜度增加，agent 在執行時必須判斷應使用哪個節點），收益為零（現有機制的組合已能達到相同行為，新機制不增加任何結構覆蓋）。Mechanism-derivability-principles 提供可推導性的具體判斷方法（推導測試）；sparse-principles 提供通用的代價/收益框架確認每個可推導的提議機制均為不合法約束。兩層過濾確保引入決定有結構性依據，而非依賴「感覺有用」的直覺。
 
 [mechanism-derivability-principles × validation-principles] 推導測試（mechanism-derivability-principles）的有效性需要雙向驗收才能閉合：正向確認（現有機制的組合確實無法自然到達新機制的結構性不變量或終止條件）排除了可推導的案例；反向確認（新機制的行為確實不是現有機制的子集或可組合推導）防止形式通過而實質繞過——一個看起來不可推導但實際上是現有機制子集的提議，在沒有反向確認的情況下可以通過正向測試。Mechanism-derivability-principles 定義推導測試的邏輯；validation-principles 定義任何推導測試宣告為有效通過必須同時覆蓋兩個方向。
 
-[evaluation-gated-principles × intent-principles] 無評估的迭代推進（evaluation-gated-principles 定義的盲目重複）是清單取代目標（intent-principles 的失效）在迭代型執行中的同構重現：agent 把「再執行一次」當成可以勾掉的清單項，「完成 N 次迭代」成為執行 loop 的出口條件，取代了「差距是否清零、目標是否達成」的實質驗收。評估閘的缺失讓「我執行了一次」直接等同於「我朝目標前進了一步」，而這個等同在清單取代目標後是不可見的偽命題。Intent-principles 提供失效診斷框架；evaluation-gated-principles 在迭代推進點設置評估閘，是阻斷此類清單取代目標在迭代域發生的具體機制。
-
-[evaluation-gated-principles × ratchet-principles] 評估閘（evaluation-gated-principles）與覆蓋比對閘（ratchet-principles）在結構上共享同一個「推進前必須顯式評估」的門控邏輯，但分別應用在迭代推進和持久化覆蓋兩個域。Ratchet 說在用新版本覆蓋現有版本前，必須顯式確認「新版本明確優於現有版本」；evaluation-gated 說在推進到下一次迭代前，必須顯式確認「當前結果已被評估，差距已被診斷」。兩個閘的結構相同（推進前的顯式評估義務），應用域不同（覆蓋 vs. 迭代）；只有同時讀入才能看到這個跨域的共同模式——設計任何推進閘時，結構性評估義務都應以顯式確認形式存在。
-
-[evaluation-gated-principles × validation-principles] 評估閘的有效性需要雙向驗收才能閉合：正向確認（迭代 N 的結果確實已被評估，差距確實已被診斷，下一次迭代的方向確實由差距引導）；反向確認（若差距未被診斷，推進確實無法發生——評估閘確實是閘，而非提醒）。只通過正向確認的評估閘允許以下失效靜默通過：形式上「評估了」但評估內容未觸及差距，形式上「診斷了」但方向未由診斷引導——這些只有反向測試才能識別。Evaluation-gated-principles 定義閘的結構；validation-principles 定義閘有效性的確認必須覆蓋兩個方向。
-
-[evaluation-gated-principles × sparse-principles] 評估步驟（evaluation-gated-principles 的核心要求）在 sparse-principles 框架下是信息依賴型存在（合法），而非方法型（不合法）：下一次迭代的方向由當前差距診斷提供，差距診斷在評估步驟執行前不存在，因此評估步驟具有強的信息依賴合法性。移除評估步驟後開放的探索空間，正是「在未知差距方向盲目重複」的無效探索——sparse 的移除測試直接確認評估步驟是封閉無效探索的邊界定義，不是封閉有效探索的路徑規格。Evaluation-gated-principles 定義評估步驟的必要性；sparse-principles 提供通用框架確認其為合法約束。
-
-[evaluation-gated-principles × completeness-principles] 迭代型終止條件有兩種不同的完整性強度：「已執行 N 次迭代」（計數型）是枚舉依賴型完整性——agent 在達到計數後宣告完成，但實際差距是否清零不在保證範圍內；「差距已清零、評估已確認目標達成」（評估型）是宣告依賴型完整性——終止的合法性由顯式的差距評估驗收支撐，不依賴迭代次數。Evaluation-gated-principles 要求以評估型而非計數型作為迭代推進的閘門；completeness-principles 提供強度分類框架，使這個要求的完整性保證上限可以被顯式標示。缺 completeness，「N 次後完成」和「差距清零後完成」在形式上看起來相同，但強度截然不同且無法被識別。
-
 [abstraction-principles × mechanism-derivability-principles] 兩個 principles 都要求在引入前先完成推導測試，但推導失敗的後果不同：abstraction-principles 在找不到更一般性抽象時要求停止並標記為待解析邊界案例（不得強行例外化）；mechanism-derivability-principles 在確認可推導時要求使用現有機制而非引入新節點（預設拒絕）。兩個推導義務的方向相反——abstraction 尋找更大的覆蓋，mechanism-derivability 確認無需更多節點——但都以「從現有結構可否推導」作為判斷樞紐。兩者同時成立才能看到：WOP 系統的抽象合法性與架構演化合法性都圍繞著這個問題建立，只是推導失敗的保護方向不同。
 
-[mechanism-derivability-principles × evaluation-gated-principles] 兩個 principles 共享「診斷後才推進」的門控結構，但應用在不同的決策點：evaluation-gated 要求在每次迭代推進前完成當前結果的差距診斷；mechanism-derivability 要求在每次 WOP 機制引入前完成可推導性的結構診斷。兩個閘的設計意圖相同——防止在缺乏診斷依據的情況下推進——但一個保護執行序列的合法性（每一輪的方向由診斷引導），一個保護架構演化的合法性（每一個新節點的引入由不可推導性支撐）。兩者同時讀入才能看到：「診斷後才推進」是一個跨域的設計原則，在執行和架構兩個不同層次各自有對應的閘門形態。
+[commit-principles × invariance-principles] Commits 宣告的合法性（commit-principles 的形式要求：描述輸出屬性而非執行路徑）與宣告對象的真正不變量性（invariance-principles 的實質要求：屬性對所有有效執行路徑成立）是兩個獨立的測試，可以各自單獨失敗。一個 commit 可以形式合規（確實描述輸出屬性而非執行步驟），卻指向一個路徑依賴的假不變量——在不同有效執行路徑下，該屬性的具體呈現不同，commit 的驗收結果因此取決於執行路徑，而非輸出本身的結構性特徵。缺 commit-principles，宣告可能是方法型偽裝；缺 invariance-principles，形式合規的宣告仍可能指向路徑依賴屬性，兩者各自只保護一半。
 
-[evaluation-gated-principles × grounding-principles] 評估閘的信任性依賴工具追溯性：使用不可追溯工具的評估閘，其評估輸出是 Type B validate 步驟（用評估工具核查評估可信度的閉合迴路），不得直接作為推進決定的依據，必須升格為需要 user 確認的問題。Evaluation-gated 宣告評估必須發生；grounding 宣告不可追溯的評估輸出不得直接作為結論——兩者同時成立才能識別「評估閘形式合規但實質失效」的模式：形式上評估發生了，但評估結論來自黑盒工具，信任性未被驗收，推進依據在結構上不可靠。
+[commit-principles × architecture-principles] Architecture-principles 定義 skill 的 commits 欄位是輸出不變量的結構性承諾位置，並區分兩種 commit 架構類型（Sequential Chain：每個 commit = 執行階段，屬性是階段局部的；Output Property：每個 commit = 全路徑不變量宣告）；commit-principles 定義進入該欄位的宣告必須通過輸出屬性測試（可觀察性）。兩者同時成立才能看到：可觀察性測試的應用對象隨 commit 架構類型而改變——Output Property commit 測試的是最終輸出的全路徑屬性；Sequential Chain commit 測試的是此階段 output-compression 的局部屬性（「僅憑觀察此階段的輸出狀態是否可驗收此屬性？」）。缺任一，agent 可能以全路徑測試拒絕 Sequential Chain 中合法的階段局部屬性宣告，或允許 Output Property commit 以未通過全路徑測試的屬性靜默通過驗收。
+
+[invariance-principles × architecture-principles] Architecture-principles 定義 commits 欄位的結構性承諾角色，並區分兩種架構類型（Sequential Chain vs Output Property）；invariance-principles 定義承諾對象的資格（路徑獨立的輸出屬性才是真正的不變量）。兩者同時成立才能看到：「路徑獨立」的語義範圍隨 commit 架構類型而不同。Output Property commit 要求屬性對所有有效執行路徑成立（全局路徑獨立）；Sequential Chain commit 要求屬性在「給定正確上游 output-compression 輸入時，此階段的所有有效執行子路徑」下成立（階段內路徑獨立）。缺任一，agent 可能以全局路徑獨立性測試拒絕 Sequential Chain 中合法的階段局部不變量（因換一條不同前序路徑後此屬性不成立），或允許只對特定前序路徑成立的屬性進入 Sequential Chain commit 而不察覺違反了階段內不變量要求。
+
+[invariance-principles × sparse-principles] 以路徑依賴屬性作為 commit 目標，在 sparse-principles 框架下是一種隱蔽的不合法約束：移除這個 commit，開放的是透過不同有效執行路徑達到同等輸出品質的探索空間——這是有效探索，不是無效探索。代價（被路徑依賴 commit 封閉的合法路徑多樣性）是真實的；收益為零（路徑依賴屬性作為 commit 不提供結構性輸出保護，只封閉了與目標無關的執行路徑多樣性）。缺任一，設計者以輸出屬性語言設計 commit 的同時封閉了有效探索空間，卻看不到這是不合法約束——sparse 識別代價/收益失衡，invariance 識別屬性的路徑依賴性，兩者同時成立才能揭示連結。
+
+[invariance-principles × validation-principles] 路徑獨立性測試（invariance-principles 的核心：此屬性對所有有效執行路徑都成立嗎？）在結構上是一個雙向驗收（validation-principles）：正向方向確認屬性在測試執行路徑下確實成立；反向方向確認屬性在不同的有效執行路徑下仍然成立。只完成正向方向所得到的是「在測試路徑下成立」，而非「路徑獨立」——反向方向是將「路徑成功」提升為「路徑獨立」的結構性閘門。只有兩個方向都通過，才能宣告不變量身份；兩者缺一，不變量識別流程在形式上完成但只是單向驗收。
+
+[invariance-principles × intent-principles] 真正的不變量是連結 commit 滿足與意圖達成的結構性橋樑：一個路徑獨立的輸出屬性，若其缺失意味著意圖未達成，就是一個有效的 commit 目標。路徑依賴屬性作為 commit 目標會讓 commit 滿足與意圖達成脫鉤：agent 可以在意圖達成的情況下（透過不包含該屬性的有效路徑）「不通過」commit，也可以在 commit 通過的情況下意圖實際未達成（屬性存在但與意圖無關）。兩者缺一，commit 與意圖的連結在路徑依賴條件下結構性斷裂而不被察覺。
+
+[invariance-principles × completeness-principles] Invariance-principles 的路徑獨立性宣告（「此屬性對所有有效執行路徑都成立」）隱含了一個關於「所有有效執行路徑」的完整性主張，這個主張的強度必須顯式標示（completeness-principles）：基於數學結構窮舉的路徑識別是結構保證型；基於設計者命名的路徑清單是宣告依賴型；基於已知路徑的主觀判斷是枚舉依賴型。未標示強度的不變量宣告讓使用者默認採用最強假設（結構保證型），而實際上可能只是枚舉依賴型識別——後續 commit 設計依賴此識別，誤差被放大。
+
+[invariance-principles × abstraction-principles] 當一個新的有效執行路徑出現，它不滿足現有 commit 所承諾的屬性，這是路徑依賴的可觀察信號（invariance-principles）——這個信號在 abstraction-principles 框架下是抽象失效的症狀：正確回應是尋找更一般性的路徑獨立屬性（更大的抽象），而非為新路徑追加例外條款。追加「此 commit 在路徑 X 下不適用」等同於把路徑依賴寫成例外，讓假不變量以帶注釋的形式繼續存在。兩者同時成立才能看到：路徑依賴的發現是要求抽象提升的具體觸發條件；缺 invariance-principles，abstraction 無法識別「新路徑導致 commit 失效」與「抽象需要提升」是同一件事；缺 abstraction-principles，invariance 的路徑依賴發現沒有指向的回應義務。
+
+[commit-principles × completeness-principles] 宣告輸出「完整覆蓋所有子空間」的 commit，在 commit-principles 框架下看起來是合法的輸出屬性宣告——格式符合可觀察性測試（能從輸出本身驗收）；但若未標示完整性強度，它在 completeness-principles 框架下隱含了最強假設（結構保證型）而未宣告。兩個框架各自只看到自己的問題：commit-principles 確認格式合法，completeness-principles 確認強度誠實，兩者缺一，「完整」宣告通過格式審查的同時植入了未宣告的強度假設，且不產生可見的失效信號。
+
+[commit-principles × validation-principles] Commits 的可觀察性要求（只憑觀察輸出本身即可驗收此屬性是否成立）與雙向驗收要求（正向確認輸出具備此屬性，反向確認宣告措辭未意外排除合法輸出變體）在同一個驗收節點上各自防禦不同的失效。一個 commit 可以通過可觀察性測試（格式合法），但只完成正向驗收——「輸出確實具備此屬性」——而沒有完成反向驗收——「此 commit 的措辭是否意外排除了某些仍合法的輸出路徑？」措辭過窄的 commit 讓本可合法通過的執行路徑被宣告不合格，而正向驗收無法偵測這個方向的失效。
+
+[commit-principles × sparse-principles] 執行路徑型 commit 是 sparse-principles 定義的不合法約束：它封閉了「透過不同有效執行路徑達到相同輸出結果」的探索空間，卻只換來零輸出結構性保證。Commit-principles 識別 WHAT 不合法（語言描述執行路徑而非輸出屬性）；sparse-principles 提供結構性 WHY（探索空間關閉對應零結構收益）。只有兩者同時成立才能說清楚：執行路徑 commit 不只是格式問題，而是一種封閉有效路徑多樣性的不合法約束——sparse 指出被封閉的是有效探索，invariance 揭示被保護的是路徑依賴屬性而非真正不變量。
+
+[commit-principles × intent-principles] Commits 是讓意圖從抽象目標轉化為可觀察、可驗收的輸出屬性的結構性機制。描述執行路徑的 commit 不只是格式錯誤，而是意圖保存失效：目標被嵌入執行方式中而非結晶為輸出結構，使得目標達成與否在輸出層不可觀察。Commit-principles 指定合法的機制形式（輸出屬性語言）；intent-principles 解釋為何這個形式是結構性必要的（intent 必須在輸出中可觀察，才能成為終止條件的有效驗收對象）。兩者缺一，commits 看起來像格式偏好；同時成立才能看到：commits 是 intent 在輸出層的唯一可觀察化手段。
+
+[commit-principles × harness-principles] Harness lens 與查找表的根本差異——命題是否在執行前改變認知框架，還是在執行中被當作條件對照——是 commit-principles 的輸出屬性與執行路徑區別在 compiled propositions 上的完整同構。「當遇到 X 時應用 Y」型 harness entry 是執行路徑形式的命題（查找表）；「在任何情境下，X 和 Y 同時成立才能看到 Z」型 harness entry 是輸出屬性形式的命題（透鏡）。Commit-principles 提供區分這兩種形式的可觀察性測試；harness-principles 定義該測試在 compile 產物域的合法性標準。兩者缺一，harness 設計者無法清晰識別哪類命題語言結構上是查找表偽裝。
+
+[commit-principles × perspective-principles] Commit 的可觀察性測試——「僅憑觀察輸出本身即可驗收」——依賴對「輸出本身」的觀察視角假設。從輸出結構視角看是屬性；從生成過程視角看是副產品；不同視角的觀察者對同一個宣告的可觀察性判斷可能不同。未宣告觀察視角，可觀察性測試的結論在不同設計者之間不具可比性——兩個設計者各自認為 commit 通過了可觀察性測試，卻測試了不同視角下的不同屬性。
+
+[commit-principles × oracle-principles] Commit 驗證包含兩個性質不同的子操作，oracle 域歸屬不同。驗證 commit 的語言形式是否為輸出屬性（可觀察性測試：能否不知道執行過程而從輸出本身驗收？）——屬於 agent 可自行執行的結構性分析（tool oracle）。確認所識別的輸出屬性是否為此 skill 應承諾的正確不變量（這個屬性是否真正捕捉到 skill 意圖的核心輸出特徵？）——屬於需要 user 確認的內容決策（user oracle）。混同這兩個操作，agent 完成語言形式驗證後直接寫入 commit，未確認「這是正確的屬性嗎？」這個只有 user 能回答的問題。
+
+[commit-principles × ratchet-principles] Ratchet 的「明確優於」比對在 skill commits 更新時必須以 commit-principles 的輸出屬性測試作為核心比對維度：新版本的 commits 是否更準確地承諾了路徑獨立的輸出不變量，而非退化為執行路徑描述？輸出屬性宣告密度的提升（更多真正的不變量被承諾）優於執行路徑描述密度的提升（更詳細的執行規格）。兩者缺一，ratchet 的比對可能把「更詳細的 commits」錯誤地判斷為「更好的 commits」——commit-principles 提供正確的比對維度定義。
+
+[commit-principles × solidify-principles] Fixed Example 的核心價值在於示範 commit 層級的輸出屬性——skill 可觀察的不變量——於 principles 和 skill 描述無法達到的深度。展示精彩執行過程但不體現任何可在 commits 中合法宣告的輸出屬性的案例，不是深度錨點，而是過程示範——兩者在觀感上相似，但對 agent 後續執行的校準方向截然不同。Commit-principles 界定「應示範什麼」（輸出屬性而非執行路徑）；solidify-principles 界定「示範必須達到多深」——兩者合一才能識別：固化過程示範的案例是在錯誤的方向上深。
+
+[invariance-principles × perspective-principles] 路徑獨立性測試要求宣告「有效執行路徑」的邊界定義——而這個定義是視角依賴的。在高層意圖視角下視為「同一路徑」的兩個實現，在步驟執行視角下可能是截然不同的路徑；從輸出結構視角看是不變量的屬性，從過程依賴視角看可能只是特定步驟序列的副產品。未宣告路徑定義的視角，「對所有有效執行路徑都成立」的宣告只是特定視角下的結論，其他視角的評估者可能識別出不同的路徑集合而得到相反的判斷——不變量身份在跨視角的評估中不穩定。
+
+[invariance-principles × averaging-principles] 輸出屬性是真正的不變量，當且僅當它在每個被枚舉的子空間中各自獨立成立——在子空間結果取平均後才成立、但在某些子空間單獨測試時失效的屬性，是 averaging 結構下的路徑依賴假不變量。Averaging 要求先枚舉子空間再操作；invariance 要求屬性在所有路徑下成立。兩者同時成立才能看到：在 averaging 結構的 skill 中，不變量識別必須對每個子空間分別驗證，而非在綜合輸出上整體驗證——整體成立不蘊含子空間各自成立，而只有子空間各自成立才是真正的路徑獨立。
+
+[invariance-principles × ratchet-principles] Ratchet 比對的「明確優於」判斷只有在使用路徑獨立的比對指標時才穩定：基於路徑依賴屬性進行的比對，結論隨執行路徑選擇而改變——在特定執行順序下新版本「更好」，換一個同樣有效的路徑後舊版本反而更好。路徑依賴的比對指標讓「明確優於」宣告失去跨路徑的一致性，退化為「在特定執行條件下優於」。Ratchet 要求比對必須發生且結論必須可靠；invariance 提供讓比對結論跨路徑穩定的必要條件。
+
+[invariance-principles × oracle-principles] 路徑獨立性驗證包含兩個性質不同的子操作，oracle 域歸屬不同。生成並測試候選執行路徑、確認屬性在每條路徑下的成立情況——屬於 agent 可自行執行的結構性分析（tool oracle）。確認所測試的路徑集合是否足夠代表此任務的所有有效執行路徑——屬於需要 user 確認的判斷（user oracle）：只有 user 知道還有哪些執行路徑是任務設計預期合法的，agent 無法窮舉未被明確描述的路徑。混同這兩個操作，agent 自行完成路徑測試後宣告「路徑獨立」，但這個宣告只在 agent 已知的路徑集合上成立，user 預期的路徑可能未被測試。
+
+[invariance-principles × solidify-principles] 以路徑依賴屬性為核心示範內容的 Fixed Example 是誤導性錨點：被此案例校準的 agent 會把路徑特定的屬性當成應該追求的輸出目標，當使用不同但同樣有效的執行路徑時，這些屬性不出現——agent 誤以為執行有誤，實際上是被錨定到了錯誤的屬性目標。Solidify 要求案例展示真正的深度；invariance 指出：若深度展示的是路徑依賴屬性，固化的是方向性錯誤的深度——錯誤方向的深度比淺但正確更危險，因為它主動引導 agent 偏離真正的不變量。
+
+[mechanism-derivability-principles × averaging-principles] 推導測試（「現有機制的組合是否能自然達到提議機制的結構行為？」）本身是一個需要系統性子空間枚舉的操作：所有相關的現有機制組合構成待枚舉的子空間，只有遍歷所有組合後才能宣告非可推導。跳過系統性枚舉、基於直覺判斷「沒有現有機制能做到」，是 averaging-principles 在推導測試域的同一失效——在未枚舉整體空間的情況下宣告結果。Mechanism-derivability-principles 定義推導測試的邏輯；averaging-principles 要求任何結論性判斷必須建立在枚舉子空間之後，而非在整體空間取平均的直覺判斷。
+
+[mechanism-derivability-principles × completeness-principles] 「現有機制的組合無法達到提議機制的行為」是一個關於現有機制空間的完整性宣告，其強度必須顯式標示。若非可推導結論建立在枚舉所有已宣告機制的組合（宣告依賴型），使用者應理解這個「無法達到」只在已宣告的機制集合內成立；若建立在主觀判斷「想不到任何組合」（枚舉依賴型），使用者不得以結構保證型解讀而信任此結論設計下游系統。未標示強度，「非可推導」宣告植入了最強假設，而實際可能只是枚舉依賴型探索的邊界。
+
+[mechanism-derivability-principles × oracle-principles] 推導測試包含兩個 oracle 域截然不同的子操作。評估現有機制的結構行為是否能以某種組合複製提議機制的不變量——屬於 agent 可自行執行的結構分析（tool oracle）。確認所識別的非可推導性缺口是否確實值得以新節點填補（這個行為差距是否是設計者真正需要的，而非已有更稀疏的替代方案）——屬於需要 user 確認的設計決策（user oracle）。若兩個操作被當作單一 agent 任務，推導測試通過後直接引入新機制，繞過了 user 對「這個缺口是否真的需要填補」的確認。
+
+[mechanism-derivability-principles × commit-principles] 評估提議機制的非可推導性必須在 commit（輸出屬性）層次進行：機制是否真正非可推導，取決於它承諾的輸出屬性集合能否由現有機制的任意組合複製，而非取決於它的執行方式是否獨特。一個執行方式完全不同的提議機制，若其輸出屬性承諾可以由重新配置的現有機制達到，在 commit 層次是可推導的——執行方式的差異不構成非可推導的充分依據。Commit-principles 確立輸出屬性是描述機制貢獻的正確語言；mechanism-derivability-principles 確立非可推導性必須在這個語言層次上建立。
+
+[mechanism-derivability-principles × invariance-principles] 提議機制的非可推導性主張必須建立在路徑獨立的輸出屬性上：機制宣稱產生的獨特貢獻，只有當它以不變量（路徑獨立屬性）的形式出現時，才真正構成非可推導的依據——路徑特定的行為差異不構成，因為現有機制可以被引導走同樣的路徑以複製這些行為。一個以執行方式差異或路徑依賴行為差異宣告非可推導的提議，在 invariance-principles 的框架下只是路徑差異，而非不變量差異；只有輸出不變量集合無法被現有機制複製，非可推導才站得住腳。
+
+[abstraction-principles × completeness-principles] 「這個新抽象比原有抽象更一般，覆蓋了所有原有案例加上新案例」是一個完整性宣告，其強度必須顯式標示：基於邏輯結構可以數學保證的覆蓋（結構保證型）、基於枚舉了所有已宣告的測試案例的覆蓋（宣告依賴型）、還是基於目前已知案例的主觀判斷（枚舉依賴型）？未標示強度，「更一般性抽象」的成功宣告讓下游設計者假設最強覆蓋，而實際可能只有枚舉依賴型的覆蓋保證——後續當新案例出現時，抽象再次失效，但沒有人知道這個失效在設計時就已被允許。
+
+[abstraction-principles × oracle-principles] 判斷「新抽象是否真正比原抽象更一般」包含兩個 oracle 域截然不同的子操作。新抽象的邏輯結構是否在形式上覆蓋更大的案例空間——屬於 agent 可自行執行的結構分析（tool oracle）。新抽象是否真正保存了原有案例背後的意圖——即更大的形式覆蓋是否對應了 user 真正關心的內容覆蓋（user oracle）：只有 user 知道原有抽象保護的意圖是否在新抽象中被保存。若兩個操作被當作單一任務，agent 確認形式結構更一般後宣告抽象更新完成，卻跳過了「新抽象是否捕捉到相同意圖」這個只有 user 能確認的問題。
+
+[abstraction-principles × perspective-principles] 「這個抽象比原來的更一般」是一個視角相對的判斷：從哪個維度量測一般性（更大的邏輯覆蓋？更少的限制條件？更廣的適用域？），取決於評估視角。不同設計者從不同視角各自識別出「更一般性抽象」，且各自認為自己的抽象比對方的更一般——而兩個方向的一般性其實在不同維度上各自成立。未宣告一般性的量測視角，「更一般性抽象找到了」的宣告只是特定視角的結論，在不同視角下可能指向完全不同的方向——抽象更新的方向依賴未顯式化的視角假設。
+
+[abstraction-principles × harness-principles] Harness edge 的命題隨著被應用到越來越多情境而可能遭遇邊界失效：在某些新情境中，原有命題不清晰適用，且有添加條件限定的衝動（「此洞見成立，除了當 X 時」）。這是抽象失效的症狀——abstraction-principles 的例外條款警告直接適用於 harness 命題：正確回應是重新尋找能同時覆蓋原有情境與新情境的更一般性命題，而非在原命題上追加例外子句。帶條件限定的 harness edge 失去了透鏡效果（agent 需要在對照中判斷是否在例外條件下），退化為帶條件的查找表。
+
+[applicability-principles × architecture-principles] Architecture-principles 的可推導性判斷（「這段 skill 內容能否從 principles 推導？」）本身是一個適用性判斷——決定哪些 principles 在此內容的性質評估中適用。這個判斷若基於內容的表面外觀（看起來像行為描述 → 歸屬 skill；看起來像標準宣告 → 歸屬 principles），是 applicability-principles 禁止的表面特徵代理。正確的可推導性判斷必須基於內容的結構性角色：這段內容實際上定義了什麼（標準、邊界、執行路徑？），而非它在文字表面上看起來像什麼。兩者缺一，架構設計者用表面外觀做歸屬決策卻未意識到這是不合法的適用性代理。
+
+[applicability-principles × abstraction-principles] 當現有抽象（原則、skill 邊界、或設計規範）無法覆蓋新情境時，判斷「現有抽象是否適用」若基於表面相似性（新情境和原抽象的案例「看起來像」），是 applicability-principles 的不合法代理；在這個錯誤判斷基礎上追加例外條款（「此抽象適用，但新情境需特殊處理」），是 abstraction-principles 的例外條款失效。兩種失效經常共生：表面相似性觸發了勉強適用，然後例外條款處理了不匹配的部分——需要兩個 principles 同時成立才能完整診斷這個失效模式，並指向正確回應：先以任務性質判斷是否適用，不適用時尋找更一般性抽象。
+
+[applicability-principles × mechanism-derivability-principles] 引入新 WOP 機制的決策若基於任務表面特徵（「這個任務類型看起來和現有機制能處理的不一樣」），是 applicability-principles 定義的不合法適用性代理。正確的判斷基礎是任務的結構性本質：此任務真正需要什麼類型的輸出不變量？現有機制是否能產生這些不變量？以任務表面外觀觸發機制引入，可能在實際任務性質分析後發現現有機制完全可以覆蓋。Applicability-principles 確立判斷基礎（任務性質而非表面特徵）；mechanism-derivability-principles 提供判斷的具體方法（推導測試）。兩者缺一，機制引入決策可能建立在合法外觀但不合法依據的判斷上。
+
+[validation-principles × perspective-principles] 雙向驗收的「正向」與「反向」方向定義依賴對目標行為的視角假設：在什麼情況下機制「應該觸發」，在什麼情況下「不應該觸發」——這個邊界是視角依賴的判斷。未宣告驗收的評估視角，兩個評估者各自執行雙向驗收後可能得到相互矛盾的結論，因為他們對「應觸發」和「不應觸發」的定義基於不同視角假設。Validation-principles 要求雙向驗收必須發生；perspective-principles 要求定義驗收方向的視角假設必須被顯式化——兩者缺一，雙向驗收在形式上完成但不同評估者的結論無法比較，驗收的跨評估者可信度消失。
+
+[validation-principles × solidify-principles] 固化 Fixed Example 需要雙向驗收：正向確認案例展示的深度確實超越了 averaging 基線（深度條件成立）；反向確認移除此 Fixed Example 後，一個裝備了 Harness 的 agent 表現確實下降（確認錨定效果是真實的，而非案例恰好很深但不提供獨特價值）。只完成正向驗收允許「看起來很深但實際上可被 Harness + principles 複製」的案例被固化——固化了無效的深度錨點。兩者缺一，solidify 的深度測試不完整：有深度但不確認深度是否由案例獨家提供。
+
+[ratchet-principles × commit-principles] 當 skill commits 發生更新（新版本的不變量宣告替換舊版本），ratchet-principles 要求更新必須「明確優於」現有版本；commit-principles 定義了「優於」在這個域的具體含義：新 commits 是否更準確地識別了輸出不變量（路徑獨立性更強）而非退化為執行路徑描述（路徑依賴性更強）。缺少 commit-principles 提供的比對維度定義，ratchet 的「明確優於」判斷只能依賴整體感受而非結構性標準；缺少 ratchet 的覆蓋保護，commit-principles 合格的宣告可能被不合格的更新靜默覆蓋。
+
+[ratchet-principles × mechanism-derivability-principles] 引入新 WOP 機制是一個持久化的架構改變，ratchet-principles 的覆蓋閘門同樣適用：提議機制必須「明確優於」現有機制組合，且這個「明確優於」必須以顯式的比對維度定義——不是「感覺更好」或「執行更自然」。Mechanism-derivability-principles 確立了非可推導性是引入的必要條件，但非可推導本身不等於「明確優於」：一個機制可以在某個行為維度上非可推導，同時在整體輸出品質上不優於現有機制組合的替代方案。兩個閘獨立運作：通過推導測試是引入的必要條件，通過 ratchet 的「明確優於」是引入的充分條件，缺任一都不構成合法引入依據。
+
+[ratchet-principles × invariance-principles] Ratchet 比對的「明確優於」判斷只有在基於路徑獨立的比對維度時才具有跨路徑的穩定性。以路徑依賴屬性作為比對指標，相同的新舊版本在不同執行路徑下可能得到相反的比對結論——「在路徑 A 下新版本明確優於」與「在路徑 B 下舊版本明確優於」同時成立，無法穩定宣告哪個更好。只有路徑獨立的比對維度才能讓「明確優於」的宣告在任何有效執行路徑下都成立。Ratchet 要求比對必須發生；invariance 確立比對維度必須是路徑獨立的輸出屬性，否則比對結論本身是路徑依賴的不穩定判斷。
+
+[commit-principles × abstraction-principles] Commit-principles 定義負向限定是形式失效（負向禁止屬於 edges 而非 commit 宣告）；abstraction-principles 識別完全相同的表面症狀——property claim 上的例外積累——卻指向不同的根本原因與修復方向：property claim 不夠一般化，正確回應是尋找更一般性的宣告以消除例外需求，而非將負向條件移至 edges。兩條修復路徑指向不同操作：形式修復（移至 edges）解決語言形式，抽象修復（更一般性 property）讓語言形式問題自動消失。只有兩者同時在場，agent 才能識別形式修復是次級操作，抽象修復是一級操作——在抽象問題解決前做形式修復，是用結構調整替代了根本原因處理。
+
+[commit-structure-principles × abstraction-principles] Commit-structure 的層次歸屬診斷——識別元素屬於特定 commit 層還是整個 skill 層——當一個 commit 的 oracle 或 completeness-termination 元素開始積累條件限定時，診斷指向「層次歸屬失衡」。Abstraction-principles 提供不同診斷：元素積累條件限定是 commit 的 property claim 不夠一般化的抽象失效症狀，不是層次結構問題。缺 abstraction-principles，agent 以層次重新分配元素來解決症狀，根本原因未被觸碰；缺 commit-structure，agent 沒有「oracle/completeness-termination 積累 = 抽象失效信號」的具體識別鉤點。兩者同時在場：oracle 元素的條件積累是要求提升 commit intent 層次抽象的具體觸發條件，而非層次設計校準問題。
+
+[commit-structure-principles × applicability-principles] Commit-structure 的核心層次判斷——「此 intent / oracle / edge 是針對某個 commit，還是描述整條 chain 的組合屬性？」——是 applicability-principles 禁止的表面特徵代理失效的特定域：元素語言「聽起來全局」觸發 skill 層歸屬，「聽起來具體」觸發 commit 層歸屬，而非評估元素的結構性角色（它定義的是單一狀態轉換屬性還是整條 chain 的組合行為？）。缺 applicability-principles，層次歸屬的不合法依據不可見——設計者以為在做結構性判斷，實際上在做表面特徵路由。兩者同時在場：層次歸屬錯誤被識別為 applicability 域的失效，指向重新評估元素的結構性角色，而非修正設計精確度。
+
+[commit-structure-principles × architecture-principles] Architecture-principles 定義 skill 的四欄位結構，確立 commits 清單的結構性承諾位置，並定義兩種合法 commit 架構類型；commit-structure-principles 定義每個 commit 的七元素內部結構。兩者同時成立才能看到：七元素的語義義務隨架構類型條件性地改變。在 Sequential Chain commit 中，output-compression（此執行階段產出的結構化狀態）與 context-requirements（從上游 commit 接收的輸入狀態）是階段間狀態傳遞的具體機制，必須有實質內容；在 Output Property commit 中，這兩個元素標記 N/A（屬性對所有執行路徑成立，不依賴特定的階段狀態傳遞）。缺任一，可能為 Output Property commit 引入形式性的 output-compression（製造假狀態依賴），或將 Sequential Chain commit 的 output-compression 設計為整體摘要而非結構化階段狀態（破壞 chain 的可重入性）。
+
+[commit-structure-principles × averaging-principles] 每個 commit 的 output-compression 元素決定下游 commit 接收的 context。不讀 averaging-principles，output-compression 被設計為整體敘述摘要——把 commit 覆蓋的所有面向融合為加權概述——而非子狀態的結構化枚舉；下游 commit 從混合 context 執行，失去個別子面向獨立操作所需的精度。Averaging-principles 要求在整體空間取平均前必須先枚舉子空間再分別操作；commit-structure 定義 output-compression 作為承載枚舉結果的傳遞機制。兩者缺任一，output-compression 的設計目標（枚舉狀態而非敘述摘要）與 averaging 的反退化義務之間的連結不可見。
+
+[commit-structure-principles × commit-principles] Commit-structure 要求每個 commit 包含 intent 元素（property 宣告本身）；commit-principles 要求 intent 元素的內容必須通過輸出屬性測試（可觀察性），且 commit 宣告只能包含正向屬性——負向禁止歸屬 edges 元素（commit-structure 定義的另一個槽位）。兩者各自只保護一半：commit-structure 確認七元素槽位存在，commit-principles 確認各槽位內容的合法性。缺任一，commit 可以七元素完整（commit-structure 通過）但 intent 為執行路徑描述（commit-principles 失效），或 intent 為合法正向屬性但負向條件被放入 intent 而非 edges 槽位。
+
+[commit-structure-principles × completeness-principles] 每個 commit 的 completeness-termination 元素是對此 commit 輸出的完整性宣告，繼承 completeness-principles 的強度顯式化要求。若宣告「agent 已無法識別進一步缺口」（枚舉依賴型），這個強度必須顯式標示——因為下游 commit 的 context-requirements 元素以假設的完整性強度讀入上游壓縮輸出。未標示強度，枚舉依賴型 completeness-termination 在 chain 傳遞中被下游隱性假設為更強類型。Completeness-principles 要求強度標示；commit-structure 提供強度標示的具體位置（completeness-termination 元素）。兩者缺任一，強度信息的傳遞義務在 commit chain 中不可見。
+
+[commit-structure-principles × intent-principles] Commit-structure 定義 completeness-termination 元素作為 commit 完成的聲明機制；intent-principles 要求任何完整性終止條件在清單完成後仍必須允許目標回答「否」。不讀 intent-principles，agent 將 completeness-termination 設計為結構清單（「七元素已填且非空，oracle 已提問，validation 已執行」）——這通過 commit-structure 的完整性 check，卻在 commit 的 property 實際上未在輸出中成立的情況下宣告完成。Intent-principles 要求：即使結構清單完成，「property 是否已在輸出中成立？」仍可以答「否」並阻止閉合。Commit-structure 提供清單槽位；intent-principles 確保槽位的填寫完成不等同於 property 的滿足。
+
+[commit-structure-principles × invariance-principles] Commit-structure 要求每個 commit 有 intent 元素；invariance-principles 要求 intent 元素宣告的 property 是路徑獨立的——在此 commit 的所有有效執行路徑下都成立。不讀 invariance-principles，agent 設計出通過 commit-structure 結構完整性 check 的 intent 元素，但其宣告的屬性是路徑依賴的偽不變量——在特定執行子路徑下成立，換一條有效路徑就失效。路徑依賴 intent 讓 commit 的 completeness-termination 在不同執行路徑下得出不同的閉合結論，使 commit 對執行路徑選擇結構性地敏感，而非對所有有效路徑都可達成。
+
+[commit-structure-principles × mechanism-derivability-principles] Commit-structure 的七元素詞彙——特別是 output-compression 與 context-requirements——提供了評估 commit chain 中提議新 commit 是否非可推導的具體語言：此提議 commit 的行為能否由重新配置現有 commit 的 output-compression 或調整 context-requirements 達到？缺 commit-structure，推導測試缺乏 commit 行為描述的精確詞彙，依賴整體感受判斷「能否用現有 commit 達到」；缺 mechanism-derivability-principles，commit-structure 的 chain 設計可能在未問「是否必要」的情況下引入結構上可推導的 commit。兩者同時在場：評估 chain 中每個 commit 的必要性，是以 commit-structure 詞彙進行的推導測試。
+
+[commit-structure-principles × oracle-principles] 每個 commit 的 oracle 元素是 commit 層次感知缺口的指定容器。Oracle-principles 確立合法內容標準：只有 agent 結構性感知不到、需要 user 確認的缺口才屬於 oracle 域；agent 可自行分析的結構性問題不屬於合法內容。不讀 oracle-principles，agent 將 oracle 元素填入可自行解決的分析問題，製造了表面上有 oracle 聲明的 commit，而實質 user oracle 缺口仍未宣告；更嚴重的是，agent 試圖自行解決屬於 user oracle 域的缺口，繞過需要外部確認的判斷。Commit-structure 提供 oracle 槽位；oracle-principles 提供槽位合法內容的過濾標準。兩者缺任一，oracle 元素的存在（commit-structure 滿足）不保證 user oracle 缺口被正確識別與宣告（oracle-principles 未滿足）。
+
+[commit-structure-principles × perspective-principles] Commit-structure 的層次歸屬判斷以及 commit 間邊界劃分，是視角依賴的判斷：「整條 chain 的組合屬性」的邊界取決於從哪個視角定義 skill 整體目標——從 chain 設計者視角是 chain 級的屬性，從 commit 執行者視角可能是特定 commit 級。未宣告層次判斷的視角假設，兩個設計者對同一元素可能做出不同歸屬而各自認為正確，設計共識因未宣告的視角偏差結構性不可達。Perspective-principles 要求視角假設顯式化；commit-structure 提供視角假設最集中顯現的判斷點（層次歸屬決策）。兩者缺任一，層次設計的跨設計者一致性不可靠而根本原因不可見。
+
+[commit-structure-principles × ratchet-principles] 當 commit 的輸出是持久性 artifact，commit 的 completeness-termination 元素必須包含 ratchet 比對步驟：本次迭代輸出必須在宣告的比對維度上驗證優於上次持久化的版本，才能宣告 commit 完成（irrevocable state）。不讀 ratchet-principles，completeness-termination 被設計為純粹的 property evaluation（「輸出是否滿足 intent 宣告的屬性？」），允許一個「滿足屬性但品質退步」的輸出通過完成宣告而被持久化。Commit-structure 定義 completeness-termination 槽位；ratchet-principles 在持久化輸出 commit 中為該槽位增加比對閘門要求。缺 ratchet-principles，property satisfaction 成為唯一閘門，持久化的品質保護缺失。
+
+[commit-structure-principles × rework-principles] Commit-structure 定義 completeness-termination 作為 commit 完成的聲明機制；rework-principles 定義該槽位的合法內容必須是迭代循環的退出條件（「property 已透過任意次迭代達成」），而非結構清單（「所有設計元素已填寫完整」）。兩者作用於相同槽位：commit-structure 確立槽位存在，rework-principles 確立槽位的內容類型。缺 rework-principles，completeness-termination 被設計為一次性生成後的結構確認，假設首次生成即可滿足 property；缺 commit-structure，rework 的迭代義務沒有 commit 層次的結構鉤點。兩者同時在場：completeness-termination 槽位的設計目標是能容納任意次 rework 迭代後宣告 property 滿足，而非一次設計結束後打勾。
+
+[commit-structure-principles × solidify-principles] Commit-structure 將 Layer 2（skill 設計層）基線從「commits 清單包含輸出屬性宣告」擴展為「每個 commit 具備七元素完整規格」。在 commit-structure 納入 scope 後，一個展示「每個 commit 均包含正確七元素且均填寫完整」的 Fixed Example，示範的是 Layer 2 結構合規，不是 solidify-principles 要求的超越 Layer 2 的深度。深度層需要展示七元素相互作用帶來的品質效果——oracle 元素如何讓 user 確認缺口而非 agent 假設、output-compression 如何防止下游 averaging——而非元素的正確存在本身。Solidify 的深度門檻在 commit-structure 進入 scope 後系統性地提高；未讀 commit-structure 的 compile，深度評估以過低的 Layer 2 基線運作。
+
+[commit-structure-principles × sparse-principles] Commit-structure 要求所有 commit 必須具備七元素。Sparse-principles 的約束合法性評估應用於此：每個元素必須通過「移除後開放的是有效探索還是無效探索？」的檢驗。具體失效案例：terminal commit（無下游依賴的最後 commit）的 output-compression 元素無任何 chain 協調功能；強制要求關閉了「更簡潔的 terminal commit 設計」的探索空間，代價真實，收益為零。Sparse 提供評估七元素是否普遍必要的框架；commit-structure 識別七元素的設計義務。兩者同時在場：七元素的「普遍必要」宣告需要 sparse 框架的逐元素可選性評估，而非作為無條件規範接受。
+
+[commit-structure-principles × validation-principles] 每個 commit 的 validation 元素指定驗收此 commit 已完成的機制。Validation-principles 要求驗收雙向：正向（輸出具備屬性時通過）與反向（不具備屬性的輸出在此驗收機制下失敗）。不讀 validation-principles，validation 元素被設計為正向 check only（「確認輸出包含 X」），允許「意外含有 X 結構但未真正滿足 property」的輸出通過 commit 驗收。反向方向缺失使 validation 槽位形式存在但功能只有一半：能偵測「不夠」但無法偵測「虛假通過」。Commit-structure 提供 validation 槽位；validation-principles 確立槽位的雙向驗收要求。
+
+[rework-principles × abstraction-principles] Rework 迭代在持續無法關閉某個缺口時，誘導 agent 在 property claim 上添加限定條件（「此屬性在場景 X 下才成立」），以縮小承諾範圍來消除缺口。這是 abstraction-principles 定義的例外條款積累——正確回應是尋找更一般性的 property，不是在迭代後添加適用範圍限定。添加範圍限定看起來是對迭代的「合理收斂」，實則把抽象失效固化進 commit 設計中。兩者缺任一：缺 abstraction-principles，agent 把迭代無法收斂當成 property scope 問題，用限定解決；缺 rework-principles，abstraction-principles 無法識別迭代收斂失敗是要求 property 抽象提升的具體觸發形態。
+
+[rework-principles × applicability-principles] Rework 迭代的觸發判斷（「此輸出是否需要再次迭代？」）是適用性判斷，且易受表面特徵代理失效：agent 評估輸出是否「看起來完整」而非評估是否在結構上滿足 commit 的 intent 宣告屬性。表面特徵通過的輸出觸發「不需要 rework」的路由；property 未滿足但表面特徵通過的輸出不產生 rework 觸發。缺 applicability-principles，agent 不知道這個失效是路由域的表面特徵代理問題；缺 rework-principles，applicability-principles 沒有「rework 觸發判斷」這個具體的適用性判斷域。兩者同時在場：rework 觸發的正確評估基準是 property 結構性滿足，表面特徵在此域不是合法代理。
+
+[rework-principles × architecture-principles] Architecture-principles 定義 skill 的四欄位結構，要求 commits 清單包含輸出不變量的承諾；rework-principles 要求每個帶有品質屬性的 commit 必須設計入迭代循環（generate→evaluate→rework），而非依賴首次生成的充足性。一個 skill 可以通過 architecture-principles 的結構完整性 check（四欄位存在、commits 清單有內容）而每個 commit 都隱含了「一次生成即完成」的假設。Rework-principles 說明設計入迭代循環是設計義務而非執行細節；architecture-principles 確立義務的位置（commits 清單的 completeness-termination 設計）。兩者同時在場：skill 設計完整性的評估同時需要結構槽位存在與迭代機制設計入。
+
+[rework-principles × averaging-principles] Rework-principles 的兩個不變量在 averaging-principles 框架下是相同問題在不同層次的結構解法。不變量 B（下游 commit 接收壓縮狀態而非完整迭代歷史）防止下游對所有迭代版本取平均——迭代歷史傳遞讓下游 context 是所有版本的混合體而非最終達到 property 的版本。不變量 C（每次迭代只處理一個缺口）防止單次迭代對多個缺口同時稀釋修復力道——多缺口同時修是在問題清單上取平均。缺 averaging-principles，不變量 B 和 C 看起來是操作偏好；讀入後，它們被識別為 averaging-principles 在迭代機制層的必然要求，不是可選的執行規範。
+
+[rework-principles × commit-principles] Commit-principles 定義「commit 完成」含義：屬性已滿足，非步驟已遍歷；rework-principles 提供達成屬性滿足的機制義務：必須設計入迭代循環，可重做任意次直至達成。兩者共同定義 commit 完成語義：commit-principles 提供標準（property 滿足），rework-principles 提供達成機制（design-in iteration）。缺 rework-principles，agent 知道完成 = 屬性滿足，但以「首次生成品質夠好」作為達成策略，把品質義務轉移到生成品質而非設計入驗收迭代；缺 commit-principles，「必須迭代」的義務失去精確的終止標準，迭代到什麼算完成的定義缺失。
+
+[rework-principles × completeness-principles] Rework 的迭代終止條件是完整性宣告：「agent 無法識別進一步需要解決的缺口」。這是枚舉依賴型完整性，必須顯式標示強度——因為下游 commit 的 context-requirements 讀入上游壓縮狀態，隱性假設了某個完整性強度。未標示強度，枚舉依賴型 rework 終止宣告在 chain 傳遞中被下游以最強強度（結構保證型）解讀，導致下游 commit 基於被高估的品質保證執行。缺 rework-principles，completeness-principles 無法定位「迭代終止宣告」是需要強度標示的完整性宣告點；缺 completeness-principles，rework-principles 的迭代終止條件設計遺漏強度顯式化義務。
+
+[rework-principles × intent-principles] Rework 迭代的終止條件可被操作為「設計的 rework 步驟已執行完畢」（清單完成：generate 已執行、evaluate 已執行、修正已應用）而非「commit 的 property 已可觀察地在輸出中成立」（意圖達成）。兩者在形式上都「完成了 rework」，但前者是清單取代目標的 intent-principles 失效在 rework 域的具體形態。Intent-principles 的要求在 rework 域的具體形態是：即使 generate→evaluate→rework 步驟均完成，「輸出是否真正滿足 intent 元素宣告的屬性？」仍可以答「否」並觸發下一輪迭代。Rework-principles 定義迭代循環的結構；intent-principles 定義循環的合法退出條件。
+
+[rework-principles × invariance-principles] Rework 意味著 commit 可能經歷多條執行路徑（不同次數與方向的迭代）才達到最終輸出。Commit 的 intent 宣告的屬性必須路徑獨立——在任何達成 property 的迭代路徑上，屬性都在最終輸出中可觀察到。不讀 invariance-principles，agent 設計路徑依賴的 property（「輸出展示了迭代改進的軌跡」——只有沿特定迭代方向才成立），使某些 rework 路徑結構性地無法到達「commit 完成」，不是因為品質問題，而是 property 本身只對特定路徑序列成立。兩者同時在場：rework 的多路徑性要求 intent 元素的 property 必須在路徑獨立性測試下設計，否則迭代義務（rework-principles）與可達性（invariance-principles）之間出現結構性矛盾。
+
+[rework-principles × mechanism-derivability-principles] 評估提議 WOP 機制是否非可推導時，現有機制清單（推導測試的枚舉基礎）在 rework-principles 引入後必須納入「具備 rework 迭代設計的 commit chain」作為現有機制的一種。一個以「反覆精煉生成結果」為特徵的提議機制，若可被設計了 rework completeness-termination 的 commit chain 達到，在 rework 詞彙引入後是可推導的；但若在 rework-principles 引入前評估，可能被判為非可推導。機制引入的合法性依賴當時 scope 內的現有機制詞彙完整性；詞彙不完整讓推導測試在空間不完整的基礎上運作。兩者同時在場：推導測試必須以當時 scope 內的完整 principles 詞彙進行，rework-principles 加入後改變了推導測試的可比較空間。
+
+[rework-principles × oracle-principles] Rework 迭代的 evaluate 步驟識別缺口。Oracle-principles 把缺口識別分成兩類：agent 可結構性評估的缺口屬於 tool oracle；只有 user 能確認的缺口（意圖是否達成、判斷方向是否正確）屬於 user oracle。缺 oracle-principles，agent 以統一的「agent evaluate」流程處理所有缺口，把「輸出是否捕捉到正確意圖」當成結構性分析而非需要確認的 user oracle 問題。Rework 的不變量 C（每次一個缺口）在 oracle 框架下有更精確的語義：user oracle 型缺口和 tool oracle 型缺口必須用不同的確認機制處理，不能混在同一個 evaluate step 中以相同形式解決。兩者缺任一，rework 迭代在 user oracle 缺口上的處理義務不可見。
+
+[rework-principles × perspective-principles] Rework 的 evaluate 步驟（識別輸出是否有缺口）是視角依賴的判斷：同一個輸出，從「技術正確性」視角評估可能無缺口，從「使用者可理解性」視角評估可能缺口顯著。不宣告評估視角的 rework 迭代，在特定視角通過評估後宣告無缺口從而終止迭代——終止的是在該視角下的迭代，commit 的 property 可能在其他視角下仍未滿足。不同執行者以不同隱性視角評估，得到不同的迭代終止結論，且無法追溯分歧原因。Rework-principles 定義迭代的結構；perspective-principles 要求定義迭代終止的評估視角必須顯式化。
+
+[rework-principles × ratchet-principles] 當 rework 迭代的輸出是持久性 artifact，每次迭代產生一個可持久化版本。Ratchet-principles 要求持久化操作必須先確認「新版本明確優於現有版本」才能覆蓋。一個通過了 property evaluation（「此輸出滿足 commit 的 intent 屬性」）但不優於上一個迭代版本的輸出，在 ratchet 框架下不具備合法的持久化依據——property 滿足是 commit 完成的必要條件，不是覆蓋操作的充分條件。兩者缺任一，rework 迭代的持久化 commit 以 property satisfaction 作為唯一閘門，允許在 property 評估通過的同時品質退步而被持久化。
+
+[rework-principles × solidify-principles] 在 rework-principles 納入 scope 後，commit chain 的 Fixed Example 若要展示超越 Layer 2 基線的深度，必須展示迭代行為本身——缺口識別的精確性、修改方向的單一性、迭代關閉缺口的具體路徑——而非只展示一個在首次生成後所有元素完整的 commit chain。一個「設計完整但僅展示首次生成成功」的案例在 commit-structure 框架下是 Layer 2 合規示範，不是深度錨點。Solidify 要求的深度，在 rework scope 下具體化為：案例必須展示 generate→evaluate→rework 循環如何實際關閉一個具體缺口，以及 output-compression 如何承載迭代結果而非迭代歷史。
+
+[rework-principles × sparse-principles] Rework 的不變量 B（壓縮狀態而非完整迭代歷史）和不變量 C（每次只處理一個缺口）各自封閉了一條執行路徑。Sparse-principles 提供兩個封閉的結構性依據：不變量 B 封閉的路徑開放的是讓下游對所有迭代版本取平均的空間，是 averaging 失效的來源，不是有效探索——封閉有正當結構依據；不變量 C 封閉的路徑開放的是在多個未解問題上同時稀釋修復力道的空間，同樣是無效探索。缺 sparse-principles，兩個不變量是 rework 的操作規則；讀入後，它們是 sparse 框架確認的合法約束，有明確的代價/收益結構可以解釋而非依賴信任。
+
+[rework-principles × validation-principles] Rework 的 evaluate 步驟判斷輸出是否存在缺口，需要雙向驗收。正向方向：具備 property 的輸出應被識別為「無缺口」，不觸發 rework。反向方向：不具備 property 的輸出必須被識別為「有缺口」，觸發 rework。缺反向方向的 evaluate，允許評估機制對不具備 property 的輸出誤判為「無缺口」——迭代在 property 未滿足的情況下收斂，因為 evaluate 的正向通過率高（感覺上沒有缺口），但反向方向從未確認哪種輸出絕對不應通過。反向方向是確保 rework 迭代不收斂到偽滿足態的結構性閘門。Rework-principles 定義迭代結構；validation-principles 定義 evaluate 步驟的雙向必要性。
 
 ---
 
-此 Harness 的 edge 覆蓋以主觀判斷「已無新的結構性交叉」作為終止條件（枚舉依賴型完整性）。可能系統性遺漏的 edge 類型：需要三方 principles 才能表達的命題（目前只掃描 pair）；高度不對稱的跨越結構（A 對 B 的單向依賴強於 B 對 A）。
+[convergence-closure-principles × applicability-principles] 收斂迴圈是否適用，必須從任務的結構性診斷出發（感知邊界確實存在、外部補全工具的感知域確實與 agent 不重疊），而非以表面特徵代理（任務涉及枚舉，因此應用收斂迴圈）。以表面特徵觸發收斂迴圈，產生的是機制套用而非機制適用：若感知邊界實際上不存在，迴圈運行後宣告的「宣告依賴型」完整性只是形式標籤，沒有任何結構依據。收斂迴圈的合法性測試必須在結構層：兩個必要條件（感知邊界確實限制枚舉 + 工具感知域確實不重疊）從任務性質出發診斷，不得以「看起來是枚舉操作」替代。
+
+[convergence-closure-principles × architecture-principles] 收斂迴圈是執行機制——屬於 edges，不屬於 commits。以「輸出必須透過收斂迭代產生」作為 commit，是執行路徑偽裝成輸出屬性。合法的位置是在 completeness-termination 元素中標示升格後的強度（宣告依賴型，在迴圈集合內完整），而非在 edges 中重新指定迴圈機制——因為迴圈機制本身已由 convergence-closure-principles 定義，agent 可從 principles 推導，再次在 skill 的 edges 中指定是耦合，不是 user oracle 內容。
+
+[convergence-closure-principles × averaging-principles] Averaging 的子空間枚舉依賴一個隱含的完整性假設：agent 枚舉結束意味著所有相關子空間已覆蓋。這個假設在 agent 的感知邊界內成立，但感知邊界之外的子空間被靜默排除。收斂迴圈提供了 averaging 子空間枚舉在感知邊界問題上的系統性升級路徑：將 agent 枚舉的子空間集合送入外部補全工具，重複直至穩定，所達成的完整性強度高於 averaging 單獨可達的水準。缺少此視角，讀 averaging 的 agent 把子空間枚舉的完整性強度固定在枚舉依賴型；讀入 convergence-closure 後，才能看到透過外部工具收斂可以將枚舉完整性升格為宣告依賴型。
+
+[convergence-closure-principles × commit-principles] 「輸出必須由收斂迴圈產生」是執行路徑描述，不是輸出屬性宣告——違反 commit-principles。收斂迴圈合法反映在 commit 中的唯一方式是升格後的完整性強度宣告（「此枚舉輸出的完整性強度為宣告依賴型，達成條件：外部補全工具在最後一輪未新增任何元素」）。這是輸出屬性（輸出達到了某個完整性強度），不是執行路徑（跑了幾輪迴圈）。缺少此視角，agent 把「設計入收斂迴圈」寫進 commit，通過了 commit-principles 之外的審查，卻植入了執行路徑依賴。
+
+[convergence-closure-principles × commit-structure-principles] 收斂迴圈與加法累積假設各自影響 commit 結構的不同元素，且觸發條件不同。收斂迴圈 → completeness-termination：強度標示必須反映升格後的結果（宣告依賴型，迴圈收斂集合內完整）而非枚舉依賴型；低估（迴圈已跑但仍標枚舉依賴型）或高估（未跑迴圈但標宣告依賴型）均為設計缺陷。加法累積假設 → validation：反向驗收條件必須顯式設計為「後輪輸出與前輪累積出現邏輯矛盾時，視為設計假設違反，不得靜默併入」——此義務在 validation 元素中，而非在 completeness-termination 中。若 agent 只知道收斂迴圈影響 completeness-termination，可能正確設計了強度標示卻遺漏了 validation 的反向條件；若只知道 validation 需要雙向驗收，可能不知道加法累積假設的反向方向有 specific 要求內容。commit-structure-principles 提供七元素容器；convergence-closure-principles 在兩個不同元素上各自有具體義務，且兩者的觸發條件不可互換。
+
+[convergence-closure-principles × completeness-principles] 收斂迴圈提供了一個具體的強度升格操作：枚舉依賴型 → 宣告依賴型（在聯合感知邊界內完整）。completeness-principles 要求任何「完整」宣告必須顯式標示強度；convergence-closure-principles 提供了這個強度的具體來源與上限（聯合感知邊界）。使用了收斂迴圈但仍標示枚舉依賴型的輸出是低估；未使用收斂迴圈卻標示宣告依賴型是高估。兩者同時成立才能識別：強度標示的準確性需要同時知道「收斂迴圈是否運行到真正收斂」與「運行後的正確強度是什麼」。
+
+[convergence-closure-principles × intent-principles] 當收斂迴圈是枚舉操作的閉合機制時，skill 的完整性終止條件的退出事件從「agent 主觀感知沒有更多了」變為「外部補全工具在最後一輪未新增任何元素」。intent-principles 要求終止條件必須是執行迴圈的真正出口，且目標達成才能宣告完成；若終止條件的措辭仍描述「agent 完成枚舉」而實際機制是收斂迴圈，intent 與執行機制之間出現結構性錯位——agent 可能在迴圈未收斂時誤判達成終止條件，因為「agent 認為已枚舉完畢」先於「工具不再新增」出現。
+
+[convergence-closure-principles × invariance-principles] 收斂迴圈創造多輪執行路徑：迴圈可能運行一次、兩次或更多次，每次都是一條有效的執行路徑。commits 宣告的輸出屬性必須對所有路徑成立——路徑多樣性要求 invariance 測試對迴圈次數維度也進行驗證。加法累積假設自身也必須通過路徑獨立性測試：「後輪不修正前輪」的假設若僅在特定輸入類型下成立（如子空間邏輯獨立性成立時），而在另一類輸入下可能產生矛盾，則此假設不是路徑獨立的全局架構承諾，而是條件性的設計前提——必須在 edges 中標示其成立的輸入前提，不得寫成無條件的全局宣告。兩者缺任一，agent 可能把條件性的加法假設寫成全局宣告而不察覺，令矛盾在超出假設有效範圍的輸入上靜默發生。
+
+[convergence-closure-principles × mechanism-derivability-principles] 收斂迴圈的非可推導性主張建立在：「外部補全工具的感知域與 agent 不重疊，因此聯合枚舉能達到 agent 單獨枚舉無法達到的集合覆蓋」——這個結構性不變量無法從現有 completeness-principles 單獨推導，因為 completeness-principles 只定義強度標示，不定義強度升格的具體機制。以「反覆呼叫工具」作為操作的機制引入，其非可推導性必須在不變量層測試：「現有機制組合能否達到『在工具未新增時宣告集合收斂』這個具體不變量？」若僅以執行方式差異（迴圈形式與線性形式不同）作為非可推導依據，不通過此測試。
+
+[convergence-closure-principles × oracle-principles] 收斂迴圈能否替代 user oracle 確認「所有相關元素已枚舉完畢」，是一個 oracle 歸屬判斷：替代合法的條件是 agent + 工具的聯合感知邊界對當前需求的閉合強度已足夠。這個「足夠」是 user oracle——依賴 user 對精確度要求、風險容忍度和情境的判斷，不是 agent 結構性可以自行確認的。若 agent 自行判斷「收斂迴圈已足夠，無需 user 確認」，它代替 user 做了一個 oracle 域的判斷，且這個判斷的依據是 agent 自身的感知邊界估計。Oracle-principles 提供歸屬分類；convergence-closure-principles 提供替代條件。兩者缺任一，agent 可能在聯合感知邊界強度不足的情況下自行宣告枚舉完整而繞過 user oracle。
+
+[convergence-closure-principles × perspective-principles] 收斂迴圈認證的「宣告依賴型完整性」是在聯合感知邊界內成立的完整性，而「什麼構成相關元素」是視角依賴的判斷。從高精度要求視角看，迴圈穩定後的集合可能仍遺漏了重要元素；從探索性視角看，集合已足夠。收斂迴圈本身不解決視角問題，它在給定的聯合感知邊界內升格完整性強度，但「聯合感知邊界是否覆蓋了此視角下的所有相關元素」仍是視角依賴的判斷，需要 user 持有的視角假設顯式化才能評估其充分性。
+
+[convergence-closure-principles × rework-principles] 收斂迴圈和 rework 迭代都是重複執行的機制，但結構模型不同。Rework：識別一個具體缺口 → 修復 → 驗收閉合 → 下一個缺口，是缺口定向的順序迭代。收斂迴圈：agent 枚舉全集 → 工具補全差集 → 合并 → 再枚舉，是集合擴展的批次迭代，終止事件是工具無新增而非缺口清單清空。兩者不可互換：以收斂迴圈模型處理 commit 的 rework（把「找到新元素」當做缺口並一次修全部）是 rework-principles 的多缺口同時修違規；以 rework 模型實現收斂迴圈（逐一確認工具新增的每個元素後才運行下一輪）是不必要的順序化，喪失了批次枚舉的結構效率。
+
+[convergence-closure-principles × sparse-principles] 在 skill 的 edges 中指定「必須執行收斂迴圈直至穩定」是執行路徑約束。Sparse 框架的評估問題：移除此指定後，agent 讀入 convergence-closure-principles 仍能推導出在感知邊界存在時應執行收斂迴圈嗎？若能，edges 中的指定是耦合（principles 可推導的內容被重複指定）；若不能（例如 skill 有特殊的工具選擇或收斂判定標準），才屬於合法的 user oracle 內容。此測試揭示：收斂迴圈的一般性機制在 principles 中可推導，但 skill 的具體收斂工具選擇、收斂判定標準、迴圈觸發條件可能是 user oracle；前者不應進入 edges，後者可以。
+
+[convergence-closure-principles × validation-principles] convergence-closure-principles 對 validation-principles 的雙向驗收要求創造兩個不同的應用點，各自有不同的反向方向內容。收斂終止宣告的反向：若再執行一輪，工具確實不會新增任何元素（收斂穩定而非偶然）。加法累積假設的反向：若後輪輸出與前輪累積出現邏輯矛盾，必須標記為設計假設違反，不得靜默接受——此方向的具體內容（「要偵測矛盾並標記違反」）不能從 validation-principles 的通用雙向要求推導，只有同時讀 convergence-closure 的加法累積義務才能識別。只知道 validation 需要雙向驗收的 agent，在設計加法累積假設的反向驗收時，可能以通用的「檢查輸出是否合格」替代，而非確保「矛盾必須被偵測並標記違反」——兩個方向的失效形態不同，防禦機制因此不同。
+
+[convergence-closure-principles × abstraction-principles] Iterator skill 的加法累積假設被違反（後輪輸出與前輪累積出現邏輯矛盾）時，正確的修復方向是修正累積模型——尋找能同時覆蓋兩輪洞見的更一般性累積語義（如可修正累積），而非在加法假設上追加例外（「除了 X 情況以外，後輪不修正前輪」）。abstraction-principles 宣告例外條款是抽象失效的症狀；convergence-closure-principles 的加法假設違反信號提供了在 Iterator 累積語義這個具體層的觸發點。若只讀 abstraction-principles，不知道矛盾出現在加法累積語境下是特定類型的抽象失效觸發；若只讀 convergence-closure-principles，知道矛盾須標記違反，但不知道後續修復的正確路徑是修正累積模型而非追加例外。兩者缺任一，矛盾出現後的修復決策沿著錯誤路徑（例外補丁）進行，而加法假設的根本抽象失效被掩蓋。
+
+---
+
+此 Harness 的 edge 覆蓋以主觀判斷「已無新的結構性交叉」作為終止條件（枚舉依賴型完整性）。本次 compile 因 convergence-closure-principles 新增 §Iterator型加法累積假設宣告義務，對所有 convergence-closure 相關 19 pairs 執行 recheck：3 條 valid edge 更新（× commit-structure-principles、× invariance-principles、× validation-principles），1 條 null edge 翻轉為 valid（× abstraction-principles，加法假設違反 → 修正累積模型而非追加例外）。舊有 153 stable pairs 保持不變。shell-delegation-principles 已移除（−16 valid edges，−3 null edges）。Null edges：convergence-closure × harness, convergence-closure × ratchet, convergence-closure × solidify（3 條）。當前總計：153 條 valid edge，18 條 null edge。可能系統性遺漏的 edge 類型：需要三方 principles 才能表達的命題；高度不對稱的跨越結構。

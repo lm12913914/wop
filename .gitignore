@@ -8,3 +8,4 @@ wop-roadmap.*
 # personality-wop runtime state
 .claude/.personality-wop-active
 .claude/.personality-wop-pending
+.twop-test/
