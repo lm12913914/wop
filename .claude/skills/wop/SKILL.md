@@ -32,7 +32,7 @@ WOP = Warrant Output Properties（保證輸出屬性）。Warrant 精確捕捉�
 > Hook 機制說明：
 > - UserPromptSubmit hook：每輪開始前注入條件（`wop-submit.sh`）
 >   1. lens 尚未讀入時，必須先呼叫 lens skill（阻斷性）
->   2. 執行 WOP skill 時，預設 B-source mode（直接執行 skill commits）；user 明確指定 ground-wop 或 A-source mode 才切換
+>   2. 執行 WOP skill 時，預設以 ground-wop B-source mode 執行（skill commits 為執行規格，coverage-wop 補全缺口）；user 明確指定 A-source mode 時才改由 think-wop 動態生成 commits
 > - Flag file `.claude/.wop-active` 存在時 hook 才注入；呼叫此 skill 即視為啟用。
 
 ---
@@ -153,17 +153,29 @@ WOP skill 的 `commits` 在設計時有兩種來源性質：
 
 **A-source（任務情境錨定）**：commits 由 user 提供的任務情境、domain knowledge、具體約束在執行時動態生成——每次執行的 commits 都針對當前任務量身設計。
 
-`ground-wop` 是 WOP 的 A-source 執行層，流程如下：
+`ground-wop` 是 WOP 的統一執行層，有兩種模式：
+
+**B-source mode（預設）**：commits 來自 skill 的設計規格，直接使用；coverage-wop 補全遺漏維度後執行。
+
+```
+Phase 1（可選）：elicit-wop — 萃取任務 context
+Phase 2：讀入 skill 完整四欄位（含 commits）
+Phase 3：以 skill commits 為執行規格（跳過 think-wop 動態生成）
+Phase 4：coverage-wop 掃描補全遺漏的不變量維度
+Phase 5：執行，持續遵守 oracle_decl 與 edges
+```
+
+**A-source mode（明確指定）**：commits 由 think-wop 從任務情境動態生成，取代 skill 的設計規格。
 
 ```
 Phase 1（可選）：elicit-wop — 萃取 A-source：任務目標、domain 約束、精度要求
 Phase 2：讀入目標 skill 的穩定不變量（intent / oracle_decl / edges）— 不讀 commits
 Phase 3：think-wop 從 A-source + skill 不變量動態生成當次執行的 commits
-Phase 4：coverage-wop 掃描 commits 空間，補全遺漏的不變量維度
+Phase 4：coverage-wop 掃描補全遺漏的不變量維度
 Phase 5：以動態 commits 執行，持續遵守 oracle_decl 與 edges
 ```
 
-**Commits 禁止繼承**：目標 skill 的 `commits` 欄位在 ground-wop 中從不被讀取——commits 每次執行都從 A-source 重新生成。skill 的 `intent`、`oracle_decl`、`edges` 是穩定不變量，ground-wop 讀入並持續遵守。
+**A-source mode 的 Commits 禁止繼承**：切換到 A-source mode 時，skill 的 `commits` 欄位從不被讀取——commits 每次執行都從 A-source 重新生成。
 
 **基礎建設例外**：`skill-creator-wop` / `think-wop` / `internal-think-wop` / `compile-wop` / `renovate-wop` 直接呼叫，不透過 ground-wop。這些工具的 commits 本身就是規格（不是 B-source 默認值），穩定性優先於 context-grounded 可變性。
 
