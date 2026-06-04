@@ -2,17 +2,13 @@
 
 ## Intent
 
-對任意技能的任意執行，以 per-task oracle context 取代技能預設 B-source commits，動態產生上下文接地的執行清單——elicit-wop 生成問題並填補 oracle 維度（Mode A：user 回答；Mode B：agent 自答）、讀取技能所有非 commits 內容、think-wop 生成接地 commits、coverage-wop 補缺、依清單執行。兩種模式均完整觸發提問框架的結構性覆蓋效益。
+對任意技能的任意執行，以 per-task oracle context 取代技能預設 B-source commits，動態產生上下文接地的執行清單——elicit-wop 生成問題並以 B-source 自答（結構性覆蓋效益來自提問框架本身，與是否等待 user 回答無關）；讀取目標技能全元素（含 commits 邊條萃取）並從 elicit oracle context 推導動態執行框架；think-wop 生成接地 commits；coverage-wop 補缺；依清單執行。
 
 ---
 
 ## Oracle Decl
 
 ```
-執行中 A-source 缺口的可接受性（僅 Mode A）
-  → 執行中發現 A-source 缺口時，B-source 填補是否可接受由 user 判斷
-  → 就地封閉式問題，不重走 Phase 1
-
 oracle_decl user oracle 分類完整性
   → 從目標技能 oracle_decl 識別哪些項目屬於「需要 user 提供資訊」是 agent 的分類操作
   → 可能遺漏某些 user oracle 項目，或誤將 tool oracle 納入強制維度
@@ -29,112 +25,106 @@ Oracle 維度覆蓋充分性（以 oracle_decl 為基準）
 
 **主類型宣告：Sequential Chain（順序鏈型）**
 
-ground-wop 有 6 個執行階段（含初始路由）。Phase 1 與 Phase 2 可平行（無狀態依賴）；Phase 3 需 Phase 1 AND Phase 2 均完成；Phase 4 需 Phase 3；Phase 5 需 Phase 4。屬 Sequential Chain。
+ground-wop 有 5 個執行階段。Phase 1 與 Phase 2 Part A 可平行（無狀態依賴）；Phase 2 Part B 需 Phase 1 完成；Phase 3 需 Phase 1 AND Phase 2 均完成；Phase 4 需 Phase 3；Phase 5 需 Phase 4。屬 Sequential Chain。
 
 ---
 
-### Phase 0：模式路由
+### Phase 1：Oracle 維度填補（主 agent；可與 Phase 2 Part A 平行）
 
-**intent**：在進入任何執行前，user 已明確選擇模式——（A）完整 A-source 模式（elicit-wop 問題由 user 回答）或（B）純結構性加強模式（elicit-wop 仍執行，問題由 agent 自答；結構覆蓋效益完整保留）。
-
-**edges**：
-- 向 user 提問：「要完整執行（含互動提供 A-source）/ 只用結構性加強（elicit-wop 由 agent 自答）？」
-- 選 A → Phase 1（elicit-wop，user 回答）∥ Phase 2 → Phase 3 → Phase 4 → Phase 5
-- 選 B → Phase 1（elicit-wop，agent 自答）∥ Phase 2 → Phase 3 → Phase 4 → Phase 5
-
-**oracle**：N/A
-
-**validation**：
-- 正向：user 已選定模式（A 或 B）
-- 反向：若 agent 自行假設模式未詢問 user，則此 phase 未通過
-
-**completeness-termination**：user 是否已選定執行模式？
-
-**output-compression**：`phase:0 mode:[A:full|B:structural]`
-
-**context-requirements**：N/A（chain 起點）
-
----
-
-### Phase 1：Oracle 維度填補（主 agent；可與 Phase 2 平行）
-
-**intent**：目標技能 oracle_decl 中所有 user oracle 項目均已有對應值——兩種模式均呼叫 elicit-wop（結構覆蓋效益來自 elicit-wop 的提問框架），差異只在答案來源：Mode A 由 user 回答，Mode B 由 agent 以 B-source 自答。
+**intent**：目標技能 oracle_decl 中所有 user oracle 項目均已有對應 B-source 值——elicit-wop 執行提問框架（結構性覆蓋效益來自框架本身），由 agent 以 B-source 自答所有問題。
 
 **edges**：
-- **Pre-step**（兩種模式均執行）：
+- **Pre-step**（若有目標技能）：
   - 讀取目標技能的 oracle_decl 欄位
   - 識別其中屬於「需要 user 提供資訊才能解決」的項目（user oracle）；tool oracle 項目排除
   - 邊界案例（該項是否真需要 user 提供資訊）須向 user 確認後再分類
   - 將 user oracle 項目整理為「強制維度清單」
-- **兩種模式均執行**：呼叫 elicit-wop，帶入強制維度清單（必須覆蓋）+ 技能 intent（背景脈絡）
-- **Mode A**：elicit-wop 生成每個問題後等待 user 回答；收集 user 提供的 A-source 值
-- **Mode B**：elicit-wop 生成每個問題後由 agent 立即自答（B-source：根據任務描述、技能 intent、訓練知識給出最合理填補值）；不等待 user 輸入
-- elicit-wop 終止前，確認強制維度清單中每個項目均有對應值（無論來源）
-- 此 phase 不影響 Phase 2（可平行進行）
+  - 若無目標技能：強制維度清單為空，elicit 完全從任務描述自行探索
+- 呼叫 elicit-wop，帶入強制維度清單（必須覆蓋）+ 任務描述（背景脈絡）
+- elicit-wop 生成每個問題後由 agent 立即以 B-source 自答（根據任務描述、技能 intent、訓練知識給出最合理填補值）；不等待 user 輸入
+- elicit-wop 終止前，確認強制維度清單中每個項目均有對應 B-source 值
+- 此 phase 不影響 Phase 2 Part A（可平行進行）
 
 **oracle**：
 - oracle_decl 項目的 user oracle vs tool oracle 分類（agent 判斷，邊界案例升格 user 確認）
 - 強制維度清單是否完整（oracle_decl 本身可能有遺漏，此覆蓋不超出 oracle_decl 範圍）
 
 **validation**：
-- 正向：強制維度清單已從 oracle_decl user oracle 項目產出；清單中每個項目均有對應值（Mode A：user 提供；Mode B：B-source 自答）
-- 反向：若強制維度清單未產出、或任一強制維度項目無對應值、或 Mode B 跳過問題形成直接進入 Phase 3（「形成問題 = 強制覆蓋」機制未觸發），則此 phase 未通過
+- 正向：強制維度清單已從 oracle_decl user oracle 項目產出（無目標技能時清單為空）；清單中每個項目均有 B-source 自答值；elicit-wop 問題形成步驟已執行
+- 反向：若強制維度清單未產出、任一強制維度項目無對應值、或跳過問題形成步驟直接進入後續 phase，則此 phase 未通過
 
-**completeness-termination**（宣告依賴型）：oracle_decl 的所有 user oracle 項目是否均有對應值，且問題形成步驟是否已執行？
+**completeness-termination**（宣告依賴型）：oracle_decl 的所有 user oracle 項目是否均有 B-source 對應值，且問題形成步驟是否已執行？
 
-**output-compression**：`phase:1 mode:[A|B] mandatory_dims:[N] coverage:[N/N] source:[elicit-wop|B-source-self-answer]`
+**output-compression**：`phase:1 mandatory_dims:[N] coverage:[N/N] source:B-source-self-answer`
 
-**context-requirements**：Phase 0 output-compression（確認模式）
+**context-requirements**：N/A（chain 起點）
 
 ---
 
-### Phase 2：技能不變量讀取（獨立 subagent；可與 Phase 1 平行）
+### Phase 2：全元素讀取 + 執行框架推導（獨立 subagent）
 
-**intent**：目標技能 SKILL.md 除 commits 段落之外的所有內容已完整提取——commits 段落是唯一被排除的內容，其餘欄位與內容均原汁原味保留。
+**intent**：目標技能的全元素已完整提取，commits 邊條已萃取為 [A-commit-edges]，elicit oracle context 已推導為動態 intent / edges / oracle_decl（[B] 來源），兩者合併為接地執行框架——若無目標技能，接地執行框架全部來自 [B] 推導。
 
 **edges**：
 - 開獨立 subagent 執行
-- 讀取目標技能的 SKILL.md，提取 commits 段落以外的所有內容
-- 「commits 段落已排除」是唯一過濾條件，不枚舉欄位名稱——技能可能有任意欄位結構
-- commits 排除理由：commits 是設計時的 B-source 假設具體化，在當前任務情境下適用性無保證；每次執行必須從情境重新生成
-- 驗收為 tool oracle：「commits 段落是否已排除、其餘內容是否完整」，不需 user 介入
+- **Part A（有目標技能時執行；可與 Phase 1 平行）：**
+  - 讀取目標技能完整 SKILL.md（含 commits 段落，不過濾任何段落）
+  - 技能不變量提取：intent、oracle_decl、edges 欄位 = [A-invariants]（完整保留）
+  - Commits 邊條萃取：遍歷每條 commit，提取其 `edges` 欄位內容 = [A-commit-edges]
+    - 萃取義務：commit edges 是 domain-specific 執行義務宣告，在 oracle context 替換後仍有效
+    - 不萃取對象：commit 的 intent、validation、completeness-termination 等（這些是設計時具體化，不繼承）
+    - commits 本身不繼承至 Phase 5 執行；僅萃取其 edges 欄位
+  - Part A 產出：[A-invariants] + [A-commit-edges]
+- **Part B（需 Phase 1 完成後執行）：**
+  - 從 Phase 1 elicit oracle context 推導：
+    - 動態 intent：此次執行的成功條件（從 oracle context 各維度識別）
+    - 動態 edges [B]：oracle context 各維度對應的執行義務
+    - 動態 oracle_decl [B]：elicit 識別的感知邊界缺口（對應此次執行情境）
+  - Part B 產出：動態 intent + [B-edges] + [B-oracle-gaps]
+- **合併（Part A + Part B 均完成後執行）：**
+  - [A-invariants] + [A-commit-edges] + [B-edges] + [B-oracle-gaps] = 接地執行框架
+  - 標記每條 edge 的來源（[A] 技能提取 / [B] elicit 推導 / [合併] 兩者一致）
+  - 若無目標技能：[A-invariants] = 空，[A-commit-edges] = 空，接地執行框架全部來自 [B]
+- 驗收為 tool oracle：commits 萃取對象是 edges 欄位而非 commit 結構，不需 user 介入
 
-**oracle**：N/A
+**oracle**：N/A（tool oracle 驗收）
 
 **validation**：
-- 正向：commits 段落已排除；其餘所有欄位與內容完整保留
-- 反向：若 commits 段落被納入、或任何其他欄位被遺漏，則此 phase 未通過
+- 正向（有目標技能）：完整 SKILL.md 已讀入；commits 段落已遍歷並萃取每條 commit 的 edges 欄位；[B] 推導已完成（動態 intent + [B-edges] + [B-oracle-gaps]）；合併執行框架標記來源
+- 正向（無目標技能）：[B] 推導已完成；合併執行框架全部標記 [B]
+- 反向：若 commits 段落完全跳過（未萃取 edges）、[B] 推導未執行、或合併框架缺少來源標記，則此 phase 未通過
 
-**completeness-termination**（宣告依賴型）：commits 段落是否已排除，其餘內容是否完整？
+**completeness-termination**（宣告依賴型）：[A] 全元素提取是否完成（或確認無目標技能）？[B] 推導是否完成？合併執行框架是否已產出？
 
-**output-compression**：`phase:2 skill:[skill_name] commits_excluded:true invariants_complete:true`
+**output-compression**：`phase:2 skill:[skill_name|none] A_invariants:[true|N/A] A_commit_edges:[N條|N/A] B_edges:[N條] merged_framework:true`
 
-**context-requirements**：N/A（與 Phase 1 平行；輸入為目標技能路徑）
+**context-requirements**：Phase 1 output-compression（oracle context，用於 Part B 推導）
 
 ---
 
 ### Phase 3：動態 Commits 生成（獨立 subagent）
 
-**intent**：think-wop 已以 Phase 1 oracle context（Mode A 為 user 提供，Mode B 為 B-source 自答）+ 技能不變量 + 任務材料為輸入，產生一組動態 commits——每條是路徑獨立的輸出不變量宣告，在此次任務情境下有實質內容。
+**intent**：think-wop 已以 Phase 1 oracle context + Phase 2 接地執行框架（含 [A-commit-edges] + [B-edges] + 動態 intent）為輸入，產生一組動態 commits——每條是路徑獨立的輸出不變量宣告，在此次任務情境下有實質內容，且滿足接地執行框架中的 [A] 和 [B] 邊條義務。
 
 **edges**：
 - 開獨立 subagent 執行
-- 呼叫 think-wop，問題形式：「執行 [技能 intent] 於 [任務描述]，以 [oracle context] 為情境，需要哪些輸出不變量才能確保品質？」
-- think-wop 輸入：Phase 1 oracle context（來自 Phase 1，無論 Mode A/B 均須提供）+ 技能不變量（Phase 2）+ 任務材料
+- 呼叫 think-wop，問題形式：「執行 [動態 intent] 於 [任務描述]，以 [oracle context] 為情境，需要哪些輸出不變量才能確保品質？」
+- think-wop 輸入：Phase 1 oracle context + Phase 2 接地執行框架 + 任務材料
 - 每條動態 commit 必須是路徑獨立的輸出屬性宣告，不得是執行步驟描述
+- 生成的 commits 須反映 [A-commit-edges] 中的執行義務（[A] 邊條轉化為輸出屬性約束）
 - think-wop 的三向核查由 think-wop 自身保證，subagent 不另行驗收
 
 **oracle**：think-wop 子空間路由是否最有成效（think-wop 自身的三向核查覆蓋此判斷）
 
 **validation**：
-- 正向：think-wop 已完成並產出 commits 清單；每條 commit 為路徑獨立的輸出屬性宣告
-- 反向：若動態 commits 與目標技能原 commits 無實質差異（情境未反映於 commits）、或含執行步驟描述，則此 phase 未通過
+- 正向：think-wop 已完成並產出 commits 清單；每條 commit 為路徑獨立的輸出屬性宣告；commits 能反映 [A-commit-edges] 的執行義務
+- 反向：若動態 commits 與目標技能原 commits 無實質差異（情境未反映於 commits）、含執行步驟描述、或未反映 [A-commit-edges] 義務，則此 phase 未通過
 
 **completeness-termination**（宣告依賴型）：think-wop 是否已完成並產出動態 commits 清單？
 
 **output-compression**：`phase:3 commits:[N] all_output_properties:true`
 
-**context-requirements**：Phase 1 output-compression（oracle context）；Phase 2 output-compression（技能不變量）
+**context-requirements**：Phase 1 output-compression（oracle context）；Phase 2 output-compression（接地執行框架）
 
 ---
 
@@ -144,9 +134,8 @@ ground-wop 有 6 個執行階段（含初始路由）。Phase 1 與 Phase 2 可�
 
 **edges**：
 - 開獨立 subagent 執行
-- 呼叫 coverage-wop，輸入：動態 commits（Phase 3）+ 技能不變量（Phase 2）+ Phase 1 oracle context（Mode A：user 回答；Mode B：B-source 自答）
-- 每個 GAP/Partial 格子顯式處理：真實缺口 → 補入新 commit；不適用 → 附理由記錄
-- exec list 不需 user 確認（coverage-wop 結構性保證 + Phase 1 oracle context 充分性已足夠）
+- 呼叫 coverage-wop，輸入：動態 commits（Phase 3）+ Phase 2 接地執行框架 + Phase 1 oracle context
+- 每個 GAP/Partial 格子顯式處理：真實缺口 → 補入新 commit；不適用 → 附理由記錄為「不可能格子」
 
 **oracle**：coverage-wop 維度識別完整性（coverage-wop 自身的宣告依賴型機制保證）
 
@@ -158,32 +147,31 @@ ground-wop 有 6 個執行階段（含初始路由）。Phase 1 與 Phase 2 可�
 
 **output-compression**：`phase:4 gaps_found:[N] gaps_resolved:[N] exec_list:[final_N_commits]`
 
-**context-requirements**：Phase 3 output-compression（動態 commits）；Phase 2 output-compression（技能不變量）；Phase 1 output-compression（oracle context）
+**context-requirements**：Phase 3 output-compression（動態 commits）；Phase 2 output-compression（接地執行框架）；Phase 1 output-compression（oracle context）
 
 ---
 
 ### Phase 5：接地執行（主 agent）
 
-**intent**：exec list 中的每條 commit 已按序執行，每步輸出依賴 A-source 表（Mode A）或接受 B-source（Mode B），遵守技能不變量中的 oracle 感知邊界與 edges 執行約束；所有執行中 A-source 缺口已就地處理。
+**intent**：exec list 中的每條 commit 已按序執行，遵守接地執行框架中的 oracle 感知邊界與 edges 執行約束（含 [A-commit-edges] 和 [B-edges]）；所有 B-source 填補自動接受。
 
 **edges**：
 - 按 exec list 序執行每條 commit
-- Mode A：每步前確認相關 A-source 維度值；發現缺口 → 就地封閉式問題補充，更新 A-source 表後繼續（不重走 Phase 1）
-- Mode B：所有 B-source 填補自動接受，不向 user 確認
-- 遵守技能不變量中的 oracle_decl 感知邊界宣告（哪些判斷需向 user 確認）
-- 遵守技能不變量中的 edges 執行約束（序列要求、前置條件、禁止模式等）
+- 遵守 Phase 2 接地執行框架中的 oracle_decl 感知邊界宣告（哪些判斷需向 user 確認）
+- 遵守接地執行框架中的 edges 執行約束（[A-commit-edges] 的 domain-specific 義務 + [B-edges] 的 oracle 義務）
+- B-source 填補自動接受，不向 user 確認
 
-**oracle**：執行中 A-source 缺口的 B-source 可接受性（Mode A；就地詢問）
+**oracle**：N/A
 
 **validation**：
-- 正向：所有 exec list commits 已執行；Mode A 下所有 B-source 填補均有 user 確認；技能 oracle 義務未省略
-- 反向：Mode A 下靜默 B-source 填補（未就地詢問），則此 phase 未通過
+- 正向：所有 exec list commits 已執行；接地執行框架中的 oracle 義務未省略；[A-commit-edges] 義務在對應輸出段落中可辨識
+- 反向：若 [A-commit-edges] 義務靜默省略，則此 phase 未通過
 
 **completeness-termination**（宣告依賴型）：exec list 是否已完整執行？
 
 **output-compression**：N/A（chain 終點）
 
-**context-requirements**：Phase 4 output-compression（exec list）；Phase 2 output-compression（技能不變量，含 oracle/edges）；Phase 1 output-compression（oracle context）
+**context-requirements**：Phase 4 output-compression（exec list）；Phase 2 output-compression（接地執行框架，含 oracle/edges）；Phase 1 output-compression（oracle context）
 
 ---
 
@@ -191,13 +179,20 @@ ground-wop 有 6 個執行階段（含初始路由）。Phase 1 與 Phase 2 可�
 
 ```
 階段序列約束
-  → Phase 0 → Phase 1 ∥ Phase 2 → Phase 3 → Phase 4 → Phase 5
-  → Phase 1 與 Phase 2 無狀態依賴，可平行；兩者均完成後才可進入 Phase 3
-  → Mode A / Mode B 差異只在 Phase 1 的回答者，不影響階段序列
+  → Phase 1 與 Phase 2 Part A 無狀態依賴，可平行
+  → Phase 2 Part B 需 Phase 1 完成（Part B 使用 Phase 1 oracle context）
+  → Phase 3 需 Phase 1 AND Phase 2 均完成；Phase 4 需 Phase 3；Phase 5 需 Phase 4
 
-Commits 禁止繼承
-  → 目標技能的 commits 段落不得用於 Phase 5 執行
-  → commits 是設計時的 B-source 假設具體化；每次執行必須從情境重新生成（Phases 3-4）
+Commits 邊條萃取義務
+  → Phase 2 必須遍歷目標技能的 commits 段落，萃取每條 commit 的 edges 欄位 = [A-commit-edges]
+  → 萃取對象是執行義務宣告（edges 欄位），不是 commit 結構（intent / validation / completeness-termination 等）
+  → commits 本身不得直接繼承至 Phase 5 執行——commits 是設計時的 B-source 假設具體化；每次執行必須從情境重新生成（Phases 3-4）
+  → commits 邊條萃取是「在不繼承 commits 的前提下保留其 domain-specific 執行義務」的機制
+
+[B] 推導義務
+  → Phase 2 Part B 必須從 Phase 1 elicit oracle context 推導動態 intent / edges / oracle_decl
+  → [B] 推導是接地執行框架的核心——沒有 [B] 推導，oracle context 的信息無法進入執行約束層
+  → 無目標技能時：[B] 推導是 Phase 2 唯一執行的操作，接地執行框架全部來自 [B]
 
 基礎設施層宣告
   → ground-wop 依賴三個工具：elicit-wop（Phase 1）/ think-wop（Phase 3）/ coverage-wop（Phase 4）
@@ -206,19 +201,12 @@ Commits 禁止繼承
 
 Subagent 架構
   → Phase 2、3、4 各自開獨立 subagent，context 互不污染
-  → Phase 0（路由）、Phase 1（elicit 互動）、Phase 5（就地補問）由主 agent 執行
-  → Phase 1 與 Phase 2 subagent 可同時開啟，平行進行
+  → Phase 1（elicit 互動）、Phase 5（就地補問）由主 agent 執行
+  → Phase 1 與 Phase 2 subagent 可同時開啟，Phase 2 Part A 先行，Phase 2 Part B 等 Phase 1 完成後繼續
 
-純結構性加強模式的設計根據
-  → Mode B 的結構性效益來源：elicit-wop 的提問框架本身——elicit-wop 生成問題 = 識別出維度 = 強制覆蓋該維度；此效益與 user 是否回答無關
-  → 原則：elicit-wop 運行（即使 agent 自答）與跳過 elicit-wop，在輸出結構上有質的差別——
-    elicit-wop 生成問題 = 維度被識別 = think-wop 情境輸入包含此維度 = 強制覆蓋；
-    跳過 elicit-wop = 維度從未被識別 = averaging 發生
-  → Mode B 禁止跳過 elicit-wop：跳過 elicit-wop 等同於完全不問，不是「結構性加強」，是 averaging
-
-B-source 缺口處理
-  → Mode A：發現缺口 → 就地封閉式問題 → 補入 A-source 表 → 繼續；不重走 Phase 1
-  → Mode B：所有 B-source 填補自動接受，不向 user 確認
+B-source 自答設計根據
+  → 結構性覆蓋效益來源：elicit-wop 的提問框架本身——elicit-wop 生成問題 = 識別出維度 = 強制覆蓋該維度；此效益與 user 是否回答無關
+  → 禁止跳過 elicit-wop：跳過 elicit-wop = 維度從未被識別 = averaging 發生，不是「直接進入執行」
 
 自指遞迴限制
   → ground-wop 不適用於以自身（ground-wop）為目標技能的場景
