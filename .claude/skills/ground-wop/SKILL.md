@@ -67,7 +67,7 @@ ground-wop 有 5 個執行階段。Phase 1 與 Phase 2 Part A 可平行（無狀
 
 **edges**：
 - 開獨立 subagent 執行
-- **Subagent 前置**：讀入 lens/SKILL.md 全文（全域 Subagent 架構義務；Phase 2 尤其需要 lens 使 Part C coverage-wop 能識別跨原則維度）
+- **Subagent 前置**：執行動態 lens 組裝（依 Subagent 架構 + `## Lens Routing` Phase 2 清單）；Phase 2 的 dynamic lens 包含 [completeness-principles × averaging-principles] edge，確保 Part C coverage-wop 在識別品質維度時能跨原則比對
 - **Part A（有目標技能時執行；可與 Phase 1 平行）：**
   - 讀取目標技能完整 SKILL.md（含 commits 段落，不過濾任何段落）
   - 技能不變量提取：intent、oracle_decl、edges 欄位 = [A-invariants]（完整保留）
@@ -243,18 +243,20 @@ Part C coverage-wop 執行義務（有無目標技能均適用）
 
 Subagent 架構
   → Phase 1、2、3、4、5 各自開獨立 subagent，context 互不污染
-  → **每個 subagent 的第一個動作**：讀入 lens/SKILL.md 全文（lens 跨越視角是所有 WOP 相關判斷的前提框架；未讀 lens 的 subagent 在識別維度、推導 intent、填充節點、掃缺口、執行時均可能在整體空間 average 而不自知）
-  → Lens 對各 Phase 的作用性質不同，各自激活不同的 edge 類型：
+  → **每個 subagent 的第一個動作**：動態 lens 組裝（Phase-specific lens assembly）
+      Step 1：讀取本 skill `## Lens Routing` 中對應 phase 的 edge ID 清單
+      Step 2：對每個 edge ID，從 lens/SKILL.md 中定位對應 block（從 `[A × B]` header 到下一個 `[` 開頭 header 前）並抽取
+      Step 3：組裝抽取的 edge blocks 為 dynamic lens，用於本 phase 的所有操作判斷
+      Fallback：目標 skill 無 `## Lens Routing` 段落，或此 phase 標記為 none → 讀入完整 lens/SKILL.md
+      → 注意力消耗 = O(k)，k = 此 phase 實際相關 edge 數，不受總 lens 大小影響
+  → Lens 各 Phase 激活的 edge 類型及作用性質（已形式化於 `## Lens Routing`）：
       Phase 1：「哪些問題不能假設」過濾器——oracle × perspective、oracle × sparse、averaging × intent
-      Phase 2：「如何劃分子空間」結構框架——averaging × intent、completeness × intent；Part C coverage-wop 需跨原則維度識別
+      Phase 2：「如何劃分子空間」結構框架——averaging × intent、completeness × intent、completeness × averaging
       Phase 3：「節點填充路徑獨立性」——averaging × intent、invariance × averaging
-      Phase 4：「exec graph 跨原則缺口」——completeness × intent、validation × intent（與 Phase 2 Part C 相同機制）
+      Phase 4：「exec graph 跨原則缺口」——completeness × intent、validation × intent
       Phase 5：「統一框架 vs 串接終止驗收」——intent × harness、oracle × architecture、rework × intent
   → Lens 信息傳播鏈：lens 不只讓各 Phase 各自執行得更好，而是確保跨原則維度從 Phase 1 oracle context 沿信息鏈傳播到 Phase 5 執行約束
       Phase 1 oracle context 的維度缺失 → Phase 2 B-edges 缺失 → Phase 5 執行約束缺失（下游無法補入上游未問的問題）
-  → Lens 注意力邊界：lens 為 O(n²) 結構（n 個 principles → n² 條可能 edges），隨 principles 增長；lens 過大時相關 edge 激活概率下降
-      長期方向：各 Phase 讀取對應操作類型的 sub-lens block，而非完整 lens
-      當前策略：lens 尚在有效注意力範圍內，讀完整 lens；超出有效範圍後切換至 Phase-specific 分塊讀取
   → Phase 1 與 Phase 2 subagent 可同時開啟，Phase 2 Part A 先行，Phase 2 Part B 等 Phase 1 output-compression 傳入後執行
   → 各 phase 之間的狀態傳遞靠 output-compression 而非 context 殘留
   → Phase 1 獨立 context 確保 elicit-wop 在不受後續 phase context 壓縮的情況下完整執行
@@ -275,3 +277,13 @@ Lens 與 Skill 分層
 自指遞迴限制
   → ground-wop 不適用於以自身（ground-wop）為目標技能的場景
 ```
+
+---
+
+## Lens Routing
+
+Phase 1: [oracle-principles × perspective-principles], [oracle-principles × sparse-principles], [averaging-principles × intent-principles]
+Phase 2: [averaging-principles × intent-principles], [completeness-principles × intent-principles], [completeness-principles × averaging-principles]
+Phase 3: [averaging-principles × intent-principles], [invariance-principles × averaging-principles]
+Phase 4: [completeness-principles × intent-principles], [validation-principles × intent-principles]
+Phase 5: [intent-principles × harness-principles], [oracle-principles × architecture-principles], [rework-principles × intent-principles]

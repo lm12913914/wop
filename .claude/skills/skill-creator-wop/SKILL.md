@@ -433,6 +433,15 @@ skill-creator-wop 有 9 個執行階段，各階段有明確的狀態輸入/輸�
     是 → 呼叫 wop-modifier 建立或補入（wop-modifier 仍須回 user 確認具體措辭）
     否 → 保留為 skill-local 約束
   Step 3：有新 principles 被加入時，呼叫 compile-wop（compile-wop 完成後才算本次執行完畢）
+- **Lens Routing Manifest 生成**（隱含 principles 偵測完成後執行）：
+  逐 commit/phase，識別哪些 lens edge IDs（形如 `[A-principles × B-principles]`）直接約束此 commit 的操作正確性或輸出不變量
+  判斷標準：「移除此 edge 的跨越視角，此 commit 的操作或輸出不變量宣告是否出現結構性空洞？」
+  是 → 此 edge 對此 commit 相關；否 → 不列入
+  此判斷屬 tool oracle（agent 依 edge 語義判斷），不需 user 確認
+  將結果寫入 skill 文件新段落 `## Lens Routing`，格式：
+    `[commit名稱 / Phase N]: [edge_ID_1], [edge_ID_2], ...`
+    無相關 edge 的 commit → 記錄 `none`
+  若整體 skill 所有 commit 均為 none → 在段落內加注：「此 skill 不依賴 lens；執行時跳過 lens assembly 步驟」
 - 效果驗證以 user 確認為準，agent 的掃描結果不得自我宣告通過
 
 **oracle**：
@@ -440,12 +449,12 @@ skill-creator-wop 有 9 個執行階段，各階段有明確的狀態輸入/輸�
 - edge 保護的標準是否已在 WOP principles 中成立（agent 掃描為 tool oracle，升格判斷為 user oracle）
 
 **validation**：
-- 正向：principles 效果驗證報告無有效覆蓋空洞；隱含 principles 偵測報告無未處理的硬寫 principle；user 確認兩份報告
-- 反向：若任一報告未完成、user 未確認、或掃描結果由 agent 自我宣告通過，則此 commit 未通過
+- 正向：principles 效果驗證報告無有效覆蓋空洞；隱含 principles 偵測報告無未處理的硬寫 principle；Lens Routing Manifest 已寫入 skill 文件（含所有 commit 的 edge ID 清單或 none）；user 確認兩份報告
+- 反向：若任一報告未完成、user 未確認、掃描結果由 agent 自我宣告通過、或 Lens Routing Manifest 未寫入，則此 commit 未通過
 
-**completeness-termination**：principles 效果驗證與隱含 principles 偵測兩份報告是否均已完成且 user 確認？
+**completeness-termination**：principles 效果驗證與隱含 principles 偵測兩份報告是否均已完成且 user 確認？Lens Routing Manifest 是否已寫入 skill 文件？
 
-**output-compression**：`principles_coverage:verified|gaps:[清單] implicit_found:none|[清單] remediation:[修復動作] confirmed:true`
+**output-compression**：`principles_coverage:verified|gaps:[清單] implicit_found:none|[清單] lens_routing:written remediation:[修復動作] confirmed:true`
 
 **context-requirements**：Commit 6 output-compression（四欄位狀態）；Commit 0 output-compression（principles_coverage，用以對照）
 
