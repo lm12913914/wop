@@ -556,3 +556,48 @@ skill-creator-wop 有 9 個執行階段，各階段有明確的狀態輸入/輸�
 以摘要形式呈現給 proxy-wop（core commits + 省略項目清單），
 proxy-wop 再轉呈給 user 確認，確認後才作為執行規格。
 
+---
+
+## 精簡模式（非基礎建設 skill）
+
+非基礎建設 skill 不需要完整七元素 commit 結構。地執行框架（exec graph、節點填充、驗收循環）由 ground-wop 在每次執行時動態生成，靜態 commits 退化為可選項。
+
+### 觸發條件
+
+在 Commit 1（framing 確認）後，若以下條件均成立，向 user 提示可採用精簡模式：
+1. 非基礎建設工具（非 skill-creator-wop / think-wop / internal-think-wop / compile-wop / renovate-wop / coverage-wop / phase-preproc-wop 等）
+2. User 確認 ground-wop 動態推導足以取代靜態 commit 規格
+
+若採用精簡模式，**跳過 Commit 2（7 層識別）、Commit 3（commit 草稿）、Commit 4（coverage）、Commit 5（context 乾淨確認）**，直接執行 Commit 6（四欄位組裝）→ Commit 8（完整性終止驗收）。
+
+### 精簡格式
+
+```
+# skill-name
+
+## Intent
+[一句話：此 skill 能做什麼，成功條件是什麼]
+
+## Oracle Decl
+[agent 結構性感知不到、需要 user 提供資訊才能解決的缺口]
+
+## Edges
+[領域特定執行義務（= 原 [A-commit-edges]）]
+（可附 arch-type hint：「此任務型態預設 [SC / Iterator / OP] 型」）
+```
+
+完整七元素 commit 結構（intent/edges/oracle/validation/completeness-termination/output-compression/context-requirements）略——由 ground-wop 動態生成。
+
+### 不可省略的欄位
+
+| 欄位 | 不可省略的原因 |
+|------|-------------|
+| **Intent** | ground-wop Phase 3 的執行目標參照；省略則 Phase 3 只能從 elicit 推導，缺乏 domain 方向錨定 |
+| **Oracle Decl** | agent 感知邊界無法從任務描述推導；省略則 ground-wop Phase 2 的 oracle 框架缺乏 domain 校正 |
+| **Edges（領域特定執行義務）** | 這是 [A-commit-edges] 的核心價值——domain 知識型約束，動態推導無法可靠替代 |
+
+### 何時仍需完整 commit 結構
+
+- **基礎建設工具**：commits 本身即規格，不通過 ground-wop 執行，動態生成機制不適用
+- **架構高度特定的任務**：如 explain-wop（六類讀者結構）——静態 arch-type 和 commit-edges 提供品質下限保障，防止動態推導退化為單一讀者路徑
+
