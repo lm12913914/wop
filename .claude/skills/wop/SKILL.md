@@ -177,7 +177,7 @@ Phase 4：coverage-wop 掃描補全遺漏維度
 Phase 5：執行，A-source 缺口就地補問
 ```
 
-**基礎建設例外**：`skill-creator-wop` / `think-wop` / `internal-think-wop` / `compile-wop` / `renovate-wop` 直接呼叫，不透過 ground-wop。這些工具的 commits 本身就是規格（不是 B-source 默認值），穩定性優先於 context-grounded 可變性。
+**基礎建設例外**：`skill-creator-wop` / `think-wop` / `internal-think-wop` / `compile-wop` / `renovate-wop` / `phase-preproc-wop` 直接呼叫，不透過 ground-wop。這些工具的 commits 本身就是規格（不是 B-source 默認值），穩定性優先於 context-grounded 可變性。
 
 ---
 
@@ -468,6 +468,7 @@ internal-think-wop → think-wop 的對外輸出淨化版（去除系統術語�
 compile-wop        → 整合所有 principles，產出 lens
 renovate-wop       → 對現有 skill 進行乾淨 context 翻新，保存所有能力
 coverage-wop       → 不變量空間補全掃描（輸出屬性維度矩陣枚舉）
+phase-preproc-wop  → 給定 Phase brief，動態讀取 lens 並選出相關 edges，讀取引用的 principles，產出 phase 可操作指令
 ```
 
 **新增基礎建設工具時**：此清單與 `wop-submit.sh` 排除清單須同步更新——skill-creator-wop Commit 8 已內建此義務，由建立 skill 的流程保證。

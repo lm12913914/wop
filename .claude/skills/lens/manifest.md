@@ -1,6 +1,6 @@
 # lens manifest
 
-Scope: 19 principles files, C(18,2)=153 pairs (stable) + 18 new pairs (convergence-closure-principles).
+Scope: 21 principles files, C(21,2)=210 pairs. 153 stable pairs (pre-convergence-closure) + 18 convergence-closure pairs + 39 new pairs (deficiency-tracing-principles + scope-matching-principles).
 
 ## commit-structure-principles pairs（本次 recheck，cs 措辭補丁）
 
@@ -72,7 +72,7 @@ status: stable — 所有條目保留自上次 compile，本次未重新掃描�
 
 涵蓋的 principles 組合：abstraction, applicability, averaging, commit-principles, commit-structure-principles, completeness, harness, intent, invariance, mechanism-derivability, oracle, perspective, ratchet, rework, solidify, sparse, validation 之間的兩兩 valid edges（排除上述 null edges）。
 
-## convergence-closure-principles pairs（本次新增）
+## convergence-closure-principles pairs（stable）
 
 | pair | status |
 |---|---|
@@ -94,4 +94,53 @@ status: stable — 所有條目保留自上次 compile，本次未重新掃描�
 | convergence-closure-principles × solidify-principles | null_edge |
 | convergence-closure-principles × sparse-principles | valid_edge |
 | convergence-closure-principles × validation-principles | valid_edge |
+
+## deficiency-tracing-principles pairs（本次新增）
+
+| pair | status |
+|---|---|
+| deficiency-tracing-principles × abstraction-principles | valid_edge |
+| deficiency-tracing-principles × applicability-principles | valid_edge |
+| deficiency-tracing-principles × architecture-principles | valid_edge |
+| deficiency-tracing-principles × averaging-principles | valid_edge |
+| deficiency-tracing-principles × commit-principles | null_edge |
+| deficiency-tracing-principles × commit-structure-principles | valid_edge |
+| deficiency-tracing-principles × completeness-principles | valid_edge |
+| deficiency-tracing-principles × convergence-closure-principles | valid_edge |
+| deficiency-tracing-principles × harness-principles | null_edge |
+| deficiency-tracing-principles × intent-principles | valid_edge |
+| deficiency-tracing-principles × invariance-principles | null_edge |
+| deficiency-tracing-principles × mechanism-derivability-principles | null_edge |
+| deficiency-tracing-principles × oracle-principles | valid_edge |
+| deficiency-tracing-principles × perspective-principles | valid_edge |
+| deficiency-tracing-principles × ratchet-principles | valid_edge |
+| deficiency-tracing-principles × rework-principles | valid_edge |
+| deficiency-tracing-principles × scope-matching-principles | valid_edge |
+| deficiency-tracing-principles × solidify-principles | valid_edge |
+| deficiency-tracing-principles × sparse-principles | valid_edge |
+| deficiency-tracing-principles × validation-principles | valid_edge |
+
+## scope-matching-principles pairs（本次新增）
+
+| pair | status |
+|---|---|
+| scope-matching-principles × abstraction-principles | null_edge |
+| scope-matching-principles × applicability-principles | valid_edge |
+| scope-matching-principles × architecture-principles | valid_edge |
+| scope-matching-principles × averaging-principles | valid_edge |
+| scope-matching-principles × commit-principles | null_edge |
+| scope-matching-principles × commit-structure-principles | null_edge |
+| scope-matching-principles × completeness-principles | valid_edge |
+| scope-matching-principles × convergence-closure-principles | valid_edge |
+| scope-matching-principles × harness-principles | valid_edge |
+| scope-matching-principles × intent-principles | valid_edge |
+| scope-matching-principles × invariance-principles | null_edge |
+| scope-matching-principles × mechanism-derivability-principles | null_edge |
+| scope-matching-principles × oracle-principles | valid_edge |
+| scope-matching-principles × perspective-principles | valid_edge |
+| scope-matching-principles × ratchet-principles | valid_edge |
+| scope-matching-principles × rework-principles | valid_edge |
+| scope-matching-principles × solidify-principles | valid_edge |
+| scope-matching-principles × sparse-principles | valid_edge |
+| scope-matching-principles × validation-principles | valid_edge |
 

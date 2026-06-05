@@ -128,16 +128,23 @@ skill-creator-wop 有 9 個執行階段，各階段有明確的狀態輸入/輸�
 
      Step 2a（固定次數）：「各 commit 之間是否有狀態輸入/輸出依賴？」
        無依賴 → Output Property (OP)：每個 commit = 一條輸出不變量宣告，output-compression / context-requirements 為 N/A
+                 OP 適用於操作同質（各 commit 為同類型不變量）與異質（各 commit 性質不同但互相獨立）兩種情形
                  若所有 commit 操作類型相同（同質），通常折疊為單一 OP commit + 分散計量型結構類型
        有依賴 → Sequential Chain (SC)：每個 commit = 一個執行階段，含 output-compression 和 context-requirements
                  設計動機：rework 能定位到具體失效階段精確修復（rew×arc）
-                 若各階段操作類型相同（同質，如「N 次精練」），路由至 Iterator 型並以固定 N 次作為退出條件
+                 若各階段操作類型相同（同質，如「N 次精練」），仍以 SC 設計（固定次數不得誤路由至 Iterator）；
+                   Iterator 是次數可變的；固定 N 次同質鏈是 SC 的合法子情形
 
      Step 2b（可變次數）：「各次執行之間是否有狀態依賴？」
-       無依賴 → 動態屬性擴張型 (DynProp)：每個 commit = 執行時新發現的獨立不變量宣告（同 OP，但 commit 集合可變）
-                 退出條件：「無新屬性被發現」（枚舉依賴型強度，必須在 completeness-termination 中顯式標示）
-                 output-compression / context-requirements 為 N/A
-                 注：可變次數 + 無依賴 + 同質操作 = 不可能格子（合法的退出條件必然依賴某種累積狀態）
+       無依賴 → Step 3b：「每次執行的操作類型是否相同（同質）？」
+           同質 → 動態屬性擴張型 (DynProp)：每個 commit = 執行時新發現的同類型獨立不變量宣告（同 OP，但 commit 集合可變）
+                   退出條件：「無新屬性被發現」（枚舉依賴型強度，必須在 completeness-termination 中顯式標示）
+                   output-compression / context-requirements 為 N/A
+           異質 → 動態無狀態分支型 (DynBranch)：每個 commit = 執行時獨立決定（不依賴前次輸出）需要執行的異質操作
+                   結構特徵：每次路由依據原始輸入，不消費前次執行輸出；各操作之間無資料流
+                   退出條件：「無新操作類型需要執行」（枚舉依賴型強度，必須在 completeness-termination 中顯式標示）
+                   與 CondBranch 的差別：CondBranch 每次路由依賴前次輸出狀態；DynBranch 每次路由獨立
+                   output-compression / context-requirements 為 N/A
        有依賴 → Step 3：「每次執行的操作類型是否相同（同質）？」
            同質 → Iterator 型：commits 分為兩種——
                    (a) 迭代不變量（per-iteration）：每次迭代後，迭代狀態不變量 P_iter 成立
@@ -175,9 +182,9 @@ skill-creator-wop 有 9 個執行階段，各階段有明確的狀態輸入/輸�
 - 正向：user 已對 framing（含操作範疇邊界 + 架構類型 + 完整性終止條件）明確表示確認
 - 反向：若 framing 僅由 agent 宣告未經 user 確認、或架構類型未確定，則此 commit 未通過
 
-**completeness-termination**：Framing 範疇邊界、架構類型（SC / OP / Iterator / CondBranch / DynProp）、與完整性終止條件是否已獲 user 明確確認？
+**completeness-termination**：Framing 範疇邊界、架構類型（SC / OP / Iterator / CondBranch / DynProp / DynBranch）、與完整性終止條件是否已獲 user 明確確認？
 
-**output-compression**：`framing:[操作範疇一句話] arch:[SC|OP|Iterator|CondBranch|DynProp] termination:[終止條件問題形式] confirmed:true`
+**output-compression**：`framing:[操作範疇一句話] arch:[SC|OP|Iterator|CondBranch|DynProp|DynBranch] termination:[終止條件問題形式] confirmed:true`
 
 **context-requirements**：Commit 0 output-compression（domain 目錄結構 + 文件功能標記）
 
@@ -257,9 +264,9 @@ skill-creator-wop 有 9 個執行階段，各階段有明確的狀態輸入/輸�
         → 將此可觀察標準顯式寫入 completeness-termination 問題句或 edges；
       無可觀察區別定義（依賴 agent 感知印象）→ 在 oracle_decl 標記此判斷為感知邊界缺口」
   - output-compression：若 arch 為有狀態依賴型（SC / Iterator / CondBranch），必須為壓縮格式（~100 chars），非完整執行歷史（rew×arc Invariant B）；
-    若 arch 為無依賴型（OP / DynProp），標記 N/A 並說明原因
+    若 arch 為無依賴型（OP / DynProp / DynBranch），標記 N/A 並說明原因
   - context-requirements：若 arch 為有狀態依賴型（SC / Iterator / CondBranch），顯式列出從前序 commit 接收的具體依賴，不得依賴 context 殘留；
-    若 arch 為無依賴型（OP / DynProp），標記 N/A
+    若 arch 為無依賴型（OP / DynProp / DynBranch），標記 N/A
 - 委派子技能追問（commits 中存在委派調用時立即執行）：
   若某條 commit 的執行機制包含委派給子技能（sub-skill / 外部工具），必須追問：
   「外層 skill 的 context 約束（如探索框架、目標前提、格式要求）如何傳遞給子技能？
@@ -379,7 +386,10 @@ skill-creator-wop 有 9 個執行階段，各階段有明確的狀態輸入/輸�
     （如：子技能可用性、領域外知識、user 的精度要求或意圖判斷）
 - Edges 定義：
   整合所有跨 commit 的執行約束，向 user 確認後組入欄位；
-  若 skill 有持久化輸出 → 確認 ratchet 對照步驟已加入 edges
+  若 skill 有持久化輸出 → 確認 ratchet 對照步驟已加入 edges；
+  若 skill 具有多個 commit/phase（SC/Iterator/CondBranch 等，含使用獨立 subagent 的架構）：
+    edges 必須包含：「每個 commit/phase 的第一個動作：呼叫 phase-preproc-wop，傳入此 phase brief，取得相關 lens edges 用於本 phase 所有操作判斷」；
+    基礎設施層宣告需列入 phase-preproc-wop 為依賴工具
 - Lens 效果可辨識性驗證：agent 掃描已路由的 lens edges，逐條確認在 skill 文件中是否有對應保護；
   掃描為 tool oracle，是否已成立為 user oracle；
   若某 lens edge 無對應保護 → 補入對應欄位 → 重新確認此 edge 效果已可辨識，再繼續下一條
@@ -517,26 +527,46 @@ skill-creator-wop 有 9 個執行階段，各階段有明確的狀態輸入/輸�
 
 ---
 
-## 輕量模式（temp=true）
+## 精簡模式（非基礎建設 skill）
 
-由 proxy-wop 呼叫時使用。產出四欄位 temp skill，保留核心結構保證，省略耗時驗證階段。
+非基礎建設 skill 不需要完整七元素 commit 結構。地執行框架（exec graph、節點填充、驗收循環）由 ground-wop 在每次執行時動態生成，靜態 commits 退化為可選項。
 
-**保留（仍執行）：**
-- Commit 1：Framing + 架構類型確認
-- Commit 2：7 層16種結構類型識別（完整走完，每層有顯式結論，對照本文「16種結構類型速查」）
-- Commit 3：Commit 定義（含雙測試：可觀察性測試 + 路徑獨立性測試）
-- Commit 6 中 Oracle Decl 定義 + Edges 定義部分
-- Oracle 批次化義務（無法推導的問題合併為單一互動向 user 確認）
+### 觸發條件
 
-**省略（標記為 temp / unverified）：**
-- Commit 0：Domain 探索改為 think-wop 單輪識別（不窮盡），結果直接進入 Commit 1
-- Commit 4：不變量完整性掃描（coverage-wop）
-- Commit 5：Context 乾淨確認
-- Commit 7：Principles 效果驗證 + 隱含 Principles 偵測
-- Commit 8：完整性終止驗收
-- Fixed Examples
+在 Commit 1（framing 確認）後，若以下條件均成立，向 user 提示可採用精簡模式：
+1. 非基礎建設工具（非 skill-creator-wop / think-wop / internal-think-wop / compile-wop / renovate-wop / coverage-wop / phase-preproc-wop 等）
+2. User 確認 ground-wop 動態推導足以取代靜態 commit 規格
 
-**輸出格式：**
-以摘要形式呈現給 proxy-wop（core commits + 省略項目清單），
-proxy-wop 再轉呈給 user 確認，確認後才作為執行規格。
+若採用精簡模式，**跳過 Commit 2（7 層識別）、Commit 3（commit 草稿）、Commit 4（coverage）、Commit 5（context 乾淨確認）**，直接執行 Commit 6（四欄位組裝）→ Commit 8（完整性終止驗收）。
+
+### 精簡格式
+
+```
+# skill-name
+
+## Intent
+[一句話：此 skill 能做什麼，成功條件是什麼]
+
+## Oracle Decl
+[agent 結構性感知不到、需要 user 提供資訊才能解決的缺口]
+
+## Edges
+[領域特定執行義務（= 原 [A-commit-edges]）]
+（可附 arch-type hint：「此任務型態預設 [SC / Iterator / OP] 型」）
+```
+
+完整七元素 commit 結構（intent/edges/oracle/validation/completeness-termination/output-compression/context-requirements）略——由 ground-wop 動態生成。
+
+### 不可省略的欄位
+
+| 欄位 | 不可省略的原因 |
+|------|-------------|
+| **Intent** | ground-wop Phase 3 的執行目標參照；省略則 Phase 3 只能從 elicit 推導，缺乏 domain 方向錨定 |
+| **Oracle Decl** | agent 感知邊界無法從任務描述推導；省略則 ground-wop Phase 2 的 oracle 框架缺乏 domain 校正 |
+| **Edges（領域特定執行義務）** | 這是 [A-commit-edges] 的核心價值——domain 知識型約束，動態推導無法可靠替代 |
+
+### 何時仍需完整 commit 結構
+
+- **基礎建設工具**：commits 本身即規格，不通過 ground-wop 執行，動態生成機制不適用
+- **架構高度特定的任務**：如 explain-wop（六類讀者結構）——静態 arch-type 和 commit-edges 提供品質下限保障，防止動態推導退化為單一讀者路徑
 
