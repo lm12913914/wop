@@ -43,6 +43,12 @@ ground-wop 有 5 個執行階段。Phase 1 與 Phase 2 Part A 可平行（無狀
 - 呼叫 elicit-wop，帶入強制維度清單（必須覆蓋）+ 任務描述（背景脈絡）
 - elicit-wop 生成每個問題後由 agent 立即以 tool oracle 自答（根據任務描述、技能 intent、訓練知識給出最合理填補值）；不等待 user 輸入
 - elicit-wop 終止前，確認強制維度清單中每個項目均有對應 tool oracle 自答值
+- **認知操作維度追加**（elicit-wop 完成後執行）：
+  - 若 oracle context 識別出多個消費者類型（讀者類型、使用者角色、用途場景等），檢驗 nominal goal 是否對所有類型均對應相同認知操作
+  - 判斷問題：「各消費者類型在達成此 nominal goal 時，需要的認知操作是否相同？」
+    - 是 → 不追加；統一策略已合法
+    - 否 → 對每個消費者類型，以 B-source 自答：「此類型達成 nominal goal 實際需要什麼認知操作？（理解因果 / 定位邊界 / 應用情境 / 評估取捨 / 辨識實例 / 其他）」
+  - 自答結果作為 `[cognitive-ops]` 加入 oracle context，供 Phase 2 Part B 推導 [B-edges] 時使用
 - 此 phase 不影響 Phase 2 Part A（可平行進行）
 
 **oracle**：
