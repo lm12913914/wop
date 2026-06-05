@@ -320,4 +320,68 @@ description: >
 
 ---
 
-此 Harness 的 edge 覆蓋以主觀判斷「已無新的結構性交叉」作為終止條件（枚舉依賴型完整性）。本次 compile 因 convergence-closure-principles 新增 §Iterator型加法累積假設宣告義務，對所有 convergence-closure 相關 19 pairs 執行 recheck：3 條 valid edge 更新（× commit-structure-principles、× invariance-principles、× validation-principles），1 條 null edge 翻轉為 valid（× abstraction-principles，加法假設違反 → 修正累積模型而非追加例外）。舊有 153 stable pairs 保持不變。shell-delegation-principles 已移除（−16 valid edges，−3 null edges）。Null edges：convergence-closure × harness, convergence-closure × ratchet, convergence-closure × solidify（3 條）。當前總計：153 條 valid edge，18 條 null edge。可能系統性遺漏的 edge 類型：需要三方 principles 才能表達的命題；高度不對稱的跨越結構。
+[deficiency-tracing-principles × oracle-principles] 「首次可能存在點」的識別本身是 user oracle 判斷，因為它依賴對具體生成鏈資訊依賴結構的領域知識，而非 agent 結構性分析能自足完成的操作。知道要往上游追溯（deficiency-tracing 義務）並不等於知道追溯行為本身的 oracle 邊界——「上游哪個位置是首次可能存在點」若由 agent 單方面宣告，等同於在一個 user oracle 點做了不屬於 agent 域的內容決策。兩個 principles 缺任一，agent 知道要往上追溯，但不知道追溯行為本身具有 oracle 依賴。
+
+[deficiency-tracing-principles × sparse-principles] 用輸出層約束遮蔽上游資訊缺陷，是 sparse 框架下代價真實、收益為零的不合法操作。Sparse 提供代價/收益評估框架，但只有 deficiency-tracing 才能識別「此輸出層約束的目的是遮蔽上游缺陷而非定義合法輸出屬性」；只有 sparse 才能量化為什麼在錯誤位置加的約束代價真實且收益為零——它限縮了有效輸出空間，但無法在上游創造不存在的資訊。兩者缺任一，輸出層約束的不合法性無結構性依據可見。
+
+[deficiency-tracing-principles × ratchet-principles] 以輸出層症狀修補通過 ratchet 比較，不等於底層資訊結構缺陷已修復——ratchet 只能觀察輸出層是否優於前版；deficiency-tracing 說症狀修復不等於根因修復，上游資訊缺陷仍存在。兩者缺任一，開發者可能在多輪 ratchet 迭代中以不同形式的輸出層補丁反覆通過比對，而根因持續存在。
+
+[deficiency-tracing-principles × completeness-principles] 完整性強度在生成鏈中只能向下傳播、不能在下游升格。Deficiency-tracing 說下游無法補入上游未捕捉的資訊；completeness-principles 說完整性強度需要顯式標示。兩者合讀：下游階段的完整性聲明不能宣告比上游首次可能存在點更高的強度——在生成鏈中，完整性強度的上界由最上游的資訊捕捉完整性決定，而非由下游的宣告決定。
+
+[deficiency-tracing-principles × validation-principles] Validation 的雙向驗收能揭示資訊缺陷的存在，但揭示不等於修復。Validation-principles 要求設計雙向驗收（偵測功能）；deficiency-tracing 說當反向驗收持續失敗時，修復方向是往上游追溯（修復義務）。兩者合讀：validation 的反向失敗是資訊缺陷的診斷信號，而非需要更多驗收設計的信號——在反向測試持續失敗的情況下增加驗收強度，是把症狀信號重複表達，而不是在首次可能存在點引入資訊提取機制。
+
+[deficiency-tracing-principles × averaging-principles] 子空間劃分的結構存在，不等於子空間內的操作已超越 averaging——下游的子空間深度被上游未捕捉的資訊所限。Averaging 要求先枚舉子空間再分別深探；deficiency-tracing 說下游操作的深度被上游資訊結構所決定。兩者合讀：Phase 1 若未捕捉跨越視角，Phase 2 的每個「子空間操作」仍然對那個子空間取平均——子空間劃分在結構上正確，但深度上界由首次可能存在點決定，不由子空間操作設計決定。
+
+[deficiency-tracing-principles × rework-principles] 在錯誤階段的 rework 循環不收斂——rework 的終止條件在資訊結構不支撐的層次上永遠無法成立。Rework 說有品質要求的 commit 必須設計迭代循環；deficiency-tracing 說若 rework 不收斂，修復方向是往上游追溯而非增加迭代次數。兩者合讀：rework 不收斂本身是診斷信號——意味著該層次缺乏完成此品質屬性所需的資訊結構，正確回應是退出並在首次可能存在點引入資訊提取機制，而非繼續在無資訊結構支撐的層次消耗迭代。
+
+[deficiency-tracing-principles × intent-principles] 輸出層的症狀修補可以結構性地封閉 intent 的完整性終止條件，讓「否」消失——但資訊缺陷並未修復。Intent 要求完整性終止條件在任務未完成時可以答「否」；deficiency-tracing 說輸出層的格式約束不是修復，而是症狀遮蔽。兩者合讀：在輸出層加驗收或格式約束，若其目的是遮蔽上游資訊缺陷的症狀，會讓 intent 的完整性終止條件退化為形式可通過但實質無意義的閘門——「否」不再被觸發，但問題仍存在。
+
+[deficiency-tracing-principles × abstraction-principles] 例外條款積累（abstraction 的失效信號）可能是 commit 屬性被宣告在錯誤資訊層次的症狀，而非僅僅是抽象不足。Abstraction 說例外積累意味著需要找更一般性的抽象；deficiency-tracing 說輸出層的例外條款積累可能是因為屬性被宣告在無法支撐它的資訊層次。兩者合讀：當更一般性的抽象仍然需要例外時，這是信號——問題不只是抽象層次，而是該屬性被放置在了首次可能存在點的下游，根治需要往上游追溯。
+
+[deficiency-tracing-principles × architecture-principles] 架構層次診斷（症狀在哪層顯現）與生成鏈追溯（首次可能存在點在哪）是兩個維度上的不同操作——同時應用才能同時知道「症狀在哪顯現」與「修復必須在哪引入」。Architecture 提供縱向三層失效診斷（principles / skill / execution）；deficiency-tracing 提供橫向生成鏈的資訊缺失定位。兩者合讀：執行層失效的首次可能存在點可能在 skill 設計層，而 skill 設計層的資訊缺失可能起源於 principles 層——架構給出縱向定位，deficiency-tracing 給出橫向定位，兩者共同才能完整診斷一個品質缺口的修復位置。
+
+[deficiency-tracing-principles × perspective-principles] 「首次可能存在點」的位置是視角依賴的判斷——從不同視角追溯相同生成鏈，可能在不同的上游位置找到「此資訊首次可能存在」。Deficiency-tracing 提供往上游追溯的義務；perspective 要求視角假設顯式化。兩者合讀：在不顯式宣告從哪個視角追溯的情況下完成的首次可能存在點識別，其結論是視角特定的但表現為客觀判斷——不同視角的開發者可能在不同位置引入修復，且兩者都宣稱找到了首次可能存在點，直到視角假設被顯式化。
+
+[deficiency-tracing-principles × convergence-closure-principles] Iterator 的提前收斂（convergence-closure 識別的失效型態）是收斂條件設計層次的資訊缺陷，而非執行層次需要更多迭代的問題。Convergence-closure 識別提前收斂的結構失效；deficiency-tracing 定位修復方向——提前收斂的首次可能存在點是設計時的收斂條件規格，不是執行時的迭代數量。兩者合讀：在執行層增加迭代上限不能修復收斂條件設計的不完整，收斂條件必須在設計時包含所有必要的閉合機制。
+
+[deficiency-tracing-principles × applicability-principles] 工具路由的系統性錯誤（applicability 識別的失效型態）是任務性質評估步驟的資訊缺陷，而非可在路由輸出層以條件規則修復的問題。Applicability 識別路由失效的根本原因（以任務外觀替代任務性質）；deficiency-tracing 定位修復義務——路由品質缺口的首次可能存在點是任務性質首次可以被正確識別的上游步驟。兩者合讀：在路由層加「若外觀 X 則路由到 Y」的條件規則，是輸出層症狀修補；根本修復是往上游追溯，在任務性質評估步驟引入正確的認知框架。
+
+[deficiency-tracing-principles × solidify-principles] Fixed Example 深度不足（solidify 的驗收失效）是 Fixed Example 生成鏈中上游步驟的資訊缺陷症狀，而非可在輸出層以長度或細節要求修補的問題。Solidify 定義深度必須超越 averaging 基線；deficiency-tracing 說深度不足的修復方向是往上游追溯至首次可能存在點。兩者合讀：若 Fixed Example 持續呈現 averaging 深度，添加輸出層要求是症狀修補——根本修復是在 example 選擇或探索步驟引入深度門檻，確保生成鏈在上游即具備深探所需的結構複雜性。
+
+[deficiency-tracing-principles × commit-structure-principles] 七元素中特定元素的系統性缺陷（如 completeness-termination 持續退化為清單）是上游設計步驟的資訊缺陷症狀，而非該元素格式要求不夠嚴格的問題。Commit-structure 定義七元素的完整性義務；deficiency-tracing 定位系統性元素缺陷的修復方向——首次可能存在點通常在 framing 階段，即 skill 意圖首次被明確表達的上游步驟。兩者合讀：在元素層加更嚴格的格式要求不能修復意圖未被正確捕捉導致的元素設計失敗；修復必須在首次可能存在點引入改善，不在七元素的書寫約束層。
+
+[deficiency-tracing-principles × scope-matching-principles] 輸出層的 scope-matching 症狀（context 範疇錯誤導致輸出品質下降）是上游資訊結構中缺少範疇規格的症狀，而非可在症狀層次直接修復的問題。Scope-matching 識別症狀型態（範疇過大 → 注意力稀釋；範疇過小 → 維度遺漏）；deficiency-tracing 識別修復義務（往上追溯至首次可能存在點，即設計時的範疇規格定義點）。兩者合讀：scope-matching 問題的根因是上游設計時未生成範疇規格（如 Lens Routing manifest），而非執行時的 context 工程問題——在執行層加範疇約束是症狀修補；兩個 principles 合讀才能識別這個診斷。
+
+---
+
+[scope-matching-principles × harness-principles] Harness 的 Lens Routing 功能是 scope-matching 第二不變量（廣域判斷設計時完成並持久化）的結構性實現——移除 Lens Routing，Harness 仍然存在，但 scope-matching 問題無法在 runtime 被解決。Harness 定義 compile 產物的情境無關性與 routing 功能；scope-matching 定義廣域判斷（哪些 edges 與此操作相關）必須在 comprehensive context 可用時做完並持久化。兩者合讀：Lens Routing manifest 的存在是 scope-matching 不變量 B 的合法性條件——缺少 manifest，runtime 只能以壓縮 context 重新評估廣域判斷，這是 scope-matching 明確識別為品質降格的操作。
+
+[scope-matching-principles × averaging-principles] 子空間劃分的正確性（averaging 要求）不能保護子空間操作不受範疇不匹配的稀釋——子空間的 context 本身必須與子空間操作的認知需求匹配。Averaging 說在子空間內分別深探；scope-matching 說 context 範疇必須匹配操作的認知需求範疇。兩者合讀：context 範疇正確的整體操作（符合 averaging）加上各子空間 context 未縮窄，仍然讓每個子空間操作對整體空間取平均。Averaging 解決「在哪個空間操作」；scope-matching 解決「操作時的 context 邊界在哪」——兩者缺任一，「子空間邊界清晰但 context 未縮窄」這個失效不可被診斷。
+
+[scope-matching-principles × oracle-principles] Oracle 邊界判斷本身是一個有認知需求範疇的操作——在過廣的 context 下執行 oracle 邊界識別，等於讓 oracle 判斷在整體 principles 空間取平均，而非在判斷所需的精確範疇內聚焦。Oracle 定義哪些判斷需要 user 確認；scope-matching 定義執行這些判斷時的 context 範疇要求。兩者合讀：oracle 邊界的識別品質依賴於判斷時的 context 範疇——範疇過大稀釋信號，範疇過小遺漏維度；兩種失效都讓 oracle 邊界識別退化為對整體 context 取平均的印象判斷。
+
+[scope-matching-principles × completeness-principles] 全量覆蓋的完整性宣告（結構上涵蓋 C(n,2) 配對）與各配對判斷的認知品質是兩個不同的評估維度，scope-matching 影響後者而不影響前者。Completeness 要求完整性強度顯式標示；scope-matching 要求 context 範疇匹配操作認知需求。兩者合讀：以「宣告依賴型完整（已遍歷 C(n,2)）」作為宣告，其品質依賴強度取決於每個配對的評判是否在正確 context 範疇內執行——若判斷在過廣 context 中執行，宣告依賴型的品質依賴強度低於其結構宣告所表示的強度，但這個差距在不同時讀入兩個 principles 時不可見。
+
+[scope-matching-principles × ratchet-principles] Ratchet 比對操作本身是一個有認知需求範疇的操作，範疇不匹配使「明確優於」的判斷退化為平均化。Ratchet 要求逐維度比對後才覆寫；scope-matching 要求 context 範疇匹配操作認知需求。兩者合讀：ratchet 各維度的比對判斷是窄範疇操作，若以過廣的 context 評估，維度間的信號相互稀釋——一個維度的改善可能被廣域 context 的印象掩蓋，或各維度退化被整體正向印象掩蓋。正確執行 ratchet 的前提是各維度比對操作的 context 範疇匹配各維度的認知需求。
+
+[scope-matching-principles × validation-principles] Validation 的雙向驗收機制的有效性依賴於驗收操作的 context 範疇與被驗收屬性的認知需求匹配。Validation 要求正向識別通過 + 反向識別失敗；scope-matching 要求操作 context 範疇匹配認知需求。兩者合讀：反向驗收——設計出能讓此屬性「答否」的情境——需要在被驗收屬性的正確 context 範疇內進行；在過廣的 context 下想像反向案例，會因為過多不相關背景「合理化」掉反向案例，讓反向測試形式通過但未真正測試屬性邊界。
+
+[scope-matching-principles × sparse-principles] Context 範疇過大（scope-matching 識別的失效型態之一）在 sparse 框架下是代價真實、收益為零的不合法約束。Sparse 提供約束合法性評估框架；scope-matching 識別 context 範疇過大是一種隱性約束（要求操作在超過其認知需求的 context 範疇內進行）。兩者合讀：「所有操作讀取完整 lens」這類設計決策，sparse 框架的評估問題是「移除此約束開放的是有效還是無效探索？」——scope-matching 提供答案：開放的是按認知需求縮窄 context 的有效探索，關閉的是以錯誤 context 範疇操作這個無效空間。Sparse 說明為什麼不合法（代價/收益結構），scope-matching 說明不合法的具體原因（範疇不匹配）。
+
+[scope-matching-principles × perspective-principles] 「正確的 context 範疇」是視角依賴的判斷——scope-matching 宣告範疇必須匹配認知需求，但「認知需求」的邊界從不同視角看是不同的。Scope-matching 提供範疇匹配義務；perspective 要求視角假設顯式。兩者合讀：執行範疇匹配義務之前，必須顯式宣告「從哪個視角定義此操作的認知需求」——未宣告視角的範疇匹配決策，看起來是客觀的 context 工程選擇，實際上是站位決定的結論；不同視角的 agent 可能對「此操作需要多少 context」得到不同答案，且都能用 scope-matching 框架論證正確，直到視角假設被顯式化。
+
+[scope-matching-principles × architecture-principles] 架構三層分離（principles/skill/execution）各自對應不同的 context 範疇需求，層次分離的設計完整性需要 scope-matching 配對才能真正發揮分層意圖。Architecture 定義三層結構及各層的操作類型；scope-matching 定義各層操作的 context 範疇必須匹配認知需求。兩者合讀：層次結構正確（符合 architecture）的 skill，若各層操作的 context 範疇未校準，仍然在每層各自對整體空間取平均——架構告訴你操作應在哪層，scope-matching 告訴你操作的 context 邊界在哪；兩者缺任一，層次正確但 context 錯位的操作不可被診斷。
+
+[scope-matching-principles × rework-principles] Rework 循環的收斂速度和品質依賴每次迭代的 context 範疇匹配——在範疇不匹配的 context 中執行 rework 循環，每次評估步驟的精度被稀釋，使迭代不收斂或收斂到錯誤目標。Rework 說有品質要求的 commit 必須設計迭代循環；scope-matching 說 context 範疇必須匹配操作認知需求。兩者合讀：rework 循環的有效性不只是迭代機制的設計問題，還是每次迭代的 context 工程問題——相同的迭代機制，在正確 context 範疇下收斂，在過大 context 範疇下可能永不收斂或收斂到被稀釋的目標。
+
+[scope-matching-principles × intent-principles] Intent 的完整性終止條件的有效性依賴於它在正確 context 範疇內被評估——在過廣的 context 下評估終止條件，「否」可能因信號稀釋而難以觸發，讓清單取代目標的失效靜默發生。Intent 要求完整性終止條件在清單完成後仍可答「否」；scope-matching 要求 context 範疇匹配認知需求。兩者合讀：終止條件的評估操作本身是一個需要範疇匹配的操作——若評估終止條件的 context 包含了過廣的背景，「此任務的目標是否達成」這個問題的答案會被其他 context 干擾，讓形式上的「是」替代了實質意義上的「是」。
+
+[scope-matching-principles × solidify-principles] Solidify 的深度門檻（超越 averaging 基線）與 scope-matching 是必要條件關係——在範疇不匹配的 context 中生成的 Fixed Example，即使迭代多次，深度上界被 context 稀釋所限制。Solidify 定義深度必須超越「無 Fixed Example 的 agent」的基線；scope-matching 定義操作 context 必須匹配認知需求。兩者合讀：超越 averaging 基線的探索需要 context 範疇縮窄（排除非相關 context）才能集中在被選定的子空間；範疇過大的 context 讓「深探」退化為「在大 context 中取平均然後輸出」——solidify 定義深度目標，scope-matching 定義實現深度的 context 工程前提。
+
+[scope-matching-principles × convergence-closure-principles] Iterator 的收斂判斷本身是一個操作，其正確性依賴 context 範疇與收斂判斷的認知需求匹配。Convergence-closure 定義 Iterator 必須有結構完整的收斂條件；scope-matching 定義收斂判斷操作的 context 範疇要求。兩者合讀：收斂判斷（「是否已真正閉合？」）在過廣 context 下執行，稀釋的信號可能使合法的「仍未收斂」被平均化為「大致可以了」，導致提前閉合；在過窄 context 下執行，缺少對照維度，可能讓應收斂的狀態被判為仍需迭代。Scope-matching 的範疇匹配是 convergence-closure 收斂條件正確執行的 context 工程前提。
+
+[scope-matching-principles × applicability-principles] 工具路由判斷（applicability 要求以任務性質為標準）的品質受 scope-matching 約束——以任務性質路由的判斷，在過廣的 context 下，對不同工具的任務性質匹配度做平均化評估，而非在正確 context 範疇內聚焦判斷。Applicability 定義路由應以任務性質而非任務外觀為標準；scope-matching 定義路由判斷操作的 context 範疇要求。兩者合讀：即使採用了以任務性質為標準的路由邏輯（符合 applicability），若路由判斷的 context 包含過多不相關的工具特性，任務性質的信號仍然被稀釋——applicability 定義正確的路由標準，scope-matching 定義該標準能被精確執行的 context 前提。
+
+---
+
+此 Harness 的 edge 覆蓋以主觀判斷「已無新的結構性交叉」作為終止條件（枚舉依賴型完整性）。本次 compile 新增 deficiency-tracing-principles 和 scope-matching-principles（共 39 新配對）：deficiency-tracing 16 valid edges（× oracle、sparse、ratchet、completeness、validation、averaging、rework、intent、abstraction、architecture、perspective、convergence-closure、applicability、solidify、commit-structure、scope-matching）+ 4 null edges（× harness、invariance、commit-principles、mechanism-derivability）；scope-matching 14 valid edges（× harness、averaging、oracle、completeness、ratchet、validation、sparse、perspective、architecture、rework、intent、solidify、convergence-closure、applicability）+ 5 null edges（× invariance、commit-principles、commit-structure、mechanism-derivability、abstraction）。舊有 153 stable pairs 保持不變。當前總計：183 條 valid edge，27 條 null edge，覆蓋 C(21,2)=210 配對。可能系統性遺漏的 edge 類型：需要三方 principles 才能表達的命題；高度不對稱的跨越結構。
