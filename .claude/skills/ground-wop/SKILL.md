@@ -43,11 +43,19 @@ ground-wop 有 5 個執行階段。Phase 1 與 Phase 2 Part A 可平行（無狀
 - 呼叫 elicit-wop，帶入強制維度清單（必須覆蓋）+ 任務描述（背景脈絡）
 - elicit-wop 生成每個問題後由 agent 立即以 tool oracle 自答（根據任務描述、技能 intent、訓練知識給出最合理填補值）；不等待 user 輸入
 - elicit-wop 終止前，確認強制維度清單中每個項目均有對應 tool oracle 自答值
-- **認知操作維度追加**（elicit-wop 完成後執行）：
+- **程序性知識激活（[procedural-schema]）**（elicit-wop 完成後執行）：
+  - 以 B-source 識別任務類型（說明型 / 分析型 / 設計型 / 產出型 / 評估型等；任務類型不明確時枚舉候選集後逐一激活）
+  - 對已識別的任務類型，結構性自問：「我知道 HOW TO 執行這類任務的哪些方法論？」
+    - 枚舉適用方法空間（例如說明型：類比式 / 因果鏈 / 對比反例 / 漸進展開等）
+    - 識別各方法的適用條件與品質標準（什麼情況下用哪種，好的實例與壞的實例差在哪）
+    - 識別此 domain 中各方法的潛在風險（例如某類比的映射在此 domain 不成立的條件）
+  - 自答結果作為 `[procedural-schema]` 加入 oracle context，供後續 [cognitive-ops] 步驟作為方法詞彙表使用
+- **認知操作維度追加**（[procedural-schema] 激活完成後執行）：
   - 若 oracle context 識別出多個消費者類型（讀者類型、使用者角色、用途場景等），檢驗 nominal goal 是否對所有類型均對應相同認知操作
   - 判斷問題：「各消費者類型在達成此 nominal goal 時，需要的認知操作是否相同？」
     - 是 → 不追加；統一策略已合法
-    - 否 → 對每個消費者類型，以 B-source 自答：「此類型達成 nominal goal 實際需要什麼認知操作？（理解因果 / 定位邊界 / 應用情境 / 評估取捨 / 辨識實例 / 其他）」
+    - 否 → 對每個消費者類型，以 B-source 自答：「此類型達成 nominal goal 實際需要什麼認知操作？（理解因果 / 定位邊界 / 應用情境 / 評估取捨 / 辨識實例 / 其他）」；從 [procedural-schema] 取對應方法的品質標準一併帶入
+    - [procedural-schema] 與 [cognitive-ops] 出現方法選擇衝突時（例如 [cognitive-ops] 要求類比但 [procedural-schema] 識別出此 domain 類比有誤導風險）→ 顯式記錄張力，不得靜默取平均
   - 自答結果作為 `[cognitive-ops]` 加入 oracle context，供 Phase 2 Part B 推導 [B-edges] 時使用
 - 此 phase 不影響 Phase 2 Part A（可平行進行）
 
@@ -56,12 +64,12 @@ ground-wop 有 5 個執行階段。Phase 1 與 Phase 2 Part A 可平行（無狀
 - 強制維度清單是否完整（oracle_decl 本身可能有遺漏，此覆蓋不超出 oracle_decl 範圍）
 
 **validation**：
-- 正向：強制維度清單已從 oracle_decl user oracle 項目產出（無目標技能時清單為空）；清單中每個項目均有 tool oracle 自答值；elicit-wop 問題形成步驟已執行
-- 反向：若強制維度清單未產出、任一強制維度項目無對應值、或跳過問題形成步驟直接進入後續 phase，則此 phase 未通過
+- 正向：強制維度清單已從 oracle_decl user oracle 項目產出（無目標技能時清單為空）；清單中每個項目均有 tool oracle 自答值；elicit-wop 問題形成步驟已執行；[procedural-schema] 已激活（含方法空間、品質標準、domain 風險）；[cognitive-ops]（若多消費者類型）從 [procedural-schema] 取方法詞彙並帶入品質標準
+- 反向：若強制維度清單未產出、任一強制維度項目無對應值、跳過問題形成步驟直接進入後續 phase、或 [procedural-schema] 激活步驟被跳過，則此 phase 未通過
 
 **completeness-termination**（宣告依賴型）：oracle_decl 的所有 user oracle 項目是否均有 tool oracle 對應值，且問題形成步驟是否已執行？
 
-**output-compression**：`phase:1 mandatory_dims:[N] coverage:[N/N] source:tool-oracle-self-answer`
+**output-compression**：`phase:1 mandatory_dims:[N] coverage:[N/N] source:tool-oracle-self-answer procedural_schema:[task_type:任務類型 methods:[方法空間] risks:[domain風險]] cognitive_ops:[消費者類型→操作|N/A]`
 
 **context-requirements**：N/A（chain 起點）
 
