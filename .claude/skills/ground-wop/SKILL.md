@@ -205,6 +205,13 @@ ground-wop 有 5 個執行階段。Phase 1 與 Phase 2 Part A 可平行（無狀
 - 遵守 Phase 2 接地執行框架中的 oracle_decl 感知邊界宣告（哪些判斷需向 user 確認）
 - 遵守接地執行框架中的 edges 執行約束（[A-invariants] 頂層 edges 的 domain 約束 + [A-commit-edges] 的 domain-specific 義務 + [B-edges] 的 oracle 義務）
 - tool oracle 填補自動接受，不向 user 確認
+- **受眾先驗對照（[audience-prior-check]）**（exec graph 所有節點執行完成後、輸出前執行）：
+  - 以 Phase 1 `[audience-prior]` 的受眾群體清單，逐群對照草稿輸出：
+    - 此群體的「典型誤解或認知缺口」：草稿中是否有段落顯式處理？
+    - 此群體「所需的認知操作」：草稿中是否有對應的輸出結構 / 錨點支持？
+  - 識別缺口：任一受眾群體的任一需求未被覆蓋 → 標記為缺口，補入對應段落或調整段落順序
+  - 無缺口 → 確認通過，直接進入輸出
+  - 若 Phase 1 未產出 [audience-prior]（無受眾識別結果）→ 跳過此步驟
 - **產物邊界標示**（條件執行）：
   - 若 Phase 2 動態 intent 的成功條件為「使用者閱讀某個獨立產物（解釋 / 報告 / 分析等）」→ Phase 5 輸出前以固定格式標示產物邊界：
     ```
@@ -216,8 +223,8 @@ ground-wop 有 5 個執行階段。Phase 1 與 Phase 2 Part A 可平行（無狀
 **oracle**：N/A
 
 **validation**：
-- 正向：exec graph 所有節點已按拓樸執行；接地執行框架中的 oracle 義務未省略；[A-commit-edges] 義務在對應輸出段落中可辨識
-- 反向：若 [A-commit-edges] 義務靜默省略，則此 phase 未通過
+- 正向：exec graph 所有節點已按拓樸執行；接地執行框架中的 oracle 義務未省略；[A-commit-edges] 義務在對應輸出段落中可辨識；[audience-prior-check] 已執行（所有受眾群體需求均已對照，缺口已補入或確認無缺口）
+- 反向：若 [A-commit-edges] 義務靜默省略、或 [audience-prior] 存在但 [audience-prior-check] 被跳過，則此 phase 未通過
 
 **completeness-termination**（宣告依賴型）：exec graph 所有節點是否已按拓樸執行完畢？
 
