@@ -73,7 +73,6 @@ ground-wop 有 5 個執行階段。Phase 1 與 Phase 2 Part A 可平行（無狀
 
 **edges**：
 - 開獨立 subagent 執行
-- **Subagent 前置**：呼叫 phase-preproc-wop 取得此 phase 相關 lens edges（見 Subagent 架構 edge）
 - **Part A（有目標技能時執行；可與 Phase 1 平行）：**
   - 讀取目標技能完整 SKILL.md（含 commits 段落，不過濾任何段落）
   - 技能不變量提取：intent、oracle_decl、edges 欄位 = [A-invariants]（完整保留）
@@ -243,7 +242,7 @@ Part C coverage-wop 執行義務（有無目標技能均適用）
   → 無目標技能時，Phase 5 輸出起始處標示：「以動態推導不變量執行（宣告依賴型強度）」
 
 基礎設施層宣告
-  → ground-wop 依賴三個工具：elicit-wop（Phase 1）/ think-wop（Phase 3）/ coverage-wop（Phase 2 Part C + Phase 4）
+  → ground-wop 依賴四個工具：phase-preproc-wop（每個 subagent 第一步）/ elicit-wop（Phase 1）/ think-wop（Phase 3）/ coverage-wop（Phase 2 Part C + Phase 4）
   → ground-wop 與 skill-creator-wop 同屬 WOP 基礎設施層，互不依賴；skill-creator-wop 不在 ground-wop 的依賴鏈中
   → Phase 3 的子空間分析工具固定為 think-wop；Phase 2 Part C 與 Phase 4 的覆蓋工具固定為 coverage-wop；不路由至其他工具
 
