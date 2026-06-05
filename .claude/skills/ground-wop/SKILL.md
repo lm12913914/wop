@@ -45,10 +45,10 @@ ground-wop 有 5 個執行階段。Phase 1 與 Phase 2 Part A 可平行（無狀
 - elicit-wop 終止前，確認強制維度清單中每個項目均有對應 tool oracle 自答值
 - **程序性知識激活（[procedural-schema]）**（elicit-wop 完成後執行）：
   - 以 B-source 識別任務類型（說明型 / 分析型 / 設計型 / 產出型 / 評估型等；任務類型不明確時枚舉候選集後逐一激活）
-  - 對已識別的任務類型，呼叫 think-wop：「此任務類型的執行方法空間是什麼？哪些方法是正交的、哪些是互斥的、各方法的適用條件與品質標準是什麼？此 domain 中哪些方法有潛在誤導風險？」
-    - think-wop 負責子空間選擇（商空間類 → brainstorming 枚舉方法種類；或補集類 → debate 對照方法張力）並在子空間內深探
-    - think-wop 的 anti-averaging 閘確保方法空間覆蓋不退化為直覺枚舉
-  - think-wop 產出結果作為 `[procedural-schema]` 加入 oracle context，供後續 [cognitive-ops] 步驟作為方法詞彙表使用
+  - 對已識別的任務類型，呼叫 think-wop：「此任務類型作為一個認知行為，其核心結構是什麼？執行成功時對象（受眾/讀者）發生了什麼認知事件？執行失敗時通常在哪裡斷掉？對象在接觸此任務輸出前通常帶著什麼認知狀態或誤解？有哪些輸出形式（格式、結構、錨點）適合此任務類型的認知目標？」
+    - think-wop 負責子空間選擇並在對應數學結構內深探（此問題通常路由至有向圖類——映射認知事件的因果鏈；或商空間類——枚舉認知框架的構成要素）
+    - think-wop 的 anti-averaging 閘確保框架激活不退化為直覺列舉
+  - think-wop 產出結果作為 `[procedural-schema]` 加入 oracle context，供後續 [cognitive-ops] 步驟使用；[procedural-schema] 激活的是任務類型的認知框架（普遍適用），非 domain 特定的內容方法
 - **認知操作維度追加**（[procedural-schema] 激活完成後執行）：
   - 若 oracle context 識別出多個消費者類型（讀者類型、使用者角色、用途場景等），檢驗 nominal goal 是否對所有類型均對應相同認知操作
   - 判斷問題：「各消費者類型在達成此 nominal goal 時，需要的認知操作是否相同？」
