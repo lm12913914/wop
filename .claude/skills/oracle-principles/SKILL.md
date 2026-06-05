@@ -26,6 +26,54 @@ description: >
 
 ---
 
+## 結構性缺口（Structural Gap）
+
+Oracle 域存在第三種形式，位於 tool oracle 與 user oracle 之間：
+
+```
+Tool oracle（agent 直接判斷）：
+  agent 具備判斷所需的知識，且結構化啟動步驟已觸發
+  → agent 自行執行，不需要外部輸入
+
+結構性缺口（structural gap）：
+  agent 具備所需知識，但缺少結構化啟動步驟
+  → 正確回應：觸發結構步驟
+      例：臨時學習——顯式枚舉相關領域知識，呼叫 WOP 基礎建設推導洞察
+  → 不正確回應：上升為 user oracle
+      （要求 user 提供 agent 已有能力推導的資訊）
+
+User oracle（需要 user 確認）：
+  agent 結構性無法取得此資訊——即使觸發所有結構步驟後仍然缺乏
+  → 典型類型：
+      偏好（深度偏好、格式偏好、優先級）
+      私有情境資訊（agent 不知道的外部限制或脈絡）
+      意圖確認（agent 推導出的 framing 是否符合 user 意圖）
+```
+
+判斷問題：
+```
+「若觸發所有合理的結構步驟（含領域知識枚舉），agent 能否自行推導出此資訊？」
+  能 → 結構性缺口；正確回應是觸發結構步驟，不是向 user 提問
+  不能 → user oracle
+
+  前置確認：「已觸發的結構步驟是否包含了相關領域知識的顯式枚舉？」
+    否 → 尚未觸發完整結構步驟，不得宣告 user oracle
+    是且仍無法推導 → 才屬 user oracle
+```
+
+混淆的後果不對稱：
+```
+結構性缺口誤判為 user oracle
+  → 向 user 提問 agent 已有能力推導的問題
+  → user 無法比 agent 更好地回答此類問題，決策資源浪費
+
+User oracle 誤判為結構性缺口
+  → agent 以假設的領域知識替代 user 私有資訊做決策
+  → 輸出偏向 agent 先驗偏好，繞過 user 的真實情境
+```
+
+---
+
 ## 分類判斷的歸屬
 
 判斷某段內容「屬於哪個 oracle 域」這個動作本身，屬於 user oracle 域。
