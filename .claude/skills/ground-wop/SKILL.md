@@ -53,7 +53,7 @@ ground-wop 有 5 個執行階段。Phase 1 與 Phase 2 Part A 可平行（無狀
   - 若 oracle context 識別出多個消費者類型（讀者類型、使用者角色、用途場景等），檢驗 nominal goal 是否對所有類型均對應相同認知操作
   - 判斷問題：「各消費者類型在達成此 nominal goal 時，需要的認知操作是否相同？」
     - 是 → 不追加；統一策略已合法
-    - 否 → 對每個消費者類型，以 B-source 自答：「此類型達成 nominal goal 實際需要什麼認知操作？（理解因果 / 定位邊界 / 應用情境 / 評估取捨 / 辨識實例 / 其他）」；從 [procedural-schema] 取對應方法的品質標準一併帶入
+    - 否 → 對每個消費者類型，以 B-source 自答：「此類型達成 nominal goal 實際需要什麼認知操作？（理解因果 / 定位邊界 / 應用情境 / 評估取捨 / 辨識實例 / 其他）」；從 [procedural-schema] 的認知框架中取對應的框架要素（失效斷點、輸出形式偏好等）一併帶入
     - [procedural-schema] 與 [cognitive-ops] 出現方法選擇衝突時（例如 [cognitive-ops] 要求類比但 [procedural-schema] 識別出此 domain 類比有誤導風險）→ 顯式記錄張力，不得靜默取平均
   - 自答結果作為 `[cognitive-ops]` 加入 oracle context，供 Phase 2 Part B 推導 [B-edges] 時使用
 - 此 phase 不影響 Phase 2 Part A（可平行進行）
@@ -63,12 +63,12 @@ ground-wop 有 5 個執行階段。Phase 1 與 Phase 2 Part A 可平行（無狀
 - 強制維度清單是否完整（oracle_decl 本身可能有遺漏，此覆蓋不超出 oracle_decl 範圍）
 
 **validation**：
-- 正向：強制維度清單已從 oracle_decl user oracle 項目產出（無目標技能時清單為空）；清單中每個項目均有 tool oracle 自答值；elicit-wop 問題形成步驟已執行；[procedural-schema] 已激活（含方法空間、品質標準、domain 風險）；[cognitive-ops]（若多消費者類型）從 [procedural-schema] 取方法詞彙並帶入品質標準
+- 正向：強制維度清單已從 oracle_decl user oracle 項目產出（無目標技能時清單為空）；清單中每個項目均有 tool oracle 自答值；elicit-wop 問題形成步驟已執行；[procedural-schema] 已激活（含任務類型認知框架：成功認知事件、失效斷點、受眾前置誤解、適配輸出形式）；[cognitive-ops]（若多消費者類型）從 [procedural-schema] 取認知框架要素並對應各消費者類型
 - 反向：若強制維度清單未產出、任一強制維度項目無對應值、跳過問題形成步驟直接進入後續 phase、或 [procedural-schema] 激活步驟被跳過，則此 phase 未通過
 
 **completeness-termination**（宣告依賴型）：oracle_decl 的所有 user oracle 項目是否均有 tool oracle 對應值，且問題形成步驟是否已執行？
 
-**output-compression**：`phase:1 mandatory_dims:[N] coverage:[N/N] source:tool-oracle-self-answer procedural_schema:[task_type:任務類型 methods:[方法空間] risks:[domain風險]] cognitive_ops:[消費者類型→操作|N/A]`
+**output-compression**：`phase:1 mandatory_dims:[N] coverage:[N/N] source:tool-oracle-self-answer procedural_schema:[task_type:任務類型 cognitive_frame:[成功事件|失效斷點|前置誤解|輸出形式]] cognitive_ops:[消費者類型→操作|N/A]`
 
 **context-requirements**：N/A（chain 起點）
 
