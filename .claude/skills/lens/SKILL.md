@@ -326,7 +326,7 @@ description: >
 
 ---
 
-[deficiency-tracing-principles × oracle-principles] 「首次可能存在點」的識別本身是 user oracle 判斷，因為它依賴對具體生成鏈資訊依賴結構的領域知識，而非 agent 結構性分析能自足完成的操作。知道要往上游追溯（deficiency-tracing 義務）並不等於知道追溯行為本身的 oracle 邊界——「上游哪個位置是首次可能存在點」若由 agent 單方面宣告，等同於在一個 user oracle 點做了不屬於 agent 域的內容決策。兩個 principles 缺任一，agent 知道要往上追溯，但不知道追溯行為本身具有 oracle 依賴。
+[deficiency-tracing-principles × oracle-principles] 「首次可能存在點」的識別本身是 user oracle 判斷，因為它依賴對具體生成鏈資訊依賴結構的領域知識，而非 agent 結構性分析能自足完成的操作。知道要往上游追溯（deficiency-tracing 義務）並不等於知道追溯行為本身的 oracle 邊界——「上游哪個位置是首次可能存在點」若由 agent 單方面宣告，等同於在一個 user oracle 點做了不屬於 agent 域的內容決策。兩者缺任一，agent 知道要往上追溯，但不知道追溯行為本身具有 oracle 依賴。此外，在診斷「某操作無法正確完成」時，必須先區分是資訊缺陷還是結構性缺口（oracle-principles）：若是結構性缺口（agent 具備知識但未觸發結構步驟），deficiency-tracing 的上游追溯不適用——正確回應是在當前執行步驟觸發結構啟動，而非往上游尋找不存在的資訊缺口；兩者症狀相似，但修復方向完全相反。
 
 [deficiency-tracing-principles × sparse-principles] 用輸出層約束遮蔽上游資訊缺陷，是 sparse 框架下代價真實、收益為零的不合法操作。Sparse 提供代價/收益評估框架，但只有 deficiency-tracing 才能識別「此輸出層約束的目的是遮蔽上游缺陷而非定義合法輸出屬性」；只有 sparse 才能量化為什麼在錯誤位置加的約束代價真實且收益為零——它限縮了有效輸出空間，但無法在上游創造不存在的資訊。兩者缺任一，輸出層約束的不合法性無結構性依據可見。
 
