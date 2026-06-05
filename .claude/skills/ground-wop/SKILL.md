@@ -201,6 +201,13 @@ ground-wop 有 5 個執行階段。Phase 1 與 Phase 2 Part A 可平行（無狀
 - 遵守 Phase 2 接地執行框架中的 oracle_decl 感知邊界宣告（哪些判斷需向 user 確認）
 - 遵守接地執行框架中的 edges 執行約束（[A-invariants] 頂層 edges 的 domain 約束 + [A-commit-edges] 的 domain-specific 義務 + [B-edges] 的 oracle 義務）
 - tool oracle 填補自動接受，不向 user 確認
+- **產物邊界標示**（條件執行）：
+  - 若 Phase 2 動態 intent 的成功條件為「使用者閱讀某個獨立產物（解釋 / 報告 / 分析等）」→ Phase 5 輸出前以固定格式標示產物邊界：
+    ```
+    ---
+    ## 📄 產物
+    ```
+  - 若動態 intent 的成功條件是「執行過程本身即為產物」（使用者需要閱讀所有 phases 的執行紀錄）→ 跳過此邊界標示
 
 **oracle**：N/A
 
