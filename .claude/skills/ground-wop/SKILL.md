@@ -43,9 +43,13 @@ ground-wop 有 5 個執行階段。Phase 1 與 Phase 2 Part A 可平行（無狀
 - 呼叫 elicit-wop，帶入強制維度清單（必須覆蓋）+ 任務描述（背景脈絡）
 - elicit-wop 生成每個問題後由 agent 立即以 tool oracle 自答（根據任務描述、技能 intent、訓練知識給出最合理填補值）；不等待 user 輸入
 - elicit-wop 終止前，確認強制維度清單中每個項目均有對應 tool oracle 自答值
-- **程序性知識激活（[procedural-schema]）**（elicit-wop 完成後執行）：
+- **受眾先驗模型（[audience-prior]）**（elicit-wop 完成後、[procedural-schema] 之前執行）：
+  - 以 B-source 自答：「此任務的目標受眾是誰？各受眾群體的先驗認知狀態：（1）可能已知什麼、（2）可能帶著什麼典型誤解或認知缺口、（3）需要什麼認知操作才能達成 nominal goal？」
+  - 受眾線索優先從任務描述萃取（角色、場景、用途等明確標記）；無明確線索時從任務類型與 domain 推斷默認受眾
+  - 產出：`[audience-prior]` 加入 oracle context，作為 [procedural-schema] 的校準輸入
+- **程序性知識激活（[procedural-schema]）**（[audience-prior] 完成後執行）：
   - 以 B-source 識別任務類型（說明型 / 分析型 / 設計型 / 產出型 / 評估型等；任務類型不明確時枚舉候選集後逐一激活）
-  - 對已識別的任務類型，呼叫 think-wop：「此任務類型作為一個認知行為，其核心結構是什麼？執行成功時對象（受眾/讀者）發生了什麼認知事件？執行失敗時通常在哪裡斷掉？對象在接觸此任務輸出前通常帶著什麼認知狀態或誤解？有哪些輸出形式（格式、結構、錨點）適合此任務類型的認知目標？」
+  - 攜帶 `[audience-prior]`，對已識別的任務類型呼叫 think-wop：「此任務類型作為一個認知行為，其核心結構是什麼？執行成功時對象（受眾/讀者）發生了什麼認知事件？執行失敗時通常在哪裡斷掉？已知受眾先驗狀態：[audience-prior]——針對此受眾，哪些誤解最需要被明確處理？哪些認知事件是對此受眾最重要的成功條件？有哪些輸出形式（格式、結構、錨點）適合此任務類型與受眾組合的認知目標？」
     - think-wop 負責子空間選擇並在對應數學結構內深探（此問題通常路由至有向圖類——映射認知事件的因果鏈；或商空間類——枚舉認知框架的構成要素）
     - think-wop 的 anti-averaging 閘確保框架激活不退化為直覺列舉
   - think-wop 產出結果作為 `[procedural-schema]` 加入 oracle context，供後續 [cognitive-ops] 步驟使用；[procedural-schema] 激活的是任務類型的認知框架（普遍適用），非 domain 特定的內容方法
@@ -63,12 +67,12 @@ ground-wop 有 5 個執行階段。Phase 1 與 Phase 2 Part A 可平行（無狀
 - 強制維度清單是否完整（oracle_decl 本身可能有遺漏，此覆蓋不超出 oracle_decl 範圍）
 
 **validation**：
-- 正向：強制維度清單已從 oracle_decl user oracle 項目產出（無目標技能時清單為空）；清單中每個項目均有 tool oracle 自答值；elicit-wop 問題形成步驟已執行；[procedural-schema] 已激活（含任務類型認知框架：成功認知事件、失效斷點、受眾前置誤解、適配輸出形式）；[cognitive-ops]（若多消費者類型）從 [procedural-schema] 取認知框架要素並對應各消費者類型
+- 正向：強制維度清單已從 oracle_decl user oracle 項目產出（無目標技能時清單為空）；清單中每個項目均有 tool oracle 自答值；elicit-wop 問題形成步驟已執行；[audience-prior] 已激活（含受眾群體識別、先驗知識、典型誤解、所需認知操作）；[procedural-schema] 已攜帶 [audience-prior] 激活（含受眾校準版認知框架：成功認知事件、失效斷點、受眾前置誤解、適配輸出形式）；[cognitive-ops]（若多消費者類型）從 [procedural-schema] 取認知框架要素並對應各消費者類型
 - 反向：若強制維度清單未產出、任一強制維度項目無對應值、跳過問題形成步驟直接進入後續 phase、或 [procedural-schema] 激活步驟被跳過，則此 phase 未通過
 
 **completeness-termination**（宣告依賴型）：oracle_decl 的所有 user oracle 項目是否均有 tool oracle 對應值，且問題形成步驟是否已執行？
 
-**output-compression**：`phase:1 mandatory_dims:[N] coverage:[N/N] source:tool-oracle-self-answer procedural_schema:[task_type:任務類型 cognitive_frame:[成功事件|失效斷點|前置誤解|輸出形式]] cognitive_ops:[消費者類型→操作|N/A]`
+**output-compression**：`phase:1 mandatory_dims:[N] coverage:[N/N] source:tool-oracle-self-answer audience_prior:[受眾群體→先驗狀態|誤解] procedural_schema:[task_type:任務類型 audience_calibrated:true cognitive_frame:[成功事件|失效斷點|前置誤解|輸出形式]] cognitive_ops:[消費者類型→操作|N/A]`
 
 **context-requirements**：N/A（chain 起點）
 
