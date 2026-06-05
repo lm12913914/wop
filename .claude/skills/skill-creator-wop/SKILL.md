@@ -387,9 +387,9 @@ skill-creator-wop 有 9 個執行階段，各階段有明確的狀態輸入/輸�
 - Edges 定義：
   整合所有跨 commit 的執行約束，向 user 確認後組入欄位；
   若 skill 有持久化輸出 → 確認 ratchet 對照步驟已加入 edges；
-  若 skill 架構包含獨立 subagent（phase 間各開新 subagent）：
-    Subagent 架構 edge 必須包含：「每個 subagent 的第一個動作：呼叫 phase-preproc-wop，傳入此 phase brief，取得相關 lens edges 用於本 phase 所有操作判斷」；
-    基礎設施層宣告（若存在）需列入 phase-preproc-wop 為依賴工具
+  若 skill 具有多個 commit/phase（SC/Iterator/CondBranch 等，含使用獨立 subagent 的架構）：
+    edges 必須包含：「每個 commit/phase 的第一個動作：呼叫 phase-preproc-wop，傳入此 phase brief，取得相關 lens edges 用於本 phase 所有操作判斷」；
+    基礎設施層宣告需列入 phase-preproc-wop 為依賴工具
 - Lens 效果可辨識性驗證：agent 掃描已路由的 lens edges，逐條確認在 skill 文件中是否有對應保護；
   掃描為 tool oracle，是否已成立為 user oracle；
   若某 lens edge 無對應保護 → 補入對應欄位 → 重新確認此 edge 效果已可辨識，再繼續下一條
