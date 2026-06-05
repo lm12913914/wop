@@ -45,11 +45,10 @@ ground-wop 有 5 個執行階段。Phase 1 與 Phase 2 Part A 可平行（無狀
 - elicit-wop 終止前，確認強制維度清單中每個項目均有對應 tool oracle 自答值
 - **程序性知識激活（[procedural-schema]）**（elicit-wop 完成後執行）：
   - 以 B-source 識別任務類型（說明型 / 分析型 / 設計型 / 產出型 / 評估型等；任務類型不明確時枚舉候選集後逐一激活）
-  - 對已識別的任務類型，結構性自問：「我知道 HOW TO 執行這類任務的哪些方法論？」
-    - 枚舉適用方法空間（例如說明型：類比式 / 因果鏈 / 對比反例 / 漸進展開等）
-    - 識別各方法的適用條件與品質標準（什麼情況下用哪種，好的實例與壞的實例差在哪）
-    - 識別此 domain 中各方法的潛在風險（例如某類比的映射在此 domain 不成立的條件）
-  - 自答結果作為 `[procedural-schema]` 加入 oracle context，供後續 [cognitive-ops] 步驟作為方法詞彙表使用
+  - 對已識別的任務類型，呼叫 think-wop：「此任務類型的執行方法空間是什麼？哪些方法是正交的、哪些是互斥的、各方法的適用條件與品質標準是什麼？此 domain 中哪些方法有潛在誤導風險？」
+    - think-wop 負責子空間選擇（商空間類 → brainstorming 枚舉方法種類；或補集類 → debate 對照方法張力）並在子空間內深探
+    - think-wop 的 anti-averaging 閘確保方法空間覆蓋不退化為直覺枚舉
+  - think-wop 產出結果作為 `[procedural-schema]` 加入 oracle context，供後續 [cognitive-ops] 步驟作為方法詞彙表使用
 - **認知操作維度追加**（[procedural-schema] 激活完成後執行）：
   - 若 oracle context 識別出多個消費者類型（讀者類型、使用者角色、用途場景等），檢驗 nominal goal 是否對所有類型均對應相同認知操作
   - 判斷問題：「各消費者類型在達成此 nominal goal 時，需要的認知操作是否相同？」
@@ -250,9 +249,9 @@ Part C coverage-wop 執行義務（有無目標技能均適用）
   → 無目標技能時，Phase 5 輸出起始處標示：「以動態推導不變量執行（宣告依賴型強度）」
 
 基礎設施層宣告
-  → ground-wop 依賴四個工具：phase-preproc-wop（每個 subagent 第一步）/ elicit-wop（Phase 1）/ think-wop（Phase 3）/ coverage-wop（Phase 2 Part C + Phase 4）
+  → ground-wop 依賴四個工具：phase-preproc-wop（每個 subagent 第一步）/ elicit-wop（Phase 1）/ think-wop（Phase 1 [procedural-schema] + Phase 3）/ coverage-wop（Phase 2 Part C + Phase 4）
   → ground-wop 與 skill-creator-wop 同屬 WOP 基礎設施層，互不依賴；skill-creator-wop 不在 ground-wop 的依賴鏈中
-  → Phase 3 的子空間分析工具固定為 think-wop；Phase 2 Part C 與 Phase 4 的覆蓋工具固定為 coverage-wop；不路由至其他工具
+  → Phase 1 的程序性知識激活工具固定為 think-wop；Phase 3 的節點填充工具固定為 think-wop；Phase 2 Part C 與 Phase 4 的覆蓋工具固定為 coverage-wop；不路由至其他工具
 
 Subagent 架構
   → Phase 1、2、3、4、5 各自開獨立 subagent，context 互不污染
