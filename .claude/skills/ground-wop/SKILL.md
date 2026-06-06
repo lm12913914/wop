@@ -202,6 +202,10 @@ ground-wop 有 5 個執行階段。Phase 1 與 Phase 2 Part A 可平行（無狀
 
 **edges**：
 - 按 exec graph 拓樸執行每個節點（SC 型按序、OP 型並行、Iterator 型含回邊循環直至退出條件成立）
+- **[extract-step]**（每個節點執行完成後立即執行）：
+  - 問：「此節點的輸出是否揭示了當前 exec graph 尚未覆蓋的分析缺口？」
+  - 有缺口 → 具體化為路徑獨立的輸出屬性宣告，追加至 exec graph 尾端後繼續執行；新節點受同樣 [B-edges] / [A-commit-edges] 約束
+  - 無缺口 → 繼續下一個預定節點
 - 遵守 Phase 2 接地執行框架中的 oracle_decl 感知邊界宣告（哪些判斷需向 user 確認）
 - 遵守接地執行框架中的 edges 執行約束（[A-invariants] 頂層 edges 的 domain 約束 + [A-commit-edges] 的 domain-specific 義務 + [B-edges] 的 oracle 義務）
 - tool oracle 填補自動接受，不向 user 確認
@@ -224,9 +228,9 @@ ground-wop 有 5 個執行階段。Phase 1 與 Phase 2 Part A 可平行（無狀
 
 **validation**：
 - 正向：exec graph 所有節點已按拓樸執行；接地執行框架中的 oracle 義務未省略；[A-commit-edges] 義務在對應輸出段落中可辨識；[audience-prior-check] 已執行（所有受眾群體需求均已對照，缺口已補入或確認無缺口）
-- 反向：若 [A-commit-edges] 義務靜默省略、或 [audience-prior] 存在但 [audience-prior-check] 被跳過，則此 phase 未通過
+- 反向：若 [A-commit-edges] 義務靜默省略、或 [audience-prior] 存在但 [audience-prior-check] 被跳過、或 [extract-step] 被系統性跳過（而非確認無缺口後繼續），則此 phase 未通過
 
-**completeness-termination**（宣告依賴型）：exec graph 所有節點是否已按拓樸執行完畢？
+**completeness-termination**（宣告依賴型）：exec graph 所有節點是否已按拓樸執行完畢，且最後一輪 [extract-step] 未產出新節點？
 
 **output-compression**：N/A（chain 終點）
 
