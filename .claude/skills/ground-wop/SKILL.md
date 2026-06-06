@@ -49,10 +49,11 @@ ground-wop 有 5 個執行階段。Phase 1 與 Phase 2 Part A 可平行（無狀
   - 產出：`[audience-prior]` 加入 oracle context，作為 [procedural-schema] 的校準輸入
 - **程序性知識激活（[procedural-schema]）**（[audience-prior] 完成後執行）：
   - 以 B-source 識別任務類型（說明型 / 分析型 / 設計型 / 產出型 / 評估型等；任務類型不明確時枚舉候選集後逐一激活）
-  - 攜帶 `[audience-prior]`，對已識別的任務類型呼叫 think-wop：「此任務類型作為一個認知行為，其核心結構是什麼？執行成功時對象（受眾/讀者）發生了什麼認知事件？執行失敗時通常在哪裡斷掉？已知受眾先驗狀態：[audience-prior]——針對此受眾，哪些誤解最需要被明確處理？哪些認知事件是對此受眾最重要的成功條件？有哪些輸出形式（格式、結構、錨點）適合此任務類型與受眾組合的認知目標？」
+  - 攜帶 `[audience-prior]`，對已識別的任務類型呼叫 think-wop：「此任務類型作為一個認知行為，其核心結構是什麼？執行成功時對象（受眾/讀者）發生了什麼認知事件？執行失敗時通常在哪裡斷掉？已知受眾先驗狀態：[audience-prior]——針對此受眾，哪些誤解最需要被明確處理？哪些認知事件是對此受眾最重要的成功條件？有哪些輸出形式（格式、結構、錨點）適合此任務類型與受眾組合的認知目標？此任務分解後的各主要輸出節點，各自需要什麼認知拓樸類型？（收斂型：多線索→單結論 / 發散型：單主題→多向探索 / 對比型：多維度→差異矩陣 / 複合型：上述組合）——各拓樸類型選擇依據是什麼？」
     - think-wop 負責子空間選擇並在對應數學結構內深探（此問題通常路由至有向圖類——映射認知事件的因果鏈；或商空間類——枚舉認知框架的構成要素）
     - think-wop 的 anti-averaging 閘確保框架激活不退化為直覺列舉
   - think-wop 產出結果作為 `[procedural-schema]` 加入 oracle context，供後續 [cognitive-ops] 步驟使用；[procedural-schema] 激活的是任務類型的認知框架（普遍適用），非 domain 特定的內容方法
+  - think-wop 產出的拓樸識別結果作為 `[output-topology]` 加入 oracle context（格式：節點主題 → 拓樸類型及選擇依據）；供 Phase 3 3b 節點填充時作為形狀約束輸入
 - **認知操作維度追加**（[procedural-schema] 激活完成後執行）：
   - 若 oracle context 識別出多個消費者類型（讀者類型、使用者角色、用途場景等），檢驗 nominal goal 是否對所有類型均對應相同認知操作
   - 判斷問題：「各消費者類型在達成此 nominal goal 時，需要的認知操作是否相同？」
@@ -67,12 +68,12 @@ ground-wop 有 5 個執行階段。Phase 1 與 Phase 2 Part A 可平行（無狀
 - 強制維度清單是否完整（oracle_decl 本身可能有遺漏，此覆蓋不超出 oracle_decl 範圍）
 
 **validation**：
-- 正向：強制維度清單已從 oracle_decl user oracle 項目產出（無目標技能時清單為空）；清單中每個項目均有 tool oracle 自答值；elicit-wop 問題形成步驟已執行；[audience-prior] 已激活（含受眾群體識別、先驗知識、典型誤解、所需認知操作）；[procedural-schema] 已攜帶 [audience-prior] 激活（含受眾校準版認知框架：成功認知事件、失效斷點、受眾前置誤解、適配輸出形式）；[cognitive-ops]（若多消費者類型）從 [procedural-schema] 取認知框架要素並對應各消費者類型
-- 反向：若強制維度清單未產出、任一強制維度項目無對應值、跳過問題形成步驟直接進入後續 phase、或 [procedural-schema] 激活步驟被跳過，則此 phase 未通過
+- 正向：強制維度清單已從 oracle_decl user oracle 項目產出（無目標技能時清單為空）；清單中每個項目均有 tool oracle 自答值；elicit-wop 問題形成步驟已執行；[audience-prior] 已激活（含受眾群體識別、先驗知識、典型誤解、所需認知操作）；[procedural-schema] 已攜帶 [audience-prior] 激活（含受眾校準版認知框架：成功認知事件、失效斷點、受眾前置誤解、適配輸出形式）；[output-topology] 已激活（各輸出節點 → 拓樸類型及選擇依據）；[cognitive-ops]（若多消費者類型）從 [procedural-schema] 取認知框架要素並對應各消費者類型
+- 反向：若強制維度清單未產出、任一強制維度項目無對應值、跳過問題形成步驟直接進入後續 phase、[procedural-schema] 激活步驟被跳過、或 [output-topology] 未產出，則此 phase 未通過
 
 **completeness-termination**（宣告依賴型）：oracle_decl 的所有 user oracle 項目是否均有 tool oracle 對應值，且問題形成步驟是否已執行？
 
-**output-compression**：`phase:1 mandatory_dims:[N] coverage:[N/N] source:tool-oracle-self-answer audience_prior:[受眾群體→先驗狀態|誤解] procedural_schema:[task_type:任務類型 audience_calibrated:true cognitive_frame:[成功事件|失效斷點|前置誤解|輸出形式]] cognitive_ops:[消費者類型→操作|N/A]`
+**output-compression**：`phase:1 mandatory_dims:[N] coverage:[N/N] source:tool-oracle-self-answer audience_prior:[受眾群體→先驗狀態|誤解] procedural_schema:[task_type:任務類型 audience_calibrated:true cognitive_frame:[成功事件|失效斷點|前置誤解|輸出形式]] output_topology:[節點主題→拓樸類型] cognitive_ops:[消費者類型→操作|N/A]`
 
 **context-requirements**：N/A（chain 起點）
 
@@ -154,16 +155,17 @@ ground-wop 有 5 個執行階段。Phase 1 與 Phase 2 Part A 可平行（無狀
     - Phase 5 輸出起始處標示：「以動態推導不變量執行（宣告依賴型強度）」
   - 圖拓樸固定後才進入 3b，不得跳過
 - **3b（節點填充）**：
-  - 對每個節點，以 think-wop 填充：輸入為「此節點在 graph 中的位置 + oracle context + 該節點對應的 [A-commit-edges]（若有）」
-  - think-wop 問題形式：「在 [graph 位置]，以 [oracle context] 為情境，需要哪些輸出不變量確保此節點目標達成？」
+  - 對每個節點，以 think-wop 填充：輸入為「此節點在 graph 中的位置 + oracle context（含 [output-topology] 拓樸類型約束）+ 該節點對應的 [A-commit-edges]（若有）」
+  - think-wop 問題形式：「在 [graph 位置]，以 [oracle context] 為情境，此節點的認知拓樸類型為 [output-topology 對應值]——需要哪些輸出不變量確保此節點目標達成？」
   - 每個節點必須是路徑獨立的輸出屬性宣告，不得是執行步驟描述
+  - 每個節點必須包含 **[completion-signal]**：「此節點的輸出不變量在最終輸出中成立的可觀察條件是什麼？」（格式：若輸出包含 X 且 X 滿足 Y，則此節點成立）
   - think-wop 的三向核查由 think-wop 自身保證，subagent 不另行驗收
 
 **oracle**：think-wop 子空間路由是否最有成效（think-wop 自身的三向核查覆蓋此判斷）
 
 **validation**：
-- 正向：3a 已固定圖拓樸（有 [A-arch-type] 依據或有推導根據）；3b 已填充所有節點；每個節點為路徑獨立的輸出屬性宣告；節點能反映 [A-commit-edges] 的執行義務
-- 反向：若 3a 被跳過（直接生成平面清單，無圖結構）、節點含執行步驟描述、或未反映 [A-commit-edges] 義務，則此 phase 未通過
+- 正向：3a 已固定圖拓樸（有 [A-arch-type] 依據或有推導根據）；3b 已填充所有節點；每個節點為路徑獨立的輸出屬性宣告；節點能反映 [A-commit-edges] 的執行義務；每個節點包含 [completion-signal]（可觀察條件宣告）
+- 反向：若 3a 被跳過（直接生成平面清單，無圖結構）、節點含執行步驟描述、未反映 [A-commit-edges] 義務、或節點缺少 [completion-signal]，則此 phase 未通過
 
 **completeness-termination**（宣告依賴型）：3a 圖拓樸是否已固定，3b 所有節點是否均已填充？
 
@@ -202,10 +204,13 @@ ground-wop 有 5 個執行階段。Phase 1 與 Phase 2 Part A 可平行（無狀
 
 **edges**：
 - 按 exec graph 拓樸執行每個節點（SC 型按序、OP 型並行、Iterator 型含回邊循環直至退出條件成立）
-- **[extract-step]**（每個節點執行完成後立即執行）：
-  - 問：「此節點的輸出是否揭示了當前 exec graph 尚未覆蓋的分析缺口？」
-  - 有缺口 → 具體化為路徑獨立的輸出屬性宣告，追加至 exec graph 尾端後繼續執行；新節點受同樣 [B-edges] / [A-commit-edges] 約束
-  - 無缺口 → 繼續下一個預定節點
+- **[extract-step]**（每個節點執行完成後立即執行，包含兩個問題）：
+  - **Part 1（規格符合核查）**：「此節點的執行輸出是否滿足節點 [completion-signal] 宣告的可觀察條件？」
+    - 滿足 → 進入 Part 2
+    - 不滿足 → 補充輸出直至 [completion-signal] 成立後，再進入 Part 2
+  - **Part 2（前沿擴展核查）**：「此節點的輸出是否揭示了當前 exec graph 尚未覆蓋的分析缺口？」
+    - 有缺口 → 具體化為路徑獨立的輸出屬性宣告，追加至 exec graph 尾端後繼續執行；新節點受同樣 [B-edges] / [A-commit-edges] 約束
+    - 無缺口 → 繼續下一個預定節點
 - 遵守 Phase 2 接地執行框架中的 oracle_decl 感知邊界宣告（哪些判斷需向 user 確認）
 - 遵守接地執行框架中的 edges 執行約束（[A-invariants] 頂層 edges 的 domain 約束 + [A-commit-edges] 的 domain-specific 義務 + [B-edges] 的 oracle 義務）
 - tool oracle 填補自動接受，不向 user 確認
