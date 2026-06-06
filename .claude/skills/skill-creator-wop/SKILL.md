@@ -131,7 +131,7 @@ skill-creator-wop 有 9 個執行階段，各階段有明確的狀態輸入/輸�
                  OP 適用於操作同質（各 commit 為同類型不變量）與異質（各 commit 性質不同但互相獨立）兩種情形
                  若所有 commit 操作類型相同（同質），通常折疊為單一 OP commit + 分散計量型結構類型
        有依賴 → Sequential Chain (SC)：每個 commit = 一個執行階段，含 output-compression 和 context-requirements
-                 設計動機：rework 能定位到具體失效階段精確修復（rew×arc）
+                 設計動機：外部修正信號（人類 feedback 或工具失敗）能定位到具體失效階段精確修正（rew×arc）
                  若各階段操作類型相同（同質，如「N 次精練」），仍以 SC 設計（固定次數不得誤路由至 Iterator）；
                    Iterator 是次數可變的；固定 N 次同質鏈是 SC 的合法子情形
 
@@ -250,11 +250,11 @@ skill-creator-wop 有 9 個執行階段，各階段有明確的狀態輸入/輸�
     強度標示已向 user 透明化該限制，無需另行向 user 確認；
     oracle 槽位只收錄需要 user 提供資訊才能解決的缺口
   - validation：驗收機制設計為雙向——正向識別通過 + 反向識別失敗（防止偽滿足態）；單向不得定稿（cs×val）
-  - completeness-termination：必須為迭代退出條件（「property 是否成立？」），不得為步驟清單（cs×rew）；
+  - completeness-termination：必須為可供外部評估的問題（「property 是否成立？」），不得為步驟清單（cs×rew）；
     設計後追問：「走完所有設計步驟後，仍可對『property 是否成立？』答否嗎？」
     能答「否」→ 合法退出條件；不能 → 已退化為清單，必須重設計（rew×int）；
-    有品質要求的 commit 必須設計入迭代循環（生成→評估→重寫），completeness-termination 是迭代出口——
-      回答「否」時迭代繼續，不得以步驟完成替代 property 滿足（rew×int）；
+    有品質要求的 commit 必須設計可接受外部修正的輸出結構（人類 reviewer 或工具能精準定位缺口），completeness-termination 是外部評估的錨點問題——
+      迭代由外部信號觸發（人類 feedback 或工具失敗），不由 agent 自評觸發；不得以步驟完成替代 property 滿足（rew×int）；
     completeness-termination 宣告須標示完整性強度（cs×com）：枚舉依賴型 / 宣告依賴型 / 結構保證型；
     若此 commit 涉及枚舉操作且存在感知域不重疊的外部補全工具 →
       completeness-termination 可升格標示宣告依賴型（收斂迴圈升格，工具無新增即收斂）
