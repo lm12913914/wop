@@ -19,7 +19,7 @@ Scope: 21 principles files, C(21,2)=210 pairs. 153 stable pairs (pre-convergence
 | commit-structure-principles × oracle-principles | valid_edge | stable — recheck 確認 edge 不變 |
 | commit-structure-principles × perspective-principles | valid_edge | stable — recheck 確認 edge 不變 |
 | commit-structure-principles × ratchet-principles | valid_edge | stable — recheck 確認 edge 不變 |
-| commit-structure-principles × rework-principles | valid_edge | stable — recheck 確認 edge 不變 |
+| commit-structure-principles × rework-principles | valid_edge | recheck 確認 edge 不變（rework-principles 刪除不變量 A，命題已更新反映外部信號觸發模型） |
 | commit-structure-principles × solidify-principles | valid_edge | stable — recheck 確認 edge 不變 |
 | commit-structure-principles × sparse-principles | valid_edge | stable — recheck 確認 edge 不變 |
 | commit-structure-principles × validation-principles | valid_edge | stable — recheck 確認 edge 不變 |
@@ -41,7 +41,7 @@ Scope: 21 principles files, C(21,2)=210 pairs. 153 stable pairs (pre-convergence
 | architecture-principles × oracle-principles | valid_edge | stable |
 | architecture-principles × perspective-principles | valid_edge | stable |
 | architecture-principles × ratchet-principles | valid_edge | stable |
-| architecture-principles × rework-principles | valid_edge | stable |
+| architecture-principles × rework-principles | valid_edge | recheck 確認 edge 不變（rework-principles 修訂，命題已更新） |
 | architecture-principles × solidify-principles | valid_edge | stable |
 | architecture-principles × sparse-principles | valid_edge | stable |
 | architecture-principles × validation-principles | valid_edge | stable |
@@ -66,11 +66,14 @@ Scope: 21 principles files, C(21,2)=210 pairs. 153 stable pairs (pre-convergence
 | commit-structure-principles × harness-principles | null_edge |
 | rework-principles × harness-principles | null_edge |
 
-## 其他 121 組 valid edges（stable，非 arc pairs，非 null edges）
-
-status: stable — 所有條目保留自上次 compile，本次未重新掃描（無涉 arc 之修改）。
+## 其他 valid edges
 
 涵蓋的 principles 組合：abstraction, applicability, averaging, commit-principles, commit-structure-principles, completeness, harness, intent, invariance, mechanism-derivability, oracle, perspective, ratchet, rework, solidify, sparse, validation 之間的兩兩 valid edges（排除上述 null edges）。
+
+**Rework-principles 相關配對**（本次 recheck，rework-principles 刪除不變量 A，命題已全部更新）：
+rework × abstraction、rework × applicability、rework × averaging、rework × commit-principles、rework × completeness、rework × intent、rework × invariance、rework × mechanism-derivability、rework × oracle、rework × perspective、rework × ratchet、rework × solidify、rework × sparse、rework × validation — 共 14 對，全部保留 valid_edge，命題已更新反映外部信號觸發模型。
+
+**其餘 107 對**（stable）：所有條目保留自上次 compile，本次未重新掃描。
 
 ## convergence-closure-principles pairs（stable）
 
@@ -90,7 +93,7 @@ status: stable — 所有條目保留自上次 compile，本次未重新掃描�
 | convergence-closure-principles × oracle-principles | valid_edge |
 | convergence-closure-principles × perspective-principles | valid_edge |
 | convergence-closure-principles × ratchet-principles | null_edge |
-| convergence-closure-principles × rework-principles | valid_edge |
+| convergence-closure-principles × rework-principles | valid_edge | recheck 確認 edge 不變（rework-principles 修訂，命題已更新） |
 | convergence-closure-principles × solidify-principles | null_edge |
 | convergence-closure-principles × sparse-principles | valid_edge |
 | convergence-closure-principles × validation-principles | valid_edge |
@@ -114,7 +117,7 @@ status: stable — 所有條目保留自上次 compile，本次未重新掃描�
 | deficiency-tracing-principles × oracle-principles | valid_edge |
 | deficiency-tracing-principles × perspective-principles | valid_edge |
 | deficiency-tracing-principles × ratchet-principles | valid_edge |
-| deficiency-tracing-principles × rework-principles | valid_edge |
+| deficiency-tracing-principles × rework-principles | valid_edge | recheck 確認 edge 不變（rework-principles 修訂，命題已更新） |
 | deficiency-tracing-principles × scope-matching-principles | valid_edge |
 | deficiency-tracing-principles × solidify-principles | valid_edge |
 | deficiency-tracing-principles × sparse-principles | valid_edge |
@@ -139,7 +142,7 @@ status: stable — 所有條目保留自上次 compile，本次未重新掃描�
 | scope-matching-principles × oracle-principles | valid_edge |
 | scope-matching-principles × perspective-principles | valid_edge |
 | scope-matching-principles × ratchet-principles | valid_edge |
-| scope-matching-principles × rework-principles | valid_edge |
+| scope-matching-principles × rework-principles | valid_edge | recheck 確認 edge 不變（rework-principles 修訂，命題已更新） |
 | scope-matching-principles × solidify-principles | valid_edge |
 | scope-matching-principles × sparse-principles | valid_edge |
 | scope-matching-principles × validation-principles | valid_edge |
