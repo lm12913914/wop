@@ -152,26 +152,30 @@ Agent C 觸發充分性
 
 ### Commit D：框架協商
 
-**intent**：ENTJ 已逐條回應 INTP 的 Ti 驗證挑戰（接受修改框架 / Te 邏輯防守），INTP 的 Ti 已檢查每個防守的邏輯完整性；所有挑戰均已解決或升格 user，框架已確定。
+**intent**：ENTJ 已對每條 INTP 的 Ti 驗證挑戰做相關性分類（frame-relevant / execution-level），INTP 的 Ti 已驗證分類是否邏輯成立；frame-relevant 的挑戰均已解決或升格，execution-level 的挑戰已延後至 cogloop-wop tension_landscape，框架已確定。
 
 **edges**：
 - 若 `challenges:none` → 跳過，標記 Commit D: N/A，框架直接確定
 - 協商序列（每條挑戰，獨立追蹤）：
-  1. **ENTJ 回應**：接受（修改 t_fe_core）| Te 防守（提供外部依據解釋為何挑戰不成立）
-  2. **INTP Ti 審查**：防守在 Ti 看來邏輯完整 → 挑戰已解決；防守有邏輯漏洞 → 標記未解決，進入下一輪
-- **終止條件（張力驅動，不是輪數驅動）**：
-  - 所有挑戰已解決 → 框架確定，退出 Commit D
-  - INTP 的 Ne 確認無法產生更多 Ti 驗證挑戰 → 框架確定，退出 Commit D
-- **升格條件（逐條，不是整批）**：某條挑戰在 ENTJ 多次回應後，INTP 的 Ti 仍確認邏輯缺口存在且無法在此任務範圍內解決 → 升格**該條挑戰**給 user；其他挑戰繼續正常協商
-- **框架修改義務**：ENTJ 每次接受挑戰後，更新 `entj_frame.t_fe_core`；不得「接受但不修改」
+  1. **ENTJ 相關性分類（Ni 判斷）**：
+     - `frame-relevant`：「這條挑戰如果未解決，t_fe_core 本身就是錯的」→ 必須在框架確定前處理
+     - `execution-level`：「這是真實的邏輯問題，但屬於如何執行的問題，不影響問題定義本身」→ 延後進入 cogloop-wop tension_landscape
+  2. **INTP Ti 驗證分類**：「ENTJ 的分類邏輯上成立嗎？這條挑戰真的不需要改變 t_fe_core 就能處理嗎？」
+     - 同意分類 → 執行下一步
+     - 不同意分類（認為此挑戰確實需要改變 t_fe_core）→ 挑戰維持 frame-relevant，進入步驟 3
+  3. **frame-relevant 挑戰的協商**：ENTJ 回應（接受修改 t_fe_core / Te 防守）→ INTP Ti 審查防守邏輯完整性
+     - 防守邏輯完整 → 挑戰已解決
+     - 防守仍有邏輯缺口且無法在此任務範圍內解決 → 升格**該條挑戰**給 user
+- **終止條件**：所有挑戰均已分類，且 INTP Ti 同意分類；frame-relevant 挑戰均已解決或升格；execution-level 挑戰已記錄待移入 tension_landscape
+- **框架修改義務**：ENTJ 每次接受 frame-relevant 挑戰後，更新 `entj_frame.t_fe_core`；不得「接受但不修改」
 
 **oracle**：協商失敗升格（見 Oracle Decl）
 
 **validation**：
-- 正向：每條挑戰均有 ENTJ 回應 + INTP Ti 審查；已解決的挑戰有明確結論；升格的是具體挑戰而非整批；最終 t_fe_core 已更新
-- 反向：若有挑戰未回應、Ti 審查被跳過、以整批輪數上限觸發升格（而非具體挑戰無法解決）、或 ENTJ 宣稱接受但 t_fe_core 未更新，則此 commit 未通過
+- 正向：每條挑戰均有 ENTJ 相關性分類 + INTP Ti 驗證；frame-relevant 挑戰均已解決或升格；execution-level 挑戰已記錄；最終 t_fe_core 已更新
+- 反向：若有挑戰未分類、Ti 驗證分類被跳過、ENTJ 用「execution-level」規避所有挑戰（而 INTP Ti 未審查）、或 ENTJ 接受挑戰但 t_fe_core 未更新，則此 commit 未通過
 
-**completeness-termination**（宣告依賴型）：所有 Ti 驗證挑戰是否均已解決或逐條升格？且 INTP 的 Ne 是否已確認無法產生更多有效挑戰？
+**completeness-termination**（宣告依賴型）：所有 Ti 驗證挑戰是否均已分類（frame-relevant / execution-level），且分類是否均經 INTP Ti 驗證，且 frame-relevant 挑戰是否均已解決或升格？
 
 **output-compression**：`negotiation:[rounds:N resolved:N escalated:N final_t_fe_core:摘要]`
 
@@ -252,10 +256,11 @@ INTP Ti 過濾義務
   → 禁止把所有 Ne 替代框架直接提交給 ENTJ（即使 agent 主觀認為都值得考慮）
   → Ti 過濾後為空是合法結果，不代表 INTP 失職
 
-協商張力驅動終止義務
-  → Commit D 不設硬性輪數上限；終止條件是「所有挑戰已解決」或「INTP 的 Ne 確認無法產生更多 Ti 驗證挑戰」
-  → 升格條件是「某條具體挑戰在多輪後 Ti 仍確認邏輯缺口存在且在此任務範圍內無法解決」——升格的是該條挑戰，不是整批辯論
-  → 禁止以輪數上限觸發升格；升格只能由具體挑戰的不可解性觸發
+協商終止義務
+  → Commit D 不設硬性輪數上限；終止條件是「所有挑戰均已分類且 INTP Ti 同意分類，且 frame-relevant 挑戰均已解決或升格」
+  → ENTJ 的相關性分類（frame-relevant / execution-level）是 Ni 判斷，不是規避機制——INTP 的 Ti 必須驗證每個分類的邏輯成立性
+  → 升格條件是「某條 frame-relevant 挑戰多輪後 Ti 仍確認邏輯缺口存在且無法在此任務範圍內解決」——升格的是該條挑戰，不是整批辯論
+  → execution-level 挑戰不在 Commit D 內解決；記錄後移入 cogloop-wop 的 tension_landscape 作為 ne-type 或 si-type 張力
 
 框架注入義務
   → cogloop-wop 的 t_fe_core 來自協商結果，不得在執行中重新推導
