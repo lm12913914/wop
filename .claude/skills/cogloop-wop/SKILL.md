@@ -97,29 +97,34 @@ Commit 1（Setup）為 SC 起點；Commit 2（Execution Loop）為 Iterator（�
 
 **edges**：
 - **Coordinator 全局持有**：intent + frontier 方向集合 + running understanding
+- **Running Understanding 結構**（含 values_ledger）：
+  - task_meaning + audience_orientation（動態，隨 Fe 校準更新）
+  - 累積的 learning 摘要 + 當前最重要的理解
+  - values_ledger：每次 hwop-fi 標記的價值觀察（感覺偏離/感覺重要/感覺不能做）
 - **每輪 Coordinator 操作序列**：
   1. **hwop-si**（跨步一致性）：「最新 learning 與 running understanding 有何矛盾或模式？」
-  2. **hwop-ni**（問句形式 C）：「給定當前理解，frontier 中哪個方向最能揭示什麼？」
-     + **hwop-ne**（問句形式 B，條件執行）：「此 learning 是否暗示有新方向加入 frontier？」
-  3. 情境化選定方向（結合 running understanding）後傳給 Iteration Subagent
-  4. 接收回傳：`learning + pre_fi + post_fi + si_issues + frontier_updates`
-  5. 更新 running understanding（整合 learning + fi 結果 + si_issues）
-  6. **hwop-ti**（問句形式 B）：依 frontier_updates 更新方向集合
-  7. **hwop-fe**（終止判斷）：「給定 intent 和 running understanding，繼續是否仍值得？」
+  2. **hwop-ne**（問句形式 B）：把最新 learning 拆成具體元素，對每個元素問「還可以指向哪裡」
+  3. **hwop-ni**（問句形式 C）：「從多個維度考量，frontier 中哪個方向反覆浮現為最值得的？」
+  4. 情境化選定方向（結合 running understanding）後傳給 Iteration Subagent
+  5. 接收回傳：`learning + pre_fi + post_fi + si_issues + fi_ledger_updates + frontier_updates + fe_tension`
+  6. **hwop-fe**（問句形式 B，動態場域校準）：「本輪產出後，受眾的張力狀態是什麼？audience_orientation 是否需要修正？」
+  7. 更新 running understanding（整合 learning + fi_ledger_updates + si_issues + fe_tension + audience 修正）
+  8. **hwop-ti**（問句形式 B）：依 frontier_updates + fe 新張力更新方向集合
+  9. **hwop-fe**（問句形式 C，終止判斷）：「受眾帶著當前所有產出離開，他們的場域是和諧的嗎？」
      → 停止 → 進入 Commit 3；繼續 → 下一輪
 
 - **Iteration Subagent（每輪獨立 context）**：
-  - 輸入：情境化方向 + running understanding + intent
-  - 每輪六步執行序列：
-    1. **hwop-ni**（問句形式 A）：生成此步的 commit（framing effect）
-    2. **hwop-fi**（執行前）：「這個 framing 感覺對嗎？真的服務於 intent？」
-       → 若否 → 回到 Step 1 修正 framing（最多 2 次）
+  - 輸入：情境化方向 + running understanding（含 values_ledger）+ intent
+  - 每輪七步執行序列：
+    1. **hwop-ni**（問句形式 A）：強制多角度考量後收斂到單一 commit（framing effect）
+    2. **hwop-fi**（執行前，形式 A）：對照 values_ledger 確認 framing 不觸犯已有標記
+       → 若觸犯 → 回到 Step 1 修正 framing（最多 2 次）
     3. **Se**：在 commit 的 framing context 下直接執行產出
-    4. **hwop-ni**（問句形式 B）：「這步揭示的最重要洞見是什麼？」
-    5. **hwop-fi**（執行後）：「這個產出感覺真實嗎？還是偏離了 intent？」
+    4. **hwop-ni**（問句形式 B）：「在不同解讀角度下，哪個洞見反覆出現？」
+    5. **hwop-fi**（執行後，形式 B）：確認真實感 + 更新 values_ledger
     6. **hwop-si**：「這個產出與 running understanding 的先前內容一致嗎？」
     7. **hwop-ti**（問句形式 B）：「給定 learning + fi + si，frontier 需要什麼改變？」
-  - 輸出：`learning + pre_fi + post_fi + si_issues + frontier_update_suggestions`
+  - 輸出：`learning + pre_fi + post_fi + fi_ledger_updates + si_issues + frontier_update_suggestions`
 
 - **Coordinator 不直接執行任務內容**；所有產出來自 Iteration Subagent 的 Se 步驟
 - **每個 Iteration Subagent 開始時**：phase-preproc-wop（Type B 補償，取相關 lens edges）
@@ -129,8 +134,8 @@ Commit 1（Setup）為 SC 起點；Commit 2（Execution Loop）為 Iterator（�
 - hwop-fe 終止充分性（何時視為「intent 已滿足」）
 
 **validation**：
-- 正向：每輪均執行完整六步序列；running understanding 在每輪後更新；frontier 集合在每輪後反映最新 learning；hwop-fe 終止決策有明確理由
-- 反向：若任一輪跳過 hwop-fi（前置或後置）、running understanding 未更新、或 hwop-fe 因 frontier 空而非因 intent 滿足而終止，則此 commit 未通過
+- 正向：每輪均執行完整七步序列；running understanding（含 values_ledger）在每輪後更新；hwop-fe 動態校準每輪執行；hwop-fe 終止決策基於場域和諧感
+- 反向：若任一輪跳過 hwop-fi（前置或後置）、values_ledger 未更新、hwop-fe 動態校準被跳過、running understanding 的 audience_orientation 從未被修正（哪怕 learning 已改變對受眾的理解）、或 hwop-fe 因 frontier 空而非因場域和諧而終止，則此 commit 未通過
 
 **completeness-termination**（宣告依賴型）：hwop-fe 是否判定 intent 已滿足（內容性終止，非結構性）？
 
