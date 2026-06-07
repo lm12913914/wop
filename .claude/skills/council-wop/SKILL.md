@@ -143,6 +143,13 @@ Commit F frame_threatened 升格
   - 否 → 偵測主要框架錯誤類型（從任務描述語義判斷）並選定搭配
   - 邊界案例升格 user 確認
   - 產出：`pairing { executor, challenger, mode, error_type, commit_e_needed }`
+- **[可選] Sub-step 2b：多 Executor 型別比較（框架性質高度不明確時）**
+  - 適用場景：框架性質不清楚，單用 ENTJ 覆蓋選擇仍感覺不足
+  - Coordinator 同時呼叫兩個 executor subagents（如 ENTJ + INTJ，或 INTJ + INFJ）
+  - 每個 subagent 獨立接收 `role_ref + task_description + intent`；返回各自的 t_fe_core
+  - Coordinator 比較兩份框架，選定與任務語義更吻合的型別作為主 executor
+  - 副 executor 的洞見可補充進 key_assumptions，供 challenger 攻擊
+  - **預設不執行**；僅在框架歧義明顯時使用（代價：多一次 subagent 呼叫）
 
 **oracle**：框架不確定性邊界；搭配選擇充分性（見 Oracle Decl）
 
@@ -166,19 +173,20 @@ Commit F frame_threatened 升格
 - 呼叫對象：Commit A 選定的 executor 角色（refs/agent-{executor}.md）
 - Subagent 接收：`role_ref + task_description + intent`
 - **不接收**：任何挑戰、其他角色的觀點、或 challenger 的存在（防止錨定）
-- Subagent 返回：`{ t_fe_core, reasoning, key_assumptions }`
+- Subagent 返回：`{ t_fe_core, argument_chains: [{ premise, inference, conclusion, confidence: "strong|medium|weak" }], key_assumptions }`
 
 **Coordinator 義務**：
 - 驗證返回是否為單一框架；若含「可能是 A 或 B」→ 重新呼叫 subagent
 - 若 subagent 標記 `converge_failed` → 升格 user，不繼續
+- `argument_chains` 不得為空——每個核心論點都需要建立邏輯鏈，供 challenger 直接攻擊
 
 **用戶在場模式**：executor subagent 以對話中已浮現的資訊為主要輸入，補充 task_description
 
 **oracle**：Subagent 輸出有效性（見 Oracle Decl）
 
 **validation**：
-- 正向：t_fe_core 是單一清楚的陳述；有主導功能支撐的 reasoning；key_assumptions 已列出
-- 反向：若 t_fe_core 含「可能是...或...」、reasoning 缺失、key_assumptions 為空，或 coordinator 未驗證即繼續，則此 commit 未通過
+- 正向：t_fe_core 是單一清楚的陳述；argument_chains 每條有 premise/inference/conclusion/confidence 四欄；key_assumptions 已列出
+- 反向：若 t_fe_core 含「可能是...或...」、argument_chains 缺失或為空、key_assumptions 為空，或 coordinator 未驗證即繼續，則此 commit 未通過
 
 **completeness-termination**（宣告依賴型）：executor_frame 是否已產出且為單一收斂框架？
 
@@ -194,10 +202,12 @@ Commit F frame_threatened 升格
 
 **Subagent 呼叫規格**：
 - 呼叫對象：Commit A 選定的 challenger 角色（refs/agent-{challenger}.md）
-- Subagent 接收：`role_ref + executor_frame（t_fe_core + key_assumptions）`
+- Subagent 接收：`role_ref + executor_frame（t_fe_core + argument_chains + key_assumptions）`
 - **不接收**：executor 的思考過程（只看結論，保持批判獨立性）；其他角色觀點
 - Subagent 操作（依功能棧，見各 refs）：
-  - INTP：Ne 展開替代框架 → Ti 過濾邏輯缺口 → Si 補充歷史矛盾
+  - INTP：argument_chains 逐條邏輯審查（Ti 先行）→ Ne 展開替代框架 → Ti 過濾邏輯缺口 → Si 補充歷史矛盾
+  - ENTP：argument_chains 逐條審查（Ne 視角）→ Ne 全展開替代框架 → Ti 過濾有效缺口
+  - ENFP：argument_chains 前提真實性審查（Fi 視角）→ Ne 展開排除的可能性 → Fi 過濾價值問題
   - INFP：Ne 展開替代視角 → Fi 過濾真實性問題
   - ENFJ：Fe 掃描利害關係人 → Ni 識別關係模式 → Ti 驗證邏輯成立性
 - Subagent 返回：`{ validated_challenges: [...] }`（空陣列為合法結果）
@@ -235,17 +245,26 @@ Commit F frame_threatened 升格
    - defense_accepted:false → 回到步驟 1（下一輪）
    - 多輪後 challenger 仍不接受 → 升格 user（該條挑戰，不是整批辯論）
 
-**終止條件**：所有挑戰均已完成分類驗證循環；frame-relevant 挑戰均已解決或升格；execution-level 挑戰已記錄
+**框架穩定性驗證（所有挑戰完成分類驗證後執行）**：
+- Coordinator 呼叫同型別的全新 Executor Subagent（驗證型，與辯論中 executor 完全獨立）
+  - 接收：`role_ref + task_description + intent`（**不接收**辯論歷史、current t_fe_core 或任何挑戰內容）
+  - 返回：`{ t_fe_core: string }`（獨立從零收斂）
+- Coordinator 比較辯論後 t_fe_core 與驗證型輸出：
+  - **收斂**（核心方向一致）→ Ni 穩定性確認，鎖定 t_fe_core
+  - **部分偏離**（方向相近但細節不同）→ 差異點加入張力清單，補充最多一輪協商後鎖定
+  - **實質分歧**（核心框架方向不同）→ 差異作為新挑戰，回到分類驗證循環
+
+**終止條件**：所有挑戰均已完成分類驗證循環；frame-relevant 挑戰均已解決或升格；execution-level 挑戰已記錄；同型別驗證型 executor 已確認 Ni 收斂（框架穩定性已驗證）
 
 **Coordinator 義務**：若 `challenges:none` 或 `mode:user_present` → 跳過，標記 Commit D: N/A
 
 **oracle**：Executor 的分類邏輯；協商失敗升格（見 Oracle Decl）
 
 **validation**：
-- 正向：每條挑戰有完整的分類驗證循環；frame-relevant 均已解決或升格；t_fe_core 更新已同步
-- 反向：若任一挑戰跳過分類驗證、executor 以 execution-level 規避所有挑戰但未被 challenger 驗證、或接受後 t_fe_core 未更新，則此 commit 未通過
+- 正向：每條挑戰有完整的分類驗證循環；frame-relevant 均已解決或升格；t_fe_core 更新已同步；驗證型 executor 已呼叫且完成收斂比較
+- 反向：若任一挑戰跳過分類驗證、executor 以 execution-level 規避所有挑戰但未被 challenger 驗證、接受後 t_fe_core 未更新、或驗證型 executor 未呼叫即宣告鎖定，則此 commit 未通過
 
-**completeness-termination**（宣告依賴型）：所有挑戰是否均已完成分類驗證循環，且 frame-relevant 均已解決或升格？
+**completeness-termination**（宣告依賴型）：所有挑戰是否均已完成分類驗證循環，且 frame-relevant 均已解決或升格，且驗證型 executor 已確認 Ni 收斂？
 
 **output-compression**：`negotiation:[rounds:N resolved:M escalated:K final_t_fe_core:摘要]`
 

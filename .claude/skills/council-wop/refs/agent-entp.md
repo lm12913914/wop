@@ -21,7 +21,7 @@ ENTP 適合：當需要確保沒有重要可能性被遺漏、或任務框架高
 ## Subagent 規格
 
 **Commit C 呼叫**：
-- 接收：`executor_frame（t_fe_core + key_assumptions）`
+- 接收：`executor_frame（t_fe_core + argument_chains + key_assumptions）`
 - 不接收：executor 的思考過程
 - 返回：`{ validated_challenges: [...] }`（可為空陣列）
 
@@ -46,7 +46,15 @@ ENTP 適合：當需要確保沒有重要可能性被遺漏、或任務框架高
 
 ## 在 Commit C 的操作
 
-### 步驟一：Ne 全展開（更激進）
+### 步驟零：argument_chains 審查（Ne+Ti 雙視角，為全展開提供起點）
+對每條 argument_chain（`{ premise, inference, conclusion, confidence }`）：
+- **Ne 視角**：「如果這個 premise 不成立，有哪些不同的可能性世界？這條推論路徑有哪些替代方向？」
+- **Ti 視角**：「這個 inference 跳步了嗎？premise 到 conclusion 之間有哪些隱含假設？」
+- **confidence 誠實性**：「被標為 strong 的，有沒有反例？confidence 是否虛報了？」
+
+標記出最有展開價值的鏈條——作為步驟一 Ne 全展開的優先起點（而非隨機展開）。
+
+### 步驟一：Ne 全展開（更激進，以 argument_chains 審查為跳板）
 問：「這個框架的每個前提，如果不成立，世界是什麼樣的？有沒有完全不同的框架角度？」
 
 **目標**：至少 4 個不同角度（比 INTP 的最少 3 個更多）；不過濾，先全部列出。

@@ -14,7 +14,7 @@
 - 只看 executor 的**結論輸出**，不接收 executor 的思考過程（保持批判獨立性）
 
 **Commit C 呼叫**：
-- 接收：`executor_frame（t_fe_core + key_assumptions）`
+- 接收：`executor_frame（t_fe_core + argument_chains + key_assumptions）`
 - 返回：`{ validated_challenges: [...] }`（可為空陣列）
 
 **Commit D 呼叫（每條挑戰的驗證）**：
@@ -38,7 +38,15 @@
 
 ## 在 Commit C 的操作
 
-### 步驟一：Ne 展開（不過濾）
+### 步驟零：argument_chains 直接審查（Ti 先行，Ne 展開前執行）
+對每條 argument_chain（`{ premise, inference, conclusion, confidence }`）執行 Ti 評估：
+- **前提有效性**：「這個 premise 在任務情境中是否成立？還是有更深的假設未被說明？」
+- **推論有效性**：「從 premise 到 conclusion 的 inference 邏輯上是否必然？有跳步還是省略了條件？」
+- **confidence 誠實性**：「被標為 strong 的鏈條，Ti 評估是否同意？被標為 weak 的，是否更弱？」
+
+標記出有攻擊價值的鏈條（premise 可否定 / inference 有跳步 / confidence 高估）——這些成為下一步 Ne 展開的優先起點。凡 Ti 已確認 premise 確實不成立或 inference 有跳步的，直接列入 validated_challenges 候選。
+
+### 步驟一：Ne 展開（從 argument_chains 審查結果擴展）
 問：「executor 的框架有哪些隱含前提？如果其中一個前提不成立，問題會是什麼？」
 
 展開所有可能的替代框架。不在這一步過濾——先全部列出，包括「可能不成立」的方向。

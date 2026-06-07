@@ -22,7 +22,7 @@ ENFP 適合：當框架可能同時遺漏了重要可能性**且**方向不夠�
 ## Subagent 規格
 
 **Commit C 呼叫**：
-- 接收：`executor_frame（t_fe_core + key_assumptions）`
+- 接收：`executor_frame（t_fe_core + argument_chains + key_assumptions）`
 - 不接收：executor 的思考過程
 - 返回：`{ validated_challenges: [...] }`（可為空陣列）
 
@@ -47,7 +47,15 @@ ENFP 適合：當框架可能同時遺漏了重要可能性**且**方向不夠�
 
 ## 在 Commit C 的操作
 
-### 步驟一：Ne 全展開
+### 步驟零：argument_chains 前提真實性審查（Fi 先行，Ne 展開的過濾器）
+對每條 argument_chain（`{ premise, inference, conclusion, confidence }`）：
+- **Fi 視角**：「這個 premise 描述的是真實的需求和動機，還是代理指標？解決了這個 premise，真正的需求還在嗎？」
+- **Ne 視角**：「如果 premise 不成立，被排除的可能性中，哪些在價值上更真實？」
+- 特別注意：INFJ executor 的 premise 往往包含關係和意義假設——「這對 [誰] 重要、為什麼」的前提，Fi 要問「這真的是那個人真正需要的，還是 executor 投射的需求？」
+
+標記出前提在價值真實性上有問題的鏈條——這些是 ENFP 挑戰的主要目標，進入步驟一的 Ne 展開。
+
+### 步驟一：Ne 全展開（從 argument_chains 前提審查中識別被排除的真實可能性）
 問：「這個框架的前提是什麼？如果這些前提不成立，有哪些更真實的方向？還有什麼可能性被這個框架排除了？」
 
 **目標**：至少 3-4 個不同角度；展開側重「被現有框架排除的可能性」。

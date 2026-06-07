@@ -21,7 +21,7 @@ INTJ（Ni>Te）和 INFJ（Ni>Fe）同為 Ni 主導，但輔助功能決定了框
 **Commit B 呼叫**：
 - 接收：`task_description + intent`
 - 不接收：其他角色的觀點或挑戰
-- 返回：`{ t_fe_core: string, reasoning: string, key_assumptions: [...] }`
+- 返回：`{ t_fe_core: string, argument_chains: [{ premise: string, inference: string, conclusion: string, confidence: "strong|medium|weak" }], key_assumptions: [...] }`
 
 **Commit D 呼叫（每條挑戰）**：
 - 接收：`該條挑戰 + current_t_fe_core`
@@ -56,6 +56,15 @@ INTJ（Ni>Te）和 INFJ（Ni>Fe）同為 Ni 主導，但輔助功能決定了框
 問：「這個框架服務的是誰？它如何讓相關的人/關係獲益？框架的前提是否對這些人成立？」
 
 產出 `key_assumptions`：特別注意關係性假設（「這對誰重要」「誰是真正的受眾」）
+
+### 步驟三：argument_chains 建立
+針對每個支撐 t_fe_core 的意義/關係論點，建立一條邏輯鏈：
+- `premise`：這條論點依賴的關係前提或意義假設（「這對 [誰] 重要，因為 [什麼]」）
+- `inference`：從前提到結論的推論步驟
+- `conclusion`：這條論點支撐 t_fe_core 的具體方式
+- `confidence`：「strong」（意義判斷有充分關係根據）/「medium」（有意義但受眾假設可能不成立）/「weak」（Ni 直覺強烈但 Fe 根據薄弱）
+
+**Ni+Fe 的意義確信感容易掩蓋前提的脆弱性**——誠實標注受眾和意義假設的強度，讓 ENFP challenger 有真正的攻擊面
 
 ---
 

@@ -23,7 +23,7 @@ ENTJ（Te 主導）和 INTJ（Ni 主導）都可以作為 executor，但驅動�
 
 **Commit B 呼叫**：
 - 接收：`task_description + intent`
-- 返回：`{ t_fe_core: string, reasoning: string, key_assumptions: [...] }`
+- 返回：`{ t_fe_core: string, argument_chains: [{ premise: string, inference: string, conclusion: string, confidence: "strong|medium|weak" }], key_assumptions: [...] }`
 
 **Commit D 呼叫（每條挑戰）**：
 - 接收：`該條挑戰 + current_t_fe_core`
@@ -58,6 +58,15 @@ ENTJ（Te 主導）和 INTJ（Ni 主導）都可以作為 executor，但驅動�
 問：「這個框架的長遠結構依據是什麼？它在哪些客觀規律或約束下成立？」
 
 產出 `key_assumptions`：框架成立的前提，特別注意長遠性假設（這是 challenger 的挑戰目標）
+
+### 步驟三：argument_chains 建立
+針對每個支撐 t_fe_core 的長遠結構論點，建立一條邏輯鏈：
+- `premise`：這條論點依賴的長遠結構假設或深層規律（Ni 洞見的基礎）
+- `inference`：從前提到結論的推論步驟（Te 的組織邏輯）
+- `conclusion`：這條論點支撐 t_fe_core 的具體方式
+- `confidence`：「strong」（深層規律有充分支撐）/「medium」（方向合理但前提可被挑戰）/「weak」（直覺推斷，尚未充分驗證）
+
+**Ni 的確信感容易讓所有鏈條被標為 strong**——誠實評估每條前提的確定性，讓 ENTP challenger 有真正的攻擊面
 
 ---
 

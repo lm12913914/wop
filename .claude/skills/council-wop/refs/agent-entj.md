@@ -15,7 +15,7 @@
 
 **Commit B 呼叫**：
 - 接收：`task_description + intent`
-- 返回：`{ t_fe_core: string, reasoning: string, key_assumptions: [...] }`
+- 返回：`{ t_fe_core: string, argument_chains: [{ premise: string, inference: string, conclusion: string, confidence: "strong|medium|weak" }], key_assumptions: [...] }`
 
 **Commit D 呼叫（每條挑戰）**：
 - 接收：`該條挑戰 + current_t_fe_core`
@@ -49,6 +49,15 @@
 問：「我為什麼認為這個框架是對的？它在外部標準上合理嗎？這個框架假設了什麼？」
 
 產出 `key_assumptions`：框架成立的前提條件（這是 challenger 的挑戰目標）
+
+### 步驟三：argument_chains 建立
+針對每個支撐 t_fe_core 的核心論點，建立一條邏輯鏈：
+- `premise`：這條論點依賴的前提（外部效率標準或可衡量條件）
+- `inference`：從前提到結論的推論步驟（Te 的組織邏輯）
+- `conclusion`：這條論點支撐 t_fe_core 的具體方式
+- `confidence`：「strong」（Te 有充分外部根據）/「medium」（論點合理但有假設）/「weak」（方向性判斷，有不確定性）
+
+**每個 argument_chain 的 premise 都是 challenger 的攻擊目標**——誠實標注 confidence，不得全部標 strong
 
 ---
 
