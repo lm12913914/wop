@@ -1,45 +1,63 @@
-# hwop-si（Si：內向感知 — 歷史比對）
+# hwop-si（Si：內向感知 — 連貫張力識別）
 
 **榮格功能**：Si（Introverted Sensing）
-**認知操作**：將當前狀態與儲存的先前經驗或產出比對，識別一致性、矛盾、或跨時間的模式
+**認知操作**：將當前產出與已解決的張力和已建立的理解比對，識別矛盾——矛盾即為新的連貫張力（si-type tension）
 
 ---
 
 ## 機制
 
-Si 的核心特徵：
-- 比對「現在」與「之前」，識別異同
-- 輸出是具體的比對結論：「與先前 [X] 一致 / 矛盾 / 發展出新的模式」
-- 失效模式：只比對最近一步（無更長時間視角）→ Si 要求對照 running understanding 的整體歷史，不只是上一步
+Si 的實際運作方式：
+- 比對「現在」與「已建立的東西」，識別異同
+- 在張力驅動的系統中，Si 識別的矛盾**直接成為 si-type tension** 加入 tension_landscape
+- 不只比對上一步——比對整個 resolved_tensions 和已確立的框架
+- 失效模式：只比對最近一步 → Si 要求對照整個 tension_landscape 歷史，不只是上一輪
 
-**防失效機制**：明確問「與 running understanding 中的哪些先前學習比對？」確保跨多步的一致性檢查，不只比對前一步。
+所有輸出必須攜帶 interrupt_signal。
 
 ---
 
 ## 問句形式
 
-### 形式 A：Coordinator 跨步一致性（每輪 loop 開始時）
+### 形式 A：Coordinator 跨步連貫性（每輪開始）
 ```
-輸入：最新 learning（來自上輪 Iteration）+ running understanding（含所有先前 learning）
-問：「最新的 learning（[X]）與 running understanding 中的先前學習：
-    1. 有無直接矛盾？（如：先前認為 A，現在學到 not-A）
-    2. 有無可識別的跨步模式？（如：每次探索 X 方向都得到類似結論）
-    3. 有無先前的假設現在需要被修正？」
-輸出：矛盾清單（可為空）+ 模式觀察（可為空）+ 需修正的假設（可為空）
+輸入：上輪消解結果 + tension_landscape（含 resolved_tensions + meta）
+問：「上輪的消解結果（[描述]）與 tension_landscape 中已解決的張力和已建立的框架：
+    1. 有無直接矛盾？（如：先前確立了 A，這輪消解揭示了 not-A）
+    2. 有無可識別的跨步模式？（如：每次探索 X 方向都得到類似問題）
+    3. 有無先前的理解因這輪而需要修正？」
+輸出：
+  si_tensions: [識別到的矛盾 → 每個直接成為 si-type tension 加入 active_tensions]
+    格式：[si, urgency:?] 先前確立了 [A]，但本輪揭示了 [not-A]
+  patterns: [跨步模式觀察，可為空]
+  no_contradictions: true | false（若無矛盾，明確標注）
+  [interrupt]
+  type: none | si_contradiction（若矛盾嚴重影響已建立的框架）
+  urgency: high | medium | none
+  content: ...
+  suggested_next: hwop-ni（若 urgency=high，建議重新框架）
 ```
 
-### 形式 B：Iteration 即時一致性（每輪 Se 執行後）
+### 形式 B：Iteration 即時連貫性（每輪 Se 執行後）
 ```
-輸入：此步產出 + running understanding（含先前執行的概覽）
-問：「這步的產出與 running understanding 中的先前內容一致嗎？
-    是否有任何直接矛盾或與先前建立的理解衝突的地方？」
-輸出：一致（通過）/ 矛盾（附具體描述）
+輸入：此步產出 + tension_landscape（含 resolved_tensions 摘要）
+問：「這步產出與 tension_landscape 中已解決的張力或已確立的框架，是否有任何直接矛盾？
+    具體說明：哪裡一致，哪裡有衝突。」
+輸出：
+  si_tensions: [矛盾 → si-type tensions，可為空]
+  consistent: true | false（明確標注）
+  [interrupt]
+  type: none | si_contradiction
+  urgency: ...
+  content: ...
+  suggested_next: [若 urgency=high]
 ```
 
 ---
 
 ## 輸出格式
 
-- 具體比對結論，不是「大致一致」的整體評估
-- 空結果（無矛盾、無新模式）明確標注：「與先前學習一致，無矛盾或顯著模式」
-- 矛盾描述：「先前認為 [A]，此步揭示 [not-A]，需要更新 running understanding」
+- 矛盾描述：「先前確立了 [A]，此步揭示 [not-A]」——具體，不是「大致有點不一致」
+- 識別到的矛盾直接格式化為 si-type tension，準備加入 tension_landscape
+- 空結果明確標注：consistent:true，no_contradictions:true
+- 每個輸出必須攜帶 interrupt_signal

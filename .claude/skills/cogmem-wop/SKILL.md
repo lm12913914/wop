@@ -60,12 +60,12 @@ Distill 觸發時機
 - **格式化輸出**：
   ```
   pattern_context:
-    si_patterns: [相關的任務結構規律，可為空]
-    ni_patterns: [相關的框架奏效 / 失敗規律，可為空]
-    fi_values:   [跨任務持久的價值傾向，可為空]
+    tension_patterns: [此任務類型常出現的張力類型 + urgency 分布]
+    resolution_patterns: [哪類張力用哪類方式成功消解]
+    fi_values: [跨任務持久的價值傾向]
     source: [來自 patterns/ 的條目數量，作為可信度指標]
   ```
-- **注入指引**：pattern_context 注入 cogloop-wop running_understanding 初始化時，需標注為「過去規律參考，非當前任務事實」——避免錨定偏差覆蓋當前任務的新發現
+- **注入指引**：pattern_context 注入 cogloop-wop tension_landscape 初始化時，作為低urgency 的預期張力——標注為「過去規律推測，非當前任務確認」，避免覆蓋當前任務的實際張力發現
 
 **oracle**：
 - patterns/ 相關性判斷邊界（見 Oracle Decl）
@@ -84,31 +84,32 @@ Distill 觸發時機
 
 ### Commit 2：Mode B — Write（任務結束時過濾並存入 episodes）
 
-**intent**：從 cogloop-wop 的任務結果中，只取出顯著認知事件（Fi 偏離、Si 衝突、Ni framing 被拒），以情境完整的格式存入 episodes/——不記錄例行輸出，只記錄有認知旗標的事件。
+**intent**：從 cogloop-wop 的任務結果中，取出 high-urgency 張力及其消解路徑，以情境完整的格式存入 episodes/——記錄張力的類型、如何被識別、如何被消解（或未被消解），作為未來規律蒸餾的原料。
 
 **edges**：
-- **觸發條件**：cogloop-wop 所有 Commits 完成後，由 cogloop-wop 調用，傳入任務摘要 + 所有顯著旗標
+- **觸發條件**：cogloop-wop Commit 3 完成（或 N/A 確認）後，由 cogloop-wop 調用，傳入最終 tension_landscape
 - **顯著性過濾（只記錄以下）**：
-  - Fi 偏離：hwop-fi 返回「偏離」的任何實例（前置或後置），含描述
-  - Si 衝突：hwop-si 識別的矛盾，含具體對立的兩個理解
-  - Ni framing 被拒：hwop-fi 前置返回「觸犯 ledger 標記」的 framing，含被拒原因
-  - Fe 張力更新：audience_orientation 在任務中途發生顯著修正的記錄
-- **若無顯著事件**：記錄一條 `no_significant_events` 條目（確認 Mode B 已執行）；不寫入空文件
+  - 所有曾達到 urgency:high 的張力（無論最終是否消解）
+  - 任何觸發 interrupt_signal urgency=high 的事件
+  - t_fe_core 的識別與最終消解方式
+  - values_ledger 在任務中新增的 core 級條目
+- **若無顯著張力**：記錄一條 `no_significant_tensions` 條目（確認 Mode B 已執行）
 - **寫入格式**（每條 episode）：
   ```
   [日期] [任務類型摘要]
-  事件類型：[Fi偏離 / Si衝突 / Ni被拒 / Fe修正]
-  具體描述：[發生了什麼，涉及哪個方向]
-  認知旗標：[為什麼這是顯著的，不是「感覺不太對」而是「[具體原因]」]
+  張力類型：[fi / fe / si / ne / ni + urgency]
+  張力描述：[具體的張力內容]
+  識別方式：[哪個 hwop-* 在哪一輪識別到它，是否有 interrupt_signal]
+  消解方式：[如何被消解的 / 未消解原因]
   ```
-- **不做評估或分析**：只忠實記錄；分析是 Mode C（Distill）的工作
+- **不做評估或分析**：只忠實記錄張力的生命週期；分析是 Mode C（Distill）的工作
 
 **oracle**：
-- 某事件是否足夠「顯著」值得記錄：偏離即記錄（不設最低門檻），輕重在描述中標注
+- 某張力是否足夠「顯著」值得記錄：urgency=high 的張力必記錄，medium 的選擇性記錄
 
 **validation**：
-- 正向：所有顯著旗標均已寫入 episodes/；無顯著事件時寫入 `no_significant_events`；每條 episode 有格式完整的四欄位
-- 反向：若跳過顯著性過濾全量記錄（日記模式）、或有顯著旗標但未記錄、或格式不完整，則此 commit 未通過
+- 正向：所有 high urgency 張力及其消解路徑已寫入 episodes/；無顯著張力時寫入 `no_significant_tensions`；每條 episode 有完整四欄位
+- 反向：若跳過顯著性過濾全量記錄（日記模式）、或有 high urgency 張力但未記錄、或格式不完整，則此 commit 未通過
 
 **completeness-termination**（宣告依賴型）：所有顯著旗標是否均已寫入 episodes/？
 

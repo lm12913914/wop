@@ -1,13 +1,14 @@
 # Episodes Log
 
-顯著認知事件記錄（由 cogmem-wop Mode B 寫入）。
+高urgency 張力及其消解路徑記錄（由 cogmem-wop Mode B 寫入）。
 
 每條格式：
 ```
 [日期] [任務類型摘要]
-事件類型：[Fi偏離 / Si衝突 / Ni被拒 / Fe修正 / no_significant_events]
-具體描述：[發生了什麼，涉及哪個方向]
-認知旗標：[為什麼這是顯著的]
+張力類型：[fi / fe / si / ne / ni] urgency:[high/medium]
+張力描述：[具體的張力內容]
+識別方式：[哪個 hwop-* 在哪一輪識別，是否有 interrupt_signal]
+消解方式：[如何被消解的 / 未消解原因]
 ```
 
 ---

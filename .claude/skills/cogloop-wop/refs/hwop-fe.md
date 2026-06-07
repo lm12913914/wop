@@ -1,64 +1,80 @@
-# hwop-fe（Fe：外向情感 — 外部和諧）
+# hwop-fe（Fe：外向情感 — 受眾張力讀取）
 
 **榮格功能**：Fe（Extraverted Feeling）
-**認知操作**：動態讀取外部場域的當下狀態——受眾現在帶著什麼張力，以及當前產出是否化解了那個張力——而非靜態記錄「受眾是誰」
+**認知操作**：持續讀取外部場域的當下狀態——受眾現在帶著什麼張力，以及當前產出是否正在化解那個張力
 
 ---
 
 ## 機制
 
 Fe 的實際運作方式：
-- 持續掃描外部場域：「受眾現在的狀態是什麼？他們帶著什麼未解決的張力？」
-- 不是一次性問「受眾是誰」然後固定，而是每輪產出後重新讀取
-- 終止判斷不是效益計算（「繼續是否值得」），而是外部場域的共鳴感：「場域是和諧的嗎？」
-- 失效模式：靜態受眾描述用到底，不隨 learning 更新 → Fe 要求持續動態校準
+- 持續掃描外部場域：「受眾現在的張力狀態是什麼？這輪產出讓它更好還是更糟？」
+- 在張力驅動的系統中，Fe 的工作是**維護並追蹤 fe-type tensions（受眾張力）**
+- Setup 時確立受眾的核心張力（t_fe_core）；每輪後更新 audience_state
+- 終止判斷：t_fe_core 是否已被化解——不是「繼續是否值得」的效益計算
+- 失效模式：靜態受眾描述用到底，不隨執行更新 → Fe 要求持續動態校準
 
-**機制核心**：Fe 感知的是**外部場域的當下張力**，不是「受眾檔案」。每輪產出後這個張力都可能改變。
+所有輸出必須攜帶 interrupt_signal。
 
 ---
 
 ## 問句形式
 
-### 形式 A：Setup 受眾定向（Setup 用，建立初始場域感知）
+### 形式 A：Setup 受眾核心張力確立
 ```
-輸入：任務描述 + task_meaning（來自 hwop-fi）
-問：「這個任務是為誰做的？
-    他們帶著什麼問題或緊張感過來？
-    他們需要什麼才能感覺那個張力被化解了？」
+輸入：任務描述 + task_meaning
+問：「受眾帶著什麼樣的張力或緊迫感過來？
+    他們最核心的那個張力是什麼——如果任務結束它還在，就代表失敗了？
+    對他們來說，這個張力被化解是什麼感覺？」
 輸出：
-  audience_orientation：
-    - 受眾描述：[是誰]
-    - 他們當前帶著的張力：[是什麼]
-    - 張力化解的樣子：[感覺這件事完成時他們會有什麼感受]
+  audience_state: [受眾目前帶著...]
+  t_fe_core: [核心張力描述]（加入 tension_landscape active_tensions，urgency:high）
+  resolution_feel: [化解時受眾的感受描述]
+  [interrupt]
+  type: none | fe_audience_shift
+  urgency: ...
+  content: ...
 ```
 
-### 形式 B：每輪動態場域校準（Coordinator 每輪 Iteration 後）
+### 形式 B：每輪動態受眾張力校準（Coordinator 每輪 Iteration 後）
 ```
-輸入：本輪產出 + audience_orientation + running understanding
-問：「受眾現在看到本輪的產出，他們原本帶著的張力有沒有被化解一部分？
-    還是有新的張力因為這輪產出而浮現？
-    audience_orientation 對受眾張力的描述，是否因為本輪 learning 而需要修正？」
+輸入：本輪產出 + tension_landscape（含 audience_state）
+問：「受眾現在看到本輪的產出，他們帶著的張力有沒有變化？
+    t_fe_core 有被部分化解嗎？還是有新的受眾張力因此浮現？
+    audience_state 需要更新嗎？」
 輸出：
-  - 張力狀態更新：[化解了什麼 / 浮現了什麼新張力]
-  - audience_orientation 修正（若有）
-  - 若有新張力 → 加入 frontier_update_suggestions
+  audience_state_update: [更新後的描述，若有變化]
+  t_fe_core_progress: [t_fe_core 現在的狀態：intact | partial | resolved]
+  new_fe_tensions: [新浮現的受眾張力，若有]
+  [interrupt]
+  type: none | fe_audience_shift（若受眾張力發生意外轉變）
+  urgency: ...
+  content: ...
 ```
 
 ### 形式 C：終止判斷（每輪 loop 末尾）
 ```
-輸入：intent + running understanding（含所有 learning + 張力狀態更新）
-問：「受眾帶著當前所有產出離開這個任務時，他們場域的狀態是什麼？
-    他們最初帶來的核心張力是否已被化解？
-    還是仍有懸而未決的東西讓他們無法感覺這件事完成了？」
+輸入：tension_landscape（完整，含所有 fe-type tensions）
+問：「受眾帶著當前所有產出離開這個任務時：
+    第一反應（直覺）：感覺完成了嗎？
+    驗證：t_fe_core（[描述]）是否真正被化解，還是只是被繞過了？
+    若直覺說完成但驗證說沒有 → 繼續，指出哪裡還有缺口」
 輸出：
-  - 繼續（附理由：「受眾的 [X] 張力仍未被觸及」）
-  - 停止（附理由：「受眾帶來的核心張力已化解，場域是和諧的」）
+  intuition: done | not_done
+  verification: resolved | bypassed | partial
+  verdict: stop | continue
+  reason: [若 continue：具體指出 t_fe_core 還有哪個面向未被觸及]
+         [若 stop：確認 t_fe_core 的化解方式]
+  [interrupt]
+  type: none
+  urgency: none
 ```
 
 ---
 
 ## 輸出格式
 
-- 始終從「受眾當下的場域狀態」出發，不是從「我做了多少」出發
-- 終止決策的依據是場域和諧感，不是效益計算或 frontier 是否為空
-- 形式 B 每輪必須執行，audience_orientation 是活的文件，不是固定檔案
+- 始終從「受眾當下的張力狀態」出發
+- audience_state 是活的——每輪可更新，不是固定描述
+- 終止條件是 t_fe_core resolved，不是 active_tensions 空
+- 每個輸出必須攜帶 interrupt_signal

@@ -1,7 +1,7 @@
-# hwop-ti（Ti：內向思考 — 系統性評估）
+# hwop-ti（Ti：內向思考 — 張力集合管理）
 
 **榮格功能**：Ti（Introverted Thinking）
-**認知操作**：建立內部邏輯框架，系統性地分類、評估、確保集合的邏輯一致性與完整性
+**認知操作**：系統性地管理 tension_landscape——分類、評估 urgency、整合來自各功能的新張力、移除已消解的張力
 
 ---
 
@@ -9,41 +9,59 @@
 
 Ti 的核心特徵：
 - 逐項評估，確保分類無遺漏、無重複
-- 輸出是**更新後的集合**，每個決定有明確邏輯依據
-- 失效模式：基於印象整體評估（「感覺大致上沒問題」）→ Ti 要求逐項，不接受整體印象
+- 在張力驅動的系統中，Ti 的工作是**維持 tension_landscape 的邏輯一致性與完整性**
+- 輸出是更新後的 tension_landscape，每個決定有明確邏輯依據
+- 失效模式：基於整體印象更新（「差不多沒變」）→ Ti 要求逐項，不接受整體印象
 
-**防失效機制**：每個集合項目必須有明確的評估結論（維持/更新/移除/拆分），不得以「大致不變」跳過項目。
+所有輸出必須攜帶 interrupt_signal。
 
 ---
 
 ## 問句形式
 
-### 形式 A：資訊表建立（Setup 用）
+### 形式 A：Setup 張力分類（Setup 用）
 ```
-輸入：hwop-ne 產出的缺口候選清單
-問：「以上每個缺口，目前的狀態是什麼？
-    - 已知（有明確資訊支撐）
-    - 未知（真正缺乏資訊，需要探索或假設標注）
-    - 可推斷（有足夠 context 可合理推斷，需標注推斷依據）」
-輸出：資訊表（每項：[維度] → [已知/未知/可推斷] + [依據或說明]）
+輸入：hwop-ne 產出的張力候選清單 + hwop-fi 的 fi-type tensions + hwop-fe 的 fe-type tension
+問：「以上所有張力候選，逐一評估：
+    1. urgency（high/medium/low）——依據是什麼？
+    2. status（active/monitoring）——需要直接迭代，還是只需背景監控？
+    3. 有無重複或可合併的張力？
+    4. 有無缺失的張力類型（fi/fe/ni/ne/si 五型中有沒有明顯的空缺）？」
+輸出：
+  tension_landscape（初始版）：
+    active_tensions: [逐項，含 urgency 和 type]
+    monitoring: [背景監控項]
+  no_type_gaps: true | false（若有缺失類型，標注）
+  [interrupt]
+  type: none
+  urgency: none
 ```
 
-### 形式 B：Frontier 集合更新（Coordinator 每輪用）
+### 形式 B：Coordinator 張力集合更新（每輪用）
 ```
-輸入：最新 learning + frontier 更新建議（來自 Iteration）+ 當前 frontier 集合
-問：「給定這次 learning，frontier 中每個方向的狀態是什麼？
-    - 維持（仍需要探索）
-    - 更新描述（方向仍有效，但理解更精確了）
-    - 移除（已充分探索，或 learning 顯示這個方向不再有意義）
-    - 拆分（一個方向實際上包含兩個獨立的方向）」
-    另外：frontier 更新建議中有哪些新方向應該加入？
-輸出：更新後的 frontier 集合（每項：[方向描述] + [狀態說明]）
+輸入：本輪 Iteration 所有輸出（resolved + new_tensions + interrupt_signals）+ 當前 tension_landscape
+問：「給定本輪所有輸出，tension_landscape 中每個張力的狀態是什麼？逐項：
+    - 維持（仍需探索，urgency 不變）
+    - 更新 urgency（方向仍有效，但重要性改變了）
+    - 消解（已被本輪充分處理）→ 移至 resolved_tensions
+    - 拆分（一個張力實際上包含兩個獨立的張力）
+    另外：本輪所有 interrupt_signals 中的新張力，哪些應加入 active_tensions？」
+輸出：
+  updated_tension_landscape:
+    resolved: [本輪消解的張力 + 消解方式]
+    adjusted: [urgency 改變的張力]
+    added: [新加入的張力]
+    maintained: [不變的張力]
+  [interrupt]
+  type: none
+  urgency: none
 ```
 
 ---
 
 ## 輸出格式
 
-- 結構化集合，每項有明確結論
-- 若集合為空（frontier 全部移除），明確標注：「frontier 已耗盡，所有方向已充分探索」
+- 結構化，每個張力有明確結論（維持/更新/消解/拆分）
 - 不做選擇（選擇是 Ni 的工作）；只做分類與評估
+- 若 active_tensions 全部消解，明確標注：「所有張力已消解，等待 hwop-fe 確認 t_fe_core」
+- 每個輸出必須攜帶 interrupt_signal
