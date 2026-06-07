@@ -58,7 +58,8 @@ Commit 1（Setup）為 SC 起點；Commit 2（Execution Loop）為 Iterator（�
 
 **edges**：
 - **refs 前置**：Setup 前先讀入 refs/ 下所有私有工具文件（hwop-ni 至 hwop-fe）
-- **phase-preproc-wop**（Type B 補償）：Setup 第一步，激活相關 lens edges
+- **cogmem-wop Mode A（Load）**：Setup 最前置步驟，從跨任務 patterns/ 載入相關規律注入初始 running understanding（標注為「過去規律參考」）；若 store 為空則跳過，標記 `first_task:true`
+- **phase-preproc-wop**（Type B 補償）：激活相關 lens edges
 - **Step 1 — hwop-fi（意義定向）**：
   - 問：「這個任務為什麼重要？我在為什麼樣的價值工作？」
   - B-source 自答；task_meaning 加入初始 running understanding
@@ -171,6 +172,8 @@ Commit 1（Setup）為 SC 起點；Commit 2（Execution Loop）為 Iterator（�
 - 反向：若 intent 需要外部消費但跳過 hwop-te，則此 commit 未通過
 
 **completeness-termination**（宣告依賴型）：hwop-te 是否已執行（或 N/A 已確認）？
+
+- **cogmem-wop Mode B（Write）**：Commit 3 完成後（或 Commit 3 N/A 時，在 Execution Loop 完成後），調用 cogmem-wop Mode B，傳入所有 Iteration 累積的顯著旗標（fi_deviations + si_conflicts + ni_rejections + fe_updates）
 
 **output-compression**：N/A（chain 終點）
 
