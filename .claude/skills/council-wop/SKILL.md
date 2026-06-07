@@ -1,16 +1,16 @@
 ---
-name: cogpair-wop
+name: council-wop
 description: >
-  認知搭配版 cogloop-wop。Executor + Challenger 以 subagent 形式運行，
+  認知議事會版 cogloop-wop。多個認知角色以 subagent 形式運行，
   coordinator 純粹負責狀態管理與角色編排，自身不執行角色認知。
   框架辯論（Commits A-E）確定 t_fe_core；執行期間（Commit F）
   challenger subagent 常駐於每輪 coordinator 循環，監控執行偏移。
-  搭配根據框架錯誤類型動態選擇，不設固定預設。
+  搭配基於四功能域完全對立原則動態選擇，框架確定為集體決策。
   觸發時機：任務的問題定義本身不確定（「應不應該做 X」「X 是什麼問題」），
   或需要在整個執行過程中保持結構性認知制衡。
 ---
 
-# cogpair-wop
+# council-wop
 
 ## Intent
 
@@ -31,34 +31,65 @@ cogpair-wop 以持續的結構性認知制衡解決這個盲點：
 
 ## 可用角色目錄
 
-**Executor 角色（傾向收斂，推進框架）：**
+**理論基礎：四功能域完全對立原則**  
+每個 executor 有一個四個功能域取向完全相反的 challenger——在所有認知維度（N/S/T/F 的內外取向）都形成最大制衡。
 
-- **ENTJ（Te+Ni+Se+Fi）**：效率/結果驅動型。Te 組織外部目標，Ni 收斂到整體圖景。適合「如何達成可衡量結果」型框架。
-- **INTJ（Ni+Te+Fi+Se）**：願景/策略驅動型。Ni 主導，深度收斂到長遠模式。適合「我們在建立什麼方向」型框架。
+**Executor 角色（主導功能傾向收斂，推進框架）：**
 
-**Challenger 角色（傾向開口，持續制衡）：**
+- **ENTJ（Te>Ni>Se>Fi）**：效率/結果驅動型。Te 組織外部目標，Ni 收斂整體圖景。適合「如何達成可衡量結果」型框架。完全對立 challenger：INTP。
+- **INTJ（Ni>Te>Fi>Se）**：戰略願景型。Ni 主導，深度收斂到長遠結構。適合「我們在建立什麼方向」型框架。完全對立 challenger：ENTP。
+- **INFJ（Ni>Fe>Ti>Se）**：意義/關係型。Ni 收斂到有意義的方向，Fe 確保方向服務關係與人。適合「這件事對誰有意義、為什麼重要」型框架。完全對立 challenger：ENFP。
 
-- **INTP（Ti+Ne+Si+Fe）**：邏輯/結構挑戰者。Ti 驗證邏輯完整性，Ne 生成替代框架。
-- **INFP（Fi+Ne+Si+Te）**：價值/真實性挑戰者。Fi 偵測方向是否真實，Ne 生成替代視角。
-- **ENFJ（Fe+Ni+Se+Ti）**：利害關係人挑戰者。Fe 感知誰有張力，Ni 看到關係模式。
+**Challenger 角色（主導功能傾向開口，持續制衡）：**
+
+- **INTP（Ti>Ne>Si>Fe）**：邏輯完整性挑戰者。Ti 驗證邏輯，Ne 生成替代框架。ENTJ 的四域完全對立型。
+- **ENTP（Ne>Ti>Fe>Si）**：最大可能性挑戰者。Ne 主導展開，Ti 過濾有效缺口。INTJ 的四域完全對立型；比 INTP 更激進地開口。
+- **ENFP（Ne>Fi>Te>Si）**：可能性＋價值挑戰者。Ne 展開可能性，Fi 過濾價值真實性。INFJ 的四域完全對立型。
+- **INFP（Fi>Ne>Si>Te）**：價值真實性挑戰者。Fi 偵測方向是否真實，Ne 生成替代視角。ENFJ 的四域完全對立型；也作為補查角色使用。
+- **ENFJ（Fe>Ni>Se>Ti）**：利害關係人挑戰者。Fe 感知誰有張力，Ni 看到關係模式。次優搭配角色；也作為補查角色使用。
+
+**補查角色（Commit E 條件觸發）：**
+
+- **INFP**（同上）：Fi 盲點補查——方向真實性，是否在解代理問題。
+- **ENFJ**（同上）：Fe 盲點補查——利害關係人，誰被隱形了。
+- **ISFJ（Si>Fe>Ti>Ne）**：Si 盲點補查——歷史一致性，此類問題以前怎麼了、有什麼前車之鑑。
 
 ---
 
 ## 搭配選擇邏輯
 
 ```
-合法搭配（每對在四個功能域的取向完全相反）：
+Step 1：依框架性質選 Executor
 
-  邏輯/結構框架選錯  → ENTJ + INTP
-  方向真實性/價值    → INTJ + INFP
-  服務對象/利害關係人 → ENTJ + ENFJ
-  戰略願景深度       → INTJ + INTP
+  「如何達成可衡量結果」型       → ENTJ
+  「應該往什麼長遠方向走」型      → INTJ
+  「這件事對誰有意義、為何重要」型 → INFJ
+  框架性質不清楚                → ENTJ（預設，最寬 Te 覆蓋）
 
-  用戶在場（討論模式）→ agent 扮演用戶認知集合的互補型（executor 角色）
-    用戶本身即 challenger；不需要獨立的 challenger subagent
-    Commit F 循環的 challenger check 由用戶互動自然完成
+Step 2：選 Challenger（優先選四域完全對立型）
 
-  錯誤類型不清楚或多種並存 → ENTJ + INTP + 標記 commit_e_needed:true
+  ENTJ executor → 首選 INTP（四域完全對立）
+  INTJ executor → 首選 ENTP（四域完全對立）
+  INFJ executor → 首選 ENFP（四域完全對立）
+
+  次優搭配（三域對立，適合特定錯誤類型）：
+    ENTJ + ENFJ   （需要利害關係人角度）
+    ENTJ + INFP   （需要價值真實性角度）
+    INTJ + INTP   （需要最嚴格邏輯過濾，而非最大展開）
+    INTJ + INFP   （需要價值真實性角度）
+    INFJ + INTP   （需要邏輯結構完整性挑戰）
+
+Step 3：評估補查需求（Commit E 觸發條件）
+
+  搭配缺乏 Fe 且有利害關係人問題 → 加入 ENFJ
+  搭配缺乏 Fi 且有價值真實性問題 → 加入 INFP
+  搭配缺乏 Si 且有歷史一致性需求 → 加入 ISFJ
+
+用戶在場（討論模式）：
+  用戶本身即 challenger；agent 取用戶認知集合的互補型為 executor
+  不需要獨立的 challenger subagent；Commit F 循環由用戶互動完成
+
+錯誤類型不清楚或多種並存 → ENTJ + INTP + 標記 commit_e_needed:true
 ```
 
 ---

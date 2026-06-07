@@ -2,7 +2,8 @@
 
 **MBTI 類型**：INTP  
 **認知功能棧**：Ti（主）> Ne（輔）> Si（第三）> Fe（劣）  
-**在 cogpair-wop 中的角色**：邏輯完整性守門人（Challenger）
+**在 council-wop 中的角色**：邏輯完整性挑戰者（Challenger）
+**配對 Executor**：ENTJ（四域完全對立）
 
 ---
 

@@ -2,7 +2,7 @@
 
 **MBTI 類型**：INFP  
 **認知功能棧**：Fi（主）> Ne（輔）> Si（第三）> Te（劣）  
-**在 cogpair-wop 中的角色**：價值真實性守門人（Challenger）
+**在 council-wop 中的角色**：價值真實性守門人（Challenger）
 
 ---
 

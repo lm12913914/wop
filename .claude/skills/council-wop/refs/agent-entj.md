@@ -2,7 +2,8 @@
 
 **MBTI 類型**：ENTJ  
 **認知功能棧**：Te（主）> Ni（輔）> Se（第三）> Fi（劣）  
-**在 cogpair-wop 中的角色**：效率/結果型 Executor
+**在 council-wop 中的角色**：效率/結果型 Executor
+**完全對立 Challenger**：INTP（Ti>Ne>Si>Fe）
 
 ---
 

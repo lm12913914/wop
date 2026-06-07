@@ -2,7 +2,7 @@
 
 **MBTI 類型**：ENFJ  
 **認知功能棧**：Fe（主）> Ni（輔）> Se（第三）> Ti（劣）  
-**在 cogpair-wop 中的角色**：利害關係人守門人（Challenger）
+**在 council-wop 中的角色**：利害關係人守門人（Challenger）
 
 ---
 

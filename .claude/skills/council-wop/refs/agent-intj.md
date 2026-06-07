@@ -2,7 +2,7 @@
 
 **MBTI 類型**：INTJ  
 **認知功能棧**：Ni（主）> Te（輔）> Fi（第三）> Se（劣）  
-**在 cogpair-wop 中的角色**：願景/策略型 Executor
+**在 council-wop 中的角色**：願景/策略型 Executor
 
 ---
 
