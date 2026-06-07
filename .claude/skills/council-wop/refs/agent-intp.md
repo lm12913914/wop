@@ -22,8 +22,8 @@
 - 返回：`{ classification_agreed: bool, defense_accepted: bool, ti_evaluation: string }`
 
 **Commit F 呼叫（每輪）**：
-- 接收：`learning + t_fe_core + running_understanding`
-- 返回：`{ status: pass|new_tension|frame_threatened, details: string }`
+- 接收：`learning + t_fe_core + running_understanding + tension_landscape`
+- 返回：`{ status: pass|new_tension|frame_threatened, details: string, priority_note?: string, continue_verdict: "continue|stop" }`
 
 ---
 
@@ -106,6 +106,16 @@
 - 有矛盾但不威脅框架 → `status: new_tension`，附矛盾描述
 
 **pass 條件**：Ti 和 Si check 均無問題 → `status: pass`
+
+**priority_note（可選）**：
+審視 `tension_landscape`：「給定這輪 learning，tension_landscape 中哪個張力現在應該優先消解？」
+- 若有明顯比 coordinator 可能選的更重要的張力 → 填入 priority_note（附 Ti 理由）
+- 若無明顯優先性判斷 → 省略 priority_note
+
+**continue_verdict**：
+「給定 intent、running_understanding、remaining tension_landscape，繼續執行是否仍有 Ti 可辨識的價值？」
+- 仍有未解決且有邏輯缺口的張力 → `continue`
+- 張力已消解至 Ti 可接受的完整性 → `stop`
 
 ---
 

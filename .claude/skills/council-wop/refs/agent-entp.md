@@ -30,8 +30,8 @@ ENTP 適合：當需要確保沒有重要可能性被遺漏、或任務框架高
 - 返回：`{ classification_agreed: bool, defense_accepted: bool, ti_evaluation: string }`
 
 **Commit F 呼叫（每輪）**：
-- 接收：`learning + t_fe_core + running_understanding`
-- 返回：`{ status: pass|new_tension|frame_threatened, details: string }`
+- 接收：`learning + t_fe_core + running_understanding + tension_landscape`
+- 返回：`{ status: pass|new_tension|frame_threatened, details: string, priority_note?: string, continue_verdict: "continue|stop" }`
 
 ---
 
@@ -100,6 +100,16 @@ ENTP 的 Si 弱——若能識別到歷史矛盾則加入，但不強求（INTP 
 - 若有 → `status: frame_threatened`，附邏輯缺口描述
 
 **pass 條件**：Ne 和 Ti check 均無問題 → `status: pass`
+
+**priority_note（可選）**：
+審視 `tension_landscape`：「給定這輪 learning，tension_landscape 中哪個張力現在有最多 Ne 尚未展開的可能性？」
+- 若有明顯更值得探索的方向 → 填入 priority_note（附 Ne 展開理由）
+- 若無明顯判斷 → 省略 priority_note
+
+**continue_verdict**：
+「tension_landscape 中是否還有 Ne 尚未覆蓋的重要可能性，或 Ti 尚未確認的邏輯缺口？」
+- 是 → `continue`
+- 否（Ne 展開已飽和，Ti 確認邏輯完整）→ `stop`
 
 ---
 

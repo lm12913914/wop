@@ -137,19 +137,17 @@ Commit F frame_threatened 升格
 - **Sub-step 1：框架不確定性偵測**
   - 任務描述含「應該/要不要/值不值得/是否/哪個方向」等框架選擇語義 → 框架不確定型
   - 任務描述的問題定義清楚，只有執行路徑未定（「怎麼做 X」型）→ 路由 cogloop-wop，退出
-  - 邊界案例 → 升格 user 確認
+  - 邊界案例 → 保守默認框架不確定型（執行辯論比跳過更安全；漏掉框架問題比多辯論一次代價更高）
 - **Sub-step 2：搭配選擇（框架不確定型才執行）**
   - 偵測用戶是否正在扮演 challenger（討論模式）：對話中有表達立場/框架/推回 → mode:user_present
   - 否 → 偵測主要框架錯誤類型（從任務描述語義判斷）並選定搭配
-  - 邊界案例升格 user 確認
+  - 搭配型別不清楚 → 自動觸發 Sub-step 2b（多 executor 比較決定型別），不升格 user
   - 產出：`pairing { executor, challenger, mode, error_type, commit_e_needed }`
-- **[可選] Sub-step 2b：多 Executor 型別比較（框架性質高度不明確時）**
-  - 適用場景：框架性質不清楚，單用 ENTJ 覆蓋選擇仍感覺不足
+- **Sub-step 2b：多 Executor 型別比較（搭配型別不清楚時自動觸發；型別清楚時跳過）**
   - Coordinator 同時呼叫兩個 executor subagents（如 ENTJ + INTJ，或 INTJ + INFJ）
   - 每個 subagent 獨立接收 `role_ref + task_description + intent`；返回各自的 t_fe_core
   - Coordinator 比較兩份框架，選定與任務語義更吻合的型別作為主 executor
-  - 副 executor 的洞見可補充進 key_assumptions，供 challenger 攻擊
-  - **預設不執行**；僅在框架歧義明顯時使用（代價：多一次 subagent 呼叫）
+  - 副 executor 的洞見補充進 key_assumptions，供 challenger 攻擊
 - **Sub-step 3：任務認知框架識別（pairing 選完後、Commit B 前執行）**
   - Coordinator 以 B-source 自答：
     - 「此任務的認知類型是什麼？（決策型 / 設計型 / 評估型 / 診斷型 等）」
@@ -326,14 +324,15 @@ Commit F frame_threatened 升格
 
 2. hwop-ni：從 tension_landscape 選定張力
    → 「給定當前理解，哪個張力最需要消解？」
+   → 若上輪 challenger 有 priority_note → 必須明確參照（採用或說明為何不採用）
 
 3. 呼叫 cogloop Iteration Subagent
    接收：選定張力 + running_understanding + t_fe_core
    返回：learning + pre_fi + post_fi + si_issues + frontier_update_suggestions
 
 4. 呼叫 Challenger Subagent（每輪，不可跳過）
-   接收：role_ref + learning + t_fe_core + running_understanding
-   返回：{ status: pass|new_tension|frame_threatened, details }
+   接收：role_ref + learning + t_fe_core + running_understanding + tension_landscape
+   返回：{ status: pass|new_tension|frame_threatened, details, priority_note?: string, continue_verdict: "continue|stop" }
    [若 mode:user_present → 此步由用戶互動自然完成，不呼叫 subagent]
 
 5. Coordinator 整合 check_result：
@@ -348,8 +347,10 @@ Commit F frame_threatened 升格
 
 7. hwop-ti：更新 frontier（加入/移除方向）
 
-8. hwop-fe：終止判斷
-   → 「給定 intent 和 running_understanding，繼續是否仍值得？」
+8. hwop-fe：終止判斷（雙重同意機制）
+   → Coordinator：「給定 intent 和 running_understanding，繼續是否仍值得？」
+   → 終止條件：coordinator 判斷 stop **且** challenger 本輪 continue_verdict:stop
+   → 任一方判斷 continue → 繼續下一輪（challenger 判斷 continue 但 coordinator 判斷 stop → 必須再跑一輪）
 ```
 
 **框架注入義務**：cogloop Iteration Subagent 的 t_fe_core 來自協商結果，不得重新推導
@@ -357,10 +358,10 @@ Commit F frame_threatened 升格
 **oracle**：cogloop-wop 的 oracle；Commit F frame_threatened 升格（見 Oracle Decl）
 
 **validation**：
-- 正向：Iteration Subagent 使用了協商後的 t_fe_core；每輪均呼叫 Challenger Subagent（user_present 模式除外）；frame_threatened 觸發時已執行重評估
-- 反向：若任一輪跳過 Challenger Subagent 呼叫、或 Iteration Subagent 重新推導 t_fe_core，則此 commit 未通過
+- 正向：Iteration Subagent 使用了協商後的 t_fe_core；每輪均呼叫 Challenger Subagent（user_present 模式除外）；challenger 接收了 tension_landscape；frame_threatened 觸發時已執行重評估；終止時 coordinator 和 challenger 雙方均判斷 stop
+- 反向：若任一輪跳過 Challenger Subagent 呼叫、Iteration Subagent 重新推導 t_fe_core、coordinator 單方面終止而未確認 challenger continue_verdict:stop、或 hwop-ni 忽略 challenger priority_note 而未說明理由，則此 commit 未通過
 
-**completeness-termination**（宣告依賴型）：hwop-fe 終止判斷是否基於 intent 滿足，且所有未解決張力是否均已處理或升格？
+**completeness-termination**（宣告依賴型）：終止時，coordinator hwop-fe 和 challenger continue_verdict 是否均為 stop？所有未解決張力是否均已處理或升格？
 
 **output-compression**：N/A（chain 終點；輸出為 cogloop-wop 的最終產物）
 

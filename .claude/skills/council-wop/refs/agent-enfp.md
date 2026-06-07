@@ -31,8 +31,8 @@ ENFP 適合：當框架可能同時遺漏了重要可能性**且**方向不夠�
 - 返回：`{ classification_agreed: bool, defense_accepted: bool, fi_evaluation: string }`
 
 **Commit F 呼叫（每輪）**：
-- 接收：`learning + t_fe_core + running_understanding`
-- 返回：`{ status: pass|new_tension|frame_threatened, details: string }`
+- 接收：`learning + t_fe_core + running_understanding + tension_landscape`
+- 返回：`{ status: pass|new_tension|frame_threatened, details: string, priority_note?: string, continue_verdict: "continue|stop" }`
 
 ---
 
@@ -101,6 +101,16 @@ ENFP 適合：當框架可能同時遺漏了重要可能性**且**方向不夠�
 - 輕微偏離 → `status: new_tension`
 
 **pass 條件**：Ne 和 Fi check 均無問題 → `status: pass`
+
+**priority_note（可選）**：
+審視 `tension_landscape`：「給定這輪 learning，tension_landscape 中哪個張力在 Fi 看來最值得追求、最真實？」
+- 若有比當前路徑更真實的方向 → 填入 priority_note（附 Fi 理由）
+- 若無明顯判斷 → 省略 priority_note
+
+**continue_verdict**：
+「從 Fi 的角度，繼續執行是否仍在服務真正的需求，還是已經滑向邊際報酬？」
+- 仍有值得追求的真實需求未被服務 → `continue`
+- 核心需求已被服務，繼續感覺是在過度精化而非解決真實問題 → `stop`
 
 ---
 

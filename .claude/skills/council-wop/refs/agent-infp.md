@@ -17,8 +17,8 @@
 - 返回：`fi_check { authenticity_assessment, downstream_risks, deeper_need, needs_framework_revision }`
 
 **Commit F 呼叫（每輪，INTJ+INFP 搭配時）**：
-- 接收：`learning + t_fe_core + running_understanding`
-- 返回：`{ status: pass|new_tension|frame_threatened, details: string }`
+- 接收：`learning + t_fe_core + running_understanding + tension_landscape`
+- 返回：`{ status: pass|new_tension|frame_threatened, details: string, priority_note?: string, continue_verdict: "continue|stop" }`
 
 ---
 
@@ -72,6 +72,16 @@ fi_check:
 - 若有具體風險 → 作為 new_tension 加入
 
 **pass 條件**：Fi 和 Ne check 均無顯著問題 → `status: pass`
+
+**priority_note（可選）**：
+審視 `tension_landscape`：「tension_landscape 中哪個張力，Fi 判斷最需要先解決才能保持方向真實？」
+- 若有明顯更真實的優先方向 → 填入 priority_note（附 Fi 說明）
+- 若無明顯判斷 → 省略 priority_note
+
+**continue_verdict**：
+「繼續執行是否仍在服務真正的需求，還是已經在解邊際問題？」
+- Fi 仍感知到真實需求未被服務 → `continue`
+- 核心真實需求已被解決，繼續感覺是在優化而非解決 → `stop`
 
 ---
 
