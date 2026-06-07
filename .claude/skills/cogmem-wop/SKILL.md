@@ -125,7 +125,13 @@ Mode A 在 cogloop-wop Setup 之前；Mode B 在 cogloop-wop 完成之後；Mode
 - **蒸餾（每組）**：
   - 「這組 [N] 個具體事件，共同揭示了什麼一般規律？」
   - 規律必須是跨情境可應用的（不是「任務 X 的第 3 輪失敗了」，而是「此類問題的第一個 Ni framing 若包含 Y 特徵往往被拒」）
-  - 蒸餾候選由 agent 確認達跨情境可應用標準後直接寫入 patterns/
+  - 蒸餾候選產出後進入 challenger 驗證，通過後才寫入 patterns/
+- **Challenger 驗證（每條候選，單輪 INTP subagent）**：
+  - 接收：候選規律文字 + 對應的 episodes 清單（無辯論歷史，獨立判斷）
+  - Ti 問一：「這條規律能描述一個可觀察的邊界反例嗎？這個反例讓規律失效，還是只是縮小了適用範圍？」
+  - Ti 問二：「這是從多個 episodes 歸納的真實跨情境規律，還是對這幾個 episodes 共同特徵的摘要描述？」
+  - **通過**（能識別邊界但規律仍成立，且非摘要描述）→ 寫入 patterns/
+  - **未通過**（無法識別邊界、或確認為具體描述）→ 保留在 episodes/，標記 `abstraction_pending`，等待更多累積
 - **寫入 patterns/**：
   - `patterns/task_patterns.md`：Si 層——任務結構傾向
   - `patterns/framing_patterns.md`：Ni 層——框架奏效 / 失敗規律
@@ -135,12 +141,13 @@ Mode A 在 cogloop-wop Setup 之前；Mode B 在 cogloop-wop 完成之後；Mode
 
 **oracle**：
 - 任務類型相似性判斷邊界（見 Oracle Decl）：agent 判斷，邊界案例升格 user 確認
+- Challenger subagent 無法裁定的邊界案例 → 升格 user
 
 **validation**：
-- 正向：所有 episodes 均已嘗試分組蒸餾；達到跨情境可應用標準的規律已直接寫入 patterns/；已處理的 episodes 已移至 archived/
-- 反向：若蒸餾結果仍是具體事件描述（非抽象規律）、或已蒸餾的 episodes 被刪除而非歸檔，則此 commit 未通過
+- 正向：所有 episodes 均已嘗試分組蒸餾；每條候選均已通過 INTP challenger 驗證；通過的規律已寫入 patterns/；未通過的保留在 episodes/ 並標記 `abstraction_pending`；已蒸餾的 episodes 已移至 archived/
+- 反向：若跳過 challenger 驗證直接寫入、蒸餾結果為具體描述（非抽象規律）、或已蒸餾的 episodes 被刪除而非歸檔，則此 commit 未通過
 
-**completeness-termination**（宣告依賴型）：所有有足夠累積的 episode 組是否均已蒸餾並寫入 patterns/？
+**completeness-termination**（宣告依賴型）：所有有足夠累積的 episode 組是否均已蒸餾、通過 challenger 驗證，且分別寫入 patterns/ 或標記 `abstraction_pending`？
 
 **output-compression**：`cogmem_distill:[groups:N patterns_updated:N archived:N remaining_episodes:N]`
 
@@ -165,9 +172,15 @@ Mode A 在 cogloop-wop Setup 之前；Mode B 在 cogloop-wop 完成之後；Mode
   → Mode A 注入的 pattern_context 必須標注「過去規律參考」
   → 禁止把過去規律當作當前任務既定事實——它們是提示，不是約束
 
+Challenger 驗證義務（Mode C）
+  → 每條蒸餾候選必須通過 INTP challenger subagent 驗證才可寫入 patterns/
+  → Challenger 接收：候選規律 + 對應 episodes 清單；不接收辯論歷史（單輪獨立判斷）
+  → 未通過的候選保留在 episodes/ 並標記 abstraction_pending，不得刪除或忽略
+  → Challenger 無法裁定的邊界案例升格 user
+
 蒸餾規律的框架層級義務
   → 寫入 patterns/ 的規律必須跨情境可應用，不接受具體事件描述
-  → 框架層級判斷由 agent 自行確認；無法判斷的邊界案例升格 user
+  → 框架層級判斷由 INTP challenger 執行；無法裁定時升格 user
 
 歸檔不刪除義務
   → 已蒸餾的 episodes 移至 archived/，不刪除
