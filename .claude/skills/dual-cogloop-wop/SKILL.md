@@ -2,10 +2,9 @@
 name: dual-cogloop-wop
 description: >
   雙代理人框架辯論層，包裝 cogloop-wop。
-  在「應該做什麼」型任務中，先由 ENTJ 代理人建立框架，INTP 代理人挑戰框架邏輯，
-  必要時加入 ENFJ 或 INFP 補覆 Fe/Fi 盲點，框架確定後才進入 cogloop-wop 執行。
-  核心機制：ENTJ 的 Ni 傾向早收斂 ↔ INTP 的 Ne 阻止過早鎖定——
-  這個對立張力本身就是框架驗證的驅動力。
+  在「應該做什麼」型任務中，先選定合適的 executor + challenger 認知搭配，
+  由 executor 建立框架、challenger 挑戰框架，框架確定後才進入 cogloop-wop 執行。
+  搭配根據任務的框架錯誤類型動態選擇，不設固定預設。
   觸發時機：任務的問題定義本身不確定（「應不應該做 X」「X 是什麼問題」），
   而非執行路徑清楚的「怎麼做 X」型任務。
 ---
@@ -17,31 +16,53 @@ description: >
 單一代理人執行任務時，所有自查（hwop-si/fi/ni）都在同一個初始框架內運行——
 若框架本身就錯了，框架內的自查不會觸發 interrupt，agent 會在錯誤方向上越走越深。
 
-dual-cogloop-wop 在 cogloop-wop 執行前加入一個框架辯論層：
-ENTJ 代理人（Te+Ni+Se+Fi）傾向早鎖定框架推進執行；
-INTP 代理人（Ti+Ne+Si+Fe）持續生成替代框架阻止過早鎖定。
-這兩種認知取向的結構性對立，比任何單一代理人的自查都更能捕捉框架層級的錯誤。
+dual-cogloop-wop 在 cogloop-wop 執行前加入框架辯論層：
+executor 角色傾向收斂並鎖定框架；challenger 角色從不同認知角度阻止過早鎖定。
+兩者的結構性對立比任何單一代理人的自查都更能捕捉框架層級的錯誤。
 
+搭配選擇不是固定的——任務的框架錯誤類型決定哪個 executor+challenger 組合最有效。
 框架確定後，cogloop-wop 的 tension_landscape 以協商後的 t_fe_core 初始化，執行照常進行。
 
 ---
 
-## 認知角色定義
+## 可用角色目錄
 
-**ENTJ 角色（Te + Ni + Se + Fi）**：
-- 傾向：收斂，早鎖定，推進執行
-- 工作：建立 t_fe_core；用 Te 邏輯防守框架；用 Ni 看整體圖景
-- 盲點：可能錯誤地自信——Ni 給出的「整體圖景感」不能區分「真的看到全局」和「忽略了某些角度」
+**Executor 角色（傾向收斂，推進框架）：**
 
-**INTP 角色（Ti + Ne + Si + Fe）**：
-- 傾向：開口，生成替代，阻止收斂
-- 工作：Ne 展開替代框架 → Ti 過濾出有邏輯缺口的挑戰 → 只提交驗證過的挑戰
-- 盲點：可能永遠找到新替代框架而無法終止；Fe 是劣勢功能，關係/人的維度容易表淺
+- **ENTJ（Te+Ni+Se+Fi）**：效率/結果驅動型執行者。Te 組織外部目標，Ni 收斂到整體圖景。適合「如何達成可衡量結果」型框架。
+- **INTJ（Ni+Te+Fi+Se）**：願景/策略驅動型執行者。Ni 主導，深度收斂到長遠模式。適合「我們在建立什麼方向」型框架。
 
-**共同盲點（Fe/Fi 雙弱）**：
-ENTJ 的 Fi 是第四功能，INTP 的 Fe 是第四功能。
-「誰真正有這個張力？」「這個方向是否服務真實價值？」兩個角色都問得表淺。
-若任務的利害關係人結構複雜或核心是價值判斷 → 加入 Agent C（ENFJ 或 INFP）。
+**Challenger 角色（傾向開口，挑戰框架）：**
+
+- **INTP（Ti+Ne+Si+Fe）**：邏輯/結構挑戰者。Ti 驗證邏輯完整性，Ne 生成替代框架。適合挑戰「邏輯框架是否選對了」。
+- **INFP（Fi+Ne+Si+Te）**：價值/真實性挑戰者。Fi 偵測方向是否真實，Ne 生成替代視角。適合挑戰「方向是否值得追求」。
+- **ENFJ（Fe+Ni+Se+Ti）**：利害關係人挑戰者。Fe 感知誰有張力，Ni 看到關係模式。適合挑戰「服務對象是否正確」。
+
+---
+
+## 搭配選擇邏輯
+
+```
+合法搭配（每對在四個功能域的取向完全相反）：
+
+  邏輯/結構框架選錯  → ENTJ + INTP
+    適用：框架的問題是推論有缺口、前提不成立、定義不清
+
+  方向真實性/價值    → INTJ + INFP
+    適用：框架邏輯上成立，但方向本身是否值得追求、是否是代理指標
+
+  服務對象/利害關係人 → ENTJ + ENFJ
+    適用：框架可能服務了錯誤的受眾，或有關鍵利害關係人被排除
+
+  戰略願景深度       → INTJ + INTP
+    適用：框架缺乏長遠的結構性洞察，需要深度邏輯挑戰
+
+  用戶在場（討論模式）→ agent 扮演用戶認知集合的互補型（executor 角色）
+    用戶本身即 challenger；不需要獨立的 challenger agent
+    補充：若搭配後仍有盲點域，加入 Commit E 補查
+
+錯誤類型不清楚或多種並存 → ENTJ + INTP（最寬邏輯覆蓋）+ 標記 Commit E 補查需求
+```
 
 ---
 
@@ -51,17 +72,22 @@ ENTJ 的 Fi 是第四功能，INTP 的 Fe 是第四功能。
 框架不確定性邊界
   → 「這個任務是否屬於框架不確定型」：邊界案例升格 user，不得 agent 自行宣告「不需要辯論」
 
-INTP 的 Ti 驗證充分性
-  → 「這條 Ne 替代框架是否揭示了邏輯缺口」：Ti 是 agent oracle；充分性由 Ti 判斷，user 只在 ENTJ 和 INTP 無法收斂時介入
+搭配選擇充分性
+  → 「選定的搭配是否對應當前任務的主要框架錯誤類型」：agent 判斷，邊界案例升格 user 確認
+  → 「用戶是否正在扮演 challenger 角色（討論模式）」：agent 從互動模式偵測，不確定時升格 user
 
-ENTJ 的 Te 防守邏輯完整性
-  → 「ENTJ 的防守在 Ti 看來是否邏輯完整」：INTP 的 Ti 是 oracle；agent 判斷，user 不介入（除非升格）
+Challenger 的挑戰驗證
+  → 「challenger 的挑戰是否基於其主導功能的有效輸出」：由 challenger 的主導功能自行判斷
+  → user 只在 executor 和 challenger 無法收斂時介入
+
+Executor 的分類邏輯
+  → 「challenger 的挑戰屬於 frame-relevant 還是 execution-level」：executor 的 Ni 判斷；challenger 驗證分類邏輯成立性
 
 協商失敗升格
-  → 兩輪後仍未收斂的挑戰：user oracle，agent 不得自行裁定哪一方正確
+  → 某條 frame-relevant 挑戰無法在任務範圍內解決：user oracle，agent 不得自行裁定
 
-Agent C 觸發充分性
-  → 「這個任務是否需要 ENFJ/INFP 的 Fe/Fi 覆蓋」：agent 識別候選，user 確認
+剩餘盲點補查觸發
+  → 「選定搭配後是否仍有未覆蓋的功能盲點值得補查」：agent 識別，user 確認
 ```
 
 ---
@@ -72,110 +98,124 @@ Agent C 觸發充分性
 
 ---
 
-### Commit A：框架不確定性偵測
+### Commit A：框架不確定性偵測 + 搭配選擇
 
-**intent**：已判斷當前任務是否屬於「框架不確定型」——問題定義本身可以有多種框架，且框架選擇會根本影響執行方向；若非此類型，已路由至標準 cogloop-wop。
+**intent**：已判斷任務是否屬於框架不確定型；若是，已依框架錯誤類型選定 executor+challenger 搭配（或確認用戶在場而採單 executor 模式），為後續辯論層提供角色基礎。
 
 **edges**：
-- 偵測方式：
+- **Sub-step 1：框架不確定性偵測**
   - 任務描述含「應該/要不要/值不值得/是否/哪個方向」等框架選擇語義 → 框架不確定型
-  - 任務描述的問題定義清楚，只有執行路徑未定（「怎麼做 X」型）→ 路由 cogloop-wop
+  - 任務描述的問題定義清楚，只有執行路徑未定（「怎麼做 X」型）→ 路由 cogloop-wop，退出
   - 邊界案例 → 升格 user 確認
-- 若偵測為非框架不確定型：標記 `frame_uncertainty:false`，退出 dual-cogloop-wop，改執行 cogloop-wop
+- **Sub-step 2：搭配選擇（框架不確定型才執行）**
+  - 偵測用戶是否正在扮演 challenger（討論模式）：
+    - 是 → agent 取用戶認知集合的互補型為 executor；記錄 `mode:user_present`；跳過獨立 challenger agent
+    - 否 → 繼續框架錯誤類型偵測
+  - 偵測主要框架錯誤類型（從任務描述語義判斷）：
+    - 邏輯/結構 → ENTJ + INTP
+    - 價值/真實性 → INTJ + INFP
+    - 利害關係人 → ENTJ + ENFJ
+    - 戰略願景 → INTJ + INTP
+    - 不清楚/多種 → ENTJ + INTP + 標記 `commit_e_needed:true`
+  - 邊界案例升格 user 確認搭配選擇
+  - 產出：`pairing { executor, challenger, mode, error_type, commit_e_needed }`
 
-**oracle**：框架不確定性邊界（見 Oracle Decl）
+**oracle**：框架不確定性邊界；搭配選擇充分性（見 Oracle Decl）
 
 **validation**：
-- 正向：已明確輸出 `frame_uncertainty:true|false`；若 false，已路由 cogloop-wop
-- 反向：若在 frame_uncertainty:false 的情況下繼續執行後續 Commits，則此 commit 未通過
+- 正向：已明確輸出 frame_uncertainty；若 false 已路由 cogloop-wop；若 true 已產出 pairing 且每個欄位有明確值
+- 反向：若 frame_uncertainty:false 仍繼續辯論層、或 frame_uncertainty:true 但未選定搭配即進入 Commit B，則此 commit 未通過
 
-**completeness-termination**（宣告依賴型）：frame_uncertainty 是否已明確判定？
+**completeness-termination**（宣告依賴型）：frame_uncertainty 是否已判定，且若為 true，pairing 是否已選定？
 
-**output-compression**：`frame_check:[uncertainty:true|false route:dual|cogloop]`
+**output-compression**：`frame_check:[uncertainty:true|false] pairing:[executor:X challenger:Y mode:solo|user_present error_type:Z commit_e_needed:true|false]`
 
-**context-requirements**：任務描述
+**context-requirements**：任務描述；用戶互動模式（若存在）
 
 ---
 
-### Commit B：ENTJ 框架建立
+### Commit B：Executor 框架建立
 
-**intent**：以 ENTJ 認知角色（Te+Ni+Se+Fi），已從任務描述收斂出單一 t_fe_core 和初始框架結構——不是多個選項，而是一個明確的「這就是問題所在」判斷，配以 Te 支撐的理由。
+**intent**：以 Commit A 選定的 executor 認知角色，已從任務描述收斂出單一 t_fe_core 和初始框架結構——不是多個選項，而是一個明確的「這就是問題所在」判斷，配以 executor 主導功能支撐的理由。
 
 **edges**：
-- 讀入 refs/agent-entj.md
-- ENTJ 角色操作序列：
-  1. **Ni**：「給定任務描述，最核心的一個框架是什麼？問題的本質是什麼？」→ 收斂到單一框架
-  2. **Te**：「這個框架的依據是什麼？它在外部標準上是合理的嗎？」→ 建立防守基礎
-  3. 產出：`entj_frame { t_fe_core, reasoning, key_assumptions }`
-- **單一框架義務**：ENTJ 不得輸出「可能是 A 或 B」；如果 Ni 無法收斂，標記為 `ni_unable_to_converge` 並升格 user
+- 讀入對應的 `refs/agent-{executor}.md`
+- executor 角色操作序列（依功能棧，主導功能先）：
+  - ENTJ：Ni 收斂框架 → Te 建立外部依據
+  - INTJ：Ni 深度收斂 → Te 結構化論述
+  - （用戶在場模式）：agent 以用戶互補型執行，以對話中已浮現的資訊為輸入
+- 產出：`executor_frame { t_fe_core, reasoning, key_assumptions }`
+- **單一框架義務**：executor 不得輸出「可能是 A 或 B」；若主導功能無法收斂，標記 `converge_failed` 並升格 user
 
-**oracle**：N/A（ENTJ 框架是 INTP 的輸入，不需要 user 確認）
+**oracle**：N/A（executor 框架是 challenger 的輸入，不需要 user 確認）
 
 **validation**：
-- 正向：t_fe_core 是單一清楚的陳述；有 Te-based reasoning；key_assumptions 已列出
-- 反向：若 t_fe_core 含「可能是...或...」、reasoning 缺失、或 key_assumptions 為空，則此 commit 未通過
+- 正向：t_fe_core 是單一清楚的陳述；有主導功能支撐的 reasoning；key_assumptions 已列出
+- 反向：若 t_fe_core 含「可能是...或...」、reasoning 缺失、key_assumptions 為空，則此 commit 未通過
 
-**completeness-termination**（宣告依賴型）：entj_frame 是否已產出且為單一收斂框架？
+**completeness-termination**（宣告依賴型）：executor_frame 是否已產出且為單一收斂框架？
 
-**output-compression**：`entj_frame:[t_fe_core:摘要 assumptions:N reasoning:ready]`
+**output-compression**：`executor_frame:[role:X t_fe_core:摘要 assumptions:N]`
 
-**context-requirements**：Commit A output-compression；任務描述
+**context-requirements**：Commit A output-compression（pairing）；任務描述
 
 ---
 
-### Commit C：INTP 框架挑戰
+### Commit C：Challenger 框架挑戰
 
-**intent**：以 INTP 認知角色（Ti+Ne+Si+Fe），已從 ENTJ 框架生成替代框架清單，並以 Ti 過濾出真正揭示邏輯缺口的挑戰——只提交 Ti 驗證過的挑戰，不提交所有 Ne 產出。
+**intent**：以 Commit A 選定的 challenger 認知角色，已從 executor 框架生成挑戰，並以 challenger 的主導功能過濾出真正有效的挑戰——只提交主導功能驗證過的挑戰，不提交所有探索產出。
 
 **edges**：
-- 讀入 refs/agent-intp.md
-- INTP 角色操作序列：
-  1. **Ne**：「ENTJ 的框架假設了哪些前提？如果這些前提不成立，問題會是什麼樣的？有哪些替代框架？」→ 展開替代框架清單（不過濾，全部列出）
-  2. **Ti**：「這些替代框架中，哪些揭示了 ENTJ 框架的實際邏輯缺口？評估每個的邏輯成立條件。」→ 過濾，只保留 Ti 確認有邏輯基礎的挑戰
-  3. **Si**：「ENTJ 的框架是否與此類問題的既有理解或領域規律有矛盾？」→ 加入任何 Si 衝突
-  4. 產出：`intp_challenges [Ti 驗證清單]`
-- 若清單為空（Ti 確認所有替代框架均不成立）：標記 `challenges:none`，框架直接進入確認
+- 若 `mode:user_present` → 跳過，標記 Commit C: N/A（用戶扮演 challenger，此步不執行）
+- 讀入對應的 `refs/agent-{challenger}.md`
+- challenger 角色操作序列（依功能棧）：
+  - INTP：Ne 展開替代框架（不過濾）→ Ti 過濾出邏輯缺口 → Si 補充歷史矛盾
+  - INFP：Ne 展開替代視角 → Fi 過濾出真實性問題 → Si 補充價值歷史
+  - ENFJ：Fe 掃描利害關係人視角 → Ni 識別關係模式 → Ti 驗證邏輯成立性
+- **過濾義務**：展開後必須以主導功能（Ti/Fi/Fe）過濾；過濾後為空是合法結果
+- 產出：`challenger_challenges [主導功能驗證清單]`
+- 若清單為空：標記 `challenges:none`
 
-**oracle**：INTP 的 Ti 驗證充分性（見 Oracle Decl）
+**oracle**：Challenger 的挑戰驗證（見 Oracle Decl）
 
 **validation**：
-- 正向：Ne 產出已完整展開；Ti 過濾已執行；提交給 ENTJ 的只有 Ti 驗證過的挑戰
-- 反向：若 Ne 展開不完整（少於 3 個替代框架嘗試）、或 Ti 過濾未執行直接提交所有 Ne 產出，則此 commit 未通過
+- 正向：展開已完整（至少 3 個不同角度嘗試）；主導功能過濾已執行；提交的只有主導功能驗證過的挑戰
+- 反向：若展開不完整、過濾未執行直接提交所有探索產出，則此 commit 未通過
 
-**completeness-termination**（宣告依賴型）：intp_challenges 是否已產出（包含空集的確認）？
+**completeness-termination**（宣告依賴型）：challenger_challenges 是否已產出（包含空集的確認）？
 
-**output-compression**：`intp_challenges:[count:N ne_generated:M ti_validated:N si_flags:K]`
+**output-compression**：`challenger_challenges:[role:Y count:N generated:M validated:N]`
 
-**context-requirements**：Commit B output-compression（entj_frame）
+**context-requirements**：Commit B output-compression（executor_frame）
 
 ---
 
 ### Commit D：框架協商
 
-**intent**：ENTJ 已對每條 INTP 的 Ti 驗證挑戰做相關性分類（frame-relevant / execution-level），INTP 的 Ti 已驗證分類是否邏輯成立；frame-relevant 的挑戰均已解決或升格，execution-level 的挑戰已延後至 cogloop-wop tension_landscape，框架已確定。
+**intent**：Executor 已對每條挑戰做相關性分類（frame-relevant / execution-level），Challenger 的主導功能已驗證分類是否邏輯成立；frame-relevant 的挑戰均已解決或升格，execution-level 的挑戰已延後至 cogloop-wop tension_landscape，框架已確定。
 
 **edges**：
-- 若 `challenges:none` → 跳過，標記 Commit D: N/A，框架直接確定
+- 若 `challenges:none` 或 `mode:user_present` → 跳過，標記 Commit D: N/A（框架直接確定 or 用戶已即時協商）
 - 協商序列（每條挑戰，獨立追蹤）：
-  1. **ENTJ 相關性分類（Ni 判斷）**：
-     - `frame-relevant`：「這條挑戰如果未解決，t_fe_core 本身就是錯的」→ 必須在框架確定前處理
-     - `execution-level`：「這是真實的邏輯問題，但屬於如何執行的問題，不影響問題定義本身」→ 延後進入 cogloop-wop tension_landscape
-  2. **INTP Ti 驗證分類**：「ENTJ 的分類邏輯上成立嗎？這條挑戰真的不需要改變 t_fe_core 就能處理嗎？」
-     - 同意分類 → 執行下一步
-     - 不同意分類（認為此挑戰確實需要改變 t_fe_core）→ 挑戰維持 frame-relevant，進入步驟 3
-  3. **frame-relevant 挑戰的協商**：ENTJ 回應（接受修改 t_fe_core / Te 防守）→ INTP Ti 審查防守邏輯完整性
-     - 防守邏輯完整 → 挑戰已解決
-     - 防守仍有邏輯缺口且無法在此任務範圍內解決 → 升格**該條挑戰**給 user
-- **終止條件**：所有挑戰均已分類，且 INTP Ti 同意分類；frame-relevant 挑戰均已解決或升格；execution-level 挑戰已記錄待移入 tension_landscape
-- **框架修改義務**：ENTJ 每次接受 frame-relevant 挑戰後，更新 `entj_frame.t_fe_core`；不得「接受但不修改」
+  1. **Executor 相關性分類（主導 Ni 判斷）**：
+     - `frame-relevant`：「這條挑戰如果未解決，t_fe_core 本身就是錯的」
+     - `execution-level`：「這是真實的問題，但屬於執行層，不影響問題定義」→ 延後進入 tension_landscape
+  2. **Challenger 主導功能驗證分類**：「Executor 的分類在我的主導功能看來邏輯成立嗎？」
+     - 同意 → 執行下一步
+     - 不同意 → 挑戰維持 frame-relevant
+  3. **frame-relevant 挑戰的協商**：Executor 回應（接受修改 t_fe_core / 主導功能防守）→ Challenger 主導功能審查防守
+     - 審查通過 → 挑戰已解決
+     - 審查不通過且無法在任務範圍內解決 → 升格**該條挑戰**給 user
+- **終止條件**：所有挑戰均已分類且 Challenger 同意分類；frame-relevant 挑戰均已解決或升格；execution-level 挑戰已記錄
+- **框架修改義務**：Executor 每次接受 frame-relevant 挑戰後，更新 `executor_frame.t_fe_core`
 
-**oracle**：協商失敗升格（見 Oracle Decl）
+**oracle**：Executor 的分類邏輯；協商失敗升格（見 Oracle Decl）
 
 **validation**：
-- 正向：每條挑戰均有 ENTJ 相關性分類 + INTP Ti 驗證；frame-relevant 挑戰均已解決或升格；execution-level 挑戰已記錄；最終 t_fe_core 已更新
-- 反向：若有挑戰未分類、Ti 驗證分類被跳過、ENTJ 用「execution-level」規避所有挑戰（而 INTP Ti 未審查）、或 ENTJ 接受挑戰但 t_fe_core 未更新，則此 commit 未通過
+- 正向：每條挑戰均有 Executor 分類 + Challenger 驗證；frame-relevant 挑戰均已解決或升格；execution-level 已記錄；t_fe_core 已更新
+- 反向：若有挑戰未分類、Challenger 驗證被跳過、Executor 以 execution-level 規避所有挑戰（未被驗證）、或接受後 t_fe_core 未更新，則此 commit 未通過
 
-**completeness-termination**（宣告依賴型）：所有 Ti 驗證挑戰是否均已分類（frame-relevant / execution-level），且分類是否均經 INTP Ti 驗證，且 frame-relevant 挑戰是否均已解決或升格？
+**completeness-termination**（宣告依賴型）：所有挑戰是否均已分類、驗證、且 frame-relevant 挑戰均已解決或升格？
 
 **output-compression**：`negotiation:[rounds:N resolved:N escalated:N final_t_fe_core:摘要]`
 
@@ -183,53 +223,51 @@ Agent C 觸發充分性
 
 ---
 
-### Commit E：Fe/Fi 補查（條件執行）
+### Commit E：剩餘盲點補查（條件執行）
 
-**intent**：若任務涉及複雜利害關係人結構或核心是價值判斷，已加入 ENFJ（Fe 主導）或 INFP（Fi 主導）角色對已協商框架做補查；否則跳過並標記 Commit E: N/A。
+**intent**：若選定搭配在協商後仍有未覆蓋的功能盲點，且任務在該盲點域有已知風險，已加入對應補查角色執行補查；否則跳過並標記 Commit E: N/A。
 
 **edges**：
 - 觸發條件（任一成立即觸發）：
-  - 任務涉及多個利害關係人，且 Commit D 的框架對「誰的張力」未明確定義 → ENFJ
-  - 任務的核心是價值選擇（而非效率/邏輯問題），且 Commit D 的框架未回應「這個方向是否真實服務應有的價值」 → INFP
-- **ENFJ 角色**（Fe+Ni+Se+Ti）補查問：
-  - 「框架定義的受眾是否是真正有這個張力的人？有沒有利害關係人被排除在外？」
-  - 產出：`fe_check { actual_audience_tension, missing_stakeholders }`
-- **INFP 角色**（Fi+Ne+Si+Te）補查問：
-  - 「這個框架是否在解決真正的問題，還是一個代理指標？解決它是否會製造更深的問題？」
-  - 產出：`fi_check { authenticity_assessment, downstream_risks }`
+  - Commit A 標記 `commit_e_needed:true` → 執行盲點評估
+  - 協商後框架對「誰有這個張力」仍未明確，且選定搭配無 Fe-dominant 角色 → 加入 ENFJ 補查
+  - 協商後框架未回應「方向是否真實」，且選定搭配無 Fi-dominant 角色 → 加入 INFP 補查
+- 補查角色讀入對應 refs 文件，執行補查問句（見各角色 refs）
 - 補查結果若揭示框架需修正 → 回到 Commit D（最多一次回流）
+- 若選定搭配已覆蓋所有相關盲點 → 標記 Commit E: N/A（不強制執行）
 
-**oracle**：Agent C 觸發充分性（見 Oracle Decl）
+**oracle**：剩餘盲點補查觸發（見 Oracle Decl）
 
 **validation**：
-- 正向：觸發條件已評估；若觸發，相應角色已執行補查；補查結論已整合到框架（或明確記錄「框架不需修改」）
+- 正向：觸發條件已評估；若觸發，補查已執行；補查結論已整合或明確記錄「框架不需修改」
 - 反向：若觸發條件成立但跳過補查，則此 commit 未通過
 
-**completeness-termination**（宣告依賴型）：Fe/Fi 補查是否已執行或明確標記 N/A？
+**completeness-termination**（宣告依賴型）：盲點補查是否已執行或明確標記 N/A？
 
-**output-compression**：`fe_fi_check:[triggered:true|false type:enfj|infp|none result:修改|確認|n/a]`
+**output-compression**：`blind_spot_check:[triggered:true|false roles:[清單] result:修改|確認|n/a]`
 
-**context-requirements**：Commit D output-compression（final_t_fe_core）
+**context-requirements**：Commit D output-compression；Commit A output-compression（pairing）
 
 ---
 
-### Commit F：cogloop-wop 執行（含 INTP 監控）
+### Commit F：cogloop-wop 執行（含 Challenger 監控）
 
-**intent**：以協商確定的 t_fe_core 初始化 tension_landscape，執行 cogloop-wop 三個 Commits；INTP 角色在每次 Coordinator 的重大 Ni reframe 時做一次 Si 一致性 spot-check。
+**intent**：以協商確定的 t_fe_core 初始化 tension_landscape，執行 cogloop-wop 三個 Commits；Challenger 角色（若存在）在每次 Coordinator 的重大 Ni reframe 時做一次一致性 spot-check。
 
 **edges**：
-- **框架注入義務**：cogloop-wop 的 Commit 1 不重新推導 t_fe_core；直接使用 Commit D（或 E）確定的 t_fe_core 初始化 meta.audience_state
-- **INTP spot-check 觸發條件**（在 cogloop-wop Coordinator 每輪結束時評估）：
-  - 發生重大 Ni reframe（hwop-ni 的 interrupt_signal urgency=high） → INTP 角色執行 Si check：「新框架是否與協商確定的 t_fe_core 一致？」
-  - 執行結果出現框架建立時未預期的矛盾 → INTP 角色執行 Ti check：「協商框架的邏輯完整性是否仍然成立？」
-- **Spot-check 不干擾正常執行**：若 Si/Ti check 無問題，繼續；若有問題，作為新的 ni-type tension 加入 tension_landscape
+- **框架注入義務**：cogloop-wop 的 Commit 1 直接使用 Commit D（或 E）確定的 t_fe_core，不重新推導
+- **Challenger spot-check 觸發條件**（在 cogloop-wop Coordinator 每輪結束時評估）：
+  - 發生重大 Ni reframe（interrupt_signal urgency=high）→ Challenger 主導功能 check：「新框架是否與協商確定的 t_fe_core 一致？」
+  - 執行結果出現框架建立時未預期的矛盾 → Challenger 主導功能 check：「協商框架的核心前提是否仍然成立？」
+- **Spot-check 不干擾正常執行**：無問題則繼續；有問題則作為新張力加入 tension_landscape
+- 若 `mode:user_present`：用戶本身持續扮演 challenger，spot-check 由用戶的自然互動完成，不另行執行
 - **執行本體**：cogloop-wop Commits 1-3（完整執行）
 
 **oracle**：cogloop-wop 的 oracle（見 cogloop-wop Oracle Decl）
 
 **validation**：
-- 正向：cogloop-wop 使用了協商後的 t_fe_core；INTP spot-check 在觸發條件成立時執行；cogloop-wop Commits 1-3 完整執行
-- 反向：若 cogloop-wop 重新推導 t_fe_core（忽略協商結果）、或 spot-check 觸發條件成立但未執行，則此 commit 未通過
+- 正向：cogloop-wop 使用了協商後的 t_fe_core；Spot-check 在觸發條件成立時執行；cogloop-wop Commits 1-3 完整執行
+- 反向：若 cogloop-wop 重新推導 t_fe_core、或 spot-check 觸發條件成立但未執行，則此 commit 未通過
 
 **completeness-termination**（宣告依賴型）：cogloop-wop 三個 Commits 是否已完整執行？
 
@@ -243,37 +281,40 @@ Agent C 觸發充分性
 
 ```
 觸發條件前置義務
-  → 必須在任何框架辯論前執行 Commit A（框架不確定性偵測）
+  → 必須在任何框架辯論前執行 Commit A（包含搭配選擇）
   → 若偵測為「怎麼做型」任務，禁止執行後續 Commits，直接路由 cogloop-wop
-  → 跳過 Commit A 直接進入 Commit B 是禁止的
+  → 搭配未選定即進入 Commit B 是禁止的
 
-ENTJ 單一框架義務
+無預設搭配義務
+  → 不存在「預設搭配」；每次執行必須從任務特性動態選定
+  → ENTJ+INTP 是錯誤類型不清楚時的覆蓋選擇，不是預設
+
+Executor 單一框架義務
   → Commit B 的輸出必須是單一收斂的 t_fe_core，不接受「A 或 B」型輸出
-  → 若 Ni 無法收斂 → 標記 ni_unable_to_converge，升格 user
+  → 若主導功能無法收斂 → 標記 converge_failed，升格 user
 
-INTP Ti 過濾義務
-  → Ne 展開後必須執行 Ti 過濾才能提交挑戰
-  → 禁止把所有 Ne 替代框架直接提交給 ENTJ（即使 agent 主觀認為都值得考慮）
-  → Ti 過濾後為空是合法結果，不代表 INTP 失職
+Challenger 主導功能過濾義務
+  → 展開後必須以 challenger 的主導功能過濾才能提交挑戰
+  → 禁止把所有探索產出直接提交（即使 agent 主觀認為都值得考慮）
+  → 過濾後為空是合法結果，不代表 challenger 失職
 
 協商終止義務
-  → Commit D 不設硬性輪數上限；終止條件是「所有挑戰均已分類且 INTP Ti 同意分類，且 frame-relevant 挑戰均已解決或升格」
-  → ENTJ 的相關性分類（frame-relevant / execution-level）是 Ni 判斷，不是規避機制——INTP 的 Ti 必須驗證每個分類的邏輯成立性
-  → 升格條件是「某條 frame-relevant 挑戰多輪後 Ti 仍確認邏輯缺口存在且無法在此任務範圍內解決」——升格的是該條挑戰，不是整批辯論
-  → execution-level 挑戰不在 Commit D 內解決；記錄後移入 cogloop-wop 的 tension_landscape 作為 ne-type 或 si-type 張力
+  → Commit D 不設硬性輪數上限；終止條件是「所有挑戰均已分類且 Challenger 同意分類，且 frame-relevant 挑戰均已解決或升格」
+  → Executor 的相關性分類（frame-relevant / execution-level）是 Ni 判斷，不是規避機制——Challenger 的主導功能必須驗證每個分類的邏輯成立性
+  → 升格條件是「某條 frame-relevant 挑戰多輪後仍無法解決」——升格的是該條挑戰，不是整批辯論
+  → execution-level 挑戰不在 Commit D 內解決；記錄後移入 cogloop-wop 的 tension_landscape
 
 框架注入義務
   → cogloop-wop 的 t_fe_core 來自協商結果，不得在執行中重新推導
-  → 若執行過程中 INTP spot-check 發現框架問題，作為 tension 加入 tension_landscape，不得繞過已確立的框架
+  → 若執行過程中 Challenger spot-check 發現框架問題，作為 tension 加入 tension_landscape，不得繞過已確立的框架
 
-共同盲點宣告義務
-  → ENTJ 和 INTP 的 Fe/Fi 均為第四功能（劣勢）
-  → 涉及「誰真正有這個張力」或「是否服務真實價值」的判斷，不得僅靠這兩個角色自查
-  → 若未觸發 Commit E 但任務顯然涉及複雜利害關係人 → 標記為已知盲點，向 user 揭露
+用戶在場模式義務
+  → 偵測到用戶扮演 challenger 時（討論模式），Commits C 和 D 標記 N/A
+  → Agent 在此模式下只執行 executor 角色，不執行獨立 challenger
+  → Commit E 補查的觸發條件仍然適用（用戶的認知盲點可能與所選搭配的盲點重疊）
 
 設計本質宣告
-  → 「ENTJ 角色」和「INTP 角色」是同一個 agent 採取不同認知取向，不是真正分離的執行體
-  → ENTJ 模式：先 Ni 收斂，後 Te 防守，拒絕多選項
-  → INTP 模式：先 Ne 展開，後 Ti 過濾，拒絕收斂
-  → 認知取向的切換必須明確，不得在同一步驟混用（如：「ENTJ 提出三個可能的框架...」是禁止的）
+  → 各角色是同一個 agent 採取不同認知取向，不是真正分離的執行體
+  → 角色切換必須明確：executor 模式拒絕多選項；challenger 模式拒絕收斂
+  → 不得在同一步驟混用角色取向（如「ENTJ 提出三個可能的框架」是禁止的）
 ```
