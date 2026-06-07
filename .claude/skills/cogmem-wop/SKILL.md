@@ -5,7 +5,7 @@ description: >
   實作三個對應人類記憶機制的操作：
   Mode A（Load）：任務開始時載入相關的蒸餾規律；
   Mode B（Write）：任務結束時過濾顯著認知事件並存入 episodes；
-  Mode C（Distill）：定期把 episodes 蒸餾為抽象規律，更新 patterns store。
+  Mode C（Distill）：每次 Mode B 完成後自動把 episodes 蒸餾為抽象規律，更新 patterns store。
   只記錄顯著事件（Fi 偏離、Si 衝突、Ni framing 被拒），不是每輪都記。
 ---
 
@@ -17,7 +17,7 @@ description: >
 自動顯著性過濾（不是全記）、事件蒸餾為規律（不是存原始事件）、規律注入 context（功能性近似底層重寫）。
 
 三個 mode 分別在不同時機由 cogloop-wop 或 user 調用：
-Mode A 在 cogloop-wop Setup 之前；Mode B 在 cogloop-wop 完成之後；Mode C 定期由 user 觸發。
+Mode A 在 cogloop-wop Setup 之前；Mode B 在 cogloop-wop 完成之後；Mode C 在每次 Mode B 完成後自動觸發。
 
 ---
 
@@ -26,12 +26,6 @@ Mode A 在 cogloop-wop Setup 之前；Mode B 在 cogloop-wop 完成之後；Mode
 ```
 任務類型相似性判斷
   → 「當前任務與哪些過去 episodes 屬於同類型」：agent 判斷，邊界案例升格 user 確認
-
-蒸餾規律的準確性
-  → 「從這些 episodes 提取的規律是否準確」：agent 產出候選，user 確認後才寫入 patterns/
-
-Distill 觸發時機
-  → 何時執行 Distill（Mode C）：user 決定，agent 不自動觸發
 
 顯著性邊界
   → hwop-fi 「輕微偏離」vs「根本性偏離」的記錄標準：偏離即記錄，輕重在描述中標注
@@ -117,6 +111,8 @@ Distill 觸發時機
 
 **context-requirements**：cogloop-wop 所有 Commits 的 output-compression + 顯著旗標清單
 
+**自動觸發**：Mode B 完成後立即執行 Mode C（Commit 3），不需要 user 確認
+
 ---
 
 ### Commit 3：Mode C — Distill（episodes → 抽象規律）
@@ -124,12 +120,12 @@ Distill 觸發時機
 **intent**：把 episodes/ 中累積的具體事件，蒸餾為跨任務可復用的抽象規律，更新 patterns/ 三個文件——模擬人類睡眠中的記憶鞏固過程（具體 → 抽象，事件 → 規律）。
 
 **edges**：
-- **觸發條件**：user 明確觸發（不自動執行）；建議在累積 5-10 個任務後觸發
+- **觸發條件**：Mode B（Commit 2）完成後自動執行
 - **分組**：把 episodes/ 中的事件按任務類型 + 事件類型分組
 - **蒸餾（每組）**：
   - 「這組 [N] 個具體事件，共同揭示了什麼一般規律？」
   - 規律必須是跨情境可應用的（不是「任務 X 的第 3 輪失敗了」，而是「此類問題的第一個 Ni framing 若包含 Y 特徵往往被拒」）
-  - 蒸餾候選由 agent 產出，**提交 user 確認後才寫入 patterns/**
+  - 蒸餾候選由 agent 確認達跨情境可應用標準後直接寫入 patterns/
 - **寫入 patterns/**：
   - `patterns/task_patterns.md`：Si 層——任務結構傾向
   - `patterns/framing_patterns.md`：Ni 層——框架奏效 / 失敗規律
@@ -138,14 +134,13 @@ Distill 觸發時機
 - **未達蒸餾門檻的 episodes**（同類事件 < 3 個）：保留在 episodes/，等待更多累積
 
 **oracle**：
-- 蒸餾規律的準確性（見 Oracle Decl）：agent 產出候選，user 確認後寫入
-- 某規律是否真正跨情境可用，還是只是對特定任務的描述：user 確認
+- 任務類型相似性判斷邊界（見 Oracle Decl）：agent 判斷，邊界案例升格 user 確認
 
 **validation**：
-- 正向：所有 episodes 均已嘗試分組蒸餾；蒸餾候選已提交 user 確認；user 確認的規律已寫入 patterns/；已處理的 episodes 已移至 archived/
-- 反向：若跳過 user 確認直接寫入規律、或蒸餾結果仍是具體事件描述（非抽象規律）、或已蒸餾的 episodes 被刪除而非歸檔，則此 commit 未通過
+- 正向：所有 episodes 均已嘗試分組蒸餾；達到跨情境可應用標準的規律已直接寫入 patterns/；已處理的 episodes 已移至 archived/
+- 反向：若蒸餾結果仍是具體事件描述（非抽象規律）、或已蒸餾的 episodes 被刪除而非歸檔，則此 commit 未通過
 
-**completeness-termination**（宣告依賴型）：所有有足夠累積的 episode 組是否均已蒸餾並經 user 確認？
+**completeness-termination**（宣告依賴型）：所有有足夠累積的 episode 組是否均已蒸餾並寫入 patterns/？
 
 **output-compression**：`cogmem_distill:[groups:N patterns_updated:N archived:N remaining_episodes:N]`
 
@@ -157,9 +152,10 @@ Distill 觸發時機
 
 ```
 調用順序約束
-  → Mode A 在 cogloop-wop Setup 前；Mode B 在 cogloop-wop 完成後；Mode C 獨立觸發
+  → Mode A 在 cogloop-wop Setup 前；Mode B 在 cogloop-wop 完成後；Mode C 在 Mode B 完成後自動執行
   → 三個 Mode 不得合併為一次調用
   → Mode B 依賴 cogloop-wop 傳入顯著旗標，不得在 cogloop-wop 完成前調用
+  → Mode C 不依賴 user 觸發，Mode B 完成即自動啟動
 
 顯著性過濾義務
   → Mode B 必須只記錄有認知旗標的事件，不得退化為全記（日記模式）
@@ -169,13 +165,9 @@ Distill 觸發時機
   → Mode A 注入的 pattern_context 必須標注「過去規律參考」
   → 禁止把過去規律當作當前任務既定事實——它們是提示，不是約束
 
-Distill 非自動義務
-  → Mode C 不得在 Mode B 完成後自動觸發
-  → 只在 user 明確請求時執行
-
 蒸餾規律的框架層級義務
   → 寫入 patterns/ 的規律必須跨情境可應用，不接受具體事件描述
-  → 框架層級判斷由 agent 識別候選，user 最終確認
+  → 框架層級判斷由 agent 自行確認；無法判斷的邊界案例升格 user
 
 歸檔不刪除義務
   → 已蒸餾的 episodes 移至 archived/，不刪除
