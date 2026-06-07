@@ -157,16 +157,22 @@ Commit F frame_threatened 升格
     - 「此類框架辯論通常在哪裡失效？（executor 框架對，但受眾無法行動？框架正確但遺漏關鍵利害關係人？）」
   - 產出：`[task-cognitive-frame]`，加入 Commit B 的 executor subagent 輸入
   - 意義：給所有 executor（含 Commit D 驗證型）一個共同的「成功長什麼樣」基準，使 argument_chains 的 premise 在認知層次上對齊
+- **Sub-step 4：B-source 知識缺口識別（[task-cognitive-frame] 完成後執行）**
+  - Coordinator 以 B-source 自答（不呼叫 elicit-wop；不等 user；不依賴外部工具）：
+    - 「針對此任務類型，coordinator 可能正在假設什麼？（domain 知識、範圍邊界、利害關係人、前提條件）」
+    - 「這些假設中，哪些若不成立，框架選擇方向會改變？」
+  - 識別出的缺口整理為 `[oracle-gaps]`（可為空集合），傳入 Commit B 的 executor subagent
+  - 意義：讓 executor 在建立 argument_chains 時知道哪些維度存在認知缺口，confidence 標注更誠實；讓 challenger 的 argument_chains 審查優先攻擊缺口維度
 
 **oracle**：框架不確定性邊界；搭配選擇充分性（見 Oracle Decl）
 
 **validation**：
-- 正向：已明確輸出 frame_uncertainty；若 false 已路由 cogloop-wop；若 true 已產出 pairing 且每個欄位有明確值；[task-cognitive-frame] 已產出（含任務類型、成功認知事件、失效模式）
-- 反向：若 frame_uncertainty:false 仍繼續辯論層、或 frame_uncertainty:true 但未選定搭配即進入 Commit B、或 [task-cognitive-frame] 未產出即進入 Commit B，則此 commit 未通過
+- 正向：已明確輸出 frame_uncertainty；若 false 已路由 cogloop-wop；若 true 已產出 pairing、[task-cognitive-frame]、[oracle-gaps]（含空集確認）
+- 反向：若 frame_uncertainty:false 仍繼續辯論層、或 frame_uncertainty:true 但未完成 Sub-steps 1-4 即進入 Commit B，則此 commit 未通過
 
-**completeness-termination**（宣告依賴型）：frame_uncertainty 是否已判定，且若為 true，pairing 與 [task-cognitive-frame] 是否均已產出？
+**completeness-termination**（宣告依賴型）：frame_uncertainty 是否已判定，且若為 true，pairing / [task-cognitive-frame] / [oracle-gaps] 是否均已產出？
 
-**output-compression**：`frame_check:[uncertainty:true|false] pairing:[executor:X challenger:Y mode:solo|user_present error_type:Z commit_e_needed:true|false] task_cognitive_frame:[type:X success_event:Y failure_mode:Z]`
+**output-compression**：`frame_check:[uncertainty:true|false] pairing:[executor:X challenger:Y mode:solo|user_present error_type:Z commit_e_needed:true|false] task_cognitive_frame:[type:X success_event:Y failure_mode:Z] oracle_gaps:[N條|none]`
 
 **context-requirements**：任務描述；用戶互動模式（若存在）
 
@@ -178,7 +184,7 @@ Commit F frame_threatened 升格
 
 **Subagent 呼叫規格**：
 - 呼叫對象：Commit A 選定的 executor 角色（refs/agent-{executor}.md）
-- Subagent 接收：`role_ref + task_description + intent + [task-cognitive-frame]`
+- Subagent 接收：`role_ref + task_description + intent + [task-cognitive-frame] + [oracle-gaps]`
 - **不接收**：任何挑戰、其他角色的觀點、或 challenger 的存在（防止錨定）
 - Subagent 返回：`{ t_fe_core, argument_chains: [{ premise, inference, conclusion, confidence: "strong|medium|weak" }], key_assumptions }`
 
@@ -254,7 +260,7 @@ Commit F frame_threatened 升格
 
 **框架穩定性驗證（所有挑戰完成分類驗證後執行）**：
 - Coordinator 呼叫同型別的全新 Executor Subagent（驗證型，與辯論中 executor 完全獨立）
-  - 接收：`role_ref + task_description + intent + [task-cognitive-frame]`（**不接收**辯論歷史、current t_fe_core 或任何挑戰內容）
+  - 接收：`role_ref + task_description + intent + [task-cognitive-frame] + [oracle-gaps]`（**不接收**辯論歷史、current t_fe_core 或任何挑戰內容）
   - 返回：`{ t_fe_core: string }`（獨立從零收斂）
 - Coordinator 比較辯論後 t_fe_core 與驗證型輸出：
   - **收斂**（核心方向一致）→ Ni 穩定性確認，鎖定 t_fe_core

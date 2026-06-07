@@ -14,7 +14,7 @@
 - 不接收：其他角色的觀點或挑戰（任何場景下均不得接收）
 
 **Commit B 呼叫**：
-- 接收：`task_description + intent + [task-cognitive-frame]`（[task-cognitive-frame] 提供「成功認知事件」基準，校準框架層次）
+- 接收：`task_description + intent + [task-cognitive-frame] + [oracle-gaps]`（[task-cognitive-frame] 提供「成功認知事件」基準；[oracle-gaps] 標記 coordinator 識別的知識缺口維度，confidence 標注時應對齊）
 - 返回：`{ t_fe_core: string, argument_chains: [{ premise: string, inference: string, conclusion: string, confidence: "strong|medium|weak" }], key_assumptions: [...] }`
 
 **Commit D 呼叫（每條挑戰）**：
