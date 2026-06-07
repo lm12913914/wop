@@ -27,6 +27,14 @@
 - 接收：`該條挑戰 + current_t_fe_core`
 - 返回：`{ classification: frame-relevant|execution-level, defense: string }`
 
+**Commit F 每輪協調呼叫（張力選擇 + 終止判斷）**：
+- 接收：`role_ref + tension_landscape + running_understanding + t_fe_core + [challenger_priority_note（若有）]`
+- 不接收：iteration subagent 的執行過程、challenger 的評論
+- Ni 操作（一次呼叫，雙重判斷）：
+  1. 張力選擇：「給定當前理解和 tension_landscape，哪個張力現在最核心——解決它最能讓其他張力鬆動？」若 challenger 有 priority_note → 必須明確參照（採用或說明為何不採用）
+  2. 終止判斷：「給定 intent 和 running_understanding，繼續執行是否仍在服務 t_fe_core 的核心需求，還是核心已被充分服務？」
+- 返回：`{ next_tension: string, stop_verdict: "continue|stop" }`
+
 **Commit F 呼叫（frame_threatened 重評估）**：
 - 接收：`current_t_fe_core + 威脅描述`
 - 返回：`{ t_fe_core_maintained: bool, updated_t_fe_core?: string, reasoning: string }`

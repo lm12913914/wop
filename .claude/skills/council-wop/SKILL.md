@@ -4,10 +4,11 @@ description: >
   認知議事會版 cogloop-wop。多個認知角色以 subagent 形式運行，
   coordinator 純粹負責狀態管理與角色編排，自身不執行角色認知。
   框架辯論（Commits A-E）確定 t_fe_core；執行期間（Commit F）
-  challenger subagent 常駐於每輪 coordinator 循環，監控執行偏移。
+  每輪由 executor subagent 做張力選擇與終止判斷，challenger subagent 做認知制衡，
+  coordinator 的 hwop-ni/hwop-fe/hwop-ne 均由子人格承擔。
   搭配基於四功能域完全對立原則動態選擇，框架確定為集體決策。
-  觸發時機：任務的問題定義本身不確定（「應不應該做 X」「X 是什麼問題」），
-  或需要在整個執行過程中保持結構性認知制衡。
+  觸發時機：（1）任務的問題定義本身不確定（「應不應該做 X」「X 是什麼問題」）；
+  或（2）框架雖清楚，但執行過程的每輪判斷影響大、需要持續結構性認知制衡的複雜任務。
 ---
 
 # council-wop
@@ -310,20 +311,22 @@ Commit F frame_threatened 升格
 
 ### Commit F：Paired Cogloop 執行
 
-**intent**：Coordinator 以協商確定的 t_fe_core 初始化 tension_landscape，執行 cogloop-wop 核心邏輯；每輪 Iteration Subagent 返回後，Coordinator 呼叫 Challenger Subagent 做主導功能 check，check 結果整合回 tension_landscape 或觸發框架重評估。
+**intent**：Coordinator 以協商確定的 t_fe_core 初始化 tension_landscape，執行 cogloop-wop 核心邏輯；每輪由 Executor Subagent 做張力選擇與終止判斷，Iteration Subagent 執行消解，Challenger Subagent 做認知制衡；Coordinator 自身只執行機械性狀態整合（hwop-si / hwop-ti，Type B 補償），不執行任何角色認知。
 
 **Coordinator 循環（每輪）**：
 
 ```
-1. hwop-si：跨步一致性比對
+1. hwop-si（Type B 補償）：跨步一致性比對
    → 「最新 learning 與 running_understanding 有何矛盾或可識別模式？」
 
-2. hwop-ni：從 tension_landscape 選定張力
-   → 「給定當前理解，哪個張力最需要消解？」
-   → 若上輪 challenger 有 priority_note → 必須明確參照（採用或說明為何不採用）
+2. 呼叫 Executor Subagent（張力選擇 + 終止判斷，每輪 brief call）
+   接收：role_ref + tension_landscape + running_understanding + t_fe_core + [challenger_priority_note（若有）]
+   返回：{ next_tension: string, stop_verdict: "continue|stop" }
+   [Ni 操作：選出下一個張力（若 challenger 有 priority_note → 必須明確參照，採用或說明為何不採用）；
+    並判斷繼續執行是否仍在服務 t_fe_core 的核心需求]
 
 3. 呼叫 cogloop Iteration Subagent
-   接收：選定張力 + running_understanding + t_fe_core
+   接收：next_tension + running_understanding + t_fe_core
    返回：learning + pre_fi + post_fi + si_issues + frontier_update_suggestions
 
 4. 呼叫 Challenger Subagent（每輪，不可跳過）
@@ -333,7 +336,7 @@ Commit F frame_threatened 升格
 
 5. Coordinator 整合 check_result：
    - pass         → 繼續正常流程
-   - new_tension  → 將 details 作為新張力加入 tension_landscape
+   - new_tension  → 將 details 作為新張力加入 tension_landscape（此為 Ne 展開職責，由 challenger 承擔）
    - frame_threatened → 呼叫 Executor Subagent 重評估（接收：role_ref + t_fe_core + 威脅描述）
                         → 呼叫 Challenger Subagent 驗證（接收：role_ref + 新評估 + 威脅）
                         → 解決：更新 t_fe_core 繼續
@@ -341,12 +344,12 @@ Commit F frame_threatened 升格
 
 6. 更新 running_understanding（整合 learning + check 結果）
 
-7. hwop-ti：更新 frontier（加入/移除方向）
+7. hwop-ti（Type B 補償）：更新 tension_landscape（加入/移除/調整張力）
 
-8. hwop-fe：終止判斷（雙重同意機制）
-   → Coordinator：「給定 intent 和 running_understanding，繼續是否仍值得？」
-   → 終止條件：coordinator 判斷 stop **且** challenger 本輪 continue_verdict:stop
-   → 任一方判斷 continue → 繼續下一輪（challenger 判斷 continue 但 coordinator 判斷 stop → 必須再跑一輪）
+8. 終止判斷（雙重同意機制）：
+   → executor stop_verdict:stop AND challenger continue_verdict:stop → 終止
+   → 任一方為 continue → 繼續下一輪
+   → executor stop_verdict:stop 但 challenger continue_verdict:continue → 必須再跑一輪（challenger 優先）
 ```
 
 **框架注入義務**：cogloop Iteration Subagent 的 t_fe_core 來自協商結果，不得重新推導
@@ -354,10 +357,10 @@ Commit F frame_threatened 升格
 **oracle**：cogloop-wop 的 oracle；Commit F frame_threatened 升格（見 Oracle Decl）
 
 **validation**：
-- 正向：Iteration Subagent 使用了協商後的 t_fe_core；每輪均呼叫 Challenger Subagent（user_present 模式除外）；challenger 接收了 tension_landscape；frame_threatened 觸發時已執行重評估；終止時 coordinator 和 challenger 雙方均判斷 stop
-- 反向：若任一輪跳過 Challenger Subagent 呼叫、Iteration Subagent 重新推導 t_fe_core、coordinator 單方面終止而未確認 challenger continue_verdict:stop、或 hwop-ni 忽略 challenger priority_note 而未說明理由，則此 commit 未通過
+- 正向：Iteration Subagent 使用了協商後的 t_fe_core；每輪均呼叫 Executor Subagent（brief call）和 Challenger Subagent（user_present 模式除外）；challenger 接收了 tension_landscape；frame_threatened 觸發時已執行重評估；終止時 executor stop_verdict 和 challenger continue_verdict 雙方均為 stop
+- 反向：若任一輪跳過 Executor Subagent brief call、跳過 Challenger Subagent 呼叫、Iteration Subagent 重新推導 t_fe_core、executor stop_verdict:stop 但未確認 challenger continue_verdict:stop 即終止、或 executor brief call 忽略 challenger priority_note 而未說明理由，則此 commit 未通過
 
-**completeness-termination**（宣告依賴型）：終止時，coordinator hwop-fe 和 challenger continue_verdict 是否均為 stop？所有未解決張力是否均已處理或升格？
+**completeness-termination**（宣告依賴型）：終止時，executor stop_verdict 和 challenger continue_verdict 是否均為 stop？所有未解決張力是否均已處理或升格？
 
 **output-compression**：N/A（chain 終點；輸出為 cogloop-wop 的最終產物）
 
@@ -410,7 +413,10 @@ Commit F 每輪 Challenger 義務
   → Commit E 補查觸發條件仍然適用（用戶的認知盲點可能與搭配盲點重疊）
 
 設計本質宣告
-  → Coordinator 是純粹的狀態整合與角色編排實體，自身不執行任何角色認知（Ni 收斂、Ne 展開、Ti 過濾等）
+  → Coordinator 是純粹的狀態整合與角色編排實體，自身不執行任何角色認知（Ni 收斂、Ne 展開、Fe 判斷等）
   → 各角色以 subagent 形式實現，角色的認知操作在 subagent 的獨立 context 中執行
-  → Coordinator 層的 hwop-ni（張力選擇）和 hwop-fe（終止判斷）是 coordinator 本身的協調操作，不代表 executor 角色
+  → Commit F coordinator 層的 hwop-si（一致性比對）和 hwop-ti（張力集合更新）是機械性 Type B 補償操作
+  → 張力選擇（Ni）和終止判斷（Fe 取向）均由 Executor Subagent brief call 承擔
+  → 新張力探索（Ne 取向）由 Challenger Subagent 的 new_tension 輸出承擔
+  → coordinator 不得自行執行上述判斷型操作
 ```

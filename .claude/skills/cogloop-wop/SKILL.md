@@ -145,17 +145,17 @@ interrupt_signal 處理邊界
 
 **每輪 Coordinator 操作序列**：
 1. **張力景觀審視**：active_tensions 中 urgency 分布？有無需要立即處理的 high urgency 張力？
-2. **hwop-ne**（問句形式 B）：「上輪消解後，有沒有新的張力浮現？有什麼之前沒注意到的？」
+2. **hwop-ne**（問句形式 B）[Type B — 被 council 包裹時，此步由 Challenger Subagent 的 new_tension 輸出承擔]：「上輪消解後，有沒有新的張力浮現？有什麼之前沒注意到的？」
    → 新張力加入 active_tensions
-3. **hwop-ni**（問句形式 C）：「給定整個 tension_landscape，哪個張力現在最核心？」
+3. **hwop-ni**（問句形式 C）[Type B — 被 council 包裹時，此步由 Executor Subagent brief call 承擔]：「給定整個 tension_landscape，哪個張力現在最核心？」
    → 選定目標張力 + 攜帶 interrupt_signal
 4. 情境化目標張力後傳給 Iteration Subagent
 5. 接收回傳：`resolved_tensions + new_tensions + interrupt_signals`
 6. 處理所有 high urgency interrupt_signals（插入相應 hwop-* 步驟）
-7. **hwop-fe**（問句形式 B）：「本輪消解後，受眾的張力狀態是什麼？audience_state 需要更新嗎？」
+7. **hwop-fe**（問句形式 B）[Type B — 被 council 包裹時，此步由 Executor Subagent brief call 的 stop_verdict 承擔]：「本輪消解後，受眾的張力狀態是什麼？audience_state 需要更新嗎？」
    → 更新 meta.audience_state；新受眾張力加入 active_tensions
 8. **hwop-ti**（問句形式 B）：「更新 tension_landscape：哪些張力已解決？哪些需調整 urgency？哪些是新的？」
-9. **hwop-fe**（問句形式 C，終止判斷）：「受眾的核心張力（t_fe_core）是否已化解？受眾帶著現在的產出離開，他們的核心緊張感消失了嗎？」
+9. **hwop-fe**（問句形式 C，終止判斷）[Type B — 被 council 包裹時，由 executor stop_verdict + challenger continue_verdict 雙重機制取代]：「受眾的核心張力（t_fe_core）是否已化解？受眾帶著現在的產出離開，他們的核心緊張感消失了嗎？」
    → 化解 → 進入 Commit 3；未化解 → 下一輪
 
 **Iteration Subagent（每輪獨立 context）**：
@@ -262,6 +262,8 @@ Type B 補償標注
   → tension_landscape 的顯式維護：補償 agent 缺乏持久工作記憶
   → interrupt_signal 的顯式欄位：補償 agent 無法真正並發（人類的對應機制是真實的並發觸發）
   → phase-preproc-wop：補償 agent 缺乏跨域知識的持久激活
+  → Commit 2 coordinator 的 hwop-ne / hwop-ni / hwop-fe：補償單一 agent 缺乏認知角色分離
+    （被 council-wop 包裹時，這三個操作由 Challenger/Executor Subagent 承擔，本機制退為備用）
 
 interrupt_signal 執行義務
   → 每個 hwop-* 操作必須攜帶 interrupt_signal（即使 type:none）
