@@ -1,0 +1,356 @@
+---
+name: cogpair-wop
+description: >
+  認知搭配版 cogloop-wop。Executor + Challenger 以 subagent 形式運行，
+  coordinator 純粹負責狀態管理與角色編排，自身不執行角色認知。
+  框架辯論（Commits A-E）確定 t_fe_core；執行期間（Commit F）
+  challenger subagent 常駐於每輪 coordinator 循環，監控執行偏移。
+  搭配根據框架錯誤類型動態選擇，不設固定預設。
+  觸發時機：任務的問題定義本身不確定（「應不應該做 X」「X 是什麼問題」），
+  或需要在整個執行過程中保持結構性認知制衡。
+---
+
+# cogpair-wop
+
+## Intent
+
+cogloop-wop 的單角色自查在錯誤框架內無法察覺框架本身的問題——
+若框架就是錯的，框架內的 interrupt_signal 不會觸發，agent 沿著錯誤方向越走越深。
+
+cogpair-wop 以持續的結構性認知制衡解決這個盲點：
+
+- **框架階段（Commits A-E）**：executor 收斂框架，challenger 阻止過早鎖定。兩者的 Ni↔Ne 對立本身是驗證機制。
+- **執行階段（Commit F）**：challenger subagent 常駐 coordinator 循環，每輪對 iteration 產出做主導功能 check，新發現的問題作為張力加入 tension_landscape。
+
+**Subagent 架構的意義**：每個角色以獨立 subagent 呼叫，coordinator 保持純粹的狀態整合與角色編排，自身不執行角色認知。
+- Executor subagent 在建立框架時不知道 challenger 會說什麼（防止錨定效應）
+- Challenger subagent 只看結論，不看 executor 的思考過程（保持批判獨立性）
+- Coordinator 整合輸出、管理狀態、決定下一步
+
+---
+
+## 可用角色目錄
+
+**Executor 角色（傾向收斂，推進框架）：**
+
+- **ENTJ（Te+Ni+Se+Fi）**：效率/結果驅動型。Te 組織外部目標，Ni 收斂到整體圖景。適合「如何達成可衡量結果」型框架。
+- **INTJ（Ni+Te+Fi+Se）**：願景/策略驅動型。Ni 主導，深度收斂到長遠模式。適合「我們在建立什麼方向」型框架。
+
+**Challenger 角色（傾向開口，持續制衡）：**
+
+- **INTP（Ti+Ne+Si+Fe）**：邏輯/結構挑戰者。Ti 驗證邏輯完整性，Ne 生成替代框架。
+- **INFP（Fi+Ne+Si+Te）**：價值/真實性挑戰者。Fi 偵測方向是否真實，Ne 生成替代視角。
+- **ENFJ（Fe+Ni+Se+Ti）**：利害關係人挑戰者。Fe 感知誰有張力，Ni 看到關係模式。
+
+---
+
+## 搭配選擇邏輯
+
+```
+合法搭配（每對在四個功能域的取向完全相反）：
+
+  邏輯/結構框架選錯  → ENTJ + INTP
+  方向真實性/價值    → INTJ + INFP
+  服務對象/利害關係人 → ENTJ + ENFJ
+  戰略願景深度       → INTJ + INTP
+
+  用戶在場（討論模式）→ agent 扮演用戶認知集合的互補型（executor 角色）
+    用戶本身即 challenger；不需要獨立的 challenger subagent
+    Commit F 循環的 challenger check 由用戶互動自然完成
+
+  錯誤類型不清楚或多種並存 → ENTJ + INTP + 標記 commit_e_needed:true
+```
+
+---
+
+## Oracle Decl
+
+```
+框架不確定性邊界
+  → 「這個任務是否屬於框架不確定型」：邊界案例升格 user，不得 agent 自行宣告「不需要辯論」
+
+搭配選擇充分性
+  → 「選定的搭配是否對應當前任務的主要框架錯誤類型」：agent 判斷，邊界案例升格 user 確認
+  → 「用戶是否正在扮演 challenger（討論模式）」：agent 從互動模式偵測，不確定時升格 user
+
+Subagent 輸出有效性
+  → 「Executor subagent 返回的框架是否為單一收斂框架」：coordinator 判斷；若含多選項，重新呼叫
+  → 「Challenger subagent 的挑戰是否基於主導功能有效輸出」：challenger subagent 自行責任；coordinator 不覆蓋
+
+Executor 的分類邏輯
+  → 「challenger 的挑戰屬於 frame-relevant 還是 execution-level」：executor subagent 判斷；challenger subagent 驗證分類邏輯成立性
+
+協商失敗升格
+  → 某條 frame-relevant 挑戰無法在任務範圍內解決：user oracle，agent 不得自行裁定
+
+Commit F frame_threatened 升格
+  → 執行中 challenger 偵測到 t_fe_core 受威脅，且 executor + challenger 重新協商後仍無法解決：user oracle
+
+剩餘盲點補查觸發
+  → 「選定搭配後是否仍有未覆蓋的功能盲點值得補查」：agent 識別，user 確認
+```
+
+---
+
+## Commits
+
+**主類型宣告：Sequential Chain with Subagent Calls + Conditional Branches**
+
+---
+
+### Commit A：框架不確定性偵測 + 搭配選擇
+
+**intent**：Coordinator 已判斷任務是否屬於框架不確定型；若是，已依框架錯誤類型選定 executor+challenger 搭配（或確認用戶在場而採單 executor 模式）。此步由 coordinator 直接執行，不需要 subagent。
+
+**edges**：
+- **Sub-step 1：框架不確定性偵測**
+  - 任務描述含「應該/要不要/值不值得/是否/哪個方向」等框架選擇語義 → 框架不確定型
+  - 任務描述的問題定義清楚，只有執行路徑未定（「怎麼做 X」型）→ 路由 cogloop-wop，退出
+  - 邊界案例 → 升格 user 確認
+- **Sub-step 2：搭配選擇（框架不確定型才執行）**
+  - 偵測用戶是否正在扮演 challenger（討論模式）：對話中有表達立場/框架/推回 → mode:user_present
+  - 否 → 偵測主要框架錯誤類型（從任務描述語義判斷）並選定搭配
+  - 邊界案例升格 user 確認
+  - 產出：`pairing { executor, challenger, mode, error_type, commit_e_needed }`
+
+**oracle**：框架不確定性邊界；搭配選擇充分性（見 Oracle Decl）
+
+**validation**：
+- 正向：已明確輸出 frame_uncertainty；若 false 已路由 cogloop-wop；若 true 已產出 pairing 且每個欄位有明確值
+- 反向：若 frame_uncertainty:false 仍繼續辯論層、或 frame_uncertainty:true 但未選定搭配即進入 Commit B，則此 commit 未通過
+
+**completeness-termination**（宣告依賴型）：frame_uncertainty 是否已判定，且若為 true，pairing 是否已選定？
+
+**output-compression**：`frame_check:[uncertainty:true|false] pairing:[executor:X challenger:Y mode:solo|user_present error_type:Z commit_e_needed:true|false]`
+
+**context-requirements**：任務描述；用戶互動模式（若存在）
+
+---
+
+### Commit B：Executor Subagent 框架建立
+
+**intent**：Coordinator 已呼叫 Executor Subagent，並收到單一收斂的 t_fe_core 和初始框架結構——不是多個選項，而是一個明確的「這就是問題所在」判斷，配以 executor 主導功能支撐的理由。
+
+**Subagent 呼叫規格**：
+- 呼叫對象：Commit A 選定的 executor 角色（refs/agent-{executor}.md）
+- Subagent 接收：`role_ref + task_description + intent`
+- **不接收**：任何挑戰、其他角色的觀點、或 challenger 的存在（防止錨定）
+- Subagent 返回：`{ t_fe_core, reasoning, key_assumptions }`
+
+**Coordinator 義務**：
+- 驗證返回是否為單一框架；若含「可能是 A 或 B」→ 重新呼叫 subagent
+- 若 subagent 標記 `converge_failed` → 升格 user，不繼續
+
+**用戶在場模式**：executor subagent 以對話中已浮現的資訊為主要輸入，補充 task_description
+
+**oracle**：Subagent 輸出有效性（見 Oracle Decl）
+
+**validation**：
+- 正向：t_fe_core 是單一清楚的陳述；有主導功能支撐的 reasoning；key_assumptions 已列出
+- 反向：若 t_fe_core 含「可能是...或...」、reasoning 缺失、key_assumptions 為空，或 coordinator 未驗證即繼續，則此 commit 未通過
+
+**completeness-termination**（宣告依賴型）：executor_frame 是否已產出且為單一收斂框架？
+
+**output-compression**：`executor_frame:[role:X t_fe_core:摘要 assumptions:N]`
+
+**context-requirements**：Commit A output-compression（pairing）；任務描述
+
+---
+
+### Commit C：Challenger Subagent 框架挑戰
+
+**intent**：Coordinator 已呼叫 Challenger Subagent，並收到主導功能驗證過的挑戰清單（可為空集合）。
+
+**Subagent 呼叫規格**：
+- 呼叫對象：Commit A 選定的 challenger 角色（refs/agent-{challenger}.md）
+- Subagent 接收：`role_ref + executor_frame（t_fe_core + key_assumptions）`
+- **不接收**：executor 的思考過程（只看結論，保持批判獨立性）；其他角色觀點
+- Subagent 操作（依功能棧，見各 refs）：
+  - INTP：Ne 展開替代框架 → Ti 過濾邏輯缺口 → Si 補充歷史矛盾
+  - INFP：Ne 展開替代視角 → Fi 過濾真實性問題
+  - ENFJ：Fe 掃描利害關係人 → Ni 識別關係模式 → Ti 驗證邏輯成立性
+- Subagent 返回：`{ validated_challenges: [...] }`（空陣列為合法結果）
+
+**Coordinator 義務**：若 `mode:user_present` → 跳過，標記 Commit C: N/A
+
+**oracle**：Subagent 輸出有效性（見 Oracle Decl）
+
+**validation**：
+- 正向：challenger subagent 已呼叫；返回的挑戰已通過主導功能過濾（包含空集確認）
+- 反向：若跳過主導功能過濾步驟、或直接提交所有展開產出，則此 commit 未通過
+
+**completeness-termination**（宣告依賴型）：challenger_challenges 是否已產出（包含空集的確認）？
+
+**output-compression**：`challenger_challenges:[role:Y count:N]`
+
+**context-requirements**：Commit B output-compression（executor_frame）
+
+---
+
+### Commit D：框架協商（多輪 Subagent 呼叫）
+
+**intent**：Coordinator 已對每條挑戰完成分類驗證循環（executor subagent 分類 → challenger subagent 驗證）；frame-relevant 挑戰均已解決或升格；execution-level 挑戰已記錄備移入 tension_landscape。
+
+**Coordinator 每條挑戰的操作循環**：
+1. 呼叫 **Executor Subagent**（相關性分類 + 防守）
+   - 接收：`role_ref + 該條挑戰 + current_t_fe_core`
+   - 返回：`{ classification: frame-relevant|execution-level, defense }`
+2. 呼叫 **Challenger Subagent**（驗證分類 + 審查防守）
+   - 接收：`role_ref + 該條挑戰 + executor 的 classification + defense`
+   - 返回：`{ classification_agreed: bool, defense_accepted: bool }`
+3. **Coordinator 整合**：
+   - classification_agreed:false → 挑戰維持 frame-relevant
+   - defense_accepted:true → 挑戰已解決，更新 t_fe_core（若 executor 接受修改）
+   - defense_accepted:false → 回到步驟 1（下一輪）
+   - 多輪後 challenger 仍不接受 → 升格 user（該條挑戰，不是整批辯論）
+
+**終止條件**：所有挑戰均已完成分類驗證循環；frame-relevant 挑戰均已解決或升格；execution-level 挑戰已記錄
+
+**Coordinator 義務**：若 `challenges:none` 或 `mode:user_present` → 跳過，標記 Commit D: N/A
+
+**oracle**：Executor 的分類邏輯；協商失敗升格（見 Oracle Decl）
+
+**validation**：
+- 正向：每條挑戰有完整的分類驗證循環；frame-relevant 均已解決或升格；t_fe_core 更新已同步
+- 反向：若任一挑戰跳過分類驗證、executor 以 execution-level 規避所有挑戰但未被 challenger 驗證、或接受後 t_fe_core 未更新，則此 commit 未通過
+
+**completeness-termination**（宣告依賴型）：所有挑戰是否均已完成分類驗證循環，且 frame-relevant 均已解決或升格？
+
+**output-compression**：`negotiation:[rounds:N resolved:M escalated:K final_t_fe_core:摘要]`
+
+**context-requirements**：Commit B output-compression；Commit C output-compression
+
+---
+
+### Commit E：剩餘盲點補查（條件 Subagent 呼叫）
+
+**intent**：若選定搭配在協商後仍有未覆蓋的功能盲點且任務在該盲點域有已知風險，coordinator 已呼叫對應補查 subagent 執行補查；否則跳過並標記 Commit E: N/A。
+
+**Subagent 呼叫規格**（各補查角色）：
+- ENFJ subagent 接收：`role_ref + final_t_fe_core + task_description`；返回：`fe_check { actual_audience, missing_stakeholders, needs_revision }`
+- INFP subagent 接收：`role_ref + final_t_fe_core + task_description`；返回：`fi_check { authenticity_assessment, downstream_risks, needs_revision }`
+
+**觸發條件**（任一成立）：
+- Commit A 標記 `commit_e_needed:true`
+- 協商後框架對「誰有這個張力」仍未明確，且選定搭配無 Fe-dominant 角色 → 呼叫 ENFJ
+- 協商後框架未回應「方向是否真實」，且選定搭配無 Fi-dominant 角色 → 呼叫 INFP
+
+**回流機制**：補查結果若標記 `needs_revision:true` → coordinator 重新呼叫 executor + challenger subagents（最多一次回流）
+
+**oracle**：剩餘盲點補查觸發（見 Oracle Decl）
+
+**validation**：
+- 正向：觸發條件已評估；若觸發，補查 subagent 已呼叫；結果已整合
+- 反向：若觸發條件成立但跳過補查，則此 commit 未通過
+
+**completeness-termination**（宣告依賴型）：盲點補查是否已執行或明確標記 N/A？
+
+**output-compression**：`blind_spot_check:[triggered:true|false roles:[清單] result:修改|確認|n/a]`
+
+**context-requirements**：Commit D output-compression；Commit A output-compression（pairing）
+
+---
+
+### Commit F：Paired Cogloop 執行
+
+**intent**：Coordinator 以協商確定的 t_fe_core 初始化 tension_landscape，執行 cogloop-wop 核心邏輯；每輪 Iteration Subagent 返回後，Coordinator 呼叫 Challenger Subagent 做主導功能 check，check 結果整合回 tension_landscape 或觸發框架重評估。
+
+**Coordinator 循環（每輪）**：
+
+```
+1. hwop-si：跨步一致性比對
+   → 「最新 learning 與 running_understanding 有何矛盾或可識別模式？」
+
+2. hwop-ni：從 tension_landscape 選定張力
+   → 「給定當前理解，哪個張力最需要消解？」
+
+3. 呼叫 cogloop Iteration Subagent
+   接收：選定張力 + running_understanding + t_fe_core
+   返回：learning + pre_fi + post_fi + si_issues + frontier_update_suggestions
+
+4. 呼叫 Challenger Subagent（每輪，不可跳過）
+   接收：role_ref + learning + t_fe_core + running_understanding
+   返回：{ status: pass|new_tension|frame_threatened, details }
+   [若 mode:user_present → 此步由用戶互動自然完成，不呼叫 subagent]
+
+5. Coordinator 整合 check_result：
+   - pass         → 繼續正常流程
+   - new_tension  → 將 details 作為新張力加入 tension_landscape
+   - frame_threatened → 呼叫 Executor Subagent 重評估（接收：role_ref + t_fe_core + 威脅描述）
+                        → 呼叫 Challenger Subagent 驗證（接收：role_ref + 新評估 + 威脅）
+                        → 解決：更新 t_fe_core 繼續
+                        → 未解決：升格 user（見 Oracle Decl）
+
+6. 更新 running_understanding（整合 learning + check 結果）
+
+7. hwop-ti：更新 frontier（加入/移除方向）
+
+8. hwop-fe：終止判斷
+   → 「給定 intent 和 running_understanding，繼續是否仍值得？」
+```
+
+**框架注入義務**：cogloop Iteration Subagent 的 t_fe_core 來自協商結果，不得重新推導
+
+**oracle**：cogloop-wop 的 oracle；Commit F frame_threatened 升格（見 Oracle Decl）
+
+**validation**：
+- 正向：Iteration Subagent 使用了協商後的 t_fe_core；每輪均呼叫 Challenger Subagent（user_present 模式除外）；frame_threatened 觸發時已執行重評估
+- 反向：若任一輪跳過 Challenger Subagent 呼叫、或 Iteration Subagent 重新推導 t_fe_core，則此 commit 未通過
+
+**completeness-termination**（宣告依賴型）：hwop-fe 終止判斷是否基於 intent 滿足，且所有未解決張力是否均已處理或升格？
+
+**output-compression**：N/A（chain 終點；輸出為 cogloop-wop 的最終產物）
+
+**context-requirements**：Commit D output-compression（final_t_fe_core）；Commit E output-compression
+
+---
+
+## Edges
+
+```
+觸發條件前置義務
+  → 必須在任何框架辯論前執行 Commit A（包含搭配選擇）
+  → 若偵測為「怎麼做型」任務，禁止執行後續 Commits，直接路由 cogloop-wop
+  → 搭配未選定即進入 Commit B 是禁止的
+
+無預設搭配義務
+  → 不存在「預設搭配」；每次執行必須從任務特性動態選定
+  → ENTJ+INTP 是錯誤類型不清楚時的覆蓋選擇，不是預設
+
+Subagent 隔離義務
+  → Executor subagent 在 Commit B 呼叫時不得接收任何 challenger 相關資訊
+  → Challenger subagent 只接收 executor 的結論輸出，不接收思考過程
+  → Iteration subagent 不接收 challenger 的評論（保持執行焦點）
+  → Coordinator 是唯一整合跨角色資訊的實體
+
+Executor 單一框架義務
+  → Commit B 的 executor subagent 輸出必須是單一收斂的 t_fe_core
+  → Coordinator 若收到多選項輸出，必須重新呼叫，不得自行整合為平均值
+
+Challenger 主導功能過濾義務
+  → Challenger subagent 在 Commit C 提交的挑戰必須已通過主導功能過濾
+  → Coordinator 不得繞過此過濾直接採納 subagent 的所有探索產出
+  → 過濾後空集是合法結果
+
+Commit F 每輪 Challenger 義務
+  → Challenger Subagent 必須在每輪 Iteration Subagent 返回後呼叫，不得跳過
+  → 唯一例外：mode:user_present（用戶扮演 challenger，由互動自然完成）
+  → 不得以「這輪看起來沒問題」替代實際呼叫
+
+協商終止義務
+  → Commit D 不設硬性輪數上限；終止條件是「所有挑戰均已分類且 Challenger 同意分類，且 frame-relevant 挑戰均已解決或升格」
+  → Executor 的 execution-level 分類必須得到 Challenger 驗證；不得作為規避機制使用
+
+框架注入義務
+  → Commit F 的 Iteration Subagent 使用的 t_fe_core 來自協商結果
+  → 執行過程中 frame_threatened → 更新 t_fe_core 繼續，不得靜默繞過
+
+用戶在場模式義務
+  → mode:user_present 時，Commits C、D 標記 N/A；Commit F 的 Challenger check 由用戶互動完成
+  → Commit E 補查觸發條件仍然適用（用戶的認知盲點可能與搭配盲點重疊）
+
+設計本質宣告
+  → Coordinator 是純粹的狀態整合與角色編排實體，自身不執行任何角色認知（Ni 收斂、Ne 展開、Ti 過濾等）
+  → 各角色以 subagent 形式實現，角色的認知操作在 subagent 的獨立 context 中執行
+  → Coordinator 層的 hwop-ni（張力選擇）和 hwop-fe（終止判斷）是 coordinator 本身的協調操作，不代表 executor 角色
+```
