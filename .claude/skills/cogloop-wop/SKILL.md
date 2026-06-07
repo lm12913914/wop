@@ -1,10 +1,12 @@
 ---
 name: cogloop-wop
 description: >
-  以榮格八維認知功能作為完備認知操作分類系統對任意任務進行動態執行。
+  無辯論版張力驅動執行捷徑——框架已知、無需多角色辯論時使用。
   主要狀態為 tension_landscape（張力景觀）：認知活動的驅動力是消解未解決的張力，而非累積知識。
   每個認知操作的輸出攜帶 interrupt_signal；高 urgency 信號動態改變執行路徑，模擬人類認知的並發觸發。
   Coordinator 管理 tension_landscape，每輪 Iteration Subagent 針對一個選定張力進行消解。
+  框架不確定或需要持續認知制衡時，使用 council-wop（完整版：辯論 + 執行 + 輸出整合）。
+  Iteration Subagent 七步規格由 council-wop Commit F 定義，cogloop 共用相同規格。
 ---
 
 # cogloop-wop
@@ -158,46 +160,12 @@ interrupt_signal 處理邊界
 9. **hwop-fe**（問句形式 C，終止判斷）[Type B — 被 council 包裹時，由 executor stop_verdict + challenger continue_verdict 雙重機制取代]：「受眾的核心張力（t_fe_core）是否已化解？受眾帶著現在的產出離開，他們的核心緊張感消失了嗎？」
    → 化解 → 進入 Commit 3；未化解 → 下一輪
 
-**Iteration Subagent（每輪獨立 context）**：
+**Iteration Subagent（每輪獨立 context；完整七步規格見 council-wop Commit F 嵌入定義）**：
 - 輸入：目標張力 + tension_landscape 摘要 + task_meaning + audience_state
-
-執行序列（動態，因 interrupt 可變）：
-```
-Step 1: hwop-ni（形式A）
-  → 「給定這個張力，什麼單一 framing 最能抓住它的核心？」
-  → commit + interrupt_signal
-  → [若 urgency=high → 立即執行 suggested_next，完成後繼續 Step 2]
-
-Step 2: hwop-fi（前置，形式A）
-  → 「這個 framing 是否創造了價值張力？是否觸犯 values_ledger？」
-  → value tension check + interrupt_signal
-  → [若 urgency=high → 回到 Step 1 修正 framing]
-
-Step 3: Se（執行）
-  → 在 framing context 下直接產出
-  → execution output + interrupt_signal
-  → [若 urgency=high → 立即執行 suggested_next 後繼續 Step 4]
-
-Step 4: hwop-ni（形式B）
-  → 「這步揭示了什麼？目標張力是否被消解、澄清、還是分裂成更細的張力？」
-  → tension resolution assessment + interrupt_signal
-
-Step 5: hwop-fi（後置，形式B）
-  → 「這個產出是否創造了新的價值張力？更新 values_ledger。」
-  → value tension update + interrupt_signal
-
-Step 6: hwop-si（形式B）
-  → 「這個產出與已消解的張力是否一致？是否製造了新的連貫張力？」
-  → coherence check + new si-type tensions + interrupt_signal
-
-Step 7: hwop-ti（張力更新建議）
-  → 「給定本輪所有輸出和 interrupt_signals，tension_landscape 需要什麼改變？」
-  → resolved + new + urgency changes
-```
-
-輸出：`resolved_tensions + new_tensions + interrupt_signals + fi_ledger_updates`
-
-- **每個 Iteration Subagent 開始時**：phase-preproc-wop（Type B 補償）
+- 七步序列：hwop-ni framing → hwop-fi 前置 → Se 執行 → hwop-ni insight → hwop-fi 後置 → hwop-si 一致性 → hwop-ti 更新建議
+- 每步均攜帶 interrupt_signal；urgency=high → 立即插入 suggested_next 步驟
+- 每個 Iteration Subagent 開始時：phase-preproc-wop（Type B 補償）
+- 返回：`resolved_tensions + new_tensions + interrupt_signals + fi_ledger_updates`
 - **Coordinator 不直接產出任務內容**；所有產出來自 Iteration Subagent 的 Se 步驟
 
 **oracle**：

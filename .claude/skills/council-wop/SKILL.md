@@ -1,12 +1,12 @@
 ---
 name: council-wop
 description: >
-  認知議事會版 cogloop-wop。多個認知角色以 subagent 形式運行，
-  coordinator 純粹負責狀態管理與角色編排，自身不執行角色認知。
-  框架辯論（Commits A-E）確定 t_fe_core；執行期間（Commit F）
-  每輪由 executor subagent 做張力選擇與終止判斷，challenger subagent 做認知制衡，
-  coordinator 的 hwop-ni/hwop-fe/hwop-ne 均由子人格承擔。
+  完整版認知執行系統。框架辯論（Commits A-E）+ 張力驅動執行（Commit F）+ 輸出整合與記憶（Commit G）。
+  多個認知角色以 subagent 形式運行，coordinator 純粹負責狀態管理與角色編排，自身不執行角色認知。
+  框架辯論確定 t_fe_core；執行期間每輪由 executor subagent 做張力選擇與終止判斷，
+  challenger subagent 做認知制衡；Iteration Subagent（七步 hwop-* 序列）執行消解。
   搭配基於四功能域完全對立原則動態選擇，框架確定為集體決策。
+  框架已知、無需辯論時，使用 cogloop-wop（捷徑版，共用相同 Iteration Subagent 規格）。
   觸發時機：（1）任務的問題定義本身不確定（「應不應該做 X」「X 是什麼問題」）；
   或（2）框架雖清楚，但執行過程的每輪判斷影響大、需要持續結構性認知制衡的複雜任務。
 ---
@@ -325,9 +325,23 @@ Commit F frame_threatened 升格
    [Ni 操作：選出下一個張力（若 challenger 有 priority_note → 必須明確參照，採用或說明為何不採用）；
     並判斷繼續執行是否仍在服務 t_fe_core 的核心需求]
 
-3. 呼叫 cogloop Iteration Subagent
-   接收：next_tension + running_understanding + t_fe_core
-   返回：learning + pre_fi + post_fi + si_issues + frontier_update_suggestions
+3. 呼叫 Iteration Subagent（每輪獨立 context）
+   接收：next_tension + running_understanding + t_fe_core + task_meaning + audience_state
+   
+   執行序列（動態，因 interrupt 可變；每步均攜帶 interrupt_signal）：
+   Step 1: hwop-ni（形式A）：「給定這個張力，什麼單一 framing 最能抓住它的核心？」
+     → [urgency=high → 立即執行 suggested_next，完成後繼續 Step 2]
+   Step 2: hwop-fi（前置）：「這個 framing 是否創造了價值張力？是否觸犯 values_ledger？」
+     → [urgency=high → 回到 Step 1 修正 framing]
+   Step 3: Se（執行）：在 framing context 下直接產出
+     → [urgency=high → 立即執行 suggested_next 後繼續 Step 4]
+   Step 4: hwop-ni（形式B）：「這步揭示了什麼？張力被消解、澄清、還是分裂成更細的張力？」
+   Step 5: hwop-fi（後置）：「這個產出是否創造了新的價值張力？更新 values_ledger。」
+   Step 6: hwop-si：「這個產出與已消解的張力是否一致？是否製造了新的連貫張力？」
+   Step 7: hwop-ti：「給定本輪所有輸出和 interrupt_signals，tension_landscape 需要什麼改變？」
+   
+   每個 Iteration Subagent 開始時：phase-preproc-wop（Type B 補償）
+   返回：resolved_tensions + new_tensions + interrupt_signals + fi_ledger_updates
 
 4. 呼叫 Challenger Subagent（每輪，不可跳過）
    接收：role_ref + learning + t_fe_core + running_understanding + tension_landscape
@@ -352,9 +366,9 @@ Commit F frame_threatened 升格
    → executor stop_verdict:stop 但 challenger continue_verdict:continue → 必須再跑一輪（challenger 優先）
 ```
 
-**框架注入義務**：cogloop Iteration Subagent 的 t_fe_core 來自協商結果，不得重新推導
+**框架注入義務**：Iteration Subagent 的 t_fe_core 來自協商結果，不得重新推導
 
-**oracle**：cogloop-wop 的 oracle；Commit F frame_threatened 升格（見 Oracle Decl）
+**oracle**：Commit F frame_threatened 升格（見 Oracle Decl）；Iteration Subagent 的 interrupt urgency=medium 是否即時處理（agent 判斷）
 
 **validation**：
 - 正向：Iteration Subagent 使用了協商後的 t_fe_core；每輪均呼叫 Executor Subagent（brief call）和 Challenger Subagent（user_present 模式除外）；challenger 接收了 tension_landscape；frame_threatened 觸發時已執行重評估；終止時 executor stop_verdict 和 challenger continue_verdict 雙方均為 stop
@@ -362,9 +376,43 @@ Commit F frame_threatened 升格
 
 **completeness-termination**（宣告依賴型）：終止時，executor stop_verdict 和 challenger continue_verdict 是否均為 stop？所有未解決張力是否均已處理或升格？
 
-**output-compression**：N/A（chain 終點；輸出為 cogloop-wop 的最終產物）
+**output-compression**：`loop:[rounds:N resolved:N active_remaining:N executor_stop:stop challenger_stop:stop]`
 
 **context-requirements**：Commit D output-compression（final_t_fe_core）；Commit E output-compression
+
+---
+
+### Commit G：輸出整合與記憶寫入（條件執行）
+
+**intent**：若任務輸出需外部消費，hwop-te 已依 audience_state（最終狀態）組織所有 iteration 產出；無論是否執行 hwop-te，cogmem Mode B 已寫入本次高 urgency 張力及其消解路徑，cogmem Mode C 已自動觸發蒸餾。
+
+**edges**：
+- **條件判斷**：
+  - 若 intent 的成功條件是「產物被外部讀者消費」→ 執行 hwop-te
+  - 否則 → 跳過 hwop-te，標記 N/A
+- **hwop-te 執行（條件觸發）**：
+  - 輸入：所有 iteration 產出 + running_understanding（最終）+ t_fe_core + task_meaning
+  - 問：「把所有產出組織成能讓受眾核心張力不再存在的形式——他們讀完後，那個張力應該已經消失了」
+  - [已知設計局限：此步無法完全捕捉執行中的持續 Te]
+- **cogmem-wop Mode B（Write）**：傳入本次所有高 urgency 張力及其消解路徑，寫入 episodes（無論 hwop-te 是否執行，必須執行）
+- **cogmem-wop Mode C（Distill）**：Mode B 完成後自動觸發
+- **產物邊界標示**（若 hwop-te 執行）：
+  ```
+  ---
+  ## 產物
+  ```
+
+**oracle**：輸出形式受眾適配性（依 running_understanding 的 audience_state 判斷）
+
+**validation**：
+- 正向：hwop-te 已執行（或 N/A 確認）；cogmem Mode B 已執行；cogmem Mode C 已自動觸發
+- 反向：若跳過 cogmem Mode B、或有外部消費需求但跳過 hwop-te，則此 commit 未通過
+
+**completeness-termination**（宣告依賴型）：hwop-te 是否已執行（或 N/A 確認），cogmem Mode B 是否已執行？
+
+**output-compression**：N/A（chain 終點）
+
+**context-requirements**：Commit F output-compression + 所有 iteration 產出 + running_understanding（最終狀態）
 
 ---
 
@@ -407,6 +455,10 @@ Commit F 每輪 Challenger 義務
 框架注入義務
   → Commit F 的 Iteration Subagent 使用的 t_fe_core 來自協商結果
   → 執行過程中 frame_threatened → 更新 t_fe_core 繼續，不得靜默繞過
+
+記憶寫入義務
+  → Commit G 的 cogmem Mode B + Mode C 無論 hwop-te 是否執行，均必須完成
+  → hwop-te 是條件執行（依輸出是否需外部消費決定）；cogmem 寫入是無條件義務
 
 用戶在場模式義務
   → mode:user_present 時，Commits C、D 標記 N/A；Commit F 的 Challenger check 由用戶互動完成
