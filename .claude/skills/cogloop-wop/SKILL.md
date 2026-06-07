@@ -76,7 +76,9 @@ urgency=high → 當前序列中下一步改為 suggested_next（而非計劃中
   → 「受眾帶來的最根本需求是什麼」：hwop-fe B-source 自答，邊界案例升格 user
 
 終止充分性
-  → 「受眾核心張力是否真正化解，還是只是被繞過」：user oracle
+  → 「受眾核心張力是否真正化解，還是只是被繞過」
+  → 直接調用：user oracle
+  → 被 council-wop 包裹：由 challenger continue_verdict + coordinator hwop-fe 雙重機制接管；user oracle 降為雙重機制仍無法收斂時的最終升格條件
 
 interrupt_signal 處理邊界
   → urgency=medium 的 interrupt 是否也需要即時處理：agent 判斷，可選擇記錄後繼續

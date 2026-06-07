@@ -21,6 +21,12 @@ ENFP 適合：當框架可能同時遺漏了重要可能性**且**方向不夠�
 
 ## Subagent 規格
 
+**Commit A Pre-call（知識缺口識別）**：
+- 接收：`role_ref + task_description + [task-cognitive-frame]`
+- 不接收：executor 思考過程
+- Ne+Fi 操作：Ne 展開可能被排除的前提視角；Fi 識別哪些缺口在價值真實性上最重要
+- 返回：`[oracle-gaps]: [缺口清單（可為空集合）]`
+
 **Commit C 呼叫**：
 - 接收：`executor_frame（t_fe_core + argument_chains + key_assumptions）`
 - 不接收：executor 的思考過程

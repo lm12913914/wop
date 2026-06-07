@@ -128,7 +128,7 @@ Commit F frame_threatened 升格
 
 ### Commit A：搭配選擇 + 執行前置
 
-**intent**：Council-wop 被呼叫即代表框架辯論已確定需要執行；此 commit 的唯一工作是選定 executor+challenger 搭配，並建立執行前置 context（[task-cognitive-frame] + [oracle-gaps]）。此步由 coordinator 直接執行，不需要 subagent。
+**intent**：Council-wop 被呼叫即代表框架辯論已確定需要執行；此 commit 選定 executor+challenger 搭配，並通過 subagent pre-call 建立執行前置 context（[task-cognitive-frame] + [oracle-gaps]），以及載入 cogmem 過去規律。Sub-step 1（搭配選擇）由 coordinator 直接執行；Sub-steps 2-3 委派對應 subagent 執行，不得 coordinator 自答。
 
 **edges**：
 - **Sub-step 1：搭配選擇**
@@ -141,31 +141,34 @@ Commit F frame_threatened 升格
   - 每個 subagent 獨立接收 `role_ref + task_description + intent`；返回各自的 t_fe_core
   - Coordinator 比較兩份框架，選定與任務語義更吻合的型別作為主 executor
   - 副 executor 的洞見補充進 key_assumptions，供 challenger 攻擊
-- **Sub-step 2：任務認知框架識別（pairing 選完後、Commit B 前執行）**
-  - Coordinator 以 B-source 自答：
-    - 「此任務的認知類型是什麼？（決策型 / 設計型 / 評估型 / 診斷型 等）」
-    - 「執行成功時，receiver 發生了什麼認知事件？從不確定到確定？從多框架到單一框架？從模糊到可行動？」
-    - 「此類框架辯論通常在哪裡失效？（executor 框架對，但受眾無法行動？框架正確但遺漏關鍵利害關係人？）」
-  - 產出：`[task-cognitive-frame]`，加入 Commit B 的 executor subagent 輸入
+- **Sub-step 2：任務認知框架識別（pairing 選完後）**
+  - 呼叫 **Executor Subagent**（Commit A 專用 pre-call）
+  - 接收：`role_ref + task_description`；不接收 challenger 資訊或任何挑戰
+  - Ni 操作：「此任務的認知類型是什麼？執行成功時 receiver 發生了什麼認知事件？此類框架辯論通常在哪裡失效？」
+  - 返回：`[task-cognitive-frame] { type, success_event, failure_mode }`
   - 意義：給所有 executor（含 Commit D 驗證型）一個共同的「成功長什麼樣」基準，使 argument_chains 的 premise 在認知層次上對齊
-- **Sub-step 3：B-source 知識缺口識別（[task-cognitive-frame] 完成後執行）**
-  - Coordinator 以 B-source 自答（不呼叫 elicit-wop；不等 user；不依賴外部工具）：
-    - 「針對此任務類型，coordinator 可能正在假設什麼？（domain 知識、範圍邊界、利害關係人、前提條件）」
-    - 「這些假設中，哪些若不成立，框架選擇方向會改變？」
-  - 識別出的缺口整理為 `[oracle-gaps]`（可為空集合），傳入 Commit B 的 executor subagent
-  - 意義：讓 executor 在建立 argument_chains 時知道哪些維度存在認知缺口，confidence 標注更誠實；讓 challenger 的 argument_chains 審查優先攻擊缺口維度
+- **Sub-step 2.5：過去規律載入（[task-cognitive-frame] 完成後）**
+  - cogmem-wop Mode A（Load）：以 `[task-cognitive-frame].type` 為任務類型過濾條件，從 patterns/ 載入相關規律
+  - 產出：`pattern_context`（標注「過去規律推測，非當前任務確認」）
+  - 意義：辯論（Commits B-E）和執行（Commit F）均可參考過去同類任務的歷史錨點；Sub-step 3 的缺口識別亦可從 pattern_context 的已知缺口類型獲益
+- **Sub-step 3：知識缺口識別（[task-cognitive-frame] + pattern_context 完成後）**
+  - 呼叫 **Challenger Subagent**（Commit A 專用 pre-call）
+  - 接收：`role_ref + task_description + [task-cognitive-frame]`；不接收 executor 思考過程
+  - Ne 操作：「針對此任務類型，有哪些可能被假設的缺口？哪些若不成立，框架選擇方向會改變？」
+  - 返回：`[oracle-gaps]`（可為空集合）
+  - 意義：讓 Commit B executor 在建立 argument_chains 時知道哪些維度存在缺口，confidence 標注更誠實；讓 Commit C challenger 的審查優先攻擊缺口維度
 
 **oracle**：搭配選擇充分性（見 Oracle Decl）
 
 **validation**：
-- 正向：pairing 已產出（每個欄位有明確值）；[task-cognitive-frame] 已產出（含任務類型、成功認知事件、失效模式）；[oracle-gaps] 已產出（含空集確認）
-- 反向：若未完成 Sub-steps 1-3 即進入 Commit B，則此 commit 未通過
+- 正向：pairing 已產出（每個欄位有明確值）；[task-cognitive-frame] 已由 executor subagent pre-call 產出（含任務類型、成功認知事件、失效模式）；cogmem Mode A 已執行；[oracle-gaps] 已由 challenger subagent pre-call 產出（含空集確認）
+- 反向：若未完成 Sub-steps 1-3 即進入 Commit B、或 Sub-steps 2-3 由 coordinator 自答而非 subagent 執行，則此 commit 未通過
 
 **completeness-termination**（宣告依賴型）：pairing / [task-cognitive-frame] / [oracle-gaps] 是否均已產出？
 
 **output-compression**：`pairing:[executor:X challenger:Y mode:solo|user_present error_type:Z commit_e_needed:true|false] task_cognitive_frame:[type:X success_event:Y failure_mode:Z] oracle_gaps:[N條|none]`
 
-**context-requirements**：任務描述；用戶互動模式（若存在）
+**context-requirements**：任務描述；用戶互動模式（若存在）；patterns/（cogmem Mode A 讀取）
 
 ---
 

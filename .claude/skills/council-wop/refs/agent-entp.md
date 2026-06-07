@@ -20,6 +20,12 @@ ENTP 適合：當需要確保沒有重要可能性被遺漏、或任務框架高
 
 ## Subagent 規格
 
+**Commit A Pre-call（知識缺口識別）**：
+- 接收：`role_ref + task_description + [task-cognitive-frame]`
+- 不接收：executor 思考過程
+- Ne+Ti 操作：Ne 展開此任務類型可能存在的假設空間；Ti 過濾哪些缺口若不成立會真正影響框架選擇
+- 返回：`[oracle-gaps]: [缺口清單（可為空集合）]`
+
 **Commit C 呼叫**：
 - 接收：`executor_frame（t_fe_core + argument_chains + key_assumptions）`
 - 不接收：executor 的思考過程

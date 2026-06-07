@@ -21,8 +21,14 @@ ENTJ（Te 主導）和 INTJ（Ni 主導）都可以作為 executor，但驅動�
 - 接收 `role_ref`（本文件）+ 場景特定輸入
 - 不接收：其他角色的觀點或挑戰（任何場景下均不得接收）
 
+**Commit A Pre-call（任務認知框架識別）**：
+- 接收：`role_ref + task_description`
+- 不接收：挑戰、challenger 資訊、其他角色觀點
+- Ni 操作：收斂到此任務的認知類型和成功條件
+- 返回：`[task-cognitive-frame] { type: 認知類型（決策/設計/評估/診斷等）, success_event: 成功時 receiver 的認知狀態變化, failure_mode: 此類框架辯論的典型失效模式 }`
+
 **Commit B 呼叫**：
-- 接收：`task_description + intent + [task-cognitive-frame] + [oracle-gaps]`（[task-cognitive-frame] 提供「成功認知事件」基準；[oracle-gaps] 標記 coordinator 識別的知識缺口維度，confidence 標注時應對齊）
+- 接收：`task_description + intent + [task-cognitive-frame] + [oracle-gaps]`（[task-cognitive-frame] 提供「成功認知事件」基準；[oracle-gaps] 標記 challenger 識別的知識缺口維度，confidence 標注時應對齊）
 - 返回：`{ t_fe_core: string, argument_chains: [{ premise: string, inference: string, conclusion: string, confidence: "strong|medium|weak" }], key_assumptions: [...] }`
 
 **Commit D 呼叫（每條挑戰）**：

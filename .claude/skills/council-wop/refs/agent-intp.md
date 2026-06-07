@@ -13,6 +13,12 @@
 - 接收 `role_ref`（本文件）+ 場景特定輸入
 - 只看 executor 的**結論輸出**，不接收 executor 的思考過程（保持批判獨立性）
 
+**Commit A Pre-call（知識缺口識別）**：
+- 接收：`role_ref + task_description + [task-cognitive-frame]`
+- 不接收：executor 思考過程
+- Ti+Ne 操作：Ti 識別 [task-cognitive-frame] 中的隱含假設和潛在邏輯缺口；Ne 展開「哪些前提可能未被 coordinator 意識到」
+- 返回：`[oracle-gaps]: [缺口清單（可為空集合）]`
+
 **Commit C 呼叫**：
 - 接收：`executor_frame（t_fe_core + argument_chains + key_assumptions）`
 - 返回：`{ validated_challenges: [...] }`（可為空陣列）
