@@ -126,7 +126,8 @@ Mode A 在 cogloop-wop Setup 之前；Mode B 在 cogloop-wop 完成之後；Mode
   - 「這組 [N] 個具體事件，共同揭示了什麼一般規律？」
   - 規律必須是跨情境可應用的（不是「任務 X 的第 3 輪失敗了」，而是「此類問題的第一個 Ni framing 若包含 Y 特徵往往被拒」）
   - 蒸餾候選產出後進入 challenger 驗證，通過後才寫入 patterns/
-- **Ti 驗證（每條候選）**：
+- **Ti 驗證（每條候選，subagent 執行）**：
+  - 以 subagent 呼叫（獨立 context，不接收蒸餾過程的推理；每條候選各自獨立呼叫）
   - 接收：候選規律文字 + 對應的 episodes 清單
   - 問一：「這條規律能描述一個可觀察的邊界反例嗎？這個反例讓規律失效，還是只是縮小了適用範圍？」
   - 問二：「這是從多個 episodes 歸納的真實跨情境規律，還是對這幾個 episodes 共同特徵的摘要描述？」
@@ -174,6 +175,7 @@ Mode A 在 cogloop-wop Setup 之前；Mode B 在 cogloop-wop 完成之後；Mode
 
 Ti 驗證義務（Mode C）
   → 每條蒸餾候選必須通過 Ti 驗證才可寫入 patterns/（問：能識別邊界反例嗎？是跨情境規律還是摘要？）
+  → Ti 驗證以 subagent 執行：獨立 context，不接收蒸餾過程的推理，每條候選各自獨立呼叫
   → 未通過的候選保留在 episodes/ 並標記 abstraction_pending，不得刪除或忽略
   → Ti 無法裁定的邊界案例升格 user
 
