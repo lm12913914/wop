@@ -15,13 +15,14 @@ description: >
 
 ## Intent
 
-cogloop-wop 的單角色自查在錯誤框架內無法察覺框架本身的問題——
+單一認知角色在錯誤框架內無法察覺框架本身的問題——
 若框架就是錯的，框架內的 interrupt_signal 不會觸發，agent 沿著錯誤方向越走越深。
 
-cogpair-wop 以持續的結構性認知制衡解決這個盲點：
+council-wop 以持續的結構性認知制衡解決這個盲點：
 
 - **框架階段（Commits A-E）**：executor 收斂框架，challenger 阻止過早鎖定。兩者的 Ni↔Ne 對立本身是驗證機制。
-- **執行階段（Commit F）**：challenger subagent 常駐 coordinator 循環，每輪對 iteration 產出做主導功能 check，新發現的問題作為張力加入 tension_landscape。
+- **執行階段（Commit F）**：executor + challenger subagent 每輪協同——executor 選張力並判斷終止，challenger 做主導功能 check，新發現的問題作為張力加入 tension_landscape。
+- **整合階段（Commit G）**：hwop-te 組織外部輸出，cogmem 寫入 episode 並自動蒸餾。
 
 **Subagent 架構的意義**：每個角色以獨立 subagent 呼叫，coordinator 保持純粹的狀態整合與角色編排，自身不執行角色認知。
 - Executor subagent 在建立框架時不知道 challenger 會說什麼（防止錨定效應）
@@ -311,7 +312,25 @@ Commit F frame_threatened 升格
 
 ### Commit F：Paired Cogloop 執行
 
-**intent**：Coordinator 以協商確定的 t_fe_core 初始化 tension_landscape，執行 cogloop-wop 核心邏輯；每輪由 Executor Subagent 做張力選擇與終止判斷，Iteration Subagent 執行消解，Challenger Subagent 做認知制衡；Coordinator 自身只執行機械性狀態整合（hwop-si / hwop-ti，Type B 補償），不執行任何角色認知。
+**intent**：Coordinator 以辯論產物初始化 tension_landscape（一次性），然後執行張力消解迴圈；每輪由 Executor Subagent 做張力選擇與終止判斷，Iteration Subagent 執行消解，Challenger Subagent 做認知制衡；Coordinator 自身只執行機械性狀態整合（hwop-si / hwop-ti，Type B 補償），不執行任何角色認知。
+
+**Tension Landscape 初始化（迴圈開始前執行一次，從辯論產物直接推導）**：
+
+```
+meta：
+  task_meaning：從 [task-cognitive-frame].success_event 推導——「成功時 receiver 的認知狀態變化」
+  audience_state：從 t_fe_core 識別——「誰帶著這個張力，目前的狀態是什麼」
+  values_ledger：空（由 Iteration Subagent 的 hwop-fi 後置步驟累積）
+
+active_tensions（初始集合）：
+  主張力（fe-type, urgency:high）：t_fe_core 直接轉換為受眾核心張力
+  已知缺口張力（ne-type, urgency:medium）：從 oracle_gaps 各條目轉換
+  執行層張力（urgency:medium）：從 Commit D 的 execution-level 挑戰清單轉換
+  歷史推測張力（urgency:low）：從 pattern_context 注入（標注「過去規律推測，非當前確認」）
+
+注意：不執行獨立的 hwop-fi / hwop-fe 初始化步驟——辯論階段已通過 executor + challenger
+      完成了框架定向；tension_landscape 從辯論產物直接推導，不重複建立。
+```
 
 **Coordinator 循環（每輪）**：
 
@@ -371,14 +390,14 @@ Commit F frame_threatened 升格
 **oracle**：Commit F frame_threatened 升格（見 Oracle Decl）；Iteration Subagent 的 interrupt urgency=medium 是否即時處理（agent 判斷）
 
 **validation**：
-- 正向：Iteration Subagent 使用了協商後的 t_fe_core；每輪均呼叫 Executor Subagent（brief call）和 Challenger Subagent（user_present 模式除外）；challenger 接收了 tension_landscape；frame_threatened 觸發時已執行重評估；終止時 executor stop_verdict 和 challenger continue_verdict 雙方均為 stop
-- 反向：若任一輪跳過 Executor Subagent brief call、跳過 Challenger Subagent 呼叫、Iteration Subagent 重新推導 t_fe_core、executor stop_verdict:stop 但未確認 challenger continue_verdict:stop 即終止、或 executor brief call 忽略 challenger priority_note 而未說明理由，則此 commit 未通過
+- 正向：tension_landscape 已從辯論產物初始化（含 meta.task_meaning / meta.audience_state / 主張力 / oracle gap 張力 / execution-level 張力）；Iteration Subagent 使用了協商後的 t_fe_core；每輪均呼叫 Executor Subagent（brief call）和 Challenger Subagent（user_present 模式除外）；challenger 接收了 tension_landscape；frame_threatened 觸發時已執行重評估；終止時 executor stop_verdict 和 challenger continue_verdict 雙方均為 stop
+- 反向：若跳過 tension_landscape 初始化直接進入迴圈、任一輪跳過 Executor Subagent brief call、跳過 Challenger Subagent 呼叫、Iteration Subagent 重新推導 t_fe_core、executor stop_verdict:stop 但未確認 challenger continue_verdict:stop 即終止、或 executor brief call 忽略 challenger priority_note 而未說明理由，則此 commit 未通過
 
 **completeness-termination**（宣告依賴型）：終止時，executor stop_verdict 和 challenger continue_verdict 是否均為 stop？所有未解決張力是否均已處理或升格？
 
 **output-compression**：`loop:[rounds:N resolved:N active_remaining:N executor_stop:stop challenger_stop:stop]`
 
-**context-requirements**：Commit D output-compression（final_t_fe_core）；Commit E output-compression
+**context-requirements**：Commit D output-compression（final_t_fe_core + execution-level 挑戰清單）；Commit E output-compression；Commit A output-compression（oracle_gaps + pattern_context + [task-cognitive-frame]）
 
 ---
 
