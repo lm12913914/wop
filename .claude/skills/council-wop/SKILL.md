@@ -150,16 +150,23 @@ Commit F frame_threatened 升格
   - Coordinator 比較兩份框架，選定與任務語義更吻合的型別作為主 executor
   - 副 executor 的洞見可補充進 key_assumptions，供 challenger 攻擊
   - **預設不執行**；僅在框架歧義明顯時使用（代價：多一次 subagent 呼叫）
+- **Sub-step 3：任務認知框架識別（pairing 選完後、Commit B 前執行）**
+  - Coordinator 以 B-source 自答：
+    - 「此任務的認知類型是什麼？（決策型 / 設計型 / 評估型 / 診斷型 等）」
+    - 「執行成功時，receiver 發生了什麼認知事件？從不確定到確定？從多框架到單一框架？從模糊到可行動？」
+    - 「此類框架辯論通常在哪裡失效？（executor 框架對，但受眾無法行動？框架正確但遺漏關鍵利害關係人？）」
+  - 產出：`[task-cognitive-frame]`，加入 Commit B 的 executor subagent 輸入
+  - 意義：給所有 executor（含 Commit D 驗證型）一個共同的「成功長什麼樣」基準，使 argument_chains 的 premise 在認知層次上對齊
 
 **oracle**：框架不確定性邊界；搭配選擇充分性（見 Oracle Decl）
 
 **validation**：
-- 正向：已明確輸出 frame_uncertainty；若 false 已路由 cogloop-wop；若 true 已產出 pairing 且每個欄位有明確值
-- 反向：若 frame_uncertainty:false 仍繼續辯論層、或 frame_uncertainty:true 但未選定搭配即進入 Commit B，則此 commit 未通過
+- 正向：已明確輸出 frame_uncertainty；若 false 已路由 cogloop-wop；若 true 已產出 pairing 且每個欄位有明確值；[task-cognitive-frame] 已產出（含任務類型、成功認知事件、失效模式）
+- 反向：若 frame_uncertainty:false 仍繼續辯論層、或 frame_uncertainty:true 但未選定搭配即進入 Commit B、或 [task-cognitive-frame] 未產出即進入 Commit B，則此 commit 未通過
 
-**completeness-termination**（宣告依賴型）：frame_uncertainty 是否已判定，且若為 true，pairing 是否已選定？
+**completeness-termination**（宣告依賴型）：frame_uncertainty 是否已判定，且若為 true，pairing 與 [task-cognitive-frame] 是否均已產出？
 
-**output-compression**：`frame_check:[uncertainty:true|false] pairing:[executor:X challenger:Y mode:solo|user_present error_type:Z commit_e_needed:true|false]`
+**output-compression**：`frame_check:[uncertainty:true|false] pairing:[executor:X challenger:Y mode:solo|user_present error_type:Z commit_e_needed:true|false] task_cognitive_frame:[type:X success_event:Y failure_mode:Z]`
 
 **context-requirements**：任務描述；用戶互動模式（若存在）
 
@@ -171,7 +178,7 @@ Commit F frame_threatened 升格
 
 **Subagent 呼叫規格**：
 - 呼叫對象：Commit A 選定的 executor 角色（refs/agent-{executor}.md）
-- Subagent 接收：`role_ref + task_description + intent`
+- Subagent 接收：`role_ref + task_description + intent + [task-cognitive-frame]`
 - **不接收**：任何挑戰、其他角色的觀點、或 challenger 的存在（防止錨定）
 - Subagent 返回：`{ t_fe_core, argument_chains: [{ premise, inference, conclusion, confidence: "strong|medium|weak" }], key_assumptions }`
 
@@ -247,7 +254,7 @@ Commit F frame_threatened 升格
 
 **框架穩定性驗證（所有挑戰完成分類驗證後執行）**：
 - Coordinator 呼叫同型別的全新 Executor Subagent（驗證型，與辯論中 executor 完全獨立）
-  - 接收：`role_ref + task_description + intent`（**不接收**辯論歷史、current t_fe_core 或任何挑戰內容）
+  - 接收：`role_ref + task_description + intent + [task-cognitive-frame]`（**不接收**辯論歷史、current t_fe_core 或任何挑戰內容）
   - 返回：`{ t_fe_core: string }`（獨立從零收斂）
 - Coordinator 比較辯論後 t_fe_core 與驗證型輸出：
   - **收斂**（核心方向一致）→ Ni 穩定性確認，鎖定 t_fe_core
