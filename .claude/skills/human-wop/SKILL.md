@@ -1,10 +1,10 @@
 ---
 name: human-wop
 description: >
-  以人類認知迴圈（心智+產出+學到+更新理解）對任意任務進行動態執行。
-  最小化前置計劃，以榮格八維認知功能工具為私有子操作，
+  以榮格八維認知功能作為完備認知操作分類系統對任意任務進行動態執行。
+  最小化前置計劃，八維私有子操作確保認知覆蓋無遺漏、無跨維度混淆，
   Coordinator 維護全局理解狀態與前沿方向集合，
-  每輪 Iteration Subagent 執行完整的人類認知步驟序列。
+  每輪 Iteration Subagent 執行完整的認知操作序列（framing → 對齊 → 執行 → 洞見 → 確認 → 比對 → 更新）。
   完整性靠動態 learning 浮現，不靠靜態計劃枚舉。
 ---
 
@@ -12,7 +12,8 @@ description: >
 
 ## Intent
 
-對任意任務，以人類認知迴圈為執行模式：
+對任意任務，以榮格八維認知功能分類系統驅動執行——
+借用人類認知操作的**種類分類**（非模擬人類認知觸發過程）：
 Setup 建立初始方向集合與任務理解；
 Execution Loop 中 Coordinator 管理全局狀態，每輪選定方向、情境化後委派 Iteration Subagent 執行完整的六步認知序列（Ni framing → Fi 前置對齊 → Se 執行 → Ni insight → Fi 後置確認 → Si 即時一致性 → Ti 更新建議）；
 Coordinator 整合 learning、更新 running understanding 與 frontier 集合、以 hwop-fe 判斷終止；
@@ -179,11 +180,18 @@ Private refs 前置義務
   → Commit 1 執行前必須先讀入 human-wop/refs/ 下所有私有工具文件
   → 私有工具（hwop-ni 至 hwop-fe）是 human-wop 的內部認知操作，不調用外部同名工具
 
+設計本質宣告
+  → 此 skill 借用榮格八維作為認知操作的完備分類學（種類覆蓋），非模擬人類認知觸發過程
+  → 人類實際認知：無意識自發觸發、型別偏好（有強/弱功能，非等權）、功能並發交織
+  → 此 skill 的顯式序列化、全八維等權、意識化協議均為 agent-native 設計
+  → 正確宣稱：「以人類認知操作的完備分類系統覆蓋認知維度」
+  → 錯誤宣稱：「模擬人類思考過程」或「以人類認知迴圈執行」
+
 Type B 補償標注
   → Coordinator 架構（獨立 context 分離）是 Type B：補償 agent 缺乏連續意識
   → Running understanding 的顯式傳遞是 Type B：補償 agent 缺乏持久工作記憶
   → Phase-preproc-wop 呼叫是 Type B：補償 agent 缺乏跨域知識的持久激活
-  → 以上均非人類自然行為；人類的對應機制是持續的內在狀態
+  → 顯式序列化呼叫協議本身亦是 Type B：人類的對應機制是持續的內在狀態（無意識觸發）
 
 八維不跨維度約束
   → 每個認知操作由且僅由一個 hwop-* 工具執行
