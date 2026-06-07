@@ -42,10 +42,10 @@
 張力類型：fe urgency:high
 張力描述：受眾（skill 設計者）帶著「為什麼我的 skill 不夠有效」的隱性問題，但缺少機制層的解釋
 識別方式：Tension Landscape 初始化（T1）從 t_fe_core 轉換
-消解方式：Round 1 識別 B-source 填充為直接失效機制；Round 2 識別語義依賴性診斷測試；Round 3 識別「問句通用 × 答案語義約束」設計模式
+消解方式：Round 1 識別「用訓練模式填充取代認知操作」為直接失效機制；Round 2 識別語義依賴性診斷測試；Round 3 識別「問句通用 × 答案語義約束」設計模式
 
 張力類型：ne urgency:high（challenger 識別）
-張力描述：B-source 可辨識性：如何知道步驟是否被 B-source 填充，而非當前語義推導
+張力描述：訓練模式填充的可辨識性：如何判斷步驟的產出是訓練模式的直接輸出，而非從當前任務語義推導
 識別方式：ENFP challenger（Round 1）new_tension + priority_note「可辨識性比步驟形式更根本」
 消解方式：Round 2 用語義依賴性（答案是否對同類任務的不同描述高度敏感）作為操作化診斷標準
 
