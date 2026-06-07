@@ -64,7 +64,7 @@ Step 1：依框架性質選 Executor
   「如何達成可衡量結果」型       → ENTJ
   「應該往什麼長遠方向走」型      → INTJ
   「這件事對誰有意義、為何重要」型 → INFJ
-  框架性質不清楚                → ENTJ（預設，最寬 Te 覆蓋）
+  框架性質不清楚                → 觸發 Step 1b（多 executor 比較決定型別）
 
 Step 2：選 Challenger（優先選四域完全對立型）
 
@@ -97,9 +97,6 @@ Step 3：評估補查需求（Commit E 觸發條件）
 ## Oracle Decl
 
 ```
-框架不確定性邊界
-  → 「這個任務是否屬於框架不確定型」：邊界案例升格 user，不得 agent 自行宣告「不需要辯論」
-
 搭配選擇充分性
   → 「選定的搭配是否對應當前任務的主要框架錯誤類型」：agent 判斷，邊界案例升格 user 確認
   → 「用戶是否正在扮演 challenger（討論模式）」：agent 從互動模式偵測，不確定時升格 user
@@ -129,48 +126,44 @@ Commit F frame_threatened 升格
 
 ---
 
-### Commit A：框架不確定性偵測 + 搭配選擇
+### Commit A：搭配選擇 + 執行前置
 
-**intent**：Coordinator 已判斷任務是否屬於框架不確定型；若是，已依框架錯誤類型選定 executor+challenger 搭配（或確認用戶在場而採單 executor 模式）。此步由 coordinator 直接執行，不需要 subagent。
+**intent**：Council-wop 被呼叫即代表框架辯論已確定需要執行；此 commit 的唯一工作是選定 executor+challenger 搭配，並建立執行前置 context（[task-cognitive-frame] + [oracle-gaps]）。此步由 coordinator 直接執行，不需要 subagent。
 
 **edges**：
-- **Sub-step 1：框架不確定性偵測**
-  - 任務描述含「應該/要不要/值不值得/是否/哪個方向」等框架選擇語義 → 框架不確定型
-  - 任務描述的問題定義清楚，只有執行路徑未定（「怎麼做 X」型）→ 路由 cogloop-wop，退出
-  - 邊界案例 → 保守默認框架不確定型（執行辯論比跳過更安全；漏掉框架問題比多辯論一次代價更高）
-- **Sub-step 2：搭配選擇（框架不確定型才執行）**
+- **Sub-step 1：搭配選擇**
   - 偵測用戶是否正在扮演 challenger（討論模式）：對話中有表達立場/框架/推回 → mode:user_present
   - 否 → 偵測主要框架錯誤類型（從任務描述語義判斷）並選定搭配
-  - 搭配型別不清楚 → 自動觸發 Sub-step 2b（多 executor 比較決定型別），不升格 user
+  - 搭配型別不清楚 → 自動觸發 Sub-step 1b（多 executor 比較決定型別），不升格 user
   - 產出：`pairing { executor, challenger, mode, error_type, commit_e_needed }`
-- **Sub-step 2b：多 Executor 型別比較（搭配型別不清楚時自動觸發；型別清楚時跳過）**
+- **Sub-step 1b：多 Executor 型別比較（搭配型別不清楚時自動觸發；型別清楚時跳過）**
   - Coordinator 同時呼叫兩個 executor subagents（如 ENTJ + INTJ，或 INTJ + INFJ）
   - 每個 subagent 獨立接收 `role_ref + task_description + intent`；返回各自的 t_fe_core
   - Coordinator 比較兩份框架，選定與任務語義更吻合的型別作為主 executor
   - 副 executor 的洞見補充進 key_assumptions，供 challenger 攻擊
-- **Sub-step 3：任務認知框架識別（pairing 選完後、Commit B 前執行）**
+- **Sub-step 2：任務認知框架識別（pairing 選完後、Commit B 前執行）**
   - Coordinator 以 B-source 自答：
     - 「此任務的認知類型是什麼？（決策型 / 設計型 / 評估型 / 診斷型 等）」
     - 「執行成功時，receiver 發生了什麼認知事件？從不確定到確定？從多框架到單一框架？從模糊到可行動？」
     - 「此類框架辯論通常在哪裡失效？（executor 框架對，但受眾無法行動？框架正確但遺漏關鍵利害關係人？）」
   - 產出：`[task-cognitive-frame]`，加入 Commit B 的 executor subagent 輸入
   - 意義：給所有 executor（含 Commit D 驗證型）一個共同的「成功長什麼樣」基準，使 argument_chains 的 premise 在認知層次上對齊
-- **Sub-step 4：B-source 知識缺口識別（[task-cognitive-frame] 完成後執行）**
+- **Sub-step 3：B-source 知識缺口識別（[task-cognitive-frame] 完成後執行）**
   - Coordinator 以 B-source 自答（不呼叫 elicit-wop；不等 user；不依賴外部工具）：
     - 「針對此任務類型，coordinator 可能正在假設什麼？（domain 知識、範圍邊界、利害關係人、前提條件）」
     - 「這些假設中，哪些若不成立，框架選擇方向會改變？」
   - 識別出的缺口整理為 `[oracle-gaps]`（可為空集合），傳入 Commit B 的 executor subagent
   - 意義：讓 executor 在建立 argument_chains 時知道哪些維度存在認知缺口，confidence 標注更誠實；讓 challenger 的 argument_chains 審查優先攻擊缺口維度
 
-**oracle**：框架不確定性邊界；搭配選擇充分性（見 Oracle Decl）
+**oracle**：搭配選擇充分性（見 Oracle Decl）
 
 **validation**：
-- 正向：已明確輸出 frame_uncertainty；若 false 已路由 cogloop-wop；若 true 已產出 pairing、[task-cognitive-frame]、[oracle-gaps]（含空集確認）
-- 反向：若 frame_uncertainty:false 仍繼續辯論層、或 frame_uncertainty:true 但未完成 Sub-steps 1-4 即進入 Commit B，則此 commit 未通過
+- 正向：pairing 已產出（每個欄位有明確值）；[task-cognitive-frame] 已產出（含任務類型、成功認知事件、失效模式）；[oracle-gaps] 已產出（含空集確認）
+- 反向：若未完成 Sub-steps 1-3 即進入 Commit B，則此 commit 未通過
 
-**completeness-termination**（宣告依賴型）：frame_uncertainty 是否已判定，且若為 true，pairing / [task-cognitive-frame] / [oracle-gaps] 是否均已產出？
+**completeness-termination**（宣告依賴型）：pairing / [task-cognitive-frame] / [oracle-gaps] 是否均已產出？
 
-**output-compression**：`frame_check:[uncertainty:true|false] pairing:[executor:X challenger:Y mode:solo|user_present error_type:Z commit_e_needed:true|false] task_cognitive_frame:[type:X success_event:Y failure_mode:Z] oracle_gaps:[N條|none]`
+**output-compression**：`pairing:[executor:X challenger:Y mode:solo|user_present error_type:Z commit_e_needed:true|false] task_cognitive_frame:[type:X success_event:Y failure_mode:Z] oracle_gaps:[N條|none]`
 
 **context-requirements**：任務描述；用戶互動模式（若存在）
 
@@ -372,10 +365,10 @@ Commit F frame_threatened 升格
 ## Edges
 
 ```
-觸發條件前置義務
-  → 必須在任何框架辯論前執行 Commit A（包含搭配選擇）
-  → 若偵測為「怎麼做型」任務，禁止執行後續 Commits，直接路由 cogloop-wop
+搭配選定前置義務
+  → 必須在任何框架辯論前執行 Commit A（搭配選擇 + 前置 context 建立）
   → 搭配未選定即進入 Commit B 是禁止的
+  → council-wop 被呼叫即代表框架辯論已確定需要執行；skill 自身不做路由決定
 
 無預設搭配義務
   → 不存在「預設搭配」；每次執行必須從任務特性動態選定
