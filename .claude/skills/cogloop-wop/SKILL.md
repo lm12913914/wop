@@ -1,5 +1,5 @@
 ---
-name: human-wop
+name: cogloop-wop
 description: >
   以榮格八維認知功能作為完備認知操作分類系統對任意任務進行動態執行。
   最小化前置計劃，八維私有子操作確保認知覆蓋無遺漏、無跨維度混淆，
@@ -8,7 +8,7 @@ description: >
   完整性靠動態 learning 浮現，不靠靜態計劃枚舉。
 ---
 
-# human-wop
+# cogloop-wop
 
 ## Intent
 
@@ -177,8 +177,8 @@ Commit 1（Setup）為 SC 起點；Commit 2（Execution Loop）為 Iterator（�
 
 ```
 Private refs 前置義務
-  → Commit 1 執行前必須先讀入 human-wop/refs/ 下所有私有工具文件
-  → 私有工具（hwop-ni 至 hwop-fe）是 human-wop 的內部認知操作，不調用外部同名工具
+  → Commit 1 執行前必須先讀入 cogloop-wop/refs/ 下所有私有工具文件
+  → 私有工具（hwop-ni 至 hwop-fe）是 cogloop-wop 的內部認知操作，不調用外部同名工具
 
 設計本質宣告
   → 此 skill 借用榮格八維作為認知操作的完備分類學（種類覆蓋），非模擬人類認知觸發過程
