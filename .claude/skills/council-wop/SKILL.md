@@ -438,6 +438,12 @@ active_tensions（初始集合）：
 ## Edges
 
 ```
+Lens 激活義務
+  → Coordinator 在 Commit A 開始前呼叫 phase-preproc-wop，取得本次 council-wop 執行相關 lens edges
+  → 每個 subagent（Executor / Challenger / Commit E 補查角色）啟動時的第一個動作：呼叫 phase-preproc-wop，傳入該 subagent 的角色 brief 與當前 commit 任務
+  → Iteration Subagent 已有此要求（現有 Commit F 規格保留）；本義務確保 lens 效果覆蓋框架辯論階段（Commits A-E），而非僅限執行階段
+  → 不得以「coordinator 已讀入 lens」替代各 subagent 的個別呼叫——subagent 以獨立 context 運行，coordinator 的 lens 不傳遞
+
 搭配選定前置義務
   → 必須在任何框架辯論前執行 Commit A（搭配選擇 + 前置 context 建立）
   → 搭配未選定即進入 Commit B 是禁止的
