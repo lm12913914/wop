@@ -532,8 +532,8 @@ active_tensions（初始集合）：
         什麼可以省略或合併？（對化解受眾張力沒有貢獻的執行細節）
         用什麼結構最能讓受眾在讀完時感覺那個張力消失了？」
   - [已知設計局限：此步無法完全捕捉執行中的持續 Te]
-- **cogmem-wop Mode B（Write）**：傳入本次所有高 urgency 張力及其消解路徑 + tension_landscape.meta.values_ledger 的 core 級新增條目，寫入 episodes（無論 hwop-te 是否執行，必須執行）
-- **cogmem-wop Mode C（Distill）**：Mode B 完成後自動觸發
+- **呼叫 cogmem-wop skill（Mode B：Write）**：以 Skill tool call 執行，傳入本次所有高 urgency 張力及其消解路徑 + tension_landscape.meta.values_ledger 的 core 級新增條目；無論 hwop-te 是否執行，此呼叫均必須發生（描述它不等於執行它）
+- **cogmem-wop Mode C（Distill）**：Mode B 的 Skill call 完成後自動觸發（由 cogmem-wop 內部機制處理，coordinator 不需額外呼叫）
 - **產物邊界標示**（若 hwop-te 執行）：
   ```
   ---
