@@ -1,6 +1,6 @@
 # lens manifest
 
-Scope: 21 principles files, C(21,2)=210 pairs. 153 stable pairs (pre-convergence-closure) + 18 convergence-closure pairs + 39 new pairs (deficiency-tracing-principles + scope-matching-principles).
+Scope: 25 principles files, C(25,2)=300 pairs. 153 stable pairs (pre-convergence-closure) + 18 convergence-closure pairs + 39 pairs (deficiency-tracing-principles + scope-matching-principles) + 90 pairs (coordinator-purity-principles + independent-rederivation-principles + asymmetric-termination-principles + scope-rejection-principles，compile-wop 已完成，24 valid_edge + 66 null_edge)。全部 300 配對已覆蓋。
 
 ## commit-structure-principles pairs（本次 recheck，cs 措辭補丁）
 
@@ -146,4 +146,114 @@ rework × abstraction、rework × applicability、rework × averaging、rework �
 | scope-matching-principles × solidify-principles | valid_edge |
 | scope-matching-principles × sparse-principles | valid_edge |
 | scope-matching-principles × validation-principles | valid_edge |
+
+## coordinator-purity-principles pairs（本次新增）
+
+| pair | status |
+|---|---|
+| coordinator-purity-principles × abstraction-principles | null_edge |
+| coordinator-purity-principles × applicability-principles | null_edge |
+| coordinator-purity-principles × architecture-principles | valid_edge |
+| coordinator-purity-principles × averaging-principles | null_edge |
+| coordinator-purity-principles × commit-principles | null_edge |
+| coordinator-purity-principles × commit-structure-principles | null_edge |
+| coordinator-purity-principles × completeness-principles | null_edge |
+| coordinator-purity-principles × convergence-closure-principles | null_edge |
+| coordinator-purity-principles × deficiency-tracing-principles | valid_edge |
+| coordinator-purity-principles × harness-principles | null_edge |
+| coordinator-purity-principles × intent-principles | valid_edge |
+| coordinator-purity-principles × invariance-principles | null_edge |
+| coordinator-purity-principles × mechanism-derivability-principles | null_edge |
+| coordinator-purity-principles × oracle-principles | valid_edge |
+| coordinator-purity-principles × perspective-principles | valid_edge |
+| coordinator-purity-principles × ratchet-principles | null_edge |
+| coordinator-purity-principles × rework-principles | null_edge |
+| coordinator-purity-principles × scope-matching-principles | valid_edge |
+| coordinator-purity-principles × solidify-principles | null_edge |
+| coordinator-purity-principles × sparse-principles | valid_edge |
+| coordinator-purity-principles × validation-principles | null_edge |
+
+## independent-rederivation-principles pairs（本次新增）
+
+| pair | status |
+|---|---|
+| independent-rederivation-principles × abstraction-principles | null_edge |
+| independent-rederivation-principles × applicability-principles | null_edge |
+| independent-rederivation-principles × architecture-principles | null_edge |
+| independent-rederivation-principles × averaging-principles | null_edge |
+| independent-rederivation-principles × commit-principles | valid_edge |
+| independent-rederivation-principles × commit-structure-principles | null_edge |
+| independent-rederivation-principles × completeness-principles | null_edge |
+| independent-rederivation-principles × convergence-closure-principles | null_edge |
+| independent-rederivation-principles × deficiency-tracing-principles | valid_edge |
+| independent-rederivation-principles × harness-principles | null_edge |
+| independent-rederivation-principles × intent-principles | null_edge |
+| independent-rederivation-principles × invariance-principles | null_edge |
+| independent-rederivation-principles × mechanism-derivability-principles | null_edge |
+| independent-rederivation-principles × oracle-principles | valid_edge |
+| independent-rederivation-principles × perspective-principles | valid_edge |
+| independent-rederivation-principles × ratchet-principles | null_edge |
+| independent-rederivation-principles × rework-principles | null_edge |
+| independent-rederivation-principles × scope-matching-principles | valid_edge |
+| independent-rederivation-principles × solidify-principles | null_edge |
+| independent-rederivation-principles × sparse-principles | valid_edge |
+| independent-rederivation-principles × validation-principles | null_edge |
+| independent-rederivation-principles × coordinator-purity-principles | valid_edge |
+
+## asymmetric-termination-principles pairs（本次新增）
+
+| pair | status |
+|---|---|
+| asymmetric-termination-principles × abstraction-principles | null_edge |
+| asymmetric-termination-principles × applicability-principles | null_edge |
+| asymmetric-termination-principles × architecture-principles | null_edge |
+| asymmetric-termination-principles × averaging-principles | null_edge |
+| asymmetric-termination-principles × commit-principles | null_edge |
+| asymmetric-termination-principles × commit-structure-principles | null_edge |
+| asymmetric-termination-principles × completeness-principles | null_edge |
+| asymmetric-termination-principles × convergence-closure-principles | null_edge |
+| asymmetric-termination-principles × deficiency-tracing-principles | null_edge |
+| asymmetric-termination-principles × harness-principles | null_edge |
+| asymmetric-termination-principles × intent-principles | valid_edge |
+| asymmetric-termination-principles × invariance-principles | null_edge |
+| asymmetric-termination-principles × mechanism-derivability-principles | null_edge |
+| asymmetric-termination-principles × oracle-principles | valid_edge |
+| asymmetric-termination-principles × perspective-principles | valid_edge |
+| asymmetric-termination-principles × ratchet-principles | null_edge |
+| asymmetric-termination-principles × rework-principles | valid_edge |
+| asymmetric-termination-principles × scope-matching-principles | null_edge |
+| asymmetric-termination-principles × solidify-principles | null_edge |
+| asymmetric-termination-principles × sparse-principles | null_edge |
+| asymmetric-termination-principles × validation-principles | null_edge |
+| asymmetric-termination-principles × coordinator-purity-principles | valid_edge |
+| asymmetric-termination-principles × independent-rederivation-principles | valid_edge |
+
+## scope-rejection-principles pairs（本次新增）
+
+| pair | status |
+|---|---|
+| scope-rejection-principles × abstraction-principles | null_edge |
+| scope-rejection-principles × applicability-principles | null_edge |
+| scope-rejection-principles × architecture-principles | null_edge |
+| scope-rejection-principles × averaging-principles | null_edge |
+| scope-rejection-principles × commit-principles | null_edge |
+| scope-rejection-principles × commit-structure-principles | null_edge |
+| scope-rejection-principles × completeness-principles | null_edge |
+| scope-rejection-principles × convergence-closure-principles | null_edge |
+| scope-rejection-principles × deficiency-tracing-principles | null_edge |
+| scope-rejection-principles × harness-principles | null_edge |
+| scope-rejection-principles × intent-principles | null_edge |
+| scope-rejection-principles × invariance-principles | null_edge |
+| scope-rejection-principles × mechanism-derivability-principles | null_edge |
+| scope-rejection-principles × oracle-principles | valid_edge |
+| scope-rejection-principles × perspective-principles | valid_edge |
+| scope-rejection-principles × ratchet-principles | null_edge |
+| scope-rejection-principles × rework-principles | null_edge |
+| scope-rejection-principles × scope-matching-principles | null_edge |
+| scope-rejection-principles × solidify-principles | null_edge |
+| scope-rejection-principles × sparse-principles | null_edge |
+| scope-rejection-principles × validation-principles | valid_edge |
+| scope-rejection-principles × coordinator-purity-principles | null_edge |
+| scope-rejection-principles × independent-rederivation-principles | null_edge |
+| scope-rejection-principles × asymmetric-termination-principles | valid_edge |
 
