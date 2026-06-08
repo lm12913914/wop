@@ -167,11 +167,11 @@ t0 [fe, resolved:round_N] [被消解的張力] → [如何消解的]
 
 ```
 == running_understanding ==
-[insights]    各輪 hwop-ni 形式B 的洞見累積——「這步揭示了什麼」（Si 比對基準）
+[insights]    各輪 hwop-ni（Ni 洞見評估）的洞見累積——「這步揭示了什麼」（Si 比對基準）
 [outputs]     各輪 Se 產出全文——不壓縮（hwop-te 整合素材）
 ```
 
-每輪 Coordinator Step 6 更新：Iteration Subagent 返回的 Ni 形式B 洞見 → 累積入 [insights]；Se 產出全文 → 累積入 [outputs]。
+每輪 Coordinator Step 6 更新：Iteration Subagent 返回的 hwop-ni 洞見評估輸出（ni_insights）→ 累積入 [insights]；Se 產出全文（se_outputs）→ 累積入 [outputs]。
 
 ---
 
