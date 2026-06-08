@@ -1,6 +1,9 @@
 __pycache__/
 *.pyc
 
+# user working files
+gap-attribution-card.md
+
 # generated report files
 weekend-report.*
 wop-roadmap.*
