@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nested-Loop × WOP 技能庫分析記錄</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #222536;
+    --border: #2e3148;
+    --text: #e2e4ef;
+    --text-dim: #7b7f9e;
+    --text-muted: #4a4f6e;
+    --accent-blue: #5b8cff;
+    --accent-purple: #a259ff;
+    --accent-green: #3ecf8e;
+    --accent-amber: #f5a623;
+    --accent-red: #ff5b5b;
+    --accent-cyan: #36d8d8;
+    --l0: #ff7043;
+    --l1: #a259ff;
+    --l2: #5b8cff;
+    --l3: #3ecf8e;
+    --l4: #f5a623;
+    --l5: #36d8d8;
+    --tag-bg: #1e2235;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'SF Pro Text', -apple-system, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 15px;
+  }
+
+  /* ── Layout ── */
+  .page-header {
+    background: linear-gradient(135deg, #1a1d27 0%, #12152a 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 48px 40px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+  .page-header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(91,140,255,0.07) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .meta-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--tag-bg);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-bottom: 16px;
+  }
+  .meta-pill .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent-green);
+  }
+
+  h1.title {
+    font-size: 28px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: -0.5px;
+    margin-bottom: 8px;
+  }
+  .subtitle {
+    color: var(--text-dim);
+    font-size: 14px;
+  }
+
+  .main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 36px 24px 80px;
+  }
+
+  /* ── Section headers ── */
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin: 40px 0 16px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── Blocks ── */
+  .block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+
+  .block-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .block-body {
+    padding: 16px 20px;
+  }
+
+  /* ── Layer badges ── */
+  .layer-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  .badge-l1 { background: rgba(162,89,255,0.15); color: var(--l1); border: 1px solid rgba(162,89,255,0.3); }
+  .badge-l2 { background: rgba(91,140,255,0.15); color: var(--l2); border: 1px solid rgba(91,140,255,0.3); }
+  .badge-l3 { background: rgba(62,207,142,0.15); color: var(--l3); border: 1px solid rgba(62,207,142,0.3); }
+  .badge-l4 { background: rgba(245,166,35,0.15); color: var(--l4); border: 1px solid rgba(245,166,35,0.3); }
+
+  /* ── Layer plan ── */
+  .layer-plan {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent-blue);
+    border-radius: 8px;
+    padding: 20px 24px;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 13px;
+    line-height: 1.8;
+    margin-bottom: 16px;
+  }
+  .layer-plan .plan-title {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent-blue);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .layer-plan table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+  .layer-plan th { text-align: left; color: var(--text-dim); font-size: 11px; padding: 4px 8px; border-bottom: 1px solid var(--border); }
+  .layer-plan td { padding: 6px 8px; vertical-align: top; font-family: inherit; }
+  .layer-plan tr:hover td { background: rgba(255,255,255,0.02); }
+
+  /* ── Blackboard ── */
+  .blackboard {
+    background: #0b0e1a;
+    border: 1px solid #1e2540;
+    border-radius: 8px;
+    padding: 16px 20px;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 12.5px;
+    line-height: 1.9;
+    margin: 12px 0;
+  }
+  .blackboard .bb-title {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    font-weight: 700;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .blackboard .bb-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #1e2540;
+  }
+  .bb-key { color: var(--text-dim); }
+  .bb-val { color: var(--accent-cyan); }
+  .bb-pending { color: var(--accent-amber); }
+  .bb-done { color: var(--accent-green); }
+  .bb-stack { color: var(--accent-purple); }
+
+  /* ── Enter/Exit markers ── */
+  .enter-exit-strip {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    margin: 12px 0;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .ee-tab {
+    writing-mode: vertical-lr;
+    text-orientation: mixed;
+    transform: rotate(180deg);
+    padding: 14px 8px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 34px;
+    flex-shrink: 0;
+  }
+  .ee-tab.enter { background: rgba(62,207,142,0.12); color: var(--l3); }
+  .ee-tab.exit  { background: rgba(245,166,35,0.12); color: var(--l4); }
+  .ee-tab.l1    { background: rgba(162,89,255,0.12); color: var(--l1); }
+  .ee-tab.l2    { background: rgba(91,140,255,0.12); color: var(--l2); }
+  .ee-tab.l3    { background: rgba(62,207,142,0.12); color: var(--l3); }
+  .ee-tab.l4    { background: rgba(245,166,35,0.12); color: var(--l4); }
+
+  .ee-body {
+    flex: 1;
+    padding: 14px 18px;
+    background: var(--surface);
+  }
+  .ee-marker {
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 12.5px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .ee-status {
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+
+  /* ── Flow annotations ── */
+  .flow-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 16px;
+    background: rgba(91,140,255,0.05);
+    border-left: 3px solid var(--accent-blue);
+    border-radius: 0 6px 6px 0;
+    font-size: 13px;
+    color: var(--text-dim);
+    margin: 10px 0;
+    font-style: italic;
+  }
+  .flow-note .icon { font-style: normal; color: var(--accent-blue); flex-shrink: 0; }
+
+  /* ── Analysis cards ── */
+  .analysis-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .analysis-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .analysis-card:hover { border-color: #3d4268; }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--border);
+  }
+  .card-id {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+  .id-a { background: rgba(162,89,255,0.2); color: #c48cff; }
+  .id-b { background: rgba(91,140,255,0.2); color: #8fb0ff; }
+  .id-c { background: rgba(62,207,142,0.2); color: #6ee8b0; }
+
+  .card-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff;
+    flex: 1;
+  }
+
+  .card-body {
+    padding: 18px 20px;
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--text);
+  }
+  .card-body p { margin-bottom: 12px; }
+  .card-body p:last-child { margin-bottom: 0; }
+
+  .card-body blockquote {
+    margin: 12px 0;
+    padding: 10px 16px;
+    background: var(--surface2);
+    border-left: 3px solid var(--border);
+    border-radius: 0 6px 6px 0;
+    font-size: 13px;
+    color: var(--text-dim);
+    font-style: italic;
+  }
+
+  .card-body code {
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 12.5px;
+    background: var(--tag-bg);
+    border: 1px solid var(--border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: var(--accent-cyan);
+  }
+
+  .card-body pre {
+    background: #0b0e1a;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 14px 16px;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 12.5px;
+    line-height: 1.7;
+    color: var(--text-dim);
+    margin: 12px 0;
+    overflow-x: auto;
+    white-space: pre-wrap;
+  }
+
+  .highlight {
+    background: rgba(91,140,255,0.1);
+    border: 1px solid rgba(91,140,255,0.25);
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin: 12px 0;
+    font-size: 13.5px;
+    color: var(--text);
+  }
+  .highlight strong { color: var(--accent-blue); }
+
+  /* ── Suggestion direction ── */
+  .suggest-dir {
+    margin-top: 14px;
+    padding: 12px 16px;
+    background: rgba(62,207,142,0.06);
+    border: 1px solid rgba(62,207,142,0.2);
+    border-radius: 6px;
+    font-size: 13px;
+  }
+  .suggest-dir .dir-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent-green);
+    margin-bottom: 6px;
+  }
+
+  /* ── Nesting visual ── */
+  .nest-wrapper {
+    border-left: 2px solid var(--border);
+    padding-left: 20px;
+    margin-left: 8px;
+    margin-top: 8px;
+  }
+
+  /* ── Summary ── */
+  .summary-box {
+    background: linear-gradient(135deg, rgba(91,140,255,0.06) 0%, rgba(162,89,255,0.06) 100%);
+    border: 1px solid rgba(91,140,255,0.2);
+    border-radius: 10px;
+    padding: 24px 28px;
+    margin-top: 32px;
+  }
+  .summary-box h2 {
+    font-size: 16px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .summary-box h2::before {
+    content: '';
+    display: inline-block;
+    width: 4px;
+    height: 16px;
+    background: linear-gradient(var(--accent-blue), var(--accent-purple));
+    border-radius: 2px;
+  }
+  .summary-item {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+    line-height: 1.7;
+  }
+  .summary-item:last-child { border-bottom: none; }
+  .summary-item .label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .label-a { color: #c48cff; }
+  .label-b { color: #8fb0ff; }
+  .label-c { color: #6ee8b0; }
+
+  /* ── Coverage check ── */
+  .coverage-check {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-size: 13px;
+    margin: 12px 0;
+  }
+  .coverage-check .cc-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+  .cc-row { display: flex; gap: 8px; align-items: flex-start; margin: 4px 0; }
+  .cc-status { flex-shrink: 0; }
+  .cc-ok { color: var(--accent-green); }
+  .cc-open { color: var(--accent-amber); }
+  .cc-arrow { color: var(--accent-blue); }
+
+  /* ── Dividers ── */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 32px 0;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 600px) {
+    .page-header { padding: 28px 20px 24px; }
+    h1.title { font-size: 22px; }
+    .main { padding: 24px 16px 60px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <div class="meta-pill">
+    <span class="dot"></span>
+    Nested-Loop 執行記錄 · 2026-06-08
+  </div>
+  <h1 class="title">WOP 技能庫分析</h1>
+  <p class="subtitle">
+    以 nested-loop 框架（外部引入）分析 WOP（Warrant Output Properties）技能庫
+    &nbsp;·&nbsp; 啟用層：L1 品質 / L2 覆蓋 / L3 理解充分性 / L4 任務缺口
+  </p>
+</div>
+
+<div class="main">
+
+  <!-- ══════════════════════════════════════════════ LAYER PLAN -->
+  <div class="section-label">Part 1 &nbsp;啟動協議</div>
+
+  <div class="layer-plan">
+    <div class="plan-title">[ Layer Plan ]</div>
+    <div><strong style="color:#fff">任務：</strong><span style="color:var(--text-dim)">從外部視角分析 WOP 技能庫，產出優勢評估、洞見與發展建議</span></div>
+    <br>
+    <table>
+      <tr>
+        <th>層</th>
+        <th>名稱</th>
+        <th>角色</th>
+        <th>狀態</th>
+      </tr>
+      <tr>
+        <td><span class="layer-badge badge-l1">L1</span></td>
+        <td>品質層</td>
+        <td>最外層：L2 每次退出後重判斷分析深度；「淺層觀察 vs 有論據支撐的結構性命題」是閾值</td>
+        <td style="color:var(--accent-green)">✓ 啟用</td>
+      </tr>
+      <tr>
+        <td><span class="layer-badge badge-l2">L2</span></td>
+        <td>覆蓋層</td>
+        <td>中層：L4 每輪退出後重判斷覆蓋維度；三個輸出區塊各需多維度覆蓋</td>
+        <td style="color:var(--accent-green)">✓ 啟用</td>
+      </tr>
+      <tr>
+        <td><span class="layer-badge badge-l3">L3</span></td>
+        <td>理解充分性層</td>
+        <td>前置層：確認對 WOP 系統理解足以支撐分析後不再重判斷</td>
+        <td style="color:var(--accent-green)">✓ 啟用（前置）</td>
+      </tr>
+      <tr>
+        <td><span class="layer-badge badge-l4">L4</span></td>
+        <td>任務缺口層</td>
+        <td>最內層：逐項執行分析工作（A1–A6 / B1–B4 / C1–C4）</td>
+        <td style="color:var(--accent-green)">✓ 啟用</td>
+      </tr>
+      <tr>
+        <td style="color:var(--text-muted)">L0</td>
+        <td style="color:var(--text-muted)">邊際效益層</td>
+        <td style="color:var(--text-muted)">任務有明確終點，不需防止無限展開</td>
+        <td style="color:var(--text-muted)">— 未啟用</td>
+      </tr>
+      <tr>
+        <td style="color:var(--text-muted)">L5</td>
+        <td style="color:var(--text-muted)">感知層</td>
+        <td style="color:var(--text-muted)">無即時外部信號（非訪談/即時工具回饋場景）</td>
+        <td style="color:var(--text-muted)">— 未啟用</td>
+      </tr>
+    </table>
+
+    <br>
+    <div style="color:var(--text-dim)">
+      <strong style="color:#fff">嵌套結構：</strong><br>
+      <span style="color:var(--l1)">L1 品質層</span>（外層）<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;└─ <span style="color:var(--l2)">L2 覆蓋層</span>（中層）<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└─ <span style="color:var(--l4)">L4 任務缺口層</span>（最內層：被 L2 重複喚入）<br>
+      &nbsp;&nbsp;※ <span style="color:var(--l3)">L3 理解充分性層</span>：前置層，主循環前執行一次，之後不重判斷
+    </div>
+  </div>
+
+  <!-- Initial Blackboard -->
+  <div class="blackboard">
+    <div class="bb-title">Blackboard — 初始化</div>
+    <div><span class="bb-key">ACTIVE_STACK:</span> <span class="bb-stack">[]</span></div>
+    <div><span class="bb-key">L2_COVERAGE_MAP:</span> <span class="bb-val">[]</span> <span class="bb-key">| ASSUMPTIONS:</span> <span class="bb-val">[]</span></div>
+    <div><span class="bb-key">L3_UNDERSTANDING:</span> <span class="bb-val">CONFIRMED=[]</span> <span class="bb-key">| GAPS=</span><span class="bb-pending">[設計原語, 三層架構, Harness機制, 雙模執行]</span></div>
+    <div><span class="bb-key">L4_PENDING:</span> <span class="bb-pending">[]</span> <span class="bb-key">| DONE:</span> <span class="bb-done">[]</span></div>
+    <div><span class="bb-key">L0_MARGIN_LOG:</span> <span class="bb-val">—</span></div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════ L3 PRE -->
+  <div class="section-label">前置層 &nbsp;L3 理解充分性</div>
+
+  <div class="enter-exit-strip">
+    <div class="ee-tab enter l3">ENTER</div>
+    <div class="ee-body">
+      <div class="ee-marker" style="color:var(--l3)">[ENTER L3: 理解充分性層]</div>
+      <div class="ee-status">
+        <strong>缺口列舉（自問自答）：</strong><br>
+        <span style="color:var(--accent-green)">✓</span> <strong>WOP 核心設計原語</strong>：commits = 輸出屬性承諾（非執行路徑）；edges = 不可從 principles 推導的 domain-specific 約束；oracle_decl = agent 結構性感知盲區宣告<br>
+        <span style="color:var(--accent-green)">✓</span> <strong>三層架構職責</strong>：Layer 1 Principles（外骨骼）→ Layer 2 Skills（操作編碼）→ Layer 3 Fixed Examples（深度錨點），三層失效模式正交<br>
+        <span style="color:var(--accent-green)">✓</span> <strong>Harness 生成機制</strong>：25 principles → C(25,2)=300 對掃描，保留 valid_edge，產出任何單一 principles 無法表達的跨越命題<br>
+        <span style="color:var(--accent-green)">✓</span> <strong>ground-wop 雙模式</strong>：Mode B（agent 自問自答，elicit-wop 仍生成問題保持維度覆蓋）/ Mode A（使用者提供 A-source），commits 在兩種模式下都被排除——每次執行由 think-wop 動態生成<br>
+        <br>
+        帶著這些理解直接執行的最大風險：部分 principles 細節暫時以讀入內容為準，但對系統級分析可控——L2 覆蓋層在後續會捕捉。
+      </div>
+    </div>
+  </div>
+
+  <div class="enter-exit-strip">
+    <div class="ee-tab exit l3">EXIT</div>
+    <div class="ee-body">
+      <div class="ee-marker" style="color:var(--l4)">[EXIT L3: 正常]</div>
+      <div class="ee-status">
+        <strong>[L3 STATUS]</strong> 四個核心理解維度（設計原語、三層架構、Harness 機制、雙模執行）已確認；principles 細節為枚舉依賴型已知，不阻塞系統級分析。進入執行。
+      </div>
+    </div>
+  </div>
+
+  <!-- Blackboard after L3 -->
+  <div class="blackboard">
+    <div class="bb-title">Blackboard — L3 完成後</div>
+    <div><span class="bb-key">ACTIVE_STACK:</span> <span class="bb-stack">[]</span></div>
+    <div><span class="bb-key">L2_COVERAGE_MAP:</span> <span class="bb-val">[]</span> <span class="bb-key">| ASSUMPTIONS:</span> <span class="bb-val">[分析以讀入的主要架構文件為基礎]</span></div>
+    <div><span class="bb-key">L3_UNDERSTANDING:</span> <span class="bb-val">CONFIRMED=[設計原語, 三層架構, Harness機制, 雙模執行]</span> <span class="bb-key">| GAPS=</span><span class="bb-val">[]</span></div>
+    <div><span class="bb-key">L4_PENDING:</span> <span class="bb-pending">[A1,A2,A3,A4,A5,A6, B1,B2,B3,B4, C1,C2,C3,C4]</span></div>
+    <div><span class="bb-key">L4_DONE:</span> <span class="bb-done">[]</span></div>
+    <div><span class="bb-key">L0_MARGIN_LOG:</span> <span class="bb-val">—</span></div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════ L1 ENTER -->
+  <div class="section-label">Part 2 &nbsp;執行協議 — 嵌套控制流</div>
+
+  <div class="enter-exit-strip">
+    <div class="ee-tab enter l1">ENTER</div>
+    <div class="ee-body">
+      <div class="ee-marker" style="color:var(--l1)">[ENTER L1: 品質層]</div>
+      <div class="ee-status">品質閾值：「淺層觀察（直接重述 WOP 設計）」vs「有論據支撐的結構性命題（Why non-obvious）」。L2 每輪退出後在此重判斷。</div>
+    </div>
+  </div>
+
+  <!-- ── L2 ENTER ── -->
+  <div class="nest-wrapper">
+    <div class="enter-exit-strip">
+      <div class="ee-tab enter l2">ENTER</div>
+      <div class="ee-body">
+        <div class="ee-marker" style="color:var(--l2)">[ENTER L2: 覆蓋層]（第一輪）</div>
+        <div class="ee-status">三個輸出區塊（優勢 / 洞見 / 建議）× 多個維度（架構 / 認識論 / 操作 / 系統演進）為覆蓋標準。L4 每輪退出後在此重判斷。</div>
+      </div>
+    </div>
+
+    <!-- ── L4 R1 ── -->
+    <div class="nest-wrapper">
+      <div class="enter-exit-strip">
+        <div class="ee-tab enter l4">ENTER</div>
+        <div class="ee-body">
+          <div class="ee-marker" style="color:var(--l4)">[ENTER L4: 任務缺口層]（第一輪：A1–A6 優勢評估）</div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════ SECTION A -->
+      <div class="section-label">一、優勢評估（Strengths）</div>
+      <div class="analysis-grid">
+
+        <!-- A1 -->
+        <div class="analysis-card">
+          <div class="card-header">
+            <span class="card-id id-a">A1</span>
+            <span class="card-title">輸出不變量架構：把「完整性」從感受變成可論證條件</span>
+          </div>
+          <div class="card-body">
+            <p>WOP 的核心轉換不是「寫得更嚴謹」，而是把完成依據從<strong>「步驟遍歷完成」改成「所有宣告的輸出屬性均被滿足」</strong>。</p>
+            <pre>SOP 完成依據：「每個步驟跑了嗎？」           → 流程問題（連續度量）
+WOP 完成依據：「每條 commit 的不變量成立嗎？」 → 屬性問題（二元驗收）</pre>
+            <p>這使 WOP 在需要「可論證完整性」的場景下有結構性優勢——不是相信 agent 做得夠好，而是<em>驗收 commits 是否都有所指</em>。</p>
+            <div class="highlight"><strong>工程意義：</strong>完整性驗收從主觀感受變成可論證的條件，失效模式從「模糊不足」變成「commit X 未滿足」——可追溯、可定位。</div>
+          </div>
+        </div>
+
+        <!-- A2 -->
+        <div class="analysis-card">
+          <div class="card-header">
+            <span class="card-id id-a">A2</span>
+            <span class="card-title">Harness（lens）：解決原則體系的組合盲點</span>
+          </div>
+          <div class="card-body">
+            <p>一個有 N 個 principles 的框架，若每個 principles 只與自身相關，則有 N 個可用視角。但許多失效模式需要兩個 principles 同時成立才可見：</p>
+            <blockquote>「Ratchet 的覆蓋比對包含兩種性質不同的子判斷，oracle 域歸屬不同——結構完整性 agent 可自行判斷；內容品質必須送出 user 確認。忽略這個劃分，比對要麼錯誤自動通過需要 user 確認的判斷，要麼錯誤地把 agent 可自行判斷的問題也上升為待確認事項。」— [ratchet × oracle]</blockquote>
+            <p>這個命題在 ratchet-principles 或 oracle-principles 任何一個文件裡都找不到。Harness 的機制——強制掃描所有 C(25,2)=300 配對，保留 valid_edge——是唯一能產生這類命題的途徑。</p>
+            <div class="highlight"><strong>稀疏矩陣特性：</strong>300 配對中保留有效 edge；null_edge 是合法的 compile 結果，不是 compile 失敗。接受稀疏結果是對 sparse-principles 的自我應用。</div>
+          </div>
+        </div>
+
+        <!-- A3 -->
+        <div class="analysis-card">
+          <div class="card-header">
+            <span class="card-id id-a">A3</span>
+            <span class="card-title">Oracle 域分離：把 LLM 認知邊界設計成顯式結構</span>
+          </div>
+          <div class="card-body">
+            <p><code>oracle_decl</code> 是 WOP 最具獨創性的機制之一。多數框架假設 agent 知道自己不知道什麼；WOP 明確承認：</p>
+            <blockquote>「填寫 oracle_decl 本身是需要 user 確認的內容決策行為。Agent 無法透過內省確定自身結構性盲區的完整範圍。」</blockquote>
+            <p>把「什麼是 agent 感知不到的」明確設為 user 域，防止 agent 以自信的無知做出看似完整的宣告。</p>
+            <p>進一步：oracle 域的劃分不只影響 skill 執行，也影響 Harness 設計（compile 時每條候選命題需要 user 確認），在垂直方向（skill 執行）和水平方向（Harness 設計）都有紮根。</p>
+            <div class="highlight"><strong>三分類設計：</strong>Tool oracle（agent 直接判斷）/ 結構性缺口（需觸發結構步驟，仍歸 agent）/ User oracle（需要 user 確認）——三者混淆的代價不對稱，oracle-principles 明確標示。</div>
+          </div>
+        </div>
+
+        <!-- A4 -->
+        <div class="analysis-card">
+          <div class="card-header">
+            <span class="card-id id-a">A4</span>
+            <span class="card-title">16 種不變量分類法：讓結構類型選擇從直覺變成可設計</span>
+          </div>
+          <div class="card-body">
+            <p>WOP 識別了 16 種輸出不變量類型，並明確定義每種的數學基礎與適用範疇：</p>
+            <pre>數學保證型 / 知識提取型 / 幾何設計型 / 領域分割型 / 原則約束型
+保存型 / 關係拓樸型 / 序列完整型 / 層次一致型 / 對抗完整型
+量化閾值型 / 共振回聲型 / 量化上界型 / 量化比例型 / 漸進型 / 分散計量型</pre>
+            <p>兩個深層優勢：</p>
+            <p><strong>1. 使設計過程可倒推：</strong>任務類型 → 主要不變量類型 → commit 宣告。從「我感覺要寫哪些 commits」變成「這個任務的不變量對象是什麼」。</p>
+            <p><strong>2. 使診斷有著力點：</strong>翻新 skill 時，「每條 commit 對應哪種不變量」是可回答的問題；「這個 skill 好不好用」是無法直接回答的問題。</p>
+          </div>
+        </div>
+
+        <!-- A5 -->
+        <div class="analysis-card">
+          <div class="card-header">
+            <span class="card-id id-a">A5</span>
+            <span class="card-title">Mode A / B 雙模設計：結構覆蓋與互動成本的精確取捨</span>
+          </div>
+          <div class="card-body">
+            <p>ground-wop 的雙模設計回應了一個真實張力：</p>
+            <pre>Mode A（user 提供 A-source）：commits 錨定具體情境，但 user 需回答 oracle 問題
+Mode B（agent 自問自答）：  elicit-wop「仍然生成問題」，問題生成建立維度覆蓋</pre>
+            <div class="highlight">
+              <strong>Mode B 的洞見：</strong>elicit-wop 的結構效益來自問題生成（維度識別），不是答案品質。生成問題這一步迫使 agent 在開始執行前枚舉所有需要確認的維度——這個枚舉行為本身就是覆蓋保護，無論答案品質如何。
+            </div>
+          </div>
+        </div>
+
+        <!-- A6 -->
+        <div class="analysis-card">
+          <div class="card-header">
+            <span class="card-id id-a">A6</span>
+            <span class="card-title">Ratchet 原則：防止持久化輸出的靜默退步</span>
+          </div>
+          <div class="card-body">
+            <p>在有覆蓋操作的技能（如 compile-wop 更新 lens、renovate-wop 翻新 skill），ratchet-principles 要求：</p>
+            <blockquote>「新版本必須明確優於舊版本，且比對標準必須在覆蓋前顯式宣告。」</blockquote>
+            <p>Ratchet 的機制特點是<strong>雙向驗收</strong>（正向：新版有明確提升；反向：新版沒有明確退步），且比對標準必須在操作前宣告——防止事後合理化。</p>
+            <div class="highlight"><strong>為什麼重要：</strong>在某些維度改善的同時，在其他維度靜默退步，而整體「看起來更好」的感受通過了品質判斷——這是工程實踐中常見但不易察覺的失效，ratchet 是少數把「反向測試」設計成結構性必要條件的框架。</div>
+          </div>
+        </div>
+
+      </div><!-- /analysis-grid A -->
+
+      <div class="enter-exit-strip" style="margin-top:16px">
+        <div class="ee-tab exit l4">EXIT</div>
+        <div class="ee-body">
+          <div class="ee-marker" style="color:var(--l4)">[EXIT L4: 正常]</div>
+          <div class="ee-status"><strong>[L4 STATUS]</strong> A1–A6 六個優勢項全部完成，每項均附結構性論據而非泛稱讚美。L4-PENDING 清空此批次。</div>
+        </div>
+      </div>
+    </div><!-- /L4 R1 nest -->
+
+    <!-- Blackboard 1 -->
+    <div class="blackboard">
+      <div class="bb-title">Blackboard — L4 第一輪退出後</div>
+      <div><span class="bb-key">ACTIVE_STACK:</span> <span class="bb-stack">[L1, L2]</span></div>
+      <div><span class="bb-key">L2_COVERAGE_MAP:</span> <span class="bb-val">[優勢×架構設計, 優勢×組合推理機制, 優勢×認識論, 優勢×分類法, 優勢×執行模式, 優勢×品質保護]</span></div>
+      <div><span class="bb-key">L4_PENDING:</span> <span class="bb-pending">[B1,B2,B3,B4, C1,C2,C3,C4]</span></div>
+      <div><span class="bb-key">L4_DONE:</span> <span class="bb-done">[A1,A2,A3,A4,A5,A6]</span></div>
+    </div>
+
+    <!-- L2 check 1 -->
+    <div class="coverage-check">
+      <div class="cc-label">L2 覆蓋重判斷 — 第一輪</div>
+      <div class="cc-row"><span class="cc-ok cc-status">✓</span> 優勢評估：架構設計 / 組合推理 / 認識論 / 分類法 / 執行模式 / 品質保護 — 六維已覆蓋</div>
+      <div class="cc-row"><span class="cc-open cc-status">→</span> 洞見（B1–B4）與發展建議（C1–C4）尚未進入執行</div>
+      <div class="cc-row"><span class="cc-arrow cc-status">↳</span> 覆蓋未達成，重進 L4（第二輪）</div>
+    </div>
+
+    <!-- ── L4 R2 ── -->
+    <div class="nest-wrapper">
+      <div class="enter-exit-strip">
+        <div class="ee-tab enter l4">ENTER</div>
+        <div class="ee-body">
+          <div class="ee-marker" style="color:var(--l4)">[ENTER L4: 任務缺口層]（第二輪：B1–B4 洞見）</div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════ SECTION B -->
+      <div class="section-label">二、洞見（Insights）</div>
+      <div class="analysis-grid">
+
+        <!-- B1 -->
+        <div class="analysis-card">
+          <div class="card-header">
+            <span class="card-id id-b">B1</span>
+            <span class="card-title">WOP 是 LLM 的類型驅動開發（Type-Driven Development）</span>
+          </div>
+          <div class="card-body">
+            <p>在軟體工程中，類型驅動開發（TDD-type，非 Test-Driven）的核心是：<strong>先宣告類型（輸出應滿足什麼不變量），再讓實作去滿足類型約束</strong>——完整性由類型系統論證，而非由測試覆蓋感受。</p>
+            <p>WOP 的 commits 機制在 LLM 輸出空間做了同樣的事：</p>
+            <pre>Commit = 輸出類型的不變量宣告（「輸出必須包含 X」）
+執行   = 在不變量約束下選擇實作路徑（agent 自由選擇如何滿足 commit）
+驗收   = 類型檢查（commit 是否成立），而非流程檢查（步驟是否跑了）</pre>
+            <p>WOP 的可論證性邊界宣告與類型系統的侷限完全同構：</p>
+            <blockquote>「WOP 保證『如果結構正確則執行完整』，但不保證『結構本身正確』。結構的正確性是設計者的責任。」</blockquote>
+            <div class="highlight">
+              <strong>延伸：</strong>認識到這個連結，可以引入依賴類型（dependent types）、精化類型（refinement types）等工具來擴展不變量宣告能力。類型理論中對「可驗收性」的研究是 WOP 可直接借鑒的既有工具庫。
+            </div>
+          </div>
+        </div>
+
+        <!-- B2 -->
+        <div class="analysis-card">
+          <div class="card-header">
+            <span class="card-id id-b">B2</span>
+            <span class="card-title">Averaging Center：LLM 輸出統計性質的正確描述</span>
+          </div>
+          <div class="card-body">
+            <p>WOP 定義「averaging center」為「在所有維度上取訓練分佈中間值的輸出區域」，比「LLM 輸出會很平庸」的直覺說法更精確：</p>
+            <pre>平庸        → 感受描述，無法告訴你怎麼對抗
+Averaging center → 空間描述：輸出空間中有一個特定區域，
+                   LLM 在沒有約束的情況下有偏向這個區域的傾向</pre>
+            <p>WOP 的對抗機制是：把 averaging center 所在區域<strong>設為結構上不合法</strong>——commit 要求的不變量在 averaging center 的輸出中天然不成立，迫使輸出必須離開這個區域。</p>
+            <div class="highlight">
+              <strong>使用時機推論：</strong>WOP 的有效性是相對於 averaging center 的距離函數的。若某個任務的 averaging center 本身已經很好（常見簡單任務），WOP 邊際效益低。若 averaging center 是嚴重失效（需要反直覺洞見的任務），WOP 邊際效益高。這可作為「何時值得使用 WOP」的理論依據。
+            </div>
+          </div>
+        </div>
+
+        <!-- B3 -->
+        <div class="analysis-card">
+          <div class="card-header">
+            <span class="card-id id-b">B3</span>
+            <span class="card-title">Principles 禁止互引的架構邏輯：架構選擇而非設計偏好</span>
+          </div>
+          <div class="card-body">
+            <p>WOP 有一條不顯眼但後果深遠的架構規則：<strong>principles 文件禁止互相引用</strong>。</p>
+            <p>表面理由是「讓 compile 成為結構性必要」，但更深含義是：</p>
+            <pre>1. 每個 principles 文件必須自足（不能預設 agent 讀了哪些其他 principles）
+2. 跨越推理的合法位置只有一個：Harness（集中管理，有明確 compile 流程）
+3. 跨越推理的品質受版本控制：Harness 有 ratchet 保護，隨意互引沒有</pre>
+            <div class="highlight">
+              <strong>反直覺結果：</strong>25 個相互不引用的 principles，組合後比任何互引結構更強——因為互引製造隱性耦合，而 Harness 的顯式 compile 讓所有跨越關係都是可審計的、有版本的、有品質標準的。「禁止」看起來是限制，實際上是讓跨越推理品質有了保障的結構性選擇。
+            </div>
+          </div>
+        </div>
+
+        <!-- B4 -->
+        <div class="analysis-card">
+          <div class="card-header">
+            <span class="card-id id-b">B4</span>
+            <span class="card-title">elicit-wop 在 Mode B 的真實角色：維度覆蓋而非問答</span>
+          </div>
+          <div class="card-body">
+            <p>表面上，Mode B 是「elicit-wop 生成問題，agent 自己回答」——聽起來像結構效益打折扣（agent 自答不如 user 回答準確）。</p>
+            <p>實際上，<strong>elicit-wop 的主要效益不是答案，而是問題本身</strong>：</p>
+            <blockquote>「elicit-wop 生成問題 = 識別出維度 = 強制覆蓋。與 user 是否回答無關。」</blockquote>
+            <p>LLM 的覆蓋失效通常不是「知道這個維度但沒做好」，而是「從未意識到這個維度存在」。Elicit-wop 的問題生成步驟，迫使 agent 在執行前先枚舉所有需要確認的維度——這個枚舉行為本身就是覆蓋保護，無論答案品質如何。</p>
+            <div class="highlight">
+              <strong>設計目標重新定框：</strong>評估 elicit-wop 是否有效的正確問題不是「agent 的自答準確嗎」，而是「生成的問題有沒有遺漏重要維度」。這個重新定框直接影響應如何評估和改進這個工具。
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /analysis-grid B -->
+
+      <div class="enter-exit-strip" style="margin-top:16px">
+        <div class="ee-tab exit l4">EXIT</div>
+        <div class="ee-body">
+          <div class="ee-marker" style="color:var(--l4)">[EXIT L4: 正常]</div>
+          <div class="ee-status"><strong>[L4 STATUS]</strong> B1–B4 四個洞見項完成，每個洞見都有「為什麼不是顯而易見的觀察」的說明，而非重述 WOP 已說明的設計理由。</div>
+        </div>
+      </div>
+    </div><!-- /L4 R2 nest -->
+
+    <!-- Blackboard 2 -->
+    <div class="blackboard">
+      <div class="bb-title">Blackboard — L4 第二輪退出後</div>
+      <div><span class="bb-key">ACTIVE_STACK:</span> <span class="bb-stack">[L1, L2]</span></div>
+      <div><span class="bb-key">L2_COVERAGE_MAP:</span> <span class="bb-val">[優勢×架構, 優勢×推理, 優勢×認識論, 優勢×分類, 優勢×執行模式, 優勢×品質,
+                  洞見×類型理論, 洞見×統計分析, 洞見×架構邏輯, 洞見×工具意圖]</span></div>
+      <div><span class="bb-key">L4_PENDING:</span> <span class="bb-pending">[C1,C2,C3,C4]</span></div>
+      <div><span class="bb-key">L4_DONE:</span> <span class="bb-done">[A1,A2,A3,A4,A5,A6, B1,B2,B3,B4]</span></div>
+    </div>
+
+    <!-- L2 check 2 -->
+    <div class="coverage-check">
+      <div class="cc-label">L2 覆蓋重判斷 — 第二輪</div>
+      <div class="cc-row"><span class="cc-ok cc-status">✓</span> 優勢評估 × 洞見 — 已覆蓋</div>
+      <div class="cc-row"><span class="cc-open cc-status">→</span> 發展建議（C1–C4）尚未進入執行</div>
+      <div class="cc-row"><span class="cc-arrow cc-status">↳</span> 覆蓋未達成，重進 L4（第三輪）</div>
+    </div>
+
+    <!-- ── L4 R3 ── -->
+    <div class="nest-wrapper">
+      <div class="enter-exit-strip">
+        <div class="ee-tab enter l4">ENTER</div>
+        <div class="ee-body">
+          <div class="ee-marker" style="color:var(--l4)">[ENTER L4: 任務缺口層]（第三輪：C1–C4 發展建議）</div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════ SECTION C -->
+      <div class="section-label">三、發展建議（Development Directions）</div>
+      <div class="analysis-grid">
+
+        <!-- C1 -->
+        <div class="analysis-card">
+          <div class="card-header">
+            <span class="card-id id-c">C1</span>
+            <span class="card-title">Lens 的二次成長問題：需要分層機制</span>
+          </div>
+          <div class="card-body">
+            <p><strong>現狀：</strong>25 個 principles → C(25,2) = 300 配對 → 完整 lens 文件 452 行。</p>
+            <p><strong>問題：</strong>若 principles 數量繼續成長，N 增加一個文件，需要新增 N-1 個配對掃描。Lens 文件從 452 行可能成長至難以快速讀入的規模。</p>
+            <pre>具體影響：
+1. 每輪讀入消耗上下文預算增加（Harness 前置讀入義務不可省略）
+2. 新增 principles 後的 compile 成本隨 N 線性增加，但配對數二次增加
+3. 讀入品質（agent 實際利用的命題數）未必隨文件大小線性提升</pre>
+            <div class="suggest-dir">
+              <div class="dir-label">建議方向</div>
+              引入<strong>分層 Harness 設計</strong>：核心層（Core Harness，最高頻觸發的 valid_edge，每次必讀）+ 任務路由層（Routing Harness，根據任務類型選擇性讀入的子集）。需要在 harness-principles 中新增「Harness 分層合法性標準」——什麼情況下分層不損壞跨越視角的完整性。
+            </div>
+          </div>
+        </div>
+
+        <!-- C2 -->
+        <div class="analysis-card">
+          <div class="card-header">
+            <span class="card-id id-c">C2</span>
+            <span class="card-title">Mode B 的結構性盲點：不確定性沒有可見信號</span>
+          </div>
+          <div class="card-body">
+            <p><strong>問題：</strong>Mode B 的自答結果「自動接受」——當 agent 對某個 oracle 問題的訓練知識極其有限時（如高度 domain-specific 的問題），沒有偵測機制。</p>
+            <pre>agent 對「訪談中受訪者的典型抗拒模式」（心理學 domain）自答的信心
+vs
+agent 對「Python 函數的語法」自答的信心
+
+→ 在框架中是等重的，輸出無法分辨哪些 commits 基於可靠知識，哪些基於薄弱推斷</pre>
+            <div class="suggest-dir">
+              <div class="dir-label">建議方向</div>
+              在 ground-wop 的 Phase 3（think-wop 動態生成 commits）中，增加一個輕量的<strong>域知識厚薄標示</strong>——在 oracle 問題涉及 agent 訓練資料稀疏域時，自動標示「Mode B 在此維度的可靠性較低，建議切換 Mode A 確認」。不改變自動接受的預設行為，但讓不確定性可見。
+            </div>
+          </div>
+        </div>
+
+        <!-- C3 -->
+        <div class="analysis-card">
+          <div class="card-header">
+            <span class="card-id id-c">C3</span>
+            <span class="card-title">分類法的結構性缺口：過程不變量未覆蓋</span>
+          </div>
+          <div class="card-body">
+            <p>WOP 在 16 種不變量類型的完整性聲明中，誠實地標示了三類可能未覆蓋的不變量，其中「過程合法性不變量」在 AI-generated 輸出語境中最需要正面處理：</p>
+            <pre>「論證必須由前提演繹推導到結論，不得引入隱性跳躍」
+→ 過程結構，不是輸出形狀
+
+「每個子問題的答案必須獨立推導，不得從整體答案反向填入」
+→ 生成過程的完整性，無法只從最終輸出驗收
+
+「引用必須在知識點出現時即刻確認，不得事後補入」
+→ 過程時序，不是輸出屬性</pre>
+            <p>WOP 目前的可論證性邊界明確排除了「生成過程合法性的保證」——這是誠實的邊界宣告，但在學術寫作、法律文件等任務類型中，這個缺口可能是核心需求。</p>
+            <div class="suggest-dir">
+              <div class="dir-label">建議方向</div>
+              在 invariance-principles 或新增的 <code>process-invariance-principles</code> 中，明確定義「過程不變量的合法宣告形式」——即使 WOP 無法完全驗收過程，至少提供「過程屬性的宣告語言」，讓設計者知道這類需求應用哪種工具處理（或明確標示超出 WOP 保證範圍）。
+            </div>
+          </div>
+        </div>
+
+        <!-- C4 -->
+        <div class="analysis-card">
+          <div class="card-header">
+            <span class="card-id id-c">C4</span>
+            <span class="card-title">設計入口的高門檻：結構類型診斷工具缺失</span>
+          </div>
+          <div class="card-body">
+            <p>WOP 的 skill 設計流程要求：識別任務目標類型 → 選主要結構類型 → 識別補充類型 → 驗證相容性 → 寫 commits。</p>
+            <p>步驟一（識別任務目標類型）在混合類型任務中需要：</p>
+            <pre>1. 理解 16 種不變量類型的精確語義（需要深讀 wop/SKILL.md 的詳細定義）
+2. 在當前任務中映射到正確類型（需要 domain 判斷）
+3. 判斷主類型與補充類型（需要理解「不變量層次優先序」）</pre>
+            <p>目前沒有對應的「類型診斷工具」——使用者需要自己讀完完整類型定義，手動進行類型識別。這對新使用 WOP 的設計者構成較高門檻，也是高複雜任務容易做出錯誤類型選擇的原因。</p>
+            <div class="suggest-dir">
+              <div class="dir-label">建議方向</div>
+              建立 <code>type-diagnosis-wop</code> 工具，作為 skill-creator-wop 的前置環節——給定任務描述，生成「針對此任務的候選不變量類型列表」（按優先序），並附上每個類型的候選 commit 示例。把「選類型」從靜態查表變成動態推導，降低設計入口的認知門檻。
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /analysis-grid C -->
+
+      <div class="enter-exit-strip" style="margin-top:16px">
+        <div class="ee-tab exit l4">EXIT</div>
+        <div class="ee-body">
+          <div class="ee-marker" style="color:var(--l4)">[EXIT L4: 正常]</div>
+          <div class="ee-status"><strong>[L4 STATUS]</strong> C1–C4 四個發展建議完成，每個建議都有：問題的具體形狀、框架現狀診斷、以及可操作的方向指向。L4-PENDING 清空。</div>
+        </div>
+      </div>
+    </div><!-- /L4 R3 nest -->
+
+    <!-- Blackboard 3 -->
+    <div class="blackboard">
+      <div class="bb-title">Blackboard — L4 第三輪退出後</div>
+      <div><span class="bb-key">ACTIVE_STACK:</span> <span class="bb-stack">[L1, L2]</span></div>
+      <div><span class="bb-key">L2_COVERAGE_MAP:</span> <span class="bb-val">[優勢×架構, 優勢×推理, 優勢×認識論, 優勢×分類, 優勢×執行模式, 優勢×品質,
+                  洞見×類型理論, 洞見×統計分析, 洞見×架構邏輯, 洞見×工具意圖,
+                  建議×擴展性, 建議×可靠性, 建議×分類法缺口, 建議×設計入口]</span></div>
+      <div><span class="bb-key">L4_PENDING:</span> <span class="bb-val">[]</span></div>
+      <div><span class="bb-key">L4_DONE:</span> <span class="bb-done">[A1,A2,A3,A4,A5,A6, B1,B2,B3,B4, C1,C2,C3,C4]</span></div>
+    </div>
+
+    <!-- L2 check 3 -->
+    <div class="coverage-check">
+      <div class="cc-label">L2 覆蓋重判斷 — 第三輪（最終）</div>
+      <div class="cc-row"><span class="cc-ok cc-status">✓</span> 三類輸出（優勢6項 / 洞見4項 / 建議4項）均已執行</div>
+      <div class="cc-row"><span class="cc-ok cc-status">✓</span> 四維度（架構設計 / 認識論 / 操作機制 / 系統演進）覆蓋矩陣已填滿</div>
+      <div class="cc-row"><span class="cc-ok cc-status">✓</span> 隱含假設（cogmem/council 深度分析超出任務邊界）已外化</div>
+      <div class="cc-row"><span class="cc-ok cc-status">✓</span> 無殘留重要未覆蓋方向</div>
+      <div class="cc-row" style="margin-top:8px; color:var(--accent-green)"><span class="cc-status">→</span> <strong>覆蓋達成</strong></div>
+    </div>
+
+    <div class="enter-exit-strip">
+      <div class="ee-tab exit l2">EXIT</div>
+      <div class="ee-body">
+        <div class="ee-marker" style="color:var(--l2)">[EXIT L2: 正常]</div>
+        <div class="ee-status"><strong>[L2 STATUS]</strong> 三類輸出（優勢6/洞見4/建議4）× 四維度（架構設計/認識論/操作機制/系統演進）的覆蓋矩陣已填滿；隱含假設（cogmem/council 深度分析超出任務邊界）已外化；無殘留重要未覆蓋方向。</div>
+      </div>
+    </div>
+
+  </div><!-- /L2 nest -->
+
+  <!-- L1 check -->
+  <div class="coverage-check" style="margin-top:16px">
+    <div class="cc-label">L1 品質重判斷（比較式評估）</div>
+    <div class="cc-row"><span class="cc-ok cc-status">✓</span> <strong>優勢項</strong>：均有具體結構論據，不是泛稱「設計精良」</div>
+    <div class="cc-row"><span class="cc-ok cc-status">✓</span> <strong>洞見項</strong>：均有「為什麼不是顯而易見」的說明；B1（類型理論連結）、B3（禁止互引邏輯）是非平庸的跨域連結</div>
+    <div class="cc-row"><span class="cc-ok cc-status">✓</span> <strong>建議項</strong>：均附問題診斷（為什麼是缺口）和可操作方向（不只是「應該做更好」）</div>
+    <div class="cc-row" style="margin-top:6px; color:var(--text-dim)"><span class="cc-status cc-open">→</span> 可改善邊際：B1 可深化（依賴類型具體對應）、C1 可具體化（分層切割標準）—— 兩者均超出本次任務合理深度範圍</div>
+    <div class="cc-row" style="margin-top:4px; color:var(--accent-green)"><span class="cc-status">→</span> <strong>品質達成，無需重進 L2</strong></div>
+  </div>
+
+  <div class="enter-exit-strip">
+    <div class="ee-tab exit l1">EXIT</div>
+    <div class="ee-body">
+      <div class="ee-marker" style="color:var(--l1)">[EXIT L1: 正常]</div>
+      <div class="ee-status"><strong>[L1 STATUS]</strong> 14 項輸出（優勢6/洞見4/建議4）的品質達到「有論據支撐的結構性命題」標準；可改善的邊際方向（B1深化/C1具體化）超出本次任務合理深度範圍；當前品質水準值得交付。</div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════ SUMMARY -->
+  <div class="summary-box">
+    <h2>分析摘要</h2>
+
+    <div class="summary-item">
+      <div class="label label-a">優勢核心</div>
+      WOP 最強的貢獻在於把兩件通常分離的事情結構性地連結起來——讓「完整性」可論證（透過 commit 不變量機制），以及讓「跨原則推理」有固定家（透過 Harness compile 機制）。這兩個機制共同解決了「執行夠好嗎」和「設計考慮全了嗎」這兩個在大多數框架中都靠感受判斷的問題。
+    </div>
+
+    <div class="summary-item">
+      <div class="label label-b">洞見核心</div>
+      WOP 隱性地走到了類型驅動開發的方向，但這個連結尚未明確化；「elicit-wop 生成問題的本質是維度覆蓋而非問答」是理解 Mode B 設計意圖的關鍵；Principles 禁止互引這個看似限制的規則，是讓跨越推理品質有版本控制保障的結構性選擇。
+    </div>
+
+    <div class="summary-item">
+      <div class="label label-c">發展優先</div>
+      <strong>C4（結構類型診斷工具）</strong>最接近影響框架採用率的入口層；<strong>C2（Mode B 不確定性信號）</strong>最接近影響輸出可靠性的執行層；<strong>C1（Lens 分層）</strong>最接近框架長期維護的持續性問題；<strong>C3（過程不變量）</strong>是分類法的結構性空白，需要新增 principles 文件填補。
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div style="margin-top:40px; text-align:center; color:var(--text-muted); font-size:12px; padding-bottom:20px;">
+    nested-loop 技能（外部引入）× WOP 技能庫分析 &nbsp;·&nbsp; 2026-06-08
+    &nbsp;·&nbsp; 啟用層：L1 / L2 / L3 / L4 &nbsp;·&nbsp; 14 項分析輸出（A6 / B4 / C4）
+  </div>
+
+</div><!-- /main -->
+</body>
+</html>
