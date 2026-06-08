@@ -133,6 +133,7 @@ Commit F frame_threatened 升格
 **intent**：Council-wop 被呼叫即代表框架辯論已確定需要執行；此 commit 選定 executor+challenger 搭配，並通過 subagent pre-call 建立執行前置 context（[task-cognitive-frame] + [oracle-gaps]），以及載入 cogmem 過去規律。Sub-step 1（搭配選擇）由 coordinator 直接執行；Sub-steps 2-3 委派對應 subagent 執行，不得 coordinator 自答。
 
 **edges**：
+- **Coordinator 前置**：呼叫 phase-preproc-wop（傳入 council-wop 執行 brief），取得本次執行相關 lens edges
 - **Sub-step 1：搭配選擇**
   - 偵測用戶是否正在扮演 challenger（討論模式）：對話中有表達立場/框架/推回 → mode:user_present
   - 否 → 偵測主要框架錯誤類型（從任務描述語義判斷）並選定搭配
@@ -140,11 +141,13 @@ Commit F frame_threatened 升格
   - 產出：`pairing { executor, challenger, mode, error_type, commit_e_needed }`
 - **Sub-step 1b：多 Executor 型別比較（搭配型別不清楚時自動觸發；型別清楚時跳過）**
   - Coordinator 同時呼叫兩個 executor subagents（如 ENTJ + INTJ，或 INTJ + INFJ）
+  - 每個 subagent 啟動後第一步：phase-preproc-wop（傳入角色 brief + Sub-step 1b 任務）
   - 每個 subagent 獨立接收 `role_ref + task_description + intent`；返回各自的 t_fe_core
   - Coordinator 比較兩份框架，選定與任務語義更吻合的型別作為主 executor
   - 副 executor 的洞見補充進 key_assumptions，供 challenger 攻擊
 - **Sub-step 2：任務認知框架識別（pairing 選完後）**
   - 呼叫 **Executor Subagent**（Commit A 專用 pre-call）
+  - Subagent 啟動後第一步：phase-preproc-wop（傳入角色 brief）
   - 接收：`role_ref + task_description`；不接收 challenger 資訊或任何挑戰
   - Ni 操作：「此任務的認知類型是什麼？執行成功時 receiver 發生了什麼認知事件？此類框架辯論通常在哪裡失效？」
   - 返回：`[task-cognitive-frame] { type, success_event, failure_mode }`
@@ -155,6 +158,7 @@ Commit F frame_threatened 升格
   - 意義：辯論（Commits B-E）和執行（Commit F）均可參考過去同類任務的歷史錨點；Sub-step 3 的缺口識別亦可從 pattern_context 的已知缺口類型獲益
 - **Sub-step 3：知識缺口識別（[task-cognitive-frame] + pattern_context 完成後）**
   - 呼叫 **Challenger Subagent**（Commit A 專用 pre-call）
+  - Subagent 啟動後第一步：phase-preproc-wop（傳入角色 brief）
   - 接收：`role_ref + task_description + [task-cognitive-frame]`；不接收 executor 思考過程
   - Ne 操作：「針對此任務類型，有哪些可能被假設的缺口？哪些若不成立，框架選擇方向會改變？」
   - 返回：`[oracle-gaps]`（可為空集合）
@@ -180,6 +184,7 @@ Commit F frame_threatened 升格
 
 **Subagent 呼叫規格**：
 - 呼叫對象：Commit A 選定的 executor 角色（refs/agent-{executor}.md）
+- Subagent 啟動後第一步：phase-preproc-wop（傳入角色 brief + Commit B 任務）
 - Subagent 接收：`role_ref + task_description + intent + [task-cognitive-frame] + [oracle-gaps]`
 - **不接收**：任何挑戰、其他角色的觀點、或 challenger 的存在（防止錨定）
 - Subagent 返回：`{ t_fe_core, argument_chains: [{ premise, inference, conclusion, confidence: "strong|medium|weak" }], key_assumptions }`
@@ -211,6 +216,7 @@ Commit F frame_threatened 升格
 
 **Subagent 呼叫規格**：
 - 呼叫對象：Commit A 選定的 challenger 角色（refs/agent-{challenger}.md）
+- Subagent 啟動後第一步：phase-preproc-wop（傳入角色 brief + Commit C 任務）
 - Subagent 接收：`role_ref + executor_frame（t_fe_core + argument_chains + key_assumptions）`
 - **不接收**：executor 的思考過程（只看結論，保持批判獨立性）；其他角色觀點
 - Subagent 操作（依功能棧，見各 refs）：
@@ -243,9 +249,11 @@ Commit F frame_threatened 升格
 
 **Coordinator 每條挑戰的操作循環**：
 1. 呼叫 **Executor Subagent**（相關性分類 + 防守）
+   - Subagent 啟動後第一步：phase-preproc-wop（傳入角色 brief + Commit D 任務）
    - 接收：`role_ref + 該條挑戰 + current_t_fe_core`
    - 返回：`{ classification: frame-relevant|execution-level, defense }`
 2. 呼叫 **Challenger Subagent**（驗證分類 + 審查防守）
+   - Subagent 啟動後第一步：phase-preproc-wop（傳入角色 brief + Commit D 任務）
    - 接收：`role_ref + 該條挑戰 + executor 的 classification + defense`
    - 返回：`{ classification_agreed: bool, defense_accepted: bool }`
 3. **Coordinator 整合**：
@@ -256,6 +264,7 @@ Commit F frame_threatened 升格
 
 **框架穩定性驗證（所有挑戰完成分類驗證後執行）**：
 - Coordinator 呼叫同型別的全新 Executor Subagent（驗證型，與辯論中 executor 完全獨立）
+  - Subagent 啟動後第一步：phase-preproc-wop（傳入角色 brief + 框架穩定性驗證任務）
   - 接收：`role_ref + task_description + intent + [task-cognitive-frame] + [oracle-gaps]`（**不接收**辯論歷史、current t_fe_core 或任何挑戰內容）
   - 返回：`{ t_fe_core: string }`（獨立從零收斂）
 - Coordinator 比較辯論後 t_fe_core 與驗證型輸出：
@@ -286,8 +295,8 @@ Commit F frame_threatened 升格
 **intent**：若選定搭配在協商後仍有未覆蓋的功能盲點且任務在該盲點域有已知風險，coordinator 已呼叫對應補查 subagent 執行補查；否則跳過並標記 Commit E: N/A。
 
 **Subagent 呼叫規格**（各補查角色）：
-- ENFJ subagent 接收：`role_ref + final_t_fe_core + task_description`；返回：`fe_check { actual_audience, missing_stakeholders, needs_revision }`
-- INFP subagent 接收：`role_ref + final_t_fe_core + task_description`；返回：`fi_check { authenticity_assessment, downstream_risks, needs_revision }`
+- ENFJ subagent 啟動後第一步：phase-preproc-wop（傳入角色 brief + Commit E 補查任務）；接收：`role_ref + final_t_fe_core + task_description`；返回：`fe_check { actual_audience, missing_stakeholders, needs_revision }`
+- INFP subagent 啟動後第一步：phase-preproc-wop（傳入角色 brief + Commit E 補查任務）；接收：`role_ref + final_t_fe_core + task_description`；返回：`fi_check { authenticity_assessment, downstream_risks, needs_revision }`
 
 **觸發條件**（任一成立）：
 - Commit A 標記 `commit_e_needed:true`
@@ -339,6 +348,7 @@ active_tensions（初始集合）：
    → 「最新 learning 與 running_understanding 有何矛盾或可識別模式？」
 
 2. 呼叫 Executor Subagent（張力選擇 + 終止判斷，每輪 brief call）
+   啟動後第一步：phase-preproc-wop（傳入角色 brief）
    接收：role_ref + tension_landscape + running_understanding + t_fe_core + [challenger_priority_note（若有）]
    返回：{ next_tension: string, stop_verdict: "continue|stop" }
    [Ni 操作：選出下一個張力（若 challenger 有 priority_note → 必須明確參照，採用或說明為何不採用）；
@@ -363,6 +373,7 @@ active_tensions（初始集合）：
    返回：resolved_tensions + new_tensions + interrupt_signals + fi_ledger_updates
 
 4. 呼叫 Challenger Subagent（每輪，不可跳過）
+   啟動後第一步：phase-preproc-wop（傳入角色 brief）
    接收：role_ref + learning + t_fe_core + running_understanding + tension_landscape
    返回：{ status: pass|new_tension|frame_threatened, details, priority_note?: string, continue_verdict: "continue|stop" }
    [若 mode:user_present → 此步由用戶互動自然完成，不呼叫 subagent]
@@ -439,9 +450,6 @@ active_tensions（初始集合）：
 
 ```
 Lens 激活義務
-  → Coordinator 在 Commit A 開始前呼叫 phase-preproc-wop，取得本次 council-wop 執行相關 lens edges
-  → 每個 subagent（Executor / Challenger / Commit E 補查角色）啟動時的第一個動作：呼叫 phase-preproc-wop，傳入該 subagent 的角色 brief 與當前 commit 任務
-  → Iteration Subagent 已有此要求（現有 Commit F 規格保留）；本義務確保 lens 效果覆蓋框架辯論階段（Commits A-E），而非僅限執行階段
   → 不得以「coordinator 已讀入 lens」替代各 subagent 的個別呼叫——subagent 以獨立 context 運行，coordinator 的 lens 不傳遞
 
 搭配選定前置義務
