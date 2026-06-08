@@ -435,10 +435,10 @@ active_tensions（初始集合）：
    Step 7: hwop-ti：「給定本輪所有輸出和 interrupt_signals，tension_landscape 需要什麼改變？」
    
    每個 Iteration Subagent 開始時：讀入 council-wop/refs/hwop-*.md（全部 hwop 工具規格）+ phase-preproc-wop（Type B 補償）
-   返回：resolved_tensions + new_tensions + interrupt_signals + fi_ledger_updates
+   返回：resolved_tensions + new_tensions + interrupt_signals + fi_ledger_updates + ni_insights + se_outputs
 
 4. 呼叫 Challenger Subagent（每輪，不可跳過）
-   接收：role_ref + learning + t_fe_core + running_understanding + tension_landscape + [chall-lens-edges]
+   接收：role_ref + learning（= Iteration Subagent 的完整返回）+ t_fe_core + running_understanding + tension_landscape + [chall-lens-edges]
    返回：{ status: pass|new_tension|frame_threatened, details, priority_note?: string, continue_verdict: "continue|stop" }
    [若 mode:user_present → 此步由用戶互動自然完成，不呼叫 subagent]
 
@@ -452,7 +452,7 @@ active_tensions（初始集合）：
 
 6. 更新 running_understanding（整合 learning + check 結果）
 
-7. hwop-ti（Type B 補償）：更新 tension_landscape（加入/移除/調整張力）
+7. hwop-ti（Type B 補償）：更新 tension_landscape（加入/移除/調整張力；應用 fi_ledger_updates 至 meta.values_ledger）
 
 8. 終止判斷（雙重同意機制）：
    → executor stop_verdict:stop AND challenger continue_verdict:stop → 終止
