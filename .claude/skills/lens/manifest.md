@@ -1,6 +1,6 @@
 # lens manifest
 
-Scope: 21 principles files, C(21,2)=210 pairs. 153 stable pairs (pre-convergence-closure) + 18 convergence-closure pairs + 39 new pairs (deficiency-tracing-principles + scope-matching-principles).
+Scope: 25 principles files, C(25,2)=300 pairs. 153 stable pairs (pre-convergence-closure) + 18 convergence-closure pairs + 39 pairs (deficiency-tracing-principles + scope-matching-principles) + 90 pending pairs (coordinator-purity-principles + independent-rederivation-principles + asymmetric-termination-principles + scope-rejection-principles × 已有 21 principles，各 21 對 + 4 新 principles 兩兩 6 對 = 90 對，compile-wop 待執行)。
 
 ## commit-structure-principles pairs（本次 recheck，cs 措辭補丁）
 
