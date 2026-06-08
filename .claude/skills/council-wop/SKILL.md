@@ -462,7 +462,7 @@ active_tensions（初始集合）：
    Step 7: hwop-ti（Ti 張力集合更新）
      問：「給定本輪所有輸出和 interrupt_signals，逐項評估：
          哪些張力已被消解（移除）？
-         哪些新張力需要加入（含 fi_ledger_updates 產生的 fi-type tensions + Step 6 的 si 矛盾）？
+         哪些新張力需要加入（含 Step 5 的 new_fi_tensions + Step 6 的 si 矛盾）？
          哪些現有張力的 urgency 需要調整？
          不接受整體印象——每項有明確邏輯依據。」
      輸出：tension_landscape 更新建議（含每項理由）+ interrupt_signal
@@ -483,12 +483,12 @@ active_tensions（初始集合）：
                         → 解決：更新 t_fe_core 繼續
                         → 未解決：升格 user（見 Oracle Decl）
 
-6. 更新 running_understanding（整合 learning + check 結果）
+6. 更新 running_understanding（追加 ni_insights 至 [insights]；追加 se_outputs 至 [outputs]）
 
 7. hwop-ti（Type B 補償）：更新 tension_landscape
    問：「給定本輪所有輸出（Iteration 返回 + Challenger check）和 interrupt_signals，逐項評估：
        哪些張力已被消解（移除）？
-       哪些新張力需要加入（含 Challenger 的 new_tension + Iteration 的 fi_ledger_updates 產生的 fi-type tensions）？
+       哪些新張力需要加入（含 Challenger 的 new_tension + Iteration 的 new_tensions）？
        哪些現有張力的 urgency 需要調整？
        不接受整體印象——每項有明確邏輯依據。」
    操作：應用 fi_ledger_updates 至 meta.values_ledger；更新 tension_landscape
