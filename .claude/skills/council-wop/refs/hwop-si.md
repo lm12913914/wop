@@ -40,7 +40,7 @@ Si 的實際運作方式：
 
 ### 形式 B：Iteration 即時連貫性（每輪 Se 執行後）
 ```
-輸入：此步產出 + tension_landscape（含 resolved_tensions 摘要）
+輸入：此步產出 + context_summary（含 resolved_tensions）
 問：「這步產出與 tension_landscape 中已解決的張力或已確立的框架，是否有任何直接矛盾？
     具體說明：哪裡一致，哪裡有衝突。」
 輸出：

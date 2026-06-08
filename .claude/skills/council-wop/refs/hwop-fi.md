@@ -32,7 +32,7 @@ values_ledger:
 
 ### 形式 A：執行前價值張力檢查（在 Se 執行前）
 ```
-輸入：framing commit + tension_landscape（含 values_ledger）
+輸入：framing commit + values_ledger
 問：「這個 framing（[commit 內容]）是否觸犯了 values_ledger 中任何已有的價值承諾？
     做這件事，是否創造了一個新的 fi-type tension——感覺有什麼不對，即使技術上沒問題？
     （若 values_ledger 為空，問：這樣做的精神，是否真實地服務於 task_meaning？）」
@@ -49,7 +49,7 @@ values_ledger:
 
 ### 形式 B：執行後價值張力確認 + Ledger 更新（在 Se 執行後）
 ```
-輸入：此步產出 + tension_landscape（含 values_ledger）
+輸入：此步產出 + values_ledger
 問：「這個產出有沒有創造任何 fi-type tension？
     （「感覺空洞」「感覺不誠實」「技術上完成了但偏離了真正重要的」）
     同時：是否有任何值得加入 values_ledger 的新標記？」

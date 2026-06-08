@@ -39,7 +39,7 @@ Ti 的核心特徵：
 
 ### 形式 B：Coordinator 張力集合更新（每輪用）
 ```
-輸入：本輪 Iteration 所有輸出（resolved + new_tensions + interrupt_signals）+ 當前 tension_landscape
+輸入：本輪 Iteration 所有輸出（resolved + new_tensions + interrupt_signals）+ context_summary
 問：「給定本輪所有輸出，tension_landscape 中每個張力的狀態是什麼？逐項：
     - 維持（仍需探索，urgency 不變）
     - 更新 urgency（方向仍有效，但重要性改變了）
