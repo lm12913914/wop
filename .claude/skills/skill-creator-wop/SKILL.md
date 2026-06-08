@@ -471,7 +471,7 @@ skill-creator-wop 有 9 個執行階段，各階段有明確的狀態輸入/輸�
   1. `.claude/skills/wop/SKILL.md` 的基礎建設工具清單
   2. `.claude/scripts/wop-submit.sh` 的 hook rule 2 排除清單
   漏更新任一處將導致新工具被 ground-wop 代理執行，違反基礎建設穩定性前提。
-  判斷依據：此 skill 的 commits 本身是規格（而非 B-source 默認值），且穩定性優先於 context-grounded 可變性。
+  判斷依據：此 skill 的 commits 本身是規格（而非每次依任務語義重新推導的執行計畫），且穩定性優先於 context-grounded 可變性。
 **oracle**：
 - oracle_decl 邊界：agent 無法確認感知盲區的完整範圍（user oracle）——此 commit 是整條 chain 中 user oracle 密度最高的點
 - 完整性終止四個問題中，「認出自己的原始意圖」的判斷完全在 user，agent 無法代為回答

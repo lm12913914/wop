@@ -32,7 +32,7 @@ WOP = Warrant Output Properties（保證輸出屬性）。Warrant 精確捕捉�
 > Hook 機制說明：
 > - UserPromptSubmit hook：每輪開始前注入條件（`wop-submit.sh`）
 >   1. lens 尚未讀入時，必須先呼叫 lens skill（阻斷性）
->   2. 執行非基礎建設的 WOP skill 時，以 ground-wop Mode B 為預設（elicit-wop 仍運行，問題由 agent B-source 自答；結構覆蓋效益完整保留）；user 明確指定 Mode A 時 elicit-wop 問題改由 user 回答。基礎建設工具（skill-creator-wop / think-wop / internal-think-wop / compile-wop / renovate-wop / coverage-wop）直接呼叫，不透過 ground-wop
+>   2. 執行非基礎建設的 WOP skill 時，以 ground-wop Mode B 為預設（elicit-wop 仍運行，問題由 agent 依訓練知識自答；結構覆蓋效益完整保留）；user 明確指定 Mode A 時 elicit-wop 問題改由 user 回答。基礎建設工具（skill-creator-wop / think-wop / internal-think-wop / compile-wop / renovate-wop / coverage-wop）直接呼叫，不透過 ground-wop
 > - Flag file `.claude/.wop-active` 存在時 hook 才注入；呼叫此 skill 即視為啟用。
 
 ---
@@ -149,22 +149,22 @@ Layer 3 — Fixed Examples（深度錨點）
 
 WOP skill 的 `commits` 在設計時有兩種來源性質：
 
-**B-source（訓練分佈默認）**：commits 是設計者在 design-time 寫定的規格，agent 執行時從 B-source 取用——起點固定，但每次執行都從訓練分佈中間值出發。
+**訓練知識驅動（Mode B 預設）**：commits 是設計者在 design-time 寫定的規格，agent 執行時以訓練知識為起點推導——起點固定，每次執行都從訓練分佈中間值出發。
 
-**A-source（任務情境錨定）**：commits 由 user 提供的任務情境、domain knowledge、具體約束在執行時動態生成——每次執行的 commits 都針對當前任務量身設計。
+**任務情境錨定（Mode A 明確指定）**：commits 由 user 提供的任務情境、domain knowledge、具體約束在執行時動態生成——每次執行的 commits 都針對當前任務量身設計。
 
-`ground-wop` 是 WOP 的統一執行層。**在兩種模式下，skill 的 `commits` 段落都被排除**——commits 是設計時的 B-source 假設具體化，ground-wop 每次執行都以 think-wop 重新生成；skill 檔案裡留著的 commits 只是 template，不進入執行。
+`ground-wop` 是 WOP 的統一執行層。**在兩種模式下，skill 的 `commits` 段落都被排除**——commits 是設計時的規格假設具體化，ground-wop 每次執行都以 think-wop 重新生成；skill 檔案裡留著的 commits 只是 template，不進入執行。
 
 兩種模式的差異在於 **oracle 問題的回答者**：
 
-**Mode B（B-source，預設）**：elicit-wop 仍運行生成問題（結構覆蓋效益來源），問題由 agent 以 B-source 自答，不等待 user 輸入。「elicit-wop 生成問題 = 識別出維度 = 強制覆蓋」，與 user 是否回答無關。
+**Mode B（agent 自答，預設）**：elicit-wop 仍運行生成問題（結構覆蓋效益來源），問題由 agent 依訓練知識自答，不等待 user 輸入。「elicit-wop 生成問題 = 識別出維度 = 強制覆蓋」，與 user 是否回答無關。
 
 ```
 Phase 0：路由確認（Mode B）
 Phase 1 ∥ Phase 2：elicit-wop 生成問題、agent 自答 / 讀入 skill（排除 commits 段落）
-Phase 3：think-wop 以 B-source oracle context 動態生成 commits
+Phase 3：think-wop 以 agent 自答的 oracle context 動態生成 commits
 Phase 4：coverage-wop 掃描補全遺漏維度
-Phase 5：執行，B-source 填補自動接受
+Phase 5：執行，agent 自答結果自動接受
 ```
 
 **Mode A（A-source，明確指定）**：先跑 elicit-wop，user 實際回答 oracle 問題，建立 A-source 表後再生成 commits。
@@ -177,7 +177,7 @@ Phase 4：coverage-wop 掃描補全遺漏維度
 Phase 5：執行，A-source 缺口就地補問
 ```
 
-**基礎建設例外**：`skill-creator-wop` / `think-wop` / `internal-think-wop` / `compile-wop` / `renovate-wop` / `phase-preproc-wop` 直接呼叫，不透過 ground-wop。這些工具的 commits 本身就是規格（不是 B-source 默認值），穩定性優先於 context-grounded 可變性。
+**基礎建設例外**：`skill-creator-wop` / `think-wop` / `internal-think-wop` / `compile-wop` / `renovate-wop` / `phase-preproc-wop` 直接呼叫，不透過 ground-wop。這些工具的 commits 本身就是規格（不是每次依任務語義重新推導的執行計畫），穩定性優先於 context-grounded 可變性。
 
 ---
 

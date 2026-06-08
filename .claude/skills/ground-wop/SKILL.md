@@ -44,11 +44,11 @@ ground-wop 有 5 個執行階段。Phase 1 與 Phase 2 Part A 可平行（無狀
 - elicit-wop 生成每個問題後由 agent 立即以 tool oracle 自答（根據任務描述、技能 intent、訓練知識給出最合理填補值）；不等待 user 輸入
 - elicit-wop 終止前，確認強制維度清單中每個項目均有對應 tool oracle 自答值
 - **受眾先驗模型（[audience-prior]）**（elicit-wop 完成後、[procedural-schema] 之前執行）：
-  - 以 B-source 自答：「此任務的目標受眾是誰？各受眾群體的先驗認知狀態：（1）可能已知什麼、（2）可能帶著什麼典型誤解或認知缺口、（3）需要什麼認知操作才能達成 nominal goal？」
+  - 以訓練知識自答：「此任務的目標受眾是誰？各受眾群體的先驗認知狀態：（1）可能已知什麼、（2）可能帶著什麼典型誤解或認知缺口、（3）需要什麼認知操作才能達成 nominal goal？」
   - 受眾線索優先從任務描述萃取（角色、場景、用途等明確標記）；無明確線索時從任務類型與 domain 推斷默認受眾
   - 產出：`[audience-prior]` 加入 oracle context，作為 [procedural-schema] 的校準輸入
 - **程序性知識激活（[procedural-schema]）**（[audience-prior] 完成後執行）：
-  - 以 B-source 識別任務類型（說明型 / 分析型 / 設計型 / 產出型 / 評估型等；任務類型不明確時枚舉候選集後逐一激活）
+  - 以訓練知識識別任務類型（說明型 / 分析型 / 設計型 / 產出型 / 評估型等；任務類型不明確時枚舉候選集後逐一激活）
   - 攜帶 `[audience-prior]`，對已識別的任務類型呼叫 think-wop：「此任務類型作為一個認知行為，其核心結構是什麼？執行成功時對象（受眾/讀者）發生了什麼認知事件？執行失敗時通常在哪裡斷掉？已知受眾先驗狀態：[audience-prior]——針對此受眾，哪些誤解最需要被明確處理？哪些認知事件是對此受眾最重要的成功條件？有哪些輸出形式（格式、結構、錨點）適合此任務類型與受眾組合的認知目標？」
     - think-wop 負責子空間選擇並在對應數學結構內深探（此問題通常路由至有向圖類——映射認知事件的因果鏈；或商空間類——枚舉認知框架的構成要素）
     - think-wop 的 anti-averaging 閘確保框架激活不退化為直覺列舉
@@ -57,7 +57,7 @@ ground-wop 有 5 個執行階段。Phase 1 與 Phase 2 Part A 可平行（無狀
   - 若 oracle context 識別出多個消費者類型（讀者類型、使用者角色、用途場景等），檢驗 nominal goal 是否對所有類型均對應相同認知操作
   - 判斷問題：「各消費者類型在達成此 nominal goal 時，需要的認知操作是否相同？」
     - 是 → 不追加；統一策略已合法
-    - 否 → 對每個消費者類型，以 B-source 自答：「此類型達成 nominal goal 實際需要什麼認知操作？（理解因果 / 定位邊界 / 應用情境 / 評估取捨 / 辨識實例 / 其他）」；從 [procedural-schema] 的認知框架中取對應的框架要素（失效斷點、輸出形式偏好等）一併帶入
+    - 否 → 對每個消費者類型，以訓練知識自答：「此類型達成 nominal goal 實際需要什麼認知操作？（理解因果 / 定位邊界 / 應用情境 / 評估取捨 / 辨識實例 / 其他）」；從 [procedural-schema] 的認知框架中取對應的框架要素（失效斷點、輸出形式偏好等）一併帶入
     - [procedural-schema] 與 [cognitive-ops] 出現方法選擇衝突時（例如 [cognitive-ops] 要求類比但 [procedural-schema] 識別出此 domain 類比有誤導風險）→ 顯式記錄張力，不得靜默取平均
   - 自答結果作為 `[cognitive-ops]` 加入 oracle context，供 Phase 2 Part B 推導 [B-edges] 時使用
 - 此 phase 不影響 Phase 2 Part A（可平行進行）
