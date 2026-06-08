@@ -163,6 +163,18 @@ t0 [fe, resolved:round_N] [被消解的張力] → [如何消解的]
 
 ---
 
+## Primary State：running_understanding
+
+```
+== running_understanding ==
+[insights]    各輪 hwop-ni 形式B 的洞見累積——「這步揭示了什麼」（Si 比對基準）
+[outputs]     各輪 Se 產出全文——不壓縮（hwop-te 整合素材）
+```
+
+每輪 Coordinator Step 6 更新：Iteration Subagent 返回的 Ni 形式B 洞見 → 累積入 [insights]；Se 產出全文 → 累積入 [outputs]。
+
+---
+
 ## interrupt_signal
 
 每個 hwop-* 操作的輸出末尾必須攜帶：
@@ -484,7 +496,7 @@ active_tensions（初始集合）：
   ## 產物
   ```
 
-**oracle**：輸出形式受眾適配性（依 running_understanding 的 audience_state 判斷）
+**oracle**：輸出形式受眾適配性（依 tension_landscape.meta.audience_state 判斷）
 
 **validation**：
 - 正向：hwop-te 已執行（或 N/A 確認）；cogmem Mode B 已執行；cogmem Mode C 已自動觸發
