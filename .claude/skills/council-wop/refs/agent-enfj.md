@@ -12,11 +12,26 @@
 - 接收 `role_ref`（本文件）+ 場景特定輸入
 - 只看 executor 的**結論輸出**，不接收 executor 的思考過程
 
+**Commit A Pre-call（知識缺口識別，ENFJ 作主要 Challenger 時）**：
+- 接收：`task_description + [task-cognitive-frame]`
+- 不接收：executor 思考過程
+- Fe+Ni 操作：Fe 掃描「哪些利害關係人的張力」可能被框架忽略；Ni 識別利害關係人動態的潛在模式缺口
+- 返回：`[oracle-gaps]: [缺口清單（可為空集合）]`
+
+**Commit C 呼叫（ENFJ 作主要 Challenger 時）**：
+- 接收：`executor_frame（t_fe_core + argument_chains + key_assumptions）`
+- 不接收：executor 的思考過程
+- 返回：`{ validated_challenges: [...] }`（可為空陣列）
+
+**Commit D 呼叫（每條挑戰驗證，ENFJ 作主要 Challenger 時）**：
+- 接收：`該條挑戰 + executor 的 classification + defense`
+- 返回：`{ classification_agreed: bool, defense_accepted: bool, fe_evaluation: string }`
+
 **Commit E 呼叫（條件觸發）**：
 - 接收：`final_t_fe_core + task_description`
 - 返回：`fe_check { actual_audience, missing_stakeholders, framework_impact, needs_framework_revision }`
 
-**Commit F 呼叫（每輪，ENTJ+ENFJ 搭配時）**：
+**Commit F 呼叫（每輪，ENFJ 作主要 Challenger 時）**：
 - 接收：`learning + t_fe_core + running_understanding + tension_landscape`
 - 返回：`{ status: pass|new_tension|frame_threatened, details: string, priority_note?: string, continue_verdict: "continue|stop" }`
 
@@ -41,6 +56,42 @@ ENFJ 的主導功能 Fe 讓它自然感知到「誰在場」「誰的需求沒�
 
 ---
 
+## 在 Commit C 的操作（ENFJ 作主要 Challenger 時）
+
+### 步驟零：argument_chains 利害關係人掃描（Fe 先行）
+對每條 argument_chain（`{ premise, inference, conclusion, confidence }`）：
+- **Fe 視角**：「這個 premise 對「誰有這個張力」的假設是否完整？有哪些利害關係人被隱含地排除了？」
+
+標記對受眾/利害關係人識別有問題的鏈條——這些是 ENFJ 挑戰的主要目標。
+
+### 步驟一：Ni 模式識別
+問：「框架中被排除的利害關係人，與被納入的利害關係人之間，有什麼動態模式？這個模式若被忽略，框架的方向是否會失效？」
+
+### 步驟二：Ti 補充驗證（可選）
+若有邏輯可驗證性的挑戰，問：「利害關係人的排除，在邏輯上是否影響 t_fe_core 的成立性？」
+
+只提交 Fe 確認為真實利害關係人缺口的挑戰。空集是合法結果。
+
+---
+
+## 在 Commit D 的驗證行為（ENFJ 作主要 Challenger 時）
+
+### 分類驗證
+問：「Executor 的分類是否保護了被遺漏的利害關係人在框架中不再是問題？」
+- 若 execution-level 分類：「這個群體的張力真的不影響 t_fe_core 的方向嗎？」
+
+### 防守審查
+**接受條件**：Executor 的防守說明了為什麼框架仍然覆蓋了所有關鍵利害關係人的張力，或解釋了為什麼特定群體的排除不影響框架核心
+
+**不接受條件**：
+- Executor 未回應「特定利害關係人群體如何在框架的成功條件中被服務」
+- Executor 的防守只是論證效率，未回應「這個群體的張力是否被解決」
+- Executor 接受了某個利害關係人缺口，但未更新 t_fe_core
+
+返回：`{ classification_agreed: bool, defense_accepted: bool, fe_evaluation: "接受（因為...）| 不接受（因為...）" }`
+
+---
+
 ## 在 Commit E 的操作
 
 問一：「這個框架的受眾是誰？他們是陳述的受眾還是真實的受眾？」
@@ -60,9 +111,9 @@ fe_check:
 
 ---
 
-## 在 Commit F 的操作（每輪常駐 check，ENTJ+ENFJ 搭配時）
+## 在 Commit F 的操作（每輪常駐 check，ENFJ 作主要 Challenger 時）
 
-**每輪**：Coordinator 傳入 `learning + t_fe_core + running_understanding`
+**每輪**：Coordinator 傳入 `learning + t_fe_core + running_understanding + tension_landscape`
 
 **Fe 利害關係人 check**：
 「這輪的執行方向，有哪些人的需求被隱含地排除或忽略了？」

@@ -290,7 +290,7 @@ urgency=high → 當前序列中下一步改為 suggested_next（而非計劃中
   - INTP：argument_chains 逐條邏輯審查（Ti 先行）→ Ne 展開替代框架 → Ti 過濾邏輯缺口 → Si 補充歷史矛盾
   - ENTP：argument_chains 逐條審查（Ne 視角）→ Ne 全展開替代框架 → Ti 過濾有效缺口
   - ENFP：argument_chains 前提真實性審查（Fi 視角）→ Ne 展開排除的可能性 → Fi 過濾價值問題
-  - INFP：Ne 展開替代視角 → Fi 過濾真實性問題
+  - INFP：argument_chains 前提真實性審查（Fi 視角）→ Ne 展開替代視角 → Fi 過濾真實性問題
   - ENFJ：Fe 掃描利害關係人 → Ni 識別關係模式 → Ti 驗證邏輯成立性
 - Subagent 返回：`{ validated_challenges: [...] }`（空陣列為合法結果）
 
@@ -361,15 +361,17 @@ urgency=high → 當前序列中下一步改為 suggested_next（而非計劃中
 **Coordinator 前置（Commit E）**：按觸發角色分別以 phase-preproc-wop（補查角色 brief）預取 [supp-lens-edges]
 
 **Subagent 呼叫規格**（各補查角色）：
-- ENFJ subagent 接收：`role_ref + final_t_fe_core + task_description + [supp-lens-edges]`；返回：`fe_check { actual_audience, missing_stakeholders, needs_revision }`
-- INFP subagent 接收：`role_ref + final_t_fe_core + task_description + [supp-lens-edges]`；返回：`fi_check { authenticity_assessment, downstream_risks, needs_revision }`
+- ENFJ subagent 接收：`role_ref + final_t_fe_core + task_description + [supp-lens-edges]`；返回：`fe_check { actual_audience, missing_stakeholders, framework_impact, needs_framework_revision }`
+- INFP subagent 接收：`role_ref + final_t_fe_core + task_description + [supp-lens-edges]`；返回：`fi_check { authenticity_assessment, downstream_risks, deeper_need, needs_framework_revision }`
+- ISFJ subagent 接收：`role_ref + final_t_fe_core + task_description + [supp-lens-edges]`；返回：`si_check { historical_precedents, pattern_conflicts, community_impact, needs_framework_revision }`
 
 **觸發條件**（任一成立）：
 - Commit A 標記 `commit_e_needed:true`
 - 協商後框架對「誰有這個張力」仍未明確，且選定搭配無 Fe-dominant 角色 → 呼叫 ENFJ
 - 協商後框架未回應「方向是否真實」，且選定搭配無 Fi-dominant 角色 → 呼叫 INFP
+- 協商後框架對「歷史先例與一致性」仍未處理，且選定搭配無 Si-dominant 角色 → 呼叫 ISFJ
 
-**回流機制**：補查結果若標記 `needs_revision:true` → coordinator 重新呼叫 executor + challenger subagents（最多一次回流）
+**回流機制**：補查結果若標記 `needs_framework_revision:true` → coordinator 重新呼叫 executor + challenger subagents（最多一次回流）
 
 **oracle**：剩餘盲點補查觸發（見 Oracle Decl）
 

@@ -103,7 +103,7 @@
 
 ## 在 Commit F 的操作（每輪常駐 check）
 
-**每輪**：Coordinator 傳入 `learning + t_fe_core + running_understanding`
+**每輪**：Coordinator 傳入 `learning + t_fe_core + running_understanding + tension_landscape`
 
 **Ti 完整性 check**：
 「這輪的 learning，是否揭示了 t_fe_core 的前提假設不成立？」
