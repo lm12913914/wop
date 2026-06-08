@@ -14,44 +14,11 @@ Ne 的實際運作方式：
 - 失效模式：對空提問（「我可能假設了什麼」）→ 這是 Si 的形式，不是 Ne → 改成對具體元素提問
 - 輸出是**候選張力清單**，不是方向清單
 
+interrupt_signal 類型：
+- type:none — 無高 urgency 新張力
+- type:ne_new_tension — 識別到高urgency 的新張力
+
 所有輸出必須攜帶 interrupt_signal。
-
----
-
-## 問句形式
-
-### 形式 A：Setup 張力發現
-```
-輸入：任務描述（具體內容）
-操作：看著這個任務——不要分析，讓它自發地生長：
-  什麼潛在問題立刻浮現？
-  有什麼可能是錯的或被假設了的？
-  有什麼沒被說出來但很重要的東西？
-  什麼連結或可能性讓你有點不安，或很興奮？
-輸出：
-  new_tensions: [從具體刺激中浮現的張力候選清單]
-    格式：[ne, urgency:?] [張力描述]——由 [具體元素] 觸發
-  [interrupt]
-  type: none | ne_new_tension（若識別到高urgency 的新張力）
-  urgency: ...
-  content: ...
-```
-
-### 形式 B：消解後張力擴展（Coordinator 每輪用）
-```
-輸入：本輪消解結果 + 當前 tension_landscape
-操作：把本輪的具體發現拆成最小元素，對每個問：
-  「這個發現還可以指向什麼？它是否暗示了一個還不在 tension_landscape 的張力？」
-  「這個細節在當前的張力框架下有沒有好的歸宿？沒有的話，它指向什麼？」
-輸出：
-  new_tensions: [從具體發現生長出的新張力候選]
-    格式：[ne, urgency:?] [張力描述]——由 [具體發現元素] 觸發
-    可為空（明確標注「無新張力」）
-  [interrupt]
-  type: none | ne_new_tension
-  urgency: ...
-  content: ...
-```
 
 ---
 

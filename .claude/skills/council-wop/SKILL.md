@@ -411,7 +411,9 @@ active_tensions（初始集合）：
 
 ```
 1. hwop-si（Type B 補償）：跨步一致性比對
-   → 「最新 learning 與 running_understanding 有何矛盾或可識別模式？」
+   問：「最新 learning（本輪 Iteration 返回）與 running_understanding.insights 有何矛盾？
+       先前確立了什麼——這輪揭示了 not-[A] 嗎？比對整個 insights 歷史，不只是上一輪。」
+   → 識別出的矛盾直接格式化為 si-type tension，加入 tension_landscape
 
 2. 呼叫 Executor Subagent（張力選擇 + 終止判斷，每輪 brief call）
    接收：role_ref + tension_landscape + running_understanding + t_fe_core + [challenger_priority_note（若有）] + [exec-lens-edges]
@@ -425,16 +427,45 @@ active_tensions（初始集合）：
     hwop-* 在 Iteration context 中以此代替完整 tension_landscape）
    
    執行序列（動態，因 interrupt 可變；每步均攜帶 interrupt_signal）：
-   Step 1: hwop-ni（形式A）：「給定這個張力，什麼單一 framing 最能抓住它的核心？」
+   Step 1: hwop-ni（Ni 收斂 framing）
+     問：「給定這個張力（[next_tension]），什麼單一 framing 最能讓這個張力被理解和消解？
+         先逼出多角度（至少 3 個），再收斂到交叉點；
+         輸出一個單一命題，讓我可以基於它直接執行——不是方向清單。」
+     輸出：ni_commit（單一 framing 命題）+ interrupt_signal
      → [urgency=high → 立即執行 suggested_next，完成後繼續 Step 2]
-   Step 2: hwop-fi（前置）：「這個 framing 是否創造了價值張力？是否觸犯 values_ledger？」
+   Step 2: hwop-fi（前置 Fi 價值 check）
+     問：「這個 framing（[ni_commit]）是否觸犯了 values_ledger 中的任何價值承諾，或可能創造新的 fi-type tension？」
+     輸出：verdict:pass|block + ledger_updates（即使為空，標注 no_update:true）+ interrupt_signal
      → [urgency=high → 回到 Step 1 修正 framing]
-   Step 3: Se（執行）：在 framing context 下直接產出
+   Step 3: hwop-se（Se 具體執行）
+     問：「在這個 framing（[ni_commit]）的範疇內，針對這個張力（[next_tension]）——
+         直接輸出：做這一步。不列計劃，不做評估，不提其他可能性。
+         （若 framing 要求文字 → 寫出文字；若要求分析 → 執行分析；若要求設計 → 給出設計）」
+     輸出：[任務內容產出——此步的具體產物，不是關於產出的描述] + interrupt_signal
      → [urgency=high → 立即執行 suggested_next 後繼續 Step 4]
-   Step 4: hwop-ni（形式B）：「這步揭示了什麼？張力被消解、澄清、還是分裂成更細的張力？」
-   Step 5: hwop-fi（後置）：「這個產出是否創造了新的價值張力？更新 values_ledger。」
-   Step 6: hwop-si：「這個產出與已消解的張力是否一致？是否製造了新的連貫張力？」
-   Step 7: hwop-ti：「給定本輪所有輸出和 interrupt_signals，tension_landscape 需要什麼改變？」
+   Step 4: hwop-ni（Ni 洞見評估）
+     問：「這一步具體揭示了什麼？
+         張力是否已被消解（如何消解）？
+         還是澄清了張力的形狀（現在是什麼形狀）？
+         還是揭示了一個更核心的張力需要 reframe（是什麼）？
+         以『這步揭示了 [X]』形式輸出——單一洞見命題，不是清單。」
+     輸出：insight（「這步揭示了 [X]」）+ tension_status:resolved|clarified|reframe_needed + interrupt_signal
+   Step 5: hwop-fi（後置 Fi + ledger 更新）
+     問：「這個產出是否觸犯了 values_ledger 中的任何價值承諾，或創造了新的 fi-type tension？更新 values_ledger。」
+     輸出：ledger_updates（即使為空，標注 no_update:true）+ new_fi_tensions（可為空）+ interrupt_signal
+   Step 6: hwop-si（Si 連貫性比對）
+     問：「這個產出與 running_understanding.insights 中已確立的理解是否有矛盾？
+         先前確立了什麼——此步是否揭示了 not-[A]？
+         比對整個 insights 歷史，不只是上一輪。」
+     輸出：若有矛盾：「先前確立了 [A]，此步揭示 [not-A]」格式化為 si-type tension + interrupt_signal；
+           若無：consistent:true + interrupt_signal
+   Step 7: hwop-ti（Ti 張力集合更新）
+     問：「給定本輪所有輸出和 interrupt_signals，逐項評估：
+         哪些張力已被消解（移除）？
+         哪些新張力需要加入（含 fi_ledger_updates 產生的 fi-type tensions + Step 6 的 si 矛盾）？
+         哪些現有張力的 urgency 需要調整？
+         不接受整體印象——每項有明確邏輯依據。」
+     輸出：tension_landscape 更新建議（含每項理由）+ interrupt_signal
    
    每個 Iteration Subagent 開始時：讀入 council-wop/refs/hwop-*.md（全部 hwop 工具規格）+ phase-preproc-wop（Type B 補償）
    返回：resolved_tensions + new_tensions + interrupt_signals + fi_ledger_updates + ni_insights + se_outputs
@@ -454,7 +485,13 @@ active_tensions（初始集合）：
 
 6. 更新 running_understanding（整合 learning + check 結果）
 
-7. hwop-ti（Type B 補償）：更新 tension_landscape（加入/移除/調整張力；應用 fi_ledger_updates 至 meta.values_ledger）
+7. hwop-ti（Type B 補償）：更新 tension_landscape
+   問：「給定本輪所有輸出（Iteration 返回 + Challenger check）和 interrupt_signals，逐項評估：
+       哪些張力已被消解（移除）？
+       哪些新張力需要加入（含 Challenger 的 new_tension + Iteration 的 fi_ledger_updates 產生的 fi-type tensions）？
+       哪些現有張力的 urgency 需要調整？
+       不接受整體印象——每項有明確邏輯依據。」
+   操作：應用 fi_ledger_updates 至 meta.values_ledger；更新 tension_landscape
 
 8. 終止判斷（雙重同意機制）：
    → executor stop_verdict:stop AND challenger continue_verdict:stop → 終止
@@ -488,7 +525,10 @@ active_tensions（初始集合）：
   - 否則 → 跳過 hwop-te，標記 N/A
 - **hwop-te 執行（條件觸發）**：
   - 輸入：所有 iteration 產出 + running_understanding（最終）+ t_fe_core + task_meaning
-  - 問：「把所有產出組織成能讓受眾核心張力不再存在的形式——他們讀完後，那個張力應該已經消失了」
+  - 問：「把以上所有內容（[所有 iteration 產出]）組織成讓受眾的核心張力（[t_fe_core]）不再存在的形式：
+        什麼應該放前面？（受眾最需要先看到什麼才能開始化解張力）
+        什麼可以省略或合併？（對化解受眾張力沒有貢獻的執行細節）
+        用什麼結構最能讓受眾在讀完時感覺那個張力消失了？」
   - [已知設計局限：此步無法完全捕捉執行中的持續 Te]
 - **cogmem-wop Mode B（Write）**：傳入本次所有高 urgency 張力及其消解路徑，寫入 episodes（無論 hwop-te 是否執行，必須執行）
 - **cogmem-wop Mode C（Distill）**：Mode B 完成後自動觸發
