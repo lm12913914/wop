@@ -420,7 +420,7 @@ active_tensions（初始集合）：
     並判斷繼續執行是否仍在服務 t_fe_core 的核心需求]
 
 3. 呼叫 Iteration Subagent（每輪獨立 context）
-   接收：next_tension + running_understanding + t_fe_core + task_meaning + audience_state
+   接收：next_tension + running_understanding + t_fe_core + task_meaning + audience_state + values_ledger
    
    執行序列（動態，因 interrupt 可變；每步均攜帶 interrupt_signal）：
    Step 1: hwop-ni（形式A）：「給定這個張力，什麼單一 framing 最能抓住它的核心？」
