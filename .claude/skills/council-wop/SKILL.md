@@ -559,6 +559,7 @@ Commit F 每輪 Challenger 義務
   → 此 skill 借用榮格八維功能作為認知操作的完備分類學（種類，非過程）
   → 顯式序列化、全八維等權、意識化協議均為 agent-native 設計
   → tension_landscape 是對人類張力驅動認知的結構性近似；interrupt_signal 是對並發觸發的序列性近似
+  → MBTI 人格子系統是 hwop-* 函數依人格主導棧排序的具名實例；Iteration Subagent 是 hwop-* 函數依任務因果邏輯排序的通用引擎；兩者底層工具相同，排序原則不同
 
 Type B 補償標注
   → Coordinator 架構：補償 agent 缺乏連續意識
