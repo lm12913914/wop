@@ -1,7 +1,7 @@
 ---
 name: cogmem-wop
 description: >
-  cogloop-wop 的跨任務記憶子系統。
+  council-wop 的跨任務記憶子系統。
   實作三個對應人類記憶機制的操作：
   Mode A（Load）：任務開始時載入相關的蒸餾規律；
   Mode B（Write）：任務結束時過濾顯著認知事件並存入 episodes；
@@ -13,11 +13,11 @@ description: >
 
 ## Intent
 
-為 cogloop-wop 提供跨任務記憶累積能力，近似人類認知功能的三個記憶機制：
+為 council-wop 提供跨任務記憶累積能力，近似人類認知功能的三個記憶機制：
 自動顯著性過濾（不是全記）、事件蒸餾為規律（不是存原始事件）、規律注入 context（功能性近似底層重寫）。
 
-三個 mode 分別在不同時機由 cogloop-wop 或 user 調用：
-Mode A 在 cogloop-wop Setup 之前；Mode B 在 cogloop-wop 完成之後；Mode C 在每次 Mode B 完成後自動觸發。
+三個 mode 分別在不同時機由 council-wop 或 user 調用：
+Mode A 在 council-wop Commit A 之前；Mode B 在 council-wop Commit G 完成之後；Mode C 在每次 Mode B 完成後自動觸發。
 
 ---
 
@@ -41,10 +41,10 @@ Mode A 在 cogloop-wop Setup 之前；Mode B 在 cogloop-wop 完成之後；Mode
 
 ### Commit 1：Mode A — Load（任務開始時載入規律）
 
-**intent**：從 patterns/ 中取出與當前任務相關的蒸餾規律，格式化為 cogloop-wop 可注入 running_understanding 的 pattern_context——為 Ni、Si、Fi 提供跨任務的歷史錨點。
+**intent**：從 patterns/ 中取出與當前任務相關的蒸餾規律，格式化為 council-wop 可注入 running_understanding 的 pattern_context——為 Ni、Si、Fi 提供跨任務的歷史錨點。
 
 **edges**：
-- **觸發條件**：cogloop-wop Commit 1（Setup）執行前，由 cogloop-wop 調用
+- **觸發條件**：council-wop Commit A 執行前，由 council-wop 調用
 - **讀取 patterns/**：
   - `patterns/task_patterns.md`：過去任務的 Si 層規律（哪類任務有什麼結構傾向）
   - `patterns/framing_patterns.md`：Ni 層規律（哪類問題哪類框架奏效 / 失敗）
@@ -59,7 +59,7 @@ Mode A 在 cogloop-wop Setup 之前；Mode B 在 cogloop-wop 完成之後；Mode
     fi_values: [跨任務持久的價值傾向]
     source: [來自 patterns/ 的條目數量，作為可信度指標]
   ```
-- **注入指引**：pattern_context 注入 cogloop-wop tension_landscape 初始化時，作為低urgency 的預期張力——標注為「過去規律推測，非當前任務確認」，避免覆蓋當前任務的實際張力發現
+- **注入指引**：pattern_context 注入 council-wop tension_landscape 初始化時，作為低urgency 的預期張力——標注為「過去規律推測，非當前任務確認」，避免覆蓋當前任務的實際張力發現
 
 **oracle**：
 - patterns/ 相關性判斷邊界（見 Oracle Decl）
@@ -68,7 +68,7 @@ Mode A 在 cogloop-wop Setup 之前；Mode B 在 cogloop-wop 完成之後；Mode
 - 正向：patterns/ 已讀取；pattern_context 已產出（即使為空）；注入時有「過去規律參考」標注
 - 反向：若直接把過去規律當作當前任務事實注入（無標注）、或跳過相關性過濾全量注入，則此 commit 未通過
 
-**completeness-termination**（宣告依賴型）：pattern_context 是否已產出並準備好注入 cogloop-wop？
+**completeness-termination**（宣告依賴型）：pattern_context 是否已產出並準備好注入 council-wop？
 
 **output-compression**：`cogmem_load:[si:N_entries ni:N_entries fi:N_entries first_task:true|false]`
 
@@ -78,10 +78,10 @@ Mode A 在 cogloop-wop Setup 之前；Mode B 在 cogloop-wop 完成之後；Mode
 
 ### Commit 2：Mode B — Write（任務結束時過濾並存入 episodes）
 
-**intent**：從 cogloop-wop 的任務結果中，取出 high-urgency 張力及其消解路徑，以情境完整的格式存入 episodes/——記錄張力的類型、如何被識別、如何被消解（或未被消解），作為未來規律蒸餾的原料。
+**intent**：從 council-wop 的任務結果中，取出 high-urgency 張力及其消解路徑，以情境完整的格式存入 episodes/——記錄張力的類型、如何被識別、如何被消解（或未被消解），作為未來規律蒸餾的原料。
 
 **edges**：
-- **觸發條件**：cogloop-wop Commit 3 完成（或 N/A 確認）後，由 cogloop-wop 調用，傳入最終 tension_landscape
+- **觸發條件**：council-wop Commit G 完成（或 N/A 確認）後，由 council-wop 調用，傳入最終 tension_landscape
 - **顯著性過濾（只記錄以下）**：
   - 所有曾達到 urgency:high 的張力（無論最終是否消解）
   - 任何觸發 interrupt_signal urgency=high 的事件
@@ -109,7 +109,7 @@ Mode A 在 cogloop-wop Setup 之前；Mode B 在 cogloop-wop 完成之後；Mode
 
 **output-compression**：`cogmem_write:[fi_deviations:N si_conflicts:N ni_rejections:N fe_updates:N total:N]`
 
-**context-requirements**：cogloop-wop 所有 Commits 的 output-compression + 顯著旗標清單
+**context-requirements**：council-wop 所有 Commits 的 output-compression + 顯著旗標清單
 
 **自動觸發**：Mode B 完成後立即執行 Mode C（Commit 3），不需要 user 確認
 
@@ -160,14 +160,14 @@ Mode A 在 cogloop-wop Setup 之前；Mode B 在 cogloop-wop 完成之後；Mode
 
 ```
 調用順序約束
-  → Mode A 在 cogloop-wop Setup 前；Mode B 在 cogloop-wop 完成後；Mode C 在 Mode B 完成後自動執行
+  → Mode A 在 council-wop Commit A 前；Mode B 在 council-wop Commit G 完成後；Mode C 在 Mode B 完成後自動執行
   → 三個 Mode 不得合併為一次調用
-  → Mode B 依賴 cogloop-wop 傳入顯著旗標，不得在 cogloop-wop 完成前調用
+  → Mode B 依賴 council-wop 傳入顯著旗標，不得在 council-wop Commit G 完成前調用
   → Mode C 不依賴 user 觸發，Mode B 完成即自動啟動
 
 顯著性過濾義務
   → Mode B 必須只記錄有認知旗標的事件，不得退化為全記（日記模式）
-  → 若 cogloop-wop 傳入的旗標清單為空，Mode B 仍需執行並記錄 no_significant_events
+  → 若 council-wop 傳入的旗標清單為空，Mode B 仍需執行並記錄 no_significant_events
 
 過去規律注入標注義務
   → Mode A 注入的 pattern_context 必須標注「過去規律參考」

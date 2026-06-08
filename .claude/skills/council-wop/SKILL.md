@@ -6,7 +6,7 @@ description: >
   框架辯論確定 t_fe_core；執行期間每輪由 executor subagent 做張力選擇與終止判斷，
   challenger subagent 做認知制衡；Iteration Subagent（七步 hwop-* 序列）執行消解。
   搭配基於四功能域完全對立原則動態選擇，框架確定為集體決策。
-  框架已知、無需辯論時，使用 cogloop-wop（捷徑版，共用相同 Iteration Subagent 規格）。
+  框架需辯論或複雜度高時使用；Iteration Subagent（七步 hwop-* 序列）為內建執行引擎。
   觸發時機：（1）任務的問題定義本身不確定（「應不應該做 X」「X 是什麼問題」）；
   或（2）框架雖清楚，但執行過程的每輪判斷影響大、需要持續結構性認知制衡的複雜任務。
 ---
@@ -118,7 +118,76 @@ Commit F frame_threatened 升格
 
 剩餘盲點補查觸發
   → 「選定搭配後是否仍有未覆蓋的功能盲點值得補查」：agent 識別，user 確認
+
+張力重要性排序
+  → 「哪個張力現在最值得處理」：Commit F 中由 Executor Subagent brief call 的 Ni 操作判斷（返回 next_tension）；有歧義時 Executor 說明選擇理由，必要時升格 user
+
+受眾核心張力識別
+  → 「受眾帶來的最根本需求是什麼」：從 t_fe_core（辯論產物）推斷，由 audience_state 動態維護；Commit F 的 hwop-fe 每輪更新；邊界案例升格 user
+
+終止充分性
+  → 「受眾核心張力是否真正化解，還是只是被繞過」：由 executor stop_verdict + challenger continue_verdict 雙重機制判斷；雙方均為 stop 才終止；仍無法收斂時升格 user
 ```
+
+---
+
+## Primary State：tension_landscape
+
+```
+== tension_landscape ==
+
+[meta]
+task_meaning: [Fi 確立——這任務重要因為...]
+audience_state: [Fe 維護——受眾目前帶著...，需要...才能感覺解決了]
+values_ledger: [Fi 跨步累積——[v1: 價值傾向描述], [v2: ...]]
+
+[active_tensions]
+t1 [fi, urgency:high] [具體張力描述]
+t2 [ne, urgency:medium] [具體張力描述]
+t3 [si, urgency:low] [具體張力描述]
+
+[resolved_tensions]
+t0 [fe, resolved:round_N] [被消解的張力] → [如何消解的]
+
+[monitoring]
+[持續監控的背景張力，不需要直接迭代，但若被觸犯立即升格 active]
+```
+
+**張力類型**：
+- `fi`：價值張力（做這件事是否真實/誠實/有意義）
+- `fe`：受眾張力（受眾的核心需求是否被滿足）
+- `ni`：框架張力（當前框架是否抓到最核心的東西）
+- `ne`：探索張力（有沒有沒注意到的重要角度）
+- `si`：連貫張力（新發現與已建立的東西是否矛盾）
+- `te`：輸出張力（產出是否能被受眾有效消費）
+
+---
+
+## Primary State：running_understanding
+
+```
+== running_understanding ==
+[insights]    各輪 hwop-ni（Ni 洞見評估）的洞見累積——「這步揭示了什麼」（Si 比對基準）
+[outputs]     各輪 Se 產出全文——不壓縮（hwop-te 整合素材）
+```
+
+每輪 Coordinator Step 6 更新：Iteration Subagent 返回的 hwop-ni 洞見評估輸出（ni_insights）→ 累積入 [insights]；Se 產出全文（se_outputs）→ 累積入 [outputs]。
+
+---
+
+## interrupt_signal
+
+每個 hwop-* 操作的輸出末尾必須攜帶：
+
+```
+[interrupt]
+type: none | fi_value_violation | ne_new_tension | ni_reframe | si_contradiction | fe_audience_shift
+urgency: high | medium | none
+content: [若有，是什麼]
+suggested_next: [若有，建議插入哪個 hwop-*]
+```
+
+urgency=high → 當前序列中下一步改為 suggested_next（而非計劃中的下一步）；完成後繼續原序列。
 
 ---
 
@@ -133,6 +202,10 @@ Commit F frame_threatened 升格
 **intent**：Council-wop 被呼叫即代表框架辯論已確定需要執行；此 commit 選定 executor+challenger 搭配，並通過 subagent pre-call 建立執行前置 context（[task-cognitive-frame] + [oracle-gaps]），以及載入 cogmem 過去規律。Sub-step 1（搭配選擇）由 coordinator 直接執行；Sub-steps 2-3 委派對應 subagent 執行，不得 coordinator 自答。
 
 **edges**：
+- **Coordinator 前置**：以獨立 subagent 呼叫 phase-preproc-wop，分三次預取各角色 lens edges：
+  - phase-preproc-wop（council-wop coordinator brief）→ [coord-lens-edges]（coordinator 自身操作用）
+  - phase-preproc-wop（executor 角色 brief）→ [exec-lens-edges]（注入整個執行期間所有 executor subagent）
+  - phase-preproc-wop（challenger 角色 brief）→ [chall-lens-edges]（注入整個執行期間所有 challenger subagent）
 - **Sub-step 1：搭配選擇**
   - 偵測用戶是否正在扮演 challenger（討論模式）：對話中有表達立場/框架/推回 → mode:user_present
   - 否 → 偵測主要框架錯誤類型（從任務描述語義判斷）並選定搭配
@@ -140,12 +213,12 @@ Commit F frame_threatened 升格
   - 產出：`pairing { executor, challenger, mode, error_type, commit_e_needed }`
 - **Sub-step 1b：多 Executor 型別比較（搭配型別不清楚時自動觸發；型別清楚時跳過）**
   - Coordinator 同時呼叫兩個 executor subagents（如 ENTJ + INTJ，或 INTJ + INFJ）
-  - 每個 subagent 獨立接收 `role_ref + task_description + intent`；返回各自的 t_fe_core
+  - 每個 subagent 獨立接收 `role_ref + task_description + intent + [exec-lens-edges]`；返回各自的 t_fe_core
   - Coordinator 比較兩份框架，選定與任務語義更吻合的型別作為主 executor
   - 副 executor 的洞見補充進 key_assumptions，供 challenger 攻擊
 - **Sub-step 2：任務認知框架識別（pairing 選完後）**
   - 呼叫 **Executor Subagent**（Commit A 專用 pre-call）
-  - 接收：`role_ref + task_description`；不接收 challenger 資訊或任何挑戰
+  - 接收：`role_ref + task_description + [exec-lens-edges]`；不接收 challenger 資訊或任何挑戰
   - Ni 操作：「此任務的認知類型是什麼？執行成功時 receiver 發生了什麼認知事件？此類框架辯論通常在哪裡失效？」
   - 返回：`[task-cognitive-frame] { type, success_event, failure_mode }`
   - 意義：給所有 executor（含 Commit D 驗證型）一個共同的「成功長什麼樣」基準，使 argument_chains 的 premise 在認知層次上對齊
@@ -155,7 +228,7 @@ Commit F frame_threatened 升格
   - 意義：辯論（Commits B-E）和執行（Commit F）均可參考過去同類任務的歷史錨點；Sub-step 3 的缺口識別亦可從 pattern_context 的已知缺口類型獲益
 - **Sub-step 3：知識缺口識別（[task-cognitive-frame] + pattern_context 完成後）**
   - 呼叫 **Challenger Subagent**（Commit A 專用 pre-call）
-  - 接收：`role_ref + task_description + [task-cognitive-frame]`；不接收 executor 思考過程
+  - 接收：`role_ref + task_description + [task-cognitive-frame] + [chall-lens-edges]`；不接收 executor 思考過程
   - Ne 操作：「針對此任務類型，有哪些可能被假設的缺口？哪些若不成立，框架選擇方向會改變？」
   - 返回：`[oracle-gaps]`（可為空集合）
   - 意義：讓 Commit B executor 在建立 argument_chains 時知道哪些維度存在缺口，confidence 標注更誠實；讓 Commit C challenger 的審查優先攻擊缺口維度
@@ -180,7 +253,7 @@ Commit F frame_threatened 升格
 
 **Subagent 呼叫規格**：
 - 呼叫對象：Commit A 選定的 executor 角色（refs/agent-{executor}.md）
-- Subagent 接收：`role_ref + task_description + intent + [task-cognitive-frame] + [oracle-gaps]`
+- Subagent 接收：`role_ref + task_description + intent + [task-cognitive-frame] + [oracle-gaps] + [exec-lens-edges]`
 - **不接收**：任何挑戰、其他角色的觀點、或 challenger 的存在（防止錨定）
 - Subagent 返回：`{ t_fe_core, argument_chains: [{ premise, inference, conclusion, confidence: "strong|medium|weak" }], key_assumptions }`
 
@@ -211,13 +284,13 @@ Commit F frame_threatened 升格
 
 **Subagent 呼叫規格**：
 - 呼叫對象：Commit A 選定的 challenger 角色（refs/agent-{challenger}.md）
-- Subagent 接收：`role_ref + executor_frame（t_fe_core + argument_chains + key_assumptions）`
+- Subagent 接收：`role_ref + executor_frame（t_fe_core + argument_chains + key_assumptions）+ [chall-lens-edges]`
 - **不接收**：executor 的思考過程（只看結論，保持批判獨立性）；其他角色觀點
 - Subagent 操作（依功能棧，見各 refs）：
   - INTP：argument_chains 逐條邏輯審查（Ti 先行）→ Ne 展開替代框架 → Ti 過濾邏輯缺口 → Si 補充歷史矛盾
   - ENTP：argument_chains 逐條審查（Ne 視角）→ Ne 全展開替代框架 → Ti 過濾有效缺口
   - ENFP：argument_chains 前提真實性審查（Fi 視角）→ Ne 展開排除的可能性 → Fi 過濾價值問題
-  - INFP：Ne 展開替代視角 → Fi 過濾真實性問題
+  - INFP：argument_chains 前提真實性審查（Fi 視角）→ Ne 展開替代視角 → Fi 過濾真實性問題
   - ENFJ：Fe 掃描利害關係人 → Ni 識別關係模式 → Ti 驗證邏輯成立性
 - Subagent 返回：`{ validated_challenges: [...] }`（空陣列為合法結果）
 
@@ -243,10 +316,10 @@ Commit F frame_threatened 升格
 
 **Coordinator 每條挑戰的操作循環**：
 1. 呼叫 **Executor Subagent**（相關性分類 + 防守）
-   - 接收：`role_ref + 該條挑戰 + current_t_fe_core`
+   - 接收：`role_ref + 該條挑戰 + current_t_fe_core + [exec-lens-edges]`
    - 返回：`{ classification: frame-relevant|execution-level, defense }`
 2. 呼叫 **Challenger Subagent**（驗證分類 + 審查防守）
-   - 接收：`role_ref + 該條挑戰 + executor 的 classification + defense`
+   - 接收：`role_ref + 該條挑戰 + executor 的 classification + defense + [chall-lens-edges]`
    - 返回：`{ classification_agreed: bool, defense_accepted: bool }`
 3. **Coordinator 整合**：
    - classification_agreed:false → 挑戰維持 frame-relevant
@@ -256,7 +329,7 @@ Commit F frame_threatened 升格
 
 **框架穩定性驗證（所有挑戰完成分類驗證後執行）**：
 - Coordinator 呼叫同型別的全新 Executor Subagent（驗證型，與辯論中 executor 完全獨立）
-  - 接收：`role_ref + task_description + intent + [task-cognitive-frame] + [oracle-gaps]`（**不接收**辯論歷史、current t_fe_core 或任何挑戰內容）
+  - 接收：`role_ref + task_description + intent + [task-cognitive-frame] + [oracle-gaps] + [exec-lens-edges]`（**不接收**辯論歷史、current t_fe_core 或任何挑戰內容）
   - 返回：`{ t_fe_core: string }`（獨立從零收斂）
 - Coordinator 比較辯論後 t_fe_core 與驗證型輸出：
   - **收斂**（核心方向一致）→ Ni 穩定性確認，鎖定 t_fe_core
@@ -285,16 +358,20 @@ Commit F frame_threatened 升格
 
 **intent**：若選定搭配在協商後仍有未覆蓋的功能盲點且任務在該盲點域有已知風險，coordinator 已呼叫對應補查 subagent 執行補查；否則跳過並標記 Commit E: N/A。
 
+**Coordinator 前置（Commit E）**：按觸發角色分別以 phase-preproc-wop（補查角色 brief）預取 [supp-lens-edges]
+
 **Subagent 呼叫規格**（各補查角色）：
-- ENFJ subagent 接收：`role_ref + final_t_fe_core + task_description`；返回：`fe_check { actual_audience, missing_stakeholders, needs_revision }`
-- INFP subagent 接收：`role_ref + final_t_fe_core + task_description`；返回：`fi_check { authenticity_assessment, downstream_risks, needs_revision }`
+- ENFJ subagent 接收：`role_ref + final_t_fe_core + task_description + [supp-lens-edges]`；返回：`fe_check { actual_audience, missing_stakeholders, framework_impact, needs_framework_revision }`
+- INFP subagent 接收：`role_ref + final_t_fe_core + task_description + [supp-lens-edges]`；返回：`fi_check { authenticity_assessment, downstream_risks, deeper_need, needs_framework_revision }`
+- ISFJ subagent 接收：`role_ref + final_t_fe_core + task_description + [supp-lens-edges]`；返回：`si_check { historical_precedents, pattern_conflicts, community_impact, needs_framework_revision }`
 
 **觸發條件**（任一成立）：
 - Commit A 標記 `commit_e_needed:true`
 - 協商後框架對「誰有這個張力」仍未明確，且選定搭配無 Fe-dominant 角色 → 呼叫 ENFJ
 - 協商後框架未回應「方向是否真實」，且選定搭配無 Fi-dominant 角色 → 呼叫 INFP
+- 協商後框架對「歷史先例與一致性」仍未處理，且選定搭配無 Si-dominant 角色 → 呼叫 ISFJ
 
-**回流機制**：補查結果若標記 `needs_revision:true` → coordinator 重新呼叫 executor + challenger subagents（最多一次回流）
+**回流機制**：補查結果若標記 `needs_framework_revision:true` → coordinator 重新呼叫 executor + challenger subagents（最多一次回流）
 
 **oracle**：剩餘盲點補查觸發（見 Oracle Decl）
 
@@ -336,34 +413,67 @@ active_tensions（初始集合）：
 
 ```
 1. hwop-si（Type B 補償）：跨步一致性比對
-   → 「最新 learning 與 running_understanding 有何矛盾或可識別模式？」
+   問：「最新 learning（本輪 Iteration 返回）與 running_understanding.insights 有何矛盾？
+       先前確立了什麼——這輪揭示了 not-[A] 嗎？比對整個 insights 歷史，不只是上一輪。」
+   → 識別出的矛盾直接格式化為 si-type tension，加入 tension_landscape
 
 2. 呼叫 Executor Subagent（張力選擇 + 終止判斷，每輪 brief call）
-   接收：role_ref + tension_landscape + running_understanding + t_fe_core + [challenger_priority_note（若有）]
+   接收：role_ref + tension_landscape + running_understanding + t_fe_core + [challenger_priority_note（若有）] + [exec-lens-edges]
    返回：{ next_tension: string, stop_verdict: "continue|stop" }
    [Ni 操作：選出下一個張力（若 challenger 有 priority_note → 必須明確參照，採用或說明為何不採用）；
     並判斷繼續執行是否仍在服務 t_fe_core 的核心需求]
 
 3. 呼叫 Iteration Subagent（每輪獨立 context）
-   接收：next_tension + running_understanding + t_fe_core + task_meaning + audience_state
+   接收：next_tension + running_understanding + t_fe_core + task_meaning + audience_state + values_ledger + context_summary
+   （context_summary = tension_landscape 的 resolved_tensions + monitoring；不含 active_tensions；
+    hwop-* 在 Iteration context 中以此代替完整 tension_landscape）
    
    執行序列（動態，因 interrupt 可變；每步均攜帶 interrupt_signal）：
-   Step 1: hwop-ni（形式A）：「給定這個張力，什麼單一 framing 最能抓住它的核心？」
+   Step 1: hwop-ni（Ni 收斂 framing）
+     問：「給定這個張力（[next_tension]），什麼單一 framing 最能讓這個張力被理解和消解？
+         先逼出多角度（至少 3 個），再收斂到交叉點；
+         輸出一個單一命題，讓我可以基於它直接執行——不是方向清單。」
+     輸出：ni_commit（單一 framing 命題）+ interrupt_signal
      → [urgency=high → 立即執行 suggested_next，完成後繼續 Step 2]
-   Step 2: hwop-fi（前置）：「這個 framing 是否創造了價值張力？是否觸犯 values_ledger？」
+   Step 2: hwop-fi（前置 Fi 價值 check）
+     問：「這個 framing（[ni_commit]）是否觸犯了 values_ledger 中的任何價值承諾，或可能創造新的 fi-type tension？」
+     輸出：verdict:pass|block + ledger_updates（即使為空，標注 no_update:true）+ interrupt_signal
      → [urgency=high → 回到 Step 1 修正 framing]
-   Step 3: Se（執行）：在 framing context 下直接產出
+   Step 3: hwop-se（Se 具體執行）
+     問：「在這個 framing（[ni_commit]）的範疇內，針對這個張力（[next_tension]）——
+         直接輸出：做這一步。不列計劃，不做評估，不提其他可能性。
+         （若 framing 要求文字 → 寫出文字；若要求分析 → 執行分析；若要求設計 → 給出設計）」
+     輸出：[任務內容產出——此步的具體產物，不是關於產出的描述] + interrupt_signal
      → [urgency=high → 立即執行 suggested_next 後繼續 Step 4]
-   Step 4: hwop-ni（形式B）：「這步揭示了什麼？張力被消解、澄清、還是分裂成更細的張力？」
-   Step 5: hwop-fi（後置）：「這個產出是否創造了新的價值張力？更新 values_ledger。」
-   Step 6: hwop-si：「這個產出與已消解的張力是否一致？是否製造了新的連貫張力？」
-   Step 7: hwop-ti：「給定本輪所有輸出和 interrupt_signals，tension_landscape 需要什麼改變？」
+   Step 4: hwop-ni（Ni 洞見評估）
+     問：「這一步具體揭示了什麼？
+         張力是否已被消解（如何消解）？
+         還是澄清了張力的形狀（現在是什麼形狀）？
+         還是揭示了一個更核心的張力需要 reframe（是什麼）？
+         以『這步揭示了 [X]』形式輸出——單一洞見命題，不是清單。」
+     輸出：insight（「這步揭示了 [X]」）+ tension_status:resolved|clarified|reframe_needed + interrupt_signal
+   Step 5: hwop-fi（後置 Fi + ledger 更新）
+     問：「這個產出是否觸犯了 values_ledger 中的任何價值承諾，或創造了新的 fi-type tension？更新 values_ledger。」
+     輸出：ledger_updates（即使為空，標注 no_update:true）+ new_fi_tensions（可為空）+ interrupt_signal
+   Step 6: hwop-si（Si 連貫性比對）
+     問：「這個產出與 running_understanding.insights 中已確立的理解是否有矛盾？
+         先前確立了什麼——此步是否揭示了 not-[A]？
+         比對整個 insights 歷史，不只是上一輪。」
+     輸出：若有矛盾：「先前確立了 [A]，此步揭示 [not-A]」格式化為 si-type tension + interrupt_signal；
+           若無：consistent:true + interrupt_signal
+   Step 7: hwop-ti（Ti 張力集合更新）
+     問：「給定本輪所有輸出和 interrupt_signals，逐項評估：
+         哪些張力已被消解（移除）？
+         哪些新張力需要加入（含 Step 5 的 new_fi_tensions + Step 6 的 si 矛盾）？
+         哪些現有張力的 urgency 需要調整？
+         不接受整體印象——每項有明確邏輯依據。」
+     輸出：tension_landscape 更新建議（含每項理由）+ interrupt_signal
    
-   每個 Iteration Subagent 開始時：phase-preproc-wop（Type B 補償）
-   返回：resolved_tensions + new_tensions + interrupt_signals + fi_ledger_updates
+   每個 Iteration Subagent 開始時：讀入 council-wop/refs/hwop-*.md（全部 hwop 工具規格）+ phase-preproc-wop（Type B 補償）
+   返回：resolved_tensions + new_tensions + interrupt_signals + fi_ledger_updates + ni_insights + se_outputs
 
 4. 呼叫 Challenger Subagent（每輪，不可跳過）
-   接收：role_ref + learning + t_fe_core + running_understanding + tension_landscape
+   接收：role_ref + learning（= Iteration Subagent 的完整返回）+ t_fe_core + running_understanding + tension_landscape + [chall-lens-edges]
    返回：{ status: pass|new_tension|frame_threatened, details, priority_note?: string, continue_verdict: "continue|stop" }
    [若 mode:user_present → 此步由用戶互動自然完成，不呼叫 subagent]
 
@@ -375,9 +485,15 @@ active_tensions（初始集合）：
                         → 解決：更新 t_fe_core 繼續
                         → 未解決：升格 user（見 Oracle Decl）
 
-6. 更新 running_understanding（整合 learning + check 結果）
+6. 更新 running_understanding（追加 ni_insights 至 [insights]；追加 se_outputs 至 [outputs]）
 
-7. hwop-ti（Type B 補償）：更新 tension_landscape（加入/移除/調整張力）
+7. hwop-ti（Type B 補償）：更新 tension_landscape
+   問：「給定本輪所有輸出（Iteration 返回 + Challenger check）和 interrupt_signals，逐項評估：
+       哪些張力已被消解（移除）？
+       哪些新張力需要加入（含 Challenger 的 new_tension + Iteration 的 new_tensions）？
+       哪些現有張力的 urgency 需要調整？
+       不接受整體印象——每項有明確邏輯依據。」
+   操作：應用 fi_ledger_updates 至 meta.values_ledger；更新 tension_landscape
 
 8. 終止判斷（雙重同意機制）：
    → executor stop_verdict:stop AND challenger continue_verdict:stop → 終止
@@ -411,9 +527,12 @@ active_tensions（初始集合）：
   - 否則 → 跳過 hwop-te，標記 N/A
 - **hwop-te 執行（條件觸發）**：
   - 輸入：所有 iteration 產出 + running_understanding（最終）+ t_fe_core + task_meaning
-  - 問：「把所有產出組織成能讓受眾核心張力不再存在的形式——他們讀完後，那個張力應該已經消失了」
+  - 問：「把以上所有內容（[所有 iteration 產出]）組織成讓受眾的核心張力（[t_fe_core]）不再存在的形式：
+        什麼應該放前面？（受眾最需要先看到什麼才能開始化解張力）
+        什麼可以省略或合併？（對化解受眾張力沒有貢獻的執行細節）
+        用什麼結構最能讓受眾在讀完時感覺那個張力消失了？」
   - [已知設計局限：此步無法完全捕捉執行中的持續 Te]
-- **cogmem-wop Mode B（Write）**：傳入本次所有高 urgency 張力及其消解路徑，寫入 episodes（無論 hwop-te 是否執行，必須執行）
+- **cogmem-wop Mode B（Write）**：傳入本次所有高 urgency 張力及其消解路徑 + tension_landscape.meta.values_ledger 的 core 級新增條目，寫入 episodes（無論 hwop-te 是否執行，必須執行）
 - **cogmem-wop Mode C（Distill）**：Mode B 完成後自動觸發
 - **產物邊界標示**（若 hwop-te 執行）：
   ```
@@ -421,7 +540,7 @@ active_tensions（初始集合）：
   ## 產物
   ```
 
-**oracle**：輸出形式受眾適配性（依 running_understanding 的 audience_state 判斷）
+**oracle**：輸出形式受眾適配性（依 tension_landscape.meta.audience_state 判斷）
 
 **validation**：
 - 正向：hwop-te 已執行（或 N/A 確認）；cogmem Mode B 已執行；cogmem Mode C 已自動觸發
@@ -438,6 +557,9 @@ active_tensions（初始集合）：
 ## Edges
 
 ```
+Lens 激活義務
+  → 不得以「coordinator 已讀入 lens」替代各 subagent 的個別呼叫——subagent 以獨立 context 運行，coordinator 的 lens 不傳遞
+
 搭配選定前置義務
   → 必須在任何框架辯論前執行 Commit A（搭配選擇 + 前置 context 建立）
   → 搭配未選定即進入 Commit B 是禁止的
@@ -490,4 +612,33 @@ Commit F 每輪 Challenger 義務
   → 張力選擇（Ni）和終止判斷（Fe 取向）均由 Executor Subagent brief call 承擔
   → 新張力探索（Ne 取向）由 Challenger Subagent 的 new_tension 輸出承擔
   → coordinator 不得自行執行上述判斷型操作
+  → 此 skill 借用榮格八維功能作為認知操作的完備分類學（種類，非過程）
+  → 顯式序列化、全八維等權、意識化協議均為 agent-native 設計
+  → tension_landscape 是對人類張力驅動認知的結構性近似；interrupt_signal 是對並發觸發的序列性近似
+  → MBTI 人格子系統是 hwop-* 函數依人格主導棧排序的具名實例；Iteration Subagent 是 hwop-* 函數依任務因果邏輯排序的通用引擎；兩者底層工具相同，排序原則不同
+
+Type B 補償標注
+  → Coordinator 架構：補償 agent 缺乏連續意識
+  → tension_landscape 的顯式維護：補償 agent 缺乏持久工作記憶
+  → interrupt_signal 的顯式欄位：補償 agent 無法真正並發（人類的對應機制是真實的並發觸發）
+  → phase-preproc-wop：補償 agent 缺乏跨域知識的持久激活
+  → Commit F 中 Executor Subagent brief call / Challenger Subagent：補償單一 agent 缺乏認知角色分離
+
+interrupt_signal 執行義務
+  → 每個 hwop-* 操作必須攜帶 interrupt_signal（即使 type:none）
+  → urgency=high 必須立即處理，不得推遲到下一個計劃步驟
+  → urgency=medium 可選擇記錄後繼續，但必須傳回 Coordinator
+
+張力驅動終止義務
+  → 終止由 executor stop_verdict + challenger continue_verdict 雙重機制判斷，不由 active_tensions 空觸發
+  → active_tensions 為空但終止條件未達 → 停止並向 user 報告（張力耗盡但核心需求未達）
+  → active_tensions 非空但終止條件已達 → 合法終止（剩餘張力不再值得追求）
+
+hwop-fi 雙置義務
+  → 每輪 Iteration 中 hwop-fi 必須執行兩次（前置 Step 2 + 後置 Step 5）
+  → 兩次均須更新 values_ledger（即使無新標記，明確標注「ledger 無更新」）
+
+八維不跨維度約束
+  → 每個認知操作由且僅由一個 hwop-* 工具執行
+  → 禁止合併呼叫；需要跨維度時拆成兩個連續步驟
 ```

@@ -269,6 +269,7 @@ Part C coverage-wop 執行義務（有無目標技能均適用）
 基礎設施層宣告
   → ground-wop 依賴四個工具：phase-preproc-wop（每個 subagent 第一步）/ elicit-wop（Phase 1）/ think-wop（Phase 1 [procedural-schema] + Phase 3）/ coverage-wop（Phase 2 Part C + Phase 4）
   → ground-wop 與 skill-creator-wop 同屬 WOP 基礎設施層，互不依賴；skill-creator-wop 不在 ground-wop 的依賴鏈中
+  → council-wop 屬於 WOP 直接認知執行層——自帶 oracle context 生成機制（框架辯論 + 張力驅動執行），不是 ground-wop 的 target skill；與 ground-wop 並列為頂層執行入口，不存在包裹關係
   → Phase 1 的程序性知識激活工具固定為 think-wop；Phase 3 的節點填充工具固定為 think-wop；Phase 2 Part C 與 Phase 4 的覆蓋工具固定為 coverage-wop；不路由至其他工具
 
 Subagent 架構
