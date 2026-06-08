@@ -6,7 +6,7 @@ description: >
   框架辯論確定 t_fe_core；執行期間每輪由 executor subagent 做張力選擇與終止判斷，
   challenger subagent 做認知制衡；Iteration Subagent（七步 hwop-* 序列）執行消解。
   搭配基於四功能域完全對立原則動態選擇，框架確定為集體決策。
-  框架已知、無需辯論時，使用 cogloop-wop（捷徑版，共用相同 Iteration Subagent 規格）。
+  框架需辯論或複雜度高時使用；Iteration Subagent（七步 hwop-* 序列）為內建執行引擎。
   觸發時機：（1）任務的問題定義本身不確定（「應不應該做 X」「X 是什麼問題」）；
   或（2）框架雖清楚，但執行過程的每輪判斷影響大、需要持續結構性認知制衡的複雜任務。
 ---
@@ -118,7 +118,64 @@ Commit F frame_threatened 升格
 
 剩餘盲點補查觸發
   → 「選定搭配後是否仍有未覆蓋的功能盲點值得補查」：agent 識別，user 確認
+
+張力重要性排序
+  → 「哪個張力現在最值得處理」：Commit F 中由 Executor Subagent brief call 的 Ni 操作判斷（返回 next_tension）；有歧義時 Executor 說明選擇理由，必要時升格 user
+
+受眾核心張力識別
+  → 「受眾帶來的最根本需求是什麼」：從 t_fe_core（辯論產物）推斷，由 audience_state 動態維護；Commit F 的 hwop-fe 每輪更新；邊界案例升格 user
+
+終止充分性
+  → 「受眾核心張力是否真正化解，還是只是被繞過」：由 executor stop_verdict + challenger continue_verdict 雙重機制判斷；雙方均為 stop 才終止；仍無法收斂時升格 user
 ```
+
+---
+
+## Primary State：tension_landscape
+
+```
+== tension_landscape ==
+
+[meta]
+task_meaning: [Fi 確立——這任務重要因為...]
+audience_state: [Fe 維護——受眾目前帶著...，需要...才能感覺解決了]
+values_ledger: [Fi 跨步累積——[v1: 價值傾向描述], [v2: ...]]
+
+[active_tensions]
+t1 [fi, urgency:high] [具體張力描述]
+t2 [ne, urgency:medium] [具體張力描述]
+t3 [si, urgency:low] [具體張力描述]
+
+[resolved_tensions]
+t0 [fe, resolved:round_N] [被消解的張力] → [如何消解的]
+
+[monitoring]
+[持續監控的背景張力，不需要直接迭代，但若被觸犯立即升格 active]
+```
+
+**張力類型**：
+- `fi`：價值張力（做這件事是否真實/誠實/有意義）
+- `fe`：受眾張力（受眾的核心需求是否被滿足）
+- `ni`：框架張力（當前框架是否抓到最核心的東西）
+- `ne`：探索張力（有沒有沒注意到的重要角度）
+- `si`：連貫張力（新發現與已建立的東西是否矛盾）
+- `te`：輸出張力（產出是否能被受眾有效消費）
+
+---
+
+## interrupt_signal
+
+每個 hwop-* 操作的輸出末尾必須攜帶：
+
+```
+[interrupt]
+type: none | fi_value_violation | ne_new_tension | ni_reframe | si_contradiction | fe_audience_shift
+urgency: high | medium | none
+content: [若有，是什麼]
+suggested_next: [若有，建議插入哪個 hwop-*]
+```
+
+urgency=high → 當前序列中下一步改為 suggested_next（而非計劃中的下一步）；完成後繼續原序列。
 
 ---
 
@@ -365,7 +422,7 @@ active_tensions（初始集合）：
    Step 6: hwop-si：「這個產出與已消解的張力是否一致？是否製造了新的連貫張力？」
    Step 7: hwop-ti：「給定本輪所有輸出和 interrupt_signals，tension_landscape 需要什麼改變？」
    
-   每個 Iteration Subagent 開始時：phase-preproc-wop（Type B 補償）
+   每個 Iteration Subagent 開始時：讀入 council-wop/refs/hwop-*.md（全部 hwop 工具規格）+ phase-preproc-wop（Type B 補償）
    返回：resolved_tensions + new_tensions + interrupt_signals + fi_ledger_updates
 
 4. 呼叫 Challenger Subagent（每輪，不可跳過）
@@ -499,4 +556,32 @@ Commit F 每輪 Challenger 義務
   → 張力選擇（Ni）和終止判斷（Fe 取向）均由 Executor Subagent brief call 承擔
   → 新張力探索（Ne 取向）由 Challenger Subagent 的 new_tension 輸出承擔
   → coordinator 不得自行執行上述判斷型操作
+  → 此 skill 借用榮格八維功能作為認知操作的完備分類學（種類，非過程）
+  → 顯式序列化、全八維等權、意識化協議均為 agent-native 設計
+  → tension_landscape 是對人類張力驅動認知的結構性近似；interrupt_signal 是對並發觸發的序列性近似
+
+Type B 補償標注
+  → Coordinator 架構：補償 agent 缺乏連續意識
+  → tension_landscape 的顯式維護：補償 agent 缺乏持久工作記憶
+  → interrupt_signal 的顯式欄位：補償 agent 無法真正並發（人類的對應機制是真實的並發觸發）
+  → phase-preproc-wop：補償 agent 缺乏跨域知識的持久激活
+  → Commit F 中 Executor Subagent brief call / Challenger Subagent：補償單一 agent 缺乏認知角色分離
+
+interrupt_signal 執行義務
+  → 每個 hwop-* 操作必須攜帶 interrupt_signal（即使 type:none）
+  → urgency=high 必須立即處理，不得推遲到下一個計劃步驟
+  → urgency=medium 可選擇記錄後繼續，但必須傳回 Coordinator
+
+張力驅動終止義務
+  → 終止由 executor stop_verdict + challenger continue_verdict 雙重機制判斷，不由 active_tensions 空觸發
+  → active_tensions 為空但終止條件未達 → 停止並向 user 報告（張力耗盡但核心需求未達）
+  → active_tensions 非空但終止條件已達 → 合法終止（剩餘張力不再值得追求）
+
+hwop-fi 雙置義務
+  → 每輪 Iteration 中 hwop-fi 必須執行兩次（前置 Step 2 + 後置 Step 5）
+  → 兩次均須更新 values_ledger（即使無新標記，明確標注「ledger 無更新」）
+
+八維不跨維度約束
+  → 每個認知操作由且僅由一個 hwop-* 工具執行
+  → 禁止合併呼叫；需要跨維度時拆成兩個連續步驟
 ```
