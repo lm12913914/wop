@@ -390,4 +390,62 @@ description: >
 
 ---
 
-此 Harness 的 edge 覆蓋以主觀判斷「已無新的結構性交叉」作為終止條件（枚舉依賴型完整性）。本次 compile 因 rework-principles 刪除不變量 A（agent 自評迭代設計義務）、新增核心主張（迭代由外部信號觸發，不由 agent 自評觸發），重新掃描所有 19 條 rework-principles valid edge，全部保留（邊結構不變）並更新命題以反映新的外部信號觸發模型。Rework × harness（null_edge）維持不變。總 principles 數不變（21），C(21,2)=210 配對不變。當前總計：186 條 valid edge，29 條 null edge，覆蓋 C(21,2)=210 配對。可能系統性遺漏的 edge 類型：需要三方 principles 才能表達的命題；高度不對稱的跨越結構。
+[coordinator-purity-principles × architecture-principles] CP 作為原則的引入改變了 coordinator 行為約束的合法歸屬位置——引入前屬於 skill edges（不可推導），引入後屬於原則層（可推導，依 architecture-principles 不得再放 skill edges）。任何使用 coordinator 架構的 skill 在 CP 引入後必須重新評估其 edges 中的 coordinator 行為約束：可從 CP 推導者必須移除，否則違反 architecture-principles 的可推導性原則。
+
+[coordinator-purity-principles × deficiency-tracing-principles] Deficiency-tracing 對偵測到缺口的實體賦予往上游追溯的義務；CP 禁止 coordinator 執行任何涉及資訊結構判斷的操作。兩者同時成立意味著：coordinator 是架構中最早偵測到結構性缺口的位置，但被禁止承擔追溯義務——追溯必須被委派給特定角色（而非 coordinator 自行決定委派給誰，這本身亦是角色認知）。Skill 設計必須預先指定「負責追溯的角色」，而非依賴 coordinator 在執行中動態決定。
+
+[coordinator-purity-principles × intent-principles] Intent-principles 要求終止條件能在目標未達成時回答「否」；CP 禁止 coordinator 執行目標達成評估（角色認知）。兩者共同要求：終止判斷必須完全委派給角色層（如執行方的 stop_verdict），coordinator 層的任何終止判斷在結構上只能是形式清單，永遠不滿足 intent-principles 的充分性要求。Skill 若允許 coordinator 宣告終止而未取得角色層的目標達成同意，至少違反其中一個原則。
+
+[coordinator-purity-principles × oracle-principles] Oracle-principles 定義 oracle gap 為「agent 結構性感知不到的事物」；CP 將整個角色認知域從 coordinator 的感知範圍中排除。因此，coordinator 的 oracle domain 比一般 agent 大——除標準感知邊界外，所有需要角色認知才能解答的問題（路由選擇的品質判斷、輸出內容的充分性評估）均屬 coordinator 的 oracle gap。不同時讀入 CP 設計的 oracle decl，結構性地漏掉這一整類 coordinator 特有的感知盲區。
+
+[coordinator-purity-principles × perspective-principles] 看似結構性的路由決策（CP legal）若嵌入了視角假設（「此情境更適合收斂型角色」），該決策就不再是純結構性操作——它是隱性的角色認知。Perspective-principles 要求視角假設顯式化；CP 要求 coordinator 只做結構性操作。兩者共同定義了「結構性路由」的更精確邊界：路由決策必須是視角中性的（不嵌入視角假設），若路由的合理性依賴視角判斷，該判斷必須預先在 skill 設計中被指定為角色的職責，而非由 coordinator 在執行中隱性承擔。
+
+[coordinator-purity-principles × scope-matching-principles] Scope-matching 要求 coordinator 理解每個角色的認知需求以正確縮窄 context；CP 禁止 coordinator 執行角色認知（包括評估角色認知需求）。兩者共同要求：context 範疇規格必須在 skill 設計時作為常數預先指定，不得由 coordinator 在執行中動態判斷。Coordinator 的 context routing 只能依循預先指定的範疇規格執行（結構性），不能在執行中根據情境判斷「這個角色此刻需要什麼」（角色認知）。
+
+[coordinator-purity-principles × sparse-principles] Sparse-principles 的有效探索空間評估，在 coordinator 約束域中必須在架構層而非操作層進行：coordinator 執行角色認知「開放的空間」是讓多角色架構退化為偽裝成多角色的單一 agent，而非真正擴大有效探索。僅憑 sparse-principles 的操作層評估，coordinator 約束看起來可以在「效率」訴求下被移除；CP 提供架構層評估標準，揭示這些探索空間是「讓架構失去其存在理由的路徑」，不是有效探索。兩者缺一，sparse 評估可能錯誤通過 coordinator 越界操作。
+
+---
+
+[independent-rederivation-principles × commit-principles] IR 要求過程性驗證（執行了獨立重推導），但 commit-principles 禁止在 commit 中描述執行過程。合法的表達是將 IR 的結果表示為輸出屬性（「結論具備獨立可重現性」）並在 edges/intent 中指定 IR 為該屬性的驗證標準。兩者缺一：僅有 commit-principles，設計者可能將 IR 整個省略（只要結論看起來穩定即可宣告屬性）；僅有 IR，設計者可能寫出執行路徑型 commit（「已跑 IR」）。同時讀入才能看到：IR 的驗證機制屬於 skill edges，其結果屬於 commit 輸出屬性，兩個位置各司其職。
+
+[independent-rederivation-principles × deficiency-tracing-principles] Deficiency-tracing 假設缺陷可以被追溯到「資訊首次可能存在點」，並要求往上游修復。IR 發散揭示一種特殊類型的缺陷：結論不穩定性，其根源不在資訊層次，而在過程設計層次（過程污染了結論）。兩者同時成立才能看到：deficiency-tracing 需要擴展一個新的缺陷類別——「過程 artifact 型缺陷」，其追溯方向是過程設計（隔離機制、錨定防護），而非上游資訊。不讀 IR，deficiency-tracing 在面對結論不穩定性時系統性地指向錯誤的修復方向。
+
+[independent-rederivation-principles × oracle-principles] IR 的有效性依賴一個無法從過程內部驗證的前提：新 agent 的 context 真正未受過程影響。Oracle-principles 要求這類 agent 結構性感知不到的缺口被顯式宣告。兩者共同要求：「IR context 的獨立性」必須被宣告為 user oracle gap——由 skill 設計者或執行者（人類）確認傳遞給新 agent 的 context 未受過程污染，而非假設架構設計已自動確保了獨立性。未宣告此 oracle gap，IR 的有效性建立在一個未被驗證的前提上。
+
+[independent-rederivation-principles × perspective-principles] IR 的收斂信號只在共享的問題框架視角內有效，不等同於跨視角的普遍穩定性。Perspective-principles 要求視角假設顯式化。兩者共同要求：每次 IR 宣告穩定性時，必須同時宣告「在何種問題框架視角下穩定」——而非宣告絕對穩定。若問題框架本身是辯論的產物（過程 artifact 候選），IR 還必須包含框架層級的穩定性驗證，而非只驗證在給定框架內的結論穩定性。
+
+[independent-rederivation-principles × scope-matching-principles] IR 要求新 agent 不接收過程歷史（保獨立性）；scope-matching 要求 agent 的 context 範疇與認知需求匹配。兩者共同要求在 IR 設計中區分兩類資訊：「過程污染型資訊」（辯論立場、協商妥協、框架選擇）不得傳入新 agent；「問題澄清型資訊」（對原始問題的事實說明，與過程無關）必須傳入以滿足 scope-matching。不加區分地「清空所有過程資訊」違反 scope-matching；不加區分地「保留所有辯論資訊」違反 IR。兩者缺一，設計者無法識別這個必要的二分類。
+
+[independent-rederivation-principles × sparse-principles] Sparse-principles 的「是否需要此約束」評估，在 IR 上不能在個別結論層級應用——因為評估「此結論是否需要 IR」本身需要 IR 提供的資訊（結論是否是過程 artifact？）。Sparse 對 IR 的正確應用層級是 skill 設計層（「此 skill 的結論是否系統性地依賴多方辯論過程？」），而非執行層（「此次特定結論看起來是否需要驗證？」）。執行層的 sparse 應用讓 IR 在最需要時被跳過；設計層的 sparse 應用讓 IR 在結構上需要時被系統性地包含。
+
+---
+
+[asymmetric-termination-principles × intent-principles] AT 的非對稱授權只在審查方使用目標導向（而非清單導向）的終止標準時才是結構性安全的。Intent-principles 要求終止條件能回答「否」；AT 賦予審查方更高的覆蓋權重。兩者共同要求：設計使用 AT 的 skill 時，審查方的終止標準必須先通過 intent-principles 驗收（能回答「否」的目標導向標準），而非只設計「雙方均同意」的對稱性要求。若審查方的標準本身是清單導向，AT 的非對稱性將清單型延伸的優先級放大到比目標型終止更高——這不是 AT 提供的保護，而是 AT 放大了 intent 失效。
+
+[asymmetric-termination-principles × oracle-principles] AT 的非對稱覆蓋規則假設雙方均有獨立且充分的判斷作為依據——即不同意來自不同的有效視角，而非來自一方不確定。Oracle-principles 要求當 agent 結構性無法確定某判斷時，升格外部確認。兩者共同定義兩種不同意情境：真實分歧（雙方均有確定判斷，適用 AT 規則）vs. 不確定性不同意（一方或雙方不確定，應升格 user oracle 而非應用 AT）。未同時讀入兩者，「審查方說 continue」可能是真實判斷，也可能是「我不確定要 stop，所以繼續」——AT 對兩種情況應用相同規則，oracle-principles 要求不確定性情況被識別並升格。
+
+[asymmetric-termination-principles × perspective-principles] AT 的代價非對稱論據（提前終止不可逆 > 多一輪有界代價）在特定視角下成立，而非對所有情境普遍成立。Perspective-principles 要求此視角假設被顯式宣告。使用 AT 的 skill 必須在設計時宣告其成立的前提視角（如：「在探索完整性優先於執行效率的情境下」），讓使用者能判斷當前任務情境是否滿足 AT 的適用前提，而非預設 AT 的代價非對稱論據普遍適用。
+
+[asymmetric-termination-principles × rework-principles] AT 的非對稱覆蓋機制與 rework-principles 的外部信號觸發要求共同確定：審查方必須在架構上「外部於」執行方（結構性隔離），其 continue 信號才具備觸發延伸的合法性。同一 agent 或同一 coordinator 下的兩個內部判斷，即使一個扮演「審查」角色，其 continue 信號不構成 rework 定義的外部信號。AT + rework 共同要求：實現審查方時必須使用結構性獨立的 subagent（而非 coordinator 內部判斷），否則 AT 的延伸觸發違反 rework。
+
+---
+
+[scope-rejection-principles × oracle-principles] SR 的升格路徑（分類爭議無法內部解決時升格外部確認）要求此類情境在 skill 設計時被預先宣告為 user oracle gap。Oracle-principles 確立：oracle gap 必須在設計時宣告，不能在執行中臨時發現。兩者共同要求：任何使用挑戰/回應架構的 skill 必須在 oracle decl 中明確宣告「分類爭議升格」為 user oracle 觸發條件——SR 提供升格義務，oracle-principles 確立該義務在設計時的宣告形式。缺少 oracle 宣告，SR 的升格義務有法但無道。
+
+[scope-rejection-principles × perspective-principles] SR 的挑戰方驗證機制假設挑戰方持有足夠獨立的視角以偵測不合法的分類。但當挑戰方與被挑戰方共享相同的範疇邊界視角假設時，驗證成為同質視角的循環確認，不是真正的獨立核查。Perspective-principles 要求範疇邊界定義（「什麼算框架層，什麼算執行層」）被顯式宣告為視角前提，而非內嵌為共識。SR 的驗證機制若沒有這個顯式視角前提，只能偵測到跨視角明顯錯誤的分類，無法偵測共享視角內部的分類偏誤。
+
+[scope-rejection-principles × validation-principles] SR 的 classification_agreed 機制實現了 validation-principles 的正向驗收（有不合法分類時被捕捉）；但 validation-principles 的反向方向要求：確保 in-scope 挑戰不被錯誤地通過為 out-of-scope。SR 內部無法完全保證這個反向方向——當雙方共享視角偏誤時，錯誤分類會靜默通過。兩者共同定義 SR 的完整驗收：SR 機制本身覆蓋了過程內部的正向方向；反向方向的充分性需要外部視角驗收（user oracle），不能只依賴 classification_agreed 的形式存在。
+
+---
+
+[coordinator-purity-principles × independent-rederivation-principles] IR 需要 context 獨立性判斷（區分「過程污染型」vs.「問題澄清型」資訊）；CP 禁止 coordinator 執行此類內容判斷。兩者共同要求：IR 所需的 context 規格必須在 skill 設計時以常數形式預先確定（設計者的角色認知），不能交由 coordinator 在執行中動態判斷。Coordinator 的 IR 設置職責僅限於依照預先指定的 context 規格進行結構性路由，不得在執行中判斷「此資訊是否屬於過程污染」。
+
+[coordinator-purity-principles × asymmetric-termination-principles] AT 的審查方覆蓋權威，依賴審查方接收到完整且正確的狀態資訊；CP 禁止 coordinator 在執行中評估狀態完整性（那是角色認知）。兩者共同要求：傳遞給審查方的狀態格式和完整性標準必須在 skill 設計時被預先指定為可驗證的結構性規格，讓 coordinator 能做「格式是否符合規格」的結構驗證（CP legal），而非「資訊是否足以判斷」的內容評估（CP illegal）。未預先指定狀態規格，AT 的覆蓋權威建立在 coordinator 無法合法保證的資訊完整性前提上。
+
+[independent-rederivation-principles × asymmetric-termination-principles] AT 的延伸機制改變了 IR 的驗證對象（更多輪次的辯論產生更不同的結論，且可能更深度錨定）。兩者共同要求：使用 AT + IR 的 skill 必須在設計時明確指定 IR 的觸發點與 AT 的關係：IR 是否在 AT 延伸週期之外的固定點執行（AT 無法推遲 IR），或 IR 在 AT 終止後才執行（AT 可能改變 IR 驗證的結論版本）。未指定此關係，AT 和 IR 在同一 skill 中各自成立，但其交互作用不確定，可能讓 IR 驗證了一個 AT 意外延伸產生的更深度錨定版本。
+
+[asymmetric-termination-principles × scope-rejection-principles] AT 的合法終止條件（雙方均同意 stop）和 SR 的未解決分類爭議升格義務，可以同時存在——此時兩個原則各自有效但指向不同的操作。正確的操作序列由兩者共同定義：SR 的分類爭議升格（或解決）是 AT 合法終止的前置條件；AT 不能被用來「終止過」未解決的 SR 爭議。使用 AT + SR 的 skill 必須在 completeness-termination 中明確：「雙方均同意 stop，且所有分類爭議均已解決或升格」才構成合法終止，不可將兩個條件分開判斷。
+
+---
+
+此 Harness 的 edge 覆蓋以主觀判斷「已無新的結構性交叉」作為終止條件（枚舉依賴型完整性）。本次 compile 新增 4 個 principles（coordinator-purity-principles、independent-rederivation-principles、asymmetric-termination-principles、scope-rejection-principles），掃描 90 個新配對（4 新 × 21 既有 + C(4,2)=6 新兩兩），產出 24 valid_edge 及 66 null_edge。例外子句掃描通過（全部 24 條命題無縮小適用範圍的限定語）。Ratchet 比較 N/A（90 個新配對均為初次建立）。總 principles 數更新為 25，C(25,2)=300 配對。當前總計：210 條 valid edge，95 條 null edge，覆蓋 C(25,2)=300 配對。可能系統性遺漏的 edge 類型：需要三方 principles 才能表達的命題；高度不對稱的跨越結構。
