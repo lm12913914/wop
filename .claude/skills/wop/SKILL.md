@@ -469,6 +469,7 @@ compile-wop        → 整合所有 principles，產出 lens
 renovate-wop       → 對現有 skill 進行乾淨 context 翻新，保存所有能力
 coverage-wop       → 不變量空間補全掃描（輸出屬性維度矩陣枚舉）
 phase-preproc-wop  → 給定 Phase brief，動態讀取 lens 並選出相關 edges，讀取引用的 principles，產出 phase 可操作指令
+intake-wop         → 歸納進料前端：把工作落地缺口轉成缺口卡（task-gap→WOP，ground-wop 的對偶）；必須直接呼叫，絕不可透過 ground-wop（Mode B 自答會反掉其經驗進料口）
 ```
 
 **新增基礎建設工具時**：此清單與 `wop-submit.sh` 排除清單須同步更新——skill-creator-wop Commit 8 已內建此義務，由建立 skill 的流程保證。
