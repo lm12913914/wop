@@ -1,6 +1,6 @@
 ---
 name: intake-wop
-description: "WOP 的歸納進料前端。把使用者剛察覺的一個真實工作落地缺口，轉成一張結構完整的「缺口卡」{現象學, 候選 commit, 首次可能存在點, 路由裁定}，使該缺口直接成為可餵入 WOP 發展的材料。與 ground-wop 成對偶：ground-wop 是 WOP→task（演繹投影下去），intake-wop 是 task-gap→WOP（歸納經驗升上來）。觸發時機：察覺到一個 agent 協作／工作落地缺口，想把它變成 WOP 材料，而非靠人腦慢慢反推。"
+description: "WOP 的歸納進料前端。把使用者剛察覺的一個真實工作落地缺口，轉成一張結構完整的「缺口卡」{現象學, 候選 commit, 首次可能存在點, 路由裁定, 建議自動化路徑}，使該缺口直接成為可餵入 WOP 發展的材料。與 ground-wop 成對偶：ground-wop 是 WOP→task（演繹投影下去），intake-wop 是 task-gap→WOP（歸納經驗升上來）。觸發時機：察覺到一個 agent 協作／工作落地缺口，想把它變成 WOP 材料，而非靠人腦慢慢反推。"
 ---
 
 # intake-wop
@@ -8,7 +8,7 @@ description: "WOP 的歸納進料前端。把使用者剛察覺的一個真實�
 ## Intent
 
 對使用者剛察覺的**一個**工作落地缺口，產出一張結構完整的「缺口卡」——
-`{ 現象學, 候選 commit(s), 首次可能存在點, 路由裁定 }`——
+`{ 現象學, 候選 commit(s), 首次可能存在點, 路由裁定, 建議自動化路徑 }`——
 使該缺口從「一團工作挫折感」轉為 WOP 母語材料，可直接餵入 WOP 發展。
 
 **成功條件**：使用者讀完卡，能認出「這就是我剛才那個缺口，而且它現在已是輸出屬性語言」，且每一條候選不變量都帶有一個三型路由裁定（使用缺口／可推導不新建／新材料）。
@@ -51,9 +51,9 @@ WOP 既有發展只有演繹腿（往自洽收斂），缺一條歸納進料腿�
 
 ## Commits
 
-**主類型宣告：Sequential Chain（五階段轉換）＋ Output Property（跨階段品質宣告）**
+**主類型宣告：Sequential Chain（六階段轉換）＋ Output Property（跨階段品質宣告）**
 
-intake-wop 將單一缺口經五個有序、有狀態依賴的階段轉為缺口卡（固定次數、逐階段消費前階段輸出 → SC）；五條跨階段品質不變量以 OP commits 並存宣告（AND 語義）。
+intake-wop 將單一缺口經六個有序、有狀態依賴的階段轉為缺口卡（固定次數、逐階段消費前階段輸出 → SC）；五條跨階段品質不變量以 OP commits 並存宣告（AND 語義）。
 
 ---
 
@@ -159,7 +159,7 @@ intake-wop 將單一缺口經五個有序、有狀態依賴的階段轉為缺口
 
 ### Stage E：mechanism-derivability 路由裁定（SC）
 
-**intent**：每條候選不變量已被裁為三型之一並附理由——使用缺口（既有節點已保證，標明哪個節點）／可推導（現有機制組合可達，不新建）／新材料（不可推導，標為 provisional 種子）；缺口卡至此完整。
+**intent**：每條候選不變量已被裁為三型之一並附理由——使用缺口（既有節點已保證，標明哪個節點）／可推導（現有機制組合可達，不新建）／新材料（不可推導，標為 provisional 種子）；缺口卡前四欄（現象學／候選 commit／首次可能存在點／路由裁定）完成，交 Stage F 補第五欄建議自動化路徑。
 
 **edges**：
 - 三型裁定（窮盡分割，每條落剛好一格）：
@@ -177,9 +177,39 @@ intake-wop 將單一缺口經五個有序、有狀態依賴的階段轉為缺口
 
 **completeness-termination**：缺口卡是否已含 {現象學, 候選 commit(s)（通過雙測試）, 首次可能存在點, 路由裁定}，且每條分解出的不變量各自有一型裁定（新材料皆標 provisional）？
 
-**output-compression**：N/A（chain 終點；最終輸出為完整缺口卡）
+**output-compression**：`routing:[每條不變量→{使用缺口:node|可推導|新材料:provisional}+理由]`
 
 **context-requirements**：Stage D output-compression（trace）；Stage C output-compression（cand_commits）
+
+---
+
+### Stage F：建議自動化路徑（SC・終點）
+
+**intent**：每條非「可推導不新建」的候選不變量，已配上一條建議自動化路徑 `{機制類別, 理由, 執行工具}`——使「卡產出」與「真正改變工作流」之間不再有斷縫；intake 到「建議＋交棒」為止，不執行自動化。
+
+**edges**：
+- 機制類別由（Stage D 首次可能存在點層 × Stage E 裁定）推導（tool-oracle）：
+  - principles 層 / 新材料 → 加／改 principle，執行工具 wop-modifier（過 independent-rederivation + ratchet 閘）
+  - skill 層・既有 skill 該保證卻沒（既有某 skill 的不變量空間已涵蓋此不變量）→ 改既有 skill，執行工具 skill-creator-wop（改）或 renovate-wop（翻新）
+  - skill 層・需要全新能力或流程（既有無任何 skill 涵蓋此不變量空間）→ 新建 skill，執行工具 skill-creator-wop（新建）
+  - 執行層・反覆出現（每次互動都該套）→ 常駐指令或 hook，執行工具 CLAUDE.md 常駐指令 / wop-submit.sh 型 hook
+  - 一次性・低頻 → 不自動化，記錄於 cogmem 或當下手動要求
+- 「改既有 skill vs 新建 skill」的判定用 mechanism-derivability：既有某 skill 的不變量空間能否涵蓋此不變量 → 能則改、不能則新建
+- 機制類別為 agent 推導的候選；最終選哪個機制是 user-oracle（依使用者工作流、缺口復發頻率、全域 vs 單一專案）→ 升格 user 確認
+- **執行邊界（不可越）**：intake 只輸出建議路徑並交棒給具名工具，不自己執行自動化——不寫 CLAUDE.md/hook、不改 principle/skill、不建新 skill；越界即違反。理由：執行會吃掉 wop-modifier/skill-creator 職責，並繞過新材料的 independent-rederivation + ratchet 閘
+- 「可推導不新建」裁定 → 自動化路徑標 N/A（無 repo 變更可自動化）
+
+**oracle**：最終自動化機制的選擇（依使用者工作流／缺口復發頻率／適用範圍，user-oracle）
+
+**validation**：
+- 正向：每條非「可推導」不變量均有建議路徑 {機制類別, 理由, 執行工具}；改既有 vs 新建已以 mechanism-derivability 判定；機制選擇已升格 user 確認；intake 未執行任何自動化（僅建議＋交棒）
+- 反向：若任一條缺建議路徑、改vs新建未判定、未升格 user 即定機制、或 intake 自行執行了自動化，則此 stage 未通過
+
+**completeness-termination**：每條非「可推導」不變量是否均有 user 確認的建議自動化路徑，且 intake 是否未越界執行任何自動化？
+
+**output-compression**：N/A（chain 終點；最終輸出為完整缺口卡，含建議自動化路徑欄）
+
+**context-requirements**：Stage E output-compression（routing：各不變量裁定 + 節點）；Stage D output-compression（trace：各不變量首次可能存在點層）
 
 ---
 
@@ -205,7 +235,7 @@ intake-wop 將單一缺口經五個有序、有狀態依賴的階段轉為缺口
 
 ### OP-3：缺口語義保存（保存型 / L6）
 
-**intent**：五階段轉換全程保存「同一個缺口」的語義——最終卡仍是關於 Stage A 那個使用者察覺到的缺口，未在轉換中漂移成另一個問題。
+**intent**：六階段轉換全程保存「同一個缺口」的語義——最終卡仍是關於 Stage A 那個使用者察覺到的缺口，未在轉換中漂移成另一個問題。
 
 **validation**：
 - 正向：最終卡的缺口與 phenom 為同一缺口（user 可認領）
@@ -215,11 +245,11 @@ intake-wop 將單一缺口經五個有序、有狀態依賴的階段轉為缺口
 
 ### OP-4：分解分散完整（分散計量型 / L7）
 
-**intent**：缺口分解出的**每一條**不變量各自帶完整的 {首次可能存在點, 路由裁定 + 理由}；不接受數量集中（一條詳盡、其餘空）。
+**intent**：缺口分解出的**每一條**不變量各自帶完整的 {首次可能存在點, 路由裁定 + 理由, 建議自動化路徑（可推導裁定則 N/A）}；不接受數量集中（一條詳盡、其餘空）。
 
 **validation**：
-- 正向：∀ 分解不變量：各自有 1 個首次可能存在點 + 1 個裁定 + 理由
-- 反向：若存在某條分解不變量缺首次可能存在點或裁定，則此 OP 失效
+- 正向：∀ 分解不變量：各自有 1 個首次可能存在點 + 1 個裁定 + 理由 + 1 條建議自動化路徑（可推導為 N/A）
+- 反向：若存在某條分解不變量缺首次可能存在點、裁定、或（非可推導者）建議自動化路徑，則此 OP 失效
 
 ---
 
@@ -243,7 +273,7 @@ intake-wop 將單一缺口經五個有序、有狀態依賴的階段轉為缺口
   → 已登記於 wop/SKILL.md 基礎建設工具清單（wop-submit.sh 部署版無 rule 2 排除清單，N/A）
 
 階段序列約束
-  → A → B → C → D → E 依序，逐階段消費前階段 output-compression，不得跳階或亂序
+  → A → B → C → D → E → F 依序，逐階段消費前階段 output-compression，不得跳階或亂序
   → 每階段起始呼叫 phase-preproc-wop，傳入該階段 brief，取得相關 lens edges 用於本階段判斷
 
 A-source 義務（與 ground-wop 的分界）
@@ -252,11 +282,17 @@ A-source 義務（與 ground-wop 的分界）
 
 依賴工具
   → phase-preproc-wop（每階段第一動作）/ elicit-wop（Stage A 提問框架）/
-    deficiency-tracing（Stage D 概念）/ mechanism-derivability（Stage E 概念）
+    deficiency-tracing（Stage D 概念）/ mechanism-derivability（Stage D「改既有 vs 新建」與 Stage E 概念）
+
+Stage F 交棒目標（intake 只建議、不呼叫、不執行）
+  → wop-modifier（principles 層）/ skill-creator-wop（改或新建 skill）/ renovate-wop（翻新既有 skill）/
+    CLAUDE.md 常駐指令 / hook / cogmem——這些是 user 拿卡去執行自動化的工具，不是 intake 的依賴
+  → intake 產出「建議自動化路徑」欄後即終止；按下去由 user 決定並用上述工具執行
 
 不持久化覆蓋
   → 輸出為缺口卡，交付 user；不覆蓋任何既有檔案，無 ratchet 對照需求
-  → 「新材料」種子的入庫（改 repo）由 user 另行透過 wop-modifier 處理，不在本 skill 範圍
+  → 「新材料」種子的入庫、以及任何自動化的實際執行（改 repo／寫 CLAUDE.md／建 hook），
+    均由 user 另行透過具名工具處理，不在本 skill 範圍
 
 默會殘渣邊界
   → 只捕捉結構位點（instantiate 哪條 principle / implies 哪條不變量）
