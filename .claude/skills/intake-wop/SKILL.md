@@ -1,6 +1,6 @@
 ---
 name: intake-wop
-description: "WOP 的歸納進料前端。把使用者剛察覺的一個真實工作落地缺口，轉成一張結構完整的「缺口卡」{現象學, 候選 commit, 首次可能存在點, 路由裁定, 建議自動化路徑}，使該缺口直接成為可餵入 WOP 發展的材料。與 ground-wop 成對偶：ground-wop 是 WOP→task（演繹投影下去），intake-wop 是 task-gap→WOP（歸納經驗升上來）。觸發時機：察覺到一個 agent 協作／工作落地缺口，想把它變成 WOP 材料，而非靠人腦慢慢反推。"
+description: "WOP 的歸納進料前端。把使用者剛察覺的一個真實工作落地缺口，轉成一張結構完整的「缺口卡」{現象學, 候選 commit, 首次可能存在點, 路由裁定, 建議自動化路徑}，使該缺口直接成為可餵入 WOP 發展的材料。與 attune-wop 配對：intake 是「學」的那半（缺口→指南針），attune 是「用」的那半（指南針下執行）；intake 把真實經驗（task-gap）歸納升成 WOP 材料。觸發時機：察覺到一個 agent 協作／工作落地缺口，想把它變成 WOP 材料，而非靠人腦慢慢反推。"
 ---
 
 # intake-wop
@@ -62,7 +62,7 @@ intake-wop 將單一缺口經六個有序、有狀態依賴的階段轉為缺口
 **intent**：缺口的現象學已被捕捉並經 user 確認忠實——包含「當時想做什麼／agent 做了什麼／我為何不敢信或要校正」，趁感覺與記憶未衰退時固定下來。
 
 **edges**：
-- 容許 user 講不清楚（像 explain-wop）；agent 借 elicit-wop 提問框架把模糊的工作挫折逼成可記錄的現象學，但**答案由 user 提供（A-source），不得 agent 自答**——這是本 skill 與 ground-wop Mode B 的根本分界
+- 容許 user 講不清楚（像 explain-wop）；agent 借 elicit-wop 提問框架把模糊的工作挫折逼成可記錄的現象學，但**答案由 user 提供（A-source），不得 agent 自答**——絕不以訓練先驗靜默填補
 - 只捕捉結構位點所需的現象學，運動技能（措辭、憑感覺抓的時機）記為「默會殘渣」另置，不進入後續階段
 
 **oracle**：現象學捕捉忠實度（見 Oracle Decl）
@@ -274,16 +274,16 @@ intake-wop 將單一缺口經六個有序、有狀態依賴的階段轉為缺口
 
 ```
 基礎建設層宣告
-  → intake-wop 是基礎建設工具，直接呼叫，不透過 ground-wop
-  → 結構性理由：ground-wop Mode B 的「agent 自答」會把本 skill 的經驗進料口（A-source）
-    換成訓練自答（B-source），徹底反掉 skill 存在理由——而「WOP 發展與真實工作脫節」正是本 skill 要治的問題
-  → 已登記於 wop/SKILL.md 基礎建設工具清單（wop-submit.sh 部署版無 rule 2 排除清單，N/A）
+  → intake-wop 是基礎建設工具，直接呼叫；commits 本身即規格
+  → 結構性理由：本 skill 的經驗進料口必須是 A-source（user 提供），不得用訓練先驗自答——
+    否則「WOP 發展與真實工作脫節」這個它要治的病會原樣復發
+  → 已登記於 wop/SKILL.md 基礎建設工具清單
 
 階段序列約束
   → A → B → C → D → E → F 依序，逐階段消費前階段 output-compression，不得跳階或亂序
   → 每階段起始呼叫 phase-preproc-wop，傳入該階段 brief，取得相關 lens edges 用於本階段判斷
 
-A-source 義務（與 ground-wop 的分界）
+A-source 義務
   → Stage A 現象學由 user 提供，agent 不得自答；elicit-wop 提問框架只用來把模糊缺口逼成可記錄形式
   → 此義務是 intake-wop 之所以「落地」而非「投影」的根本
 
