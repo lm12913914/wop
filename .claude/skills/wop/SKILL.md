@@ -28,18 +28,18 @@ WOP = Warrant Output Properties（保證輸出屬性）。Warrant 精確捕捉�
 2. 確認 `.claude/scripts/wop-submit.sh` 存在且 `settings.json` 已設定 UserPromptSubmit hook（lens 前置）
 3. **安裝/更新行為規則注入 hook（user-global，跨所有工作專案）**：執行
    `bash .claude/skills/_wop-rules/install-hook.sh`
-   此腳本冪等——把「讀取 `edit-rules.md` 並每輪注入」的 UserPromptSubmit hook 寫入 `~/.claude/settings.json`；
+   此腳本冪等——把「讀取 `behavioral-rules.md` 並每輪注入」的 UserPromptSubmit hook 寫入 `~/.claude/settings.json`；
    重複執行會先移除舊項再寫入最新項，因此**重新呼叫 `/wop` 會更新該 hook**（即使先前已初始化亦然）。
 4. 回報：「WOP 常駐機制已啟用（含行為規則注入；重呼叫已更新）。」
 
-> **行為規則持久化機制**：累積器 `.claude/skills/_wop-rules/edit-rules.md` 與其腳本（`inject-rules.sh` / `install-hook.sh`）
+> **行為規則持久化機制**：累積器 `.claude/skills/_wop-rules/behavioral-rules.md` 與其腳本（`inject-rules.sh` / `install-hook.sh`）
 > 都放在 skill 資料夾下，隨使用者既有的「junction skill folder 進 `~/.claude`」一起散佈。
 > `install-hook.sh` 把 user-global 注入 hook 一次性 self-install（之後零 ongoing 維護）；
-> 規則更新只需 append `edit-rules.md`（搭 junction 自動生效）。intake-wop 的 Stage F 是此累積器的填料來源。
+> 規則更新只需 append `behavioral-rules.md`（搭 junction 自動生效）。intake-wop 的 Stage F 是此累積器的填料來源。
 
 > Hook 機制說明：
 > - UserPromptSubmit hook（專案內，`wop-submit.sh`）：每輪注入 lens 前置——lens 尚未讀入時必須先呼叫 lens skill（阻斷性）
-> - UserPromptSubmit hook（user-global，`inject-rules.sh`）：每輪注入 `edit-rules.md` 累積的行為規則，跨所有工作專案生效
+> - UserPromptSubmit hook（user-global，`inject-rules.sh`）：每輪注入 `behavioral-rules.md` 累積的行為規則，跨所有工作專案生效
 > - 執行非基礎建設的 WOP skill 時以 ground-wop Mode B 為預設；基礎建設工具直接呼叫，不透過 ground-wop
 > - Flag file `.claude/.wop-active` 存在時專案內 hook 才注入；呼叫此 skill 即視為啟用。
 
