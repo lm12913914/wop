@@ -373,7 +373,7 @@ skill-creator-wop 有 9 個執行階段，各階段有明確的狀態輸入/輸�
 
 ### Commit 6：四欄位組裝與 Oracle Decl / Edges 定義
 
-**intent**：skill 文件具備四個完整欄位（intent、oracle_decl、commits、edges），且 Oracle Decl 與 Edges 欄位已定義完整——Oracle Decl 涵蓋所有 agent 結構性感知不到的 user oracle 缺口，Edges 包含所有跨 commit 的執行約束；不存在任何欄位缺失或已路由 lens edge 無對應保護的空洞。
+**intent**：skill 文件具備四個完整欄位（intent、oracle_decl、commits、edges），且 Oracle Decl 與 Edges 欄位已定義完整——Oracle Decl 涵蓋所有 agent 結構性感知不到的 user oracle 缺口，Edges 包含所有跨 commit 的執行約束；不存在任何欄位缺失或已路由 lens edge 無對應保護的空洞；且文件不含任何依賴建造對話才能解析的 context-bound 引用（clean-context 自含）。
 
 **edges**：
 - Oracle Decl 定義：
@@ -393,6 +393,14 @@ skill-creator-wop 有 9 個執行階段，各階段有明確的狀態輸入/輸�
 - Lens 效果可辨識性驗證：agent 掃描已路由的 lens edges，逐條確認在 skill 文件中是否有對應保護；
   掃描為 tool oracle，是否已成立為 user oracle；
   若某 lens edge 無對應保護 → 補入對應欄位 → 重新確認此 edge 效果已可辨識，再繼續下一條
+- 自含性掃描（context-bound 引用偵測；clean-context 自含性義務）：
+  四欄位組裝成文後，逐一掃描文件中的詞與指涉，對每一個問：
+  「未持有建造時對話的 clean-context agent，能否僅憑此文件本身 + WOP 既有節點解析這個詞的指涉？」
+  - 不能（指涉建造對話的產物、臨時命名、未定義的隱喻或外語 jargon）
+    → context-bound 懸空引用，必須就地改為自含表述（自含定義 / 自含範例 / 替換為既有節點的標準術語）後重掃
+  - 能 → 通過
+  根據：skill 在 clean context 執行（架構層），文件對建造對話的任何依賴在未來呼叫時都是懸空引用；
+  此掃描為 tool oracle（agent 可自行判斷指涉能否解析），不需 user 確認
 - 四欄位缺任一，此 commit 未通過——不接受「先輸出部分再補完」
 - Commits 欄位起首必須以固定格式顯式宣告主類型
 - 所有 output property commits 之間必須為 AND 語義，不接受 OR 或優先序語義
@@ -402,12 +410,12 @@ skill-creator-wop 有 9 個執行階段，各階段有明確的狀態輸入/輸�
 - 四欄位組合後是否有隱含的設計缺口（整體感知盲區，不歸屬於任何單一 commit）
 
 **validation**：
-- 正向：四欄位齊全；Commits 欄位起首有主類型宣告；Oracle Decl 已獲 user 確認邊界；Edges 已獲 user 確認；每條已路由 lens edge 均在文件中可辨識
-- 反向：若任一欄位缺失、主類型未宣告、oracle 邊界未 user 確認、或有任一 lens edge 在文件中無對應保護，則此 commit 未通過
+- 正向：四欄位齊全；Commits 欄位起首有主類型宣告；Oracle Decl 已獲 user 確認邊界；Edges 已獲 user 確認；每條已路由 lens edge 均在文件中可辨識；文件已通過自含性掃描（無 context-bound 懸空引用）
+- 反向：若任一欄位缺失、主類型未宣告、oracle 邊界未 user 確認、有任一 lens edge 在文件中無對應保護、或文件含未解析的 context-bound 引用（指涉建造對話產物／臨時命名／未定義隱喻或 jargon），則此 commit 未通過
 
-**completeness-termination**：四欄位是否齊全，Oracle Decl 與 Edges 是否已獲 user 確認，且所有已路由 lens edge 的效果在文件中是否均可辨識？
+**completeness-termination**：四欄位是否齊全，Oracle Decl 與 Edges 是否已獲 user 確認，所有已路由 lens edge 的效果在文件中是否均可辨識，且文件是否已通過自含性掃描（無 context-bound 懸空引用）？
 
-**output-compression**：`fields:intent✓ oracle_decl✓ commits✓ edges✓ main_type:[類型] lens_verified:[通過|gaps:[清單]]`
+**output-compression**：`fields:intent✓ oracle_decl✓ commits✓ edges✓ main_type:[類型] lens_verified:[通過|gaps:[清單]] self_contained:[通過|fixed:N處]`
 
 **context-requirements**：Commit 3 output-compression（passed + summaries + arch）；Commit 4 output-compression（new_commits，coverage-wop 補入的 commits）；Commit 5 output-compression（context_clean，確認有狀態依賴架構的狀態傳遞已驗收）；Commit 1 output-compression（framing 邊界）
 
