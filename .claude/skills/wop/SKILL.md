@@ -22,18 +22,26 @@ WOP = Warrant Output Properties（保證輸出屬性）。Warrant 精確捕捉�
 
 ## 初始化
 
-呼叫 `/wop` 時，執行以下步驟：
+呼叫 `/wop` 時，執行以下步驟（**步驟 1-3 每次呼叫都重跑，達成「重新呼叫即更新」，不因先前已初始化而跳過**）：
 
-1. 建立 flag file：`touch .claude/.wop-active`（啟用 hook 機制）
-2. 確認 `.claude/scripts/wop-submit.sh` 存在且 `settings.json` 已設定 UserPromptSubmit hook
-3. 回報：「WOP 常駐機制已啟用。」
-4. 若 flag file 已存在，跳過，繼續執行使用者的指令。
+1. 建立/確認 flag file：`touch .claude/.wop-active`（啟用專案內 lens hook）
+2. 確認 `.claude/scripts/wop-submit.sh` 存在且 `settings.json` 已設定 UserPromptSubmit hook（lens 前置）
+3. **安裝/更新行為規則注入 hook（user-global，跨所有工作專案）**：執行
+   `bash .claude/skills/_wop-rules/install-hook.sh`
+   此腳本冪等——把「讀取 `edit-rules.md` 並每輪注入」的 UserPromptSubmit hook 寫入 `~/.claude/settings.json`；
+   重複執行會先移除舊項再寫入最新項，因此**重新呼叫 `/wop` 會更新該 hook**（即使先前已初始化亦然）。
+4. 回報：「WOP 常駐機制已啟用（含行為規則注入；重呼叫已更新）。」
+
+> **行為規則持久化機制**：累積器 `.claude/skills/_wop-rules/edit-rules.md` 與其腳本（`inject-rules.sh` / `install-hook.sh`）
+> 都放在 skill 資料夾下，隨使用者既有的「junction skill folder 進 `~/.claude`」一起散佈。
+> `install-hook.sh` 把 user-global 注入 hook 一次性 self-install（之後零 ongoing 維護）；
+> 規則更新只需 append `edit-rules.md`（搭 junction 自動生效）。intake-wop 的 Stage F 是此累積器的填料來源。
 
 > Hook 機制說明：
-> - UserPromptSubmit hook：每輪開始前注入條件（`wop-submit.sh`）
->   1. lens 尚未讀入時，必須先呼叫 lens skill（阻斷性）
->   2. 執行非基礎建設的 WOP skill 時，以 ground-wop Mode B 為預設（elicit-wop 仍運行，問題由 agent 依訓練知識自答；結構覆蓋效益完整保留）；user 明確指定 Mode A 時 elicit-wop 問題改由 user 回答。基礎建設工具（skill-creator-wop / think-wop / internal-think-wop / compile-wop / renovate-wop / coverage-wop）直接呼叫，不透過 ground-wop
-> - Flag file `.claude/.wop-active` 存在時 hook 才注入；呼叫此 skill 即視為啟用。
+> - UserPromptSubmit hook（專案內，`wop-submit.sh`）：每輪注入 lens 前置——lens 尚未讀入時必須先呼叫 lens skill（阻斷性）
+> - UserPromptSubmit hook（user-global，`inject-rules.sh`）：每輪注入 `edit-rules.md` 累積的行為規則，跨所有工作專案生效
+> - 執行非基礎建設的 WOP skill 時以 ground-wop Mode B 為預設；基礎建設工具直接呼叫，不透過 ground-wop
+> - Flag file `.claude/.wop-active` 存在時專案內 hook 才注入；呼叫此 skill 即視為啟用。
 
 ---
 

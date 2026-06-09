@@ -194,14 +194,16 @@ intake-wop 將單一缺口經六個有序、有狀態依賴的階段轉為缺口
 - 機制類別由（Stage E 裁定 × Stage D 層）推導（tool-oracle）：
   - **① 使用缺口 / ③ 可推導・不自發 → 需顯式錨定**（兩者功能相同：答案在 WOP 裡但不會被自發觸發）：
       跨原則 WOP 結構 → 補 lens edge（執行工具 compile-wop）；
-      每次該套的行為規則 → 硬注入 hook（PreToolUse / UserPromptSubmit），優於軟記憶
+      每次該套的**行為規則** → **append 到 WOP 行為規則累積器** `.claude/skills/_wop-rules/edit-rules.md`
+        （由 /wop self-install 的 user-global hook 每輪注入、跨所有工作專案、零 ongoing 維護）——行為規則的預設持久化通道
   - **② 可推導・自發 → 不自動化**（agent 會自發走，無需錨定）
   - **④ 新材料** → principles 層：wop-modifier（過 IR+ratchet）；skill 層：skill-creator-wop（改既有／新建，依 mechanism-derivability）或 renovate-wop
-  - **⑤ 非 WOP 材料** → 工作流層，不入 repo：使用者級設定（hook / ~/.claude）優於專案 CLAUDE.md
-- **持久化可靠度階梯**（選機制時參照）：專案 CLAUDE.md（軟・綁專案）＜ 使用者 ~/.claude/CLAUDE.md（軟・全域）＜ 使用者級 hook（硬・全域，保證每次注入）。需求是「每次都要、不能漏」→ 選 hook（同 WOP lens 自身的 wop-submit.sh 吃法）
+  - **⑤ 非 WOP 材料** → 工作流層，不入 repo：行為類同樣可 append 累積器；非行為類用使用者級設定
+- **持久化可靠度階梯**（選機制時參照）：專案 CLAUDE.md（軟・綁專案）＜ 使用者 ~/.claude/CLAUDE.md（軟・全域）＜ 使用者級 hook（硬・全域）＜ **WOP 行為規則累積器**（`edit-rules.md`，搭 skill-junction 散佈 + /wop self-install hook 注入 — 硬・全域・**零 ongoing 維護**，行為規則最優）。需求是「零維護 + 自動」→ 選累積器
 - 「④ 改既有 skill vs 新建 skill」的判定用 mechanism-derivability：既有某 skill 的不變量空間能否涵蓋此不變量 → 能則改、不能則新建
 - 機制類別為 agent 推導的候選；最終選哪個機制是 user-oracle（依使用者工作流、缺口復發頻率、全域 vs 單一專案、軟/硬需求）→ 升格 user 確認
-- **執行邊界（不可越）**：intake 只輸出建議路徑並交棒給具名工具，不自己執行自動化——不寫 CLAUDE.md/hook、不改 principle/skill、不建新 skill、不跑 compile-wop；越界即違反。理由：執行會吃掉 wop-modifier/skill-creator/compile-wop 職責，並繞過新材料的 independent-rederivation + ratchet 閘
+- **執行邊界（不可越，唯一例外見下）**：intake 只輸出建議路徑並交棒給具名工具，不自己執行自動化——不寫 CLAUDE.md、不改 principle/skill、不建新 skill、不跑 compile-wop；越界即違反（理由：執行會吃掉 wop-modifier/skill-creator/compile-wop 職責，並繞過新材料的 IR + ratchet 閘）
+- **唯一允許的執行**：經 user 確認後，append 行為規則到 `edit-rules.md`（純資料檔，非 principle/skill，不過 IR/ratchet）——此 append 不算越界，是 Stage F 的合法落地動作（類比 cogmem 寫入）
 - 「② 可推導・自發」裁定 → 自動化路徑標 N/A（無需錨定）
 
 **oracle**：最終自動化機制的選擇（依使用者工作流／缺口復發頻率／適用範圍，user-oracle）
@@ -289,10 +291,12 @@ A-source 義務（與 ground-wop 的分界）
   → phase-preproc-wop（每階段第一動作）/ elicit-wop（Stage A 提問框架）/
     deficiency-tracing（Stage D 概念）/ mechanism-derivability（Stage D「改既有 vs 新建」與 Stage E 概念）
 
-Stage F 交棒目標（intake 只建議、不呼叫、不執行）
+Stage F 交棒目標
   → wop-modifier（principles 層）/ skill-creator-wop（改或新建 skill）/ renovate-wop（翻新既有 skill）/
-    CLAUDE.md 常駐指令 / hook / cogmem——這些是 user 拿卡去執行自動化的工具，不是 intake 的依賴
-  → intake 產出「建議自動化路徑」欄後即終止；按下去由 user 決定並用上述工具執行
+    使用者級 hook / cogmem——這些 intake 只建議、不執行，由 user 拿卡去執行
+  → **唯一例外（行為規則）**：經 user 確認後 intake 可直接 append 到 `.claude/skills/_wop-rules/edit-rules.md`
+    （純資料檔；由 /wop self-install 的 user-global hook 每輪注入、跨專案、零 ongoing 維護）——這是行為規則的預設落地通道
+  → intake 產出「建議自動化路徑」欄後即終止；非行為類自動化按下去由 user 決定並用上述工具執行
 
 不持久化覆蓋
   → 輸出為缺口卡，交付 user；不覆蓋任何既有檔案，無 ratchet 對照需求
