@@ -133,11 +133,12 @@ description: >
 - 平手或無法判斷 → 維持現有版本，記錄差異
 - 若有新增 principles，確認 skill-creator-wop 已完成 index 更新
 - compile-wop 呼叫必須在 ratchet 通過且所有同步項目完成後才執行
+- **fingerprint 沉默陳舊偵測**：compile-wop 完成後，呼叫 `bash .claude/scripts/wop-check-stale.sh`，列出引用了本次變更 principle、可能因此 stale 的 skills（待重評）；把清單呈報 user，由 user 決定是否對其走 renovate-wop / intake 重評。此為事件驅動（principle 變更即觸發），非 sweep——把不喊痛的沉默陳舊轉成信號。
 **oracle**：Ratchet 內容品質維度「明確優於」判斷（user oracle）；compile-wop 執行結果可接受性（user oracle）
 **validation**：
-- 正向：四維度比對各自顯式宣告；明確優於至少一個；其餘維度無明確退步；compile-wop 完成
-- 反向：僅完成正向而未完成反向（舊版本有效標準在新版本中得到覆蓋）→ ratchet 不通過；compile-wop 未完成不得宣告完畢
-**completeness-termination**：所有操作 principles 通過驗收、跨檔案影響已顯式宣告、ratchet 通過、skill-creator-wop 同步（若需）、compile-wop 已完成？
+- 正向：四維度比對各自顯式宣告；明確優於至少一個；其餘維度無明確退步；compile-wop 完成；fingerprint 已執行並呈報待重評清單
+- 反向：僅完成正向而未完成反向（舊版本有效標準在新版本中得到覆蓋）→ ratchet 不通過；compile-wop 未完成不得宣告完畢；fingerprint 未執行不得宣告完畢
+**completeness-termination**：所有操作 principles 通過驗收、跨檔案影響已顯式宣告、ratchet 通過、skill-creator-wop 同步（若需）、compile-wop 已完成、fingerprint 待重評清單已呈報 user？
 **output-compression**：N/A（chain 終點）
 **context-requirements**：從 Commit 3 取「修改後 principles 狀態」+ 「操作類型」+ 「待同步項目」
 

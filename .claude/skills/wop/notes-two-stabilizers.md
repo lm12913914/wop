@@ -94,5 +94,5 @@ validation 閘的有效性正比於被驗屬性的**可觀察性**（commit-prin
 
 - 工廠升級後舊產品不自動升 → renovate-wop（skill）/ compile-wop（lens）再製造，ratchet 把關（保存全能力 + 明確優於）。
 - **需求驅動的懶惰翻新**：stale 產品造成真缺口時才翻（intake → renovate）；付帳只在造成傷害時（sparse）。
-- **沉默陳舊**（不喊痛卻已劣）的殘餘風險 → 事件驅動 fingerprint：產品攜帶「依賴的 principle 版本」指紋，principle 升級即標「待重評」（付出與收穫成正比，非 sweep）。→ 待建。
+- **沉默陳舊**（不喊痛卻已劣）的殘餘風險 → 事件驅動 fingerprint（付出與收穫成正比，非 sweep）。→ **已建**：`.claude/scripts/wop-check-stale.sh`——中央存 principle 內容 hash，被呼叫時比對；hash 變了的 principle，用 grep 即時推導引用它的 skills 列為待重評。由 wop-modifier Commit 4 在改完 principle、compile 後自動呼叫，把清單呈報 user。完整性枚舉依賴型（字面引用為判據，可能漏隱式依賴/誤報提及未依賴；distributed fingerprint〔每產物顯式宣告依賴〕更精確但較重）。
 - 最小化凍結面、最大化可推導/可編譯面（architecture-principles 的「只編碼不可推導的」本身就是抗陳舊策略：編譯產物 re-compile 即繼承升級，authored 產物累積債）。
