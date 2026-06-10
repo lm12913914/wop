@@ -373,7 +373,7 @@ skill-creator-wop 有 9 個執行階段，各階段有明確的狀態輸入/輸�
 
 ### Commit 6：四欄位組裝與 Oracle Decl / Edges 定義
 
-**intent**：skill 文件具備四個完整欄位（intent、oracle_decl、commits、edges），且 Oracle Decl 與 Edges 欄位已定義完整——Oracle Decl 涵蓋所有 agent 結構性感知不到的 user oracle 缺口，Edges 包含所有跨 commit 的執行約束；不存在任何欄位缺失或已路由 lens edge 無對應保護的空洞。
+**intent**：skill 文件具備四個完整欄位（intent、oracle_decl、commits、edges），且 Oracle Decl 與 Edges 欄位已定義完整——Oracle Decl 涵蓋所有 agent 結構性感知不到的 user oracle 缺口，Edges 包含所有跨 commit 的執行約束；不存在任何欄位缺失或已路由 lens edge 無對應保護的空洞；且文件不含任何依賴建造對話才能解析的 context-bound 引用（clean-context 自含）。
 
 **edges**：
 - Oracle Decl 定義：
@@ -393,6 +393,14 @@ skill-creator-wop 有 9 個執行階段，各階段有明確的狀態輸入/輸�
 - Lens 效果可辨識性驗證：agent 掃描已路由的 lens edges，逐條確認在 skill 文件中是否有對應保護；
   掃描為 tool oracle，是否已成立為 user oracle；
   若某 lens edge 無對應保護 → 補入對應欄位 → 重新確認此 edge 效果已可辨識，再繼續下一條
+- 自含性掃描（context-bound 引用偵測；clean-context 自含性義務）：
+  四欄位組裝成文後，逐一掃描文件中的詞與指涉，對每一個問：
+  「未持有建造時對話的 clean-context agent，能否僅憑此文件本身 + WOP 既有節點解析這個詞的指涉？」
+  - 不能（指涉建造對話的產物、臨時命名、未定義的隱喻或外語 jargon）
+    → context-bound 懸空引用，必須就地改為自含表述（自含定義 / 自含範例 / 替換為既有節點的標準術語）後重掃
+  - 能 → 通過
+  根據：skill 在 clean context 執行（架構層），文件對建造對話的任何依賴在未來呼叫時都是懸空引用；
+  此掃描為 tool oracle（agent 可自行判斷指涉能否解析），不需 user 確認
 - 四欄位缺任一，此 commit 未通過——不接受「先輸出部分再補完」
 - Commits 欄位起首必須以固定格式顯式宣告主類型
 - 所有 output property commits 之間必須為 AND 語義，不接受 OR 或優先序語義
@@ -402,12 +410,12 @@ skill-creator-wop 有 9 個執行階段，各階段有明確的狀態輸入/輸�
 - 四欄位組合後是否有隱含的設計缺口（整體感知盲區，不歸屬於任何單一 commit）
 
 **validation**：
-- 正向：四欄位齊全；Commits 欄位起首有主類型宣告；Oracle Decl 已獲 user 確認邊界；Edges 已獲 user 確認；每條已路由 lens edge 均在文件中可辨識
-- 反向：若任一欄位缺失、主類型未宣告、oracle 邊界未 user 確認、或有任一 lens edge 在文件中無對應保護，則此 commit 未通過
+- 正向：四欄位齊全；Commits 欄位起首有主類型宣告；Oracle Decl 已獲 user 確認邊界；Edges 已獲 user 確認；每條已路由 lens edge 均在文件中可辨識；文件已通過自含性掃描（無 context-bound 懸空引用）
+- 反向：若任一欄位缺失、主類型未宣告、oracle 邊界未 user 確認、有任一 lens edge 在文件中無對應保護、或文件含未解析的 context-bound 引用（指涉建造對話產物／臨時命名／未定義隱喻或 jargon），則此 commit 未通過
 
-**completeness-termination**：四欄位是否齊全，Oracle Decl 與 Edges 是否已獲 user 確認，且所有已路由 lens edge 的效果在文件中是否均可辨識？
+**completeness-termination**：四欄位是否齊全，Oracle Decl 與 Edges 是否已獲 user 確認，所有已路由 lens edge 的效果在文件中是否均可辨識，且文件是否已通過自含性掃描（無 context-bound 懸空引用）？
 
-**output-compression**：`fields:intent✓ oracle_decl✓ commits✓ edges✓ main_type:[類型] lens_verified:[通過|gaps:[清單]]`
+**output-compression**：`fields:intent✓ oracle_decl✓ commits✓ edges✓ main_type:[類型] lens_verified:[通過|gaps:[清單]] self_contained:[通過|fixed:N處]`
 
 **context-requirements**：Commit 3 output-compression（passed + summaries + arch）；Commit 4 output-compression（new_commits，coverage-wop 補入的 commits）；Commit 5 output-compression（context_clean，確認有狀態依賴架構的狀態傳遞已驗收）；Commit 1 output-compression（framing 邊界）
 
@@ -466,11 +474,8 @@ skill-creator-wop 有 9 個執行階段，各階段有明確的狀態輸入/輸�
   結構性 gap（格式錯誤、元素缺失）→ agent 可自行診斷（tool oracle）
   意圖語義 gap（「此 property 是否真正覆蓋 user 意圖的核心屬性？」）→ user oracle，必須升格確認
   不得以 tool oracle 流程處理意圖語義 gap——此為最常見的 oracle 混用點
-- **基礎建設工具分類義務**：若此 skill 屬於基礎建設工具（直接呼叫、不透過 ground-wop 的穩定性優先工具），
-  在終止前必須同步更新兩處：
-  1. `.claude/skills/wop/SKILL.md` 的基礎建設工具清單
-  2. `.claude/scripts/wop-submit.sh` 的 hook rule 2 排除清單
-  漏更新任一處將導致新工具被 ground-wop 代理執行，違反基礎建設穩定性前提。
+- **基礎建設工具分類義務**：若此 skill 屬於基礎建設工具（直接呼叫、commits 本身即規格的穩定性優先工具），
+  在終止前必須更新 `.claude/skills/wop/SKILL.md` 的基礎建設工具清單，使新工具被正確記錄為直接呼叫。
   判斷依據：此 skill 的 commits 本身是規格（而非每次依任務語義重新推導的執行計畫），且穩定性優先於 context-grounded 可變性。
 **oracle**：
 - oracle_decl 邊界：agent 無法確認感知盲區的完整範圍（user oracle）——此 commit 是整條 chain 中 user oracle 密度最高的點
@@ -526,47 +531,3 @@ skill-creator-wop 有 9 個執行階段，各階段有明確的狀態輸入/輸�
 ```
 
 ---
-
-## 精簡模式（非基礎建設 skill）
-
-非基礎建設 skill 不需要完整七元素 commit 結構。地執行框架（exec graph、節點填充、驗收循環）由 ground-wop 在每次執行時動態生成，靜態 commits 退化為可選項。
-
-### 觸發條件
-
-在 Commit 1（framing 確認）後，若以下條件均成立，向 user 提示可採用精簡模式：
-1. 非基礎建設工具（非 skill-creator-wop / think-wop / internal-think-wop / compile-wop / renovate-wop / coverage-wop / phase-preproc-wop 等）
-2. User 確認 ground-wop 動態推導足以取代靜態 commit 規格
-
-若採用精簡模式，**跳過 Commit 2（7 層識別）、Commit 3（commit 草稿）、Commit 4（coverage）、Commit 5（context 乾淨確認）**，直接執行 Commit 6（四欄位組裝）→ Commit 8（完整性終止驗收）。
-
-### 精簡格式
-
-```
-# skill-name
-
-## Intent
-[一句話：此 skill 能做什麼，成功條件是什麼]
-
-## Oracle Decl
-[agent 結構性感知不到、需要 user 提供資訊才能解決的缺口]
-
-## Edges
-[領域特定執行義務（= 原 [A-commit-edges]）]
-（可附 arch-type hint：「此任務型態預設 [SC / Iterator / OP] 型」）
-```
-
-完整七元素 commit 結構（intent/edges/oracle/validation/completeness-termination/output-compression/context-requirements）略——由 ground-wop 動態生成。
-
-### 不可省略的欄位
-
-| 欄位 | 不可省略的原因 |
-|------|-------------|
-| **Intent** | ground-wop Phase 3 的執行目標參照；省略則 Phase 3 只能從 elicit 推導，缺乏 domain 方向錨定 |
-| **Oracle Decl** | agent 感知邊界無法從任務描述推導；省略則 ground-wop Phase 2 的 oracle 框架缺乏 domain 校正 |
-| **Edges（領域特定執行義務）** | 這是 [A-commit-edges] 的核心價值——domain 知識型約束，動態推導無法可靠替代 |
-
-### 何時仍需完整 commit 結構
-
-- **基礎建設工具**：commits 本身即規格，不通過 ground-wop 執行，動態生成機制不適用
-- **架構高度特定的任務**：如 explain-wop（六類讀者結構）——静態 arch-type 和 commit-edges 提供品質下限保障，防止動態推導退化為單一讀者路徑
-

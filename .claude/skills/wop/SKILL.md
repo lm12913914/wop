@@ -22,18 +22,26 @@ WOP = Warrant Output Properties（保證輸出屬性）。Warrant 精確捕捉�
 
 ## 初始化
 
-呼叫 `/wop` 時，執行以下步驟：
+呼叫 `/wop` 時，執行以下步驟（**步驟 1-3 每次呼叫都重跑，達成「重新呼叫即更新」，不因先前已初始化而跳過**）：
 
-1. 建立 flag file：`touch .claude/.wop-active`（啟用 hook 機制）
-2. 確認 `.claude/scripts/wop-submit.sh` 存在且 `settings.json` 已設定 UserPromptSubmit hook
-3. 回報：「WOP 常駐機制已啟用。」
-4. 若 flag file 已存在，跳過，繼續執行使用者的指令。
+1. 建立/確認 flag file：`touch .claude/.wop-active`（啟用專案內 lens hook）
+2. 確認 `.claude/scripts/wop-submit.sh` 存在且 `settings.json` 已設定 UserPromptSubmit hook（lens 前置）
+3. **安裝/更新行為規則注入 hook（user-global，跨所有工作專案）**：執行
+   `bash .claude/skills/_wop-rules/install-hook.sh`
+   此腳本冪等——把「讀取 `behavioral-rules.md` 並每輪注入」的 UserPromptSubmit hook 寫入 `~/.claude/settings.json`；
+   重複執行會先移除舊項再寫入最新項，因此**重新呼叫 `/wop` 會更新該 hook**（即使先前已初始化亦然）。
+4. 回報：「WOP 常駐機制已啟用（含行為規則注入；重呼叫已更新）。」
+
+> **行為規則持久化機制**：累積器 `.claude/skills/_wop-rules/behavioral-rules.md` 與其腳本（`inject-rules.sh` / `install-hook.sh`）
+> 都放在 skill 資料夾下，隨使用者既有的「junction skill folder 進 `~/.claude`」一起散佈。
+> `install-hook.sh` 把 user-global 注入 hook 一次性 self-install（之後零 ongoing 維護）；
+> 規則更新只需 append `behavioral-rules.md`（搭 junction 自動生效）。intake-wop 的 Stage F 是此累積器的填料來源。
 
 > Hook 機制說明：
-> - UserPromptSubmit hook：每輪開始前注入條件（`wop-submit.sh`）
->   1. lens 尚未讀入時，必須先呼叫 lens skill（阻斷性）
->   2. 執行非基礎建設的 WOP skill 時，以 ground-wop Mode B 為預設（elicit-wop 仍運行，問題由 agent 依訓練知識自答；結構覆蓋效益完整保留）；user 明確指定 Mode A 時 elicit-wop 問題改由 user 回答。基礎建設工具（skill-creator-wop / think-wop / internal-think-wop / compile-wop / renovate-wop / coverage-wop）直接呼叫，不透過 ground-wop
-> - Flag file `.claude/.wop-active` 存在時 hook 才注入；呼叫此 skill 即視為啟用。
+> - UserPromptSubmit hook（專案內，`wop-submit.sh`）：每輪注入 lens 前置——lens 尚未讀入時必須先呼叫 lens skill（阻斷性）
+> - UserPromptSubmit hook（user-global，`inject-rules.sh`）：每輪注入 `behavioral-rules.md` 累積的行為規則，跨所有工作專案生效
+> - 任務執行用 attune-wop（runtime 執行/導航層，與 intake 配對，user-oracle + agent 執行）；基礎建設工具直接呼叫
+> - Flag file `.claude/.wop-active` 存在時專案內 hook 才注入；呼叫此 skill 即視為啟用。
 
 ---
 
@@ -113,6 +121,17 @@ WOP 的「結構完整性可論證」有精確邊界：
 
 **Commits vs Edges 的邊界**：上表描述的是 commits 的性質。WOP skill 的 edges 可以包含執行路徑，但只有 agent 讀入 principles 後仍然推導不出來的部分才合法留下——能從 principles 推導的屬於耦合，應移除或提取進 principles。
 
+### 兩種穩定器：commits（結構）+ navigation（對齊）
+
+上表的 commits 是 WOP 的**結構穩定器**——鎖輸出屬性、把 averaging center 設為非法。但 commits 穩的是**結構**，穩不了**對齊**。對齊綁定的任務（多數真實工作）需要第二種穩定器：**navigation（對齊穩定器）**——學來的指南針 + 貪婪走 + 原始目標錨終止，由 `attune-wop` 實現，與 `intake-wop` 配對。
+
+```
+任務可貪婪導航 / 對齊綁定 → navigation（attune-wop）：縮小 ask 到 bare-agent grain，朝目標錨貪婪走
+任務全局受限 / 需結構 warrant → commits（think-wop 等）：撐大 agent，鎖路徑無關的輸出屬性
+```
+
+兩者皆 WOP，按任務性質選；attune 的學來指南針條目本身即 commits，本體統一。**完整設計結論、歷史脈絡與待路由 TODO 見 `notes-two-stabilizers.md`。**
+
 ---
 
 ## 三層架構
@@ -145,39 +164,34 @@ Layer 3 — Fixed Examples（深度錨點）
 
 ---
 
-## Ground-WOP 執行層
+## 知識持久化分工（結論存哪、怎麼協調）
 
-WOP skill 的 `commits` 在設計時有兩種來源性質：
+WOP 的結論按「類型」路由到對應的持久化家，避免散落：
 
-**訓練知識驅動（Mode B 預設）**：commits 是設計者在 design-time 寫定的規格，agent 執行時以訓練知識為起點推導——起點固定，每次執行都從訓練分佈中間值出發。
+| 知識類型 | 家 | 何時被看到 |
+|---|---|---|
+| **標準**（合法性／WOP 該怎麼設計）| `*-principles` → 編譯進 `lens` | 每 session（lens hook 強制讀）|
+| **runtime 行為規則**（怎麼對任務動作、從 user 學來）| compass：`_wop-rules/behavioral-rules.md` | 每輪（inject-rules hook）+ attune 讀 |
+| **可執行工具**（commits = 規格）| `*-wop` skills | 被呼叫時 |
+| **council 跨任務記憶** | cogmem patterns store | council 任務開場載入 |
+| **決策記錄／在途結論**（尚未路由）| `wop/notes-*.md` | 被引用／翻閱時 |
 
-**任務情境錨定（Mode A 明確指定）**：commits 由 user 提供的任務情境、domain knowledge、具體約束在執行時動態生成——每次執行的 commits 都針對當前任務量身設計。
+**協調規則**：
+- **notes 是轉運站，不是永久家**——結論先落 notes 並標「待路由」，再依類型畢業到 principle/lens、compass、或 skill；畢業後該條目改標「已升格」。notes 不該長期堆積未畢業條目。
+- **路由判據**：是「標準」→ principle；是「runtime 行為規則」→ compass；是「工具」→ skill。同一類型不要重複存兩個家。
+- **協調機制**（三者共同確保不散落、不靜默陳舊）：notes 的「待路由」標記；`wop-check-stale.sh` fingerprint（principle 變 → 標下游 skill 待重評）；intake 的路由裁定（缺口 → 對應家）。
 
-`ground-wop` 是 WOP 的統一執行層。**在兩種模式下，skill 的 `commits` 段落都被排除**——commits 是設計時的規格假設具體化，ground-wop 每次執行都以 think-wop 重新生成；skill 檔案裡留著的 commits 只是 template，不進入執行。
+---
 
-兩種模式的差異在於 **oracle 問題的回答者**：
+## 執行層：attune-wop
 
-**Mode B（agent 自答，預設）**：elicit-wop 仍運行生成問題（結構覆蓋效益來源），問題由 agent 依訓練知識自答，不等待 user 輸入。「elicit-wop 生成問題 = 識別出維度 = 強制覆蓋」，與 user 是否回答無關。
+WOP 的 runtime 執行/導航層是 `attune-wop`（取代已移除的 ground-wop）。它把任務一次一個小工作單元貪婪推進到完成，全程透過一個「學來的、外部化的指南針」與使用者保持對齊：指南針支撐該單元的方向/深度時 agent 直接執行；不支撐、或遇到無法從任務資訊推導的需求時，升格問使用者，**絕不從訓練先驗自答**（這正是舊 ground-wop Mode B 的錯——無 user 自答 grounding 是非 WOP repo 的做法，已連同 ground-wop 一併移除）。
 
-```
-Phase 0：路由確認（Mode B）
-Phase 1 ∥ Phase 2：elicit-wop 生成問題、agent 自答 / 讀入 skill（排除 commits 段落）
-Phase 3：think-wop 以 agent 自答的 oracle context 動態生成 commits
-Phase 4：coverage-wop 掃描補全遺漏維度
-Phase 5：執行，agent 自答結果自動接受
-```
+attune 與 `intake-wop` 配對成閉環：intake 學（捕捉對齊缺口 → 蒸餾寫入共享指南針 store），attune 用（在指南針下執行，修正自動回流 intake 蒸餾）。
 
-**Mode A（A-source，明確指定）**：先跑 elicit-wop，user 實際回答 oracle 問題，建立 A-source 表後再生成 commits。
+WOP 的立場：**user-oracle + agent 執行**。attune 保證「對齊完整」；結構健全是獨立閘，由執行中的結構 tool-oracle（coverage-wop / averaging / think-wop）清償，不問 user。
 
-```
-Phase 0：路由確認（Mode A）
-Phase 1 ∥ Phase 2：elicit-wop 建立 A-source 表 / 讀入 skill（排除 commits 段落）
-Phase 3：think-wop 以 A-source 表動態生成 commits
-Phase 4：coverage-wop 掃描補全遺漏維度
-Phase 5：執行，A-source 缺口就地補問
-```
-
-**基礎建設例外**：`skill-creator-wop` / `think-wop` / `internal-think-wop` / `compile-wop` / `renovate-wop` / `phase-preproc-wop` 直接呼叫，不透過 ground-wop。這些工具的 commits 本身就是規格（不是每次依任務語義重新推導的執行計畫），穩定性優先於 context-grounded 可變性。
+**基礎建設工具**（`skill-creator-wop` / `think-wop` / `internal-think-wop` / `compile-wop` / `renovate-wop` / `phase-preproc-wop` / `coverage-wop` / `intake-wop` / `attune-wop`）直接呼叫，commits 本身就是規格，穩定性優先於 context-grounded 可變性。
 
 ---
 
@@ -453,6 +467,9 @@ convergence-closure-principles
   → 收斂迴圈作為枚舉依賴型完整性升格機制的合法性標準：agent 枚舉 → 外部補全工具 → 再枚舉 → 至穩定，強度升格為宣告依賴型；
   → Iterator型加法累積假設的顯式宣告義務：加法語義必須在 edges 標示假設根據，validation 加反向條件（矛盾→設計假設違反）
 
+stabilizer-principles
+  → 輸出穩定器選擇的合法性標準：WOP 有兩種把輸出推離 averaging center 的穩定器（commits=結構穩定器 / navigation=對齊穩定器），按任務綁定約束選，不得把單一穩定器當萬用
+
 ```
 
 **新增 principles 時，在此處補上路徑——wop-modifier 負責維護這份清單。**
@@ -460,7 +477,7 @@ convergence-closure-principles
 **Skills**（可執行工具，以下僅供人類參考，不列入 principles index）
 
 ```
-【基礎建設工具】直接呼叫，不透過 ground-wop；穩定性優先
+【基礎建設工具】直接呼叫；穩定性優先
 
 skill-creator-wop  → 從模糊意圖出發，引導建立 WOP 合規的 skill（9-commit 流程）
 think-wop          → 對任意問題選擇正確思考模式並在對應子空間深探
@@ -469,15 +486,16 @@ compile-wop        → 整合所有 principles，產出 lens
 renovate-wop       → 對現有 skill 進行乾淨 context 翻新，保存所有能力
 coverage-wop       → 不變量空間補全掃描（輸出屬性維度矩陣枚舉）
 phase-preproc-wop  → 給定 Phase brief，動態讀取 lens 並選出相關 edges，讀取引用的 principles，產出 phase 可操作指令
+intake-wop         → 歸納進料前端：把工作落地缺口轉成缺口卡（task-gap→WOP）；與 attune 配對的「學」半
+attune-wop         → runtime 執行/導航層：在學來的指南針下貪婪執行、對齊到 user（取代 ground-wop）；與 intake 配對的「用」半
 ```
 
 **新增基礎建設工具時**：此清單與 `wop-submit.sh` 排除清單須同步更新——skill-creator-wop Commit 8 已內建此義務，由建立 skill 的流程保證。
 
 ```
-【執行工具】透過 ground-wop 執行，或作為 ground-wop 的組成環節
+【組件工具】
 
-ground-wop         → 統一執行層：動態生成 commits（Mode B 自問自答 / Mode A user 提供 A-source）
-elicit-wop         → 萃取任務的 A-source context（ground-wop Phase 1，Mode A 專用）
+elicit-wop         → 提問框架組件：把模糊缺口/任務逼成可記錄維度（intake / attune 的子環節）
 
 【設計工具】
 
