@@ -121,6 +121,17 @@ WOP 的「結構完整性可論證」有精確邊界：
 
 **Commits vs Edges 的邊界**：上表描述的是 commits 的性質。WOP skill 的 edges 可以包含執行路徑，但只有 agent 讀入 principles 後仍然推導不出來的部分才合法留下——能從 principles 推導的屬於耦合，應移除或提取進 principles。
 
+### 兩種穩定器：commits（結構）+ navigation（對齊）
+
+上表的 commits 是 WOP 的**結構穩定器**——鎖輸出屬性、把 averaging center 設為非法。但 commits 穩的是**結構**，穩不了**對齊**。對齊綁定的任務（多數真實工作）需要第二種穩定器：**navigation（對齊穩定器）**——學來的指南針 + 貪婪走 + 原始目標錨終止，由 `attune-wop` 實現，與 `intake-wop` 配對。
+
+```
+任務可貪婪導航 / 對齊綁定 → navigation（attune-wop）：縮小 ask 到 bare-agent grain，朝目標錨貪婪走
+任務全局受限 / 需結構 warrant → commits（think-wop 等）：撐大 agent，鎖路徑無關的輸出屬性
+```
+
+兩者皆 WOP，按任務性質選；attune 的學來指南針條目本身即 commits，本體統一。**完整設計結論、歷史脈絡與待路由 TODO 見 `notes-two-stabilizers.md`。**
+
 ---
 
 ## 三層架構

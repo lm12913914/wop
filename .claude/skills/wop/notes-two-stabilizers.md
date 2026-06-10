@@ -1,0 +1,88 @@
+# WOP 架構筆記：兩種穩定器（commits + navigation）
+
+> 本檔是耐久決策記錄，供未來 clean-context agent 直接讀取。自含——不依賴任何特定對話歷史。
+> 由 wop/SKILL.md 引用以確保可被發現。其中標「→ 待路由」者尚未進入 principles/lens，是 TODO。
+
+---
+
+## 核心命題：WOP 有兩種輸出穩定器，不是只有 commits
+
+任務空間 P 存在 averaging center（各維度取訓練分佈中間值的平庸區）。把輸出推離 averaging center 的穩定機制有兩種，**都是 WOP**：
+
+| 穩定器 | 鎖什麼 | 適合的任務 | 失效若缺 |
+|---|---|---|---|
+| **commits（結構穩定器）** | 鎖**輸出屬性**（路徑無關），把平庸區設為非法輸出 | 全局受限 / 需結構 warrant 的任務 | 結構漂移、averaging |
+| **navigation（對齊穩定器）** | 持續朝**錨定的原始目標**轉向（學來的指南針 + 貪婪走 + 目標錨終止） | 可貪婪導航 / 對齊綁定的任務（多數日常工作） | 方向漂移、對齊成本（校正迴圈） |
+
+**歷史脈絡**：最早的 WOP 無 commits（只有 intent/edges/oracle），跑起來不穩——因為**沒有任何穩定器**（intent 是軟靶、edges 管路徑、oracle 管問不問，無一排除 averaging center）。加 commits 是正確的修法，但 commits 被**過度一般化**成唯一穩定器。實情：commits 穩的是**結構**，穩不了**對齊**；對齊綁定的任務（大多數真實工作）因此一直「WOP 沒有使用時機」。attune-wop 就是 WOP 補上的對齊穩定器。
+
+**wop/SKILL.md 的舊自我模型只有「SOP 步驟 vs WOP commits」兩格，沒有 navigation 這第三格**——這是 output-centric 框架的盲點。新自我模型：**commits（結構）+ navigation（對齊），按任務類型選，兩者皆 WOP。**
+
+→ 待路由：升格為 architecture-principles 的一條，並 recompile lens。
+
+---
+
+## commits 不是歪路；歪路是 exec graph
+
+- **commit 鎖輸出屬性、放掉路徑** → 正路（commit-principles 自身禁止路徑型 commit）。
+- **pre-drawn exec graph（ground-wop Phase 3）鎖路徑/拓樸** → 歪路（已隨 ground-wop 刪除）。
+
+兩者是反面，別一起丟。攻擊「靜態結構」時要分清：鎖輸出（好）vs 鎖路徑（壞）。
+
+---
+
+## freeze vs live：判斷活著、狀態外部化成「指南針」而非「拓樸」
+
+- 判斷該**保持活的**（持續重判）；只有穩定到可安全凍結時才凍成強制結構（hook / principle / commit）。
+- 外部化的**不是拓樸（路徑）**——劃複雜拓樸 ≈ 解它（自噬）。外部化的是**指南針（導航函數）**：成本只隨「使用者偏好複雜度」走（有界、穩定），不隨任務複雜度爆炸。
+- 「可推導 ≠ 會被推導」（封閉世界假設）：lens 在 context ≠ agent 會自發套用。因此相關 principles 必須被**顯式路由**到使用點，否則 principles 形同無用。
+
+---
+
+## 複雜度的兩種解：縮小 vs 撐大
+
+- **縮小 ask（navigation/attune）**：定一個 bare-agent 吃得下的 grain，貪婪走一格、指南針導航、目標錨終止。便宜、躲開自噬。適合可貪婪導航任務。
+- **撐大 agent（commits/think-wop）**：分解子空間 / 外部化結構 / 預排階段。貴但必要。適合全局受限任務（貪婪會走進死巷）。
+- 選擇器：**此任務可貪婪走嗎？** 可 → 縮小；全局受限 → 撐大。
+
+---
+
+## navigation 穩定器的內部設計結論（attune-wop 應實現）
+
+1. **grain = commit-可驗單元**（不是「使用者第一眼看哪」的黑盒）：grain = 一個單元的輸出能攜帶**一條掃一眼可驗、不必讀過程的 commit** 的最大尺寸。源頭 = commit-principles + 「不讀過程即可信」這個使用者起點痛。上界來自 commit（不能大過可驗），下界來自 averaging（別碎到重組變串接）。可改進：校正落在更細處 → 縮 grain；grain 本身學進指南針。
+
+2. **目標保證 = intent 錨定**（greedy 不自動達標）：原始目標在開場捕為**不可取代的錨**（指南針只豐富、不取代它，防 intent-principles 的「清單取代目標」）；每輪 self-check 加**漂移檢查**（本單元服務原始錨嗎？）；終止 = 「原始目標（被豐富後）達成？」且**必須能答否**（堵住「想不到更多單元就停」的主觀枚舉終止，[averaging × intent]）；foreclosure 由 greedy-hostile 偵測擋。
+
+3. **兩個 lens 路由 scope**（否則 principles 無用武之地）：
+   - **Navigation edges**（固定 5：oracle/validation/completeness/scope-matching/averaging）：靜態，design-time 烤死，供 self-check。
+   - **Production edges**（任務特定）：**每任務開場路由一次**（穩定跨單元），供 Do 步實際產出——principles 在此被套用。per-unit 不重路由（保持輕）；per-task 路由可正當地用 phase-preproc 一次。
+
+4. **oracle 分流**：結構健全/完整 = tool-oracle，agent 自行清償（coverage-wop/averaging/think-wop），**絕不問 user**（user 沒重做一遍答不了）；只有「要多嚴」是可學的 user-oracle。需求歧義（underdetermined）= user-oracle（attune 補上 disciple 漏掉的這半）。
+
+---
+
+## WOP 的重定位（disciple 對照後的結論）
+
+- WOP 不可取代的價值 = **(a) build-time 設計紀律**（用 WOP 原則審/建 runtime 工具——已驗證能對 disciple 榨出 4 條真改進）+ **(b) 全局受限任務的 output warrant**。
+- **runtime 對齊導航讓給 navigation 層（attune）**，不跟它搶。
+- **ground-wop 已刪**：其「無 user 自答 grounding」前提是非 WOP（那是別的 repo 在做的脫離人 grounding）。WOP 立身是 user-oracle + agent 執行。
+- intake 軸無關：對齊缺口 → 指南針（attune/intake 迴圈）；結構/建工具缺口 → WOP commits/principles。
+
+→ 待路由：(a)(b) 與「ground-wop 退役理由」升格為 architecture-principles，recompile lens。
+
+---
+
+## prescriptive repo vs WOP
+
+- prescriptive：見裸 agent 失敗 → 凍一條讓當前 agent 做好的路徑 → skill。**對每個失敗都凍路徑**（無路由分流）。帶兩種陳舊（規格漂移 + 模型能力漂移）、框架盲（用錯時靜默跑完）。
+- WOP：失敗 → intake 路由 → 只在「新材料 + 可凍結 + 全局受限」才建 skill；且凍在 **commit 層（輸出屬性）非路徑層** → 對新情境穩、且自帶適用性檢查（用錯被偵測非靜默）。
+- prescriptive = WOP 拔掉路由 + 凍錯層的退化版。WOP 在小靜域輸於攤提經濟學（建工廠不划算），在會演化/情境變的域壓倒性勝。
+
+---
+
+## 陳舊管理結論
+
+- 工廠升級後舊產品不自動升 → renovate-wop（skill）/ compile-wop（lens）再製造，ratchet 把關（保存全能力 + 明確優於）。
+- **需求驅動的懶惰翻新**：stale 產品造成真缺口時才翻（intake → renovate）；付帳只在造成傷害時（sparse）。
+- **沉默陳舊**（不喊痛卻已劣）的殘餘風險 → 事件驅動 fingerprint：產品攜帶「依賴的 principle 版本」指紋，principle 升級即標「待重評」（付出與收穫成正比，非 sweep）。→ 待建。
+- 最小化凍結面、最大化可推導/可編譯面（architecture-principles 的「只編碼不可推導的」本身就是抗陳舊策略：編譯產物 re-compile 即繼承升級，authored 產物累積債）。
