@@ -448,6 +448,9 @@ convergence-closure-principles
   → 收斂迴圈作為枚舉依賴型完整性升格機制的合法性標準：agent 枚舉 → 外部補全工具 → 再枚舉 → 至穩定，強度升格為宣告依賴型；
   → Iterator型加法累積假設的顯式宣告義務：加法語義必須在 edges 標示假設根據，validation 加反向條件（矛盾→設計假設違反）
 
+stabilizer-principles
+  → 輸出穩定器選擇的合法性標準：WOP 有兩種把輸出推離 averaging center 的穩定器（commits=結構穩定器 / navigation=對齊穩定器），按任務綁定約束選，不得把單一穩定器當萬用
+
 ```
 
 **新增 principles 時，在此處補上路徑——wop-modifier 負責維護這份清單。**
