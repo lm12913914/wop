@@ -80,7 +80,7 @@
 
 ---
 
-## Validation 的牙齒 ∝ 可觀察性（→ 待路由：validation × commit × independent-rederivation）
+## Validation 的牙齒 ∝ 可觀察性（→ 已升格：validation-principles 新增「驗收的牙齒」一節 + lens 加 [validation × IR]、[coordinator-purity × validation] 2 條 edge。oracle-split〔結構完整=tool-oracle〕經判定為 oracle-principles 已覆蓋〔結構性缺口 + 偏好=user-oracle + 混淆後果〕，③ 可推導、不另升格〔sparse〕。）
 
 validation 閘的有效性正比於被驗屬性的**可觀察性**（commit-principles 的可觀察性測試）：
 - **可觀察屬性**（看輸出即可驗，如「有無 file:line link」）→ 同一 agent 事後自驗有牙。
