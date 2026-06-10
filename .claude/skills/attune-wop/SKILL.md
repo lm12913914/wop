@@ -60,10 +60,11 @@ attune-wop 的執行架構是 Iterator：拓樸不預畫，由貪婪走訪長出
 **intent**：每一個被產出的工作單元，其輸出在產出時對齊到指南針——本單元所依賴的每一個偏好假設要麼被指南針已支撐的 commit 覆蓋、要麼已由使用者解決；本單元所依賴的每一個需求假設要麼可從任務資訊推導、要麼已由使用者解決；且本單元欠的結構檢查（若有）已由結構 tool-oracle 清償。輸出中不存在「從訓練先驗自答的無支撐偏好」或「未清償的結構債」。
 
 **edges**：
-- **grain 一次性定（單元尺寸）**：任務開場一次性從「使用者第一眼看什麼」反推工作單元大小——細／中／粗 → 一個操作／一個設計決策／一個完整功能。grain 定後不在 loop 中重定；每單元 plan 不放大不縮小到偏離此 grain。
+- **grain = commit-可驗單元（一次性定，從 WOP 推導非黑盒）**：grain = 一個單元的輸出能攜帶**一條掃一眼可驗、不必讀執行過程的 commit** 的最大尺寸。源頭＝commit-principles +「不讀過程即可信」的使用者核心需求（單元太大 → 講不出可驗屬性 → 被迫讀過程 → 校正迴圈；單元剛好 → 每單元自帶可驗 commit → 不讀過程即可信）。上界來自 commit（不能大過掃一眼可驗），下界來自 averaging（別碎到重組變串接）。開場 elicit 以「**什麼屬性能讓你不讀我怎麼做、就信一塊產出？**」逼出使用者的驗收屬性（「第一眼看什麼」只是此屬性的 proxy，可用但非本體）；對應細／中／粗 ≈ 一個操作／一個設計決策／一個完整功能。grain 定後不在 loop 中重定；但校正**反覆落在比現 grain 更細處** → 使用者驗收屬性比預估更細 → 縮 grain；grain 本身可學進指南針（「此 user 在 X 層驗收」）。
 - **每單元 self-check（plan 之後、do 之前）必跑，列出本單元依賴的假設，分兩類**：
   - **偏好假設**：「指南針支不支撐本單元採取的方向／深度？」對照已載入的指南針 commits 判斷。無支撐 → 升格 user oracle（A-source）。
   - **需求假設**：「這個需求是不是 underdetermined（無法從任務資訊與已觸發結構步驟推導）？」是 → 升格 user oracle。
+  - **目標漂移檢查（對齊到原始目標錨）**：「本單元是在服務開場錨定的**原始目標**，還是貪婪漂走了？」原始目標是不可取代的錨——指南針/模型只能**豐富**它、絕不**取代**它（防 intent-principles 的「清單取代目標」失效）。偏離 → 重 plan 本單元使其服務錨，或觸發 greedy-hostile 路徑。
   - 任一類存在無支撐／underdetermined 的假設 → 本單元不得 do，先升格問使用者。
 - **結構健全義務（與升格分流，此分支絕不問 user）**：self-check 另問「本單元欠不欠一個結構檢查（維度覆蓋／不 averaging／不變量成立）？」
   - 欠 → agent 用 WOP 結構工具自行清償：維度缺口呼叫 coverage-wop；需深度而非廣度的子空間呼叫 think-wop（先枚舉子空間再分別操作，反 averaging）；不變量識別對照 invariance 路徑獨立性。**這是 tool-oracle，不問 user。**
@@ -86,7 +87,7 @@ attune-wop 的執行架構是 Iterator：拓樸不預畫，由貪婪走訪長出
 
 **output-compression**：`unit:[id] grain:[細|中|粗] pref_assumptions:[已支撐:N|已升格解決:M] req_assumptions:[可推導:N|已升格解決:M] struct_debt:[清償項|none] corrections_this_unit:[蒸餾入指南針:N|none] greedy_hostile:[detected→最小前瞻|think-wop分解|none] aligned:true`
 
-**context-requirements**：開場一次性產物（grain 規格 + 已載入的指南針 commits 子集 + 固定 lens edge 集）；前一單元的 output-compression（壓縮狀態，不傳完整執行歷史——rework 不變量 B）
+**context-requirements**：開場一次性產物（**原始目標錨** + grain 規格 + 已載入的指南針 commits 子集 + Navigation 固定 lens edge 集 + Production per-task lens edge 集）；前一單元的 output-compression（壓縮狀態，不傳完整執行歷史——rework 不變量 B）
 
 ---
 
@@ -95,7 +96,7 @@ attune-wop 的執行架構是 Iterator：拓樸不預畫，由貪婪走訪長出
 **intent**：Iterator 退出當且僅當對齊完整達成——done 條件從指南針＋任務導出後，「是否還有未推進的工作單元」與「是否有任一已執行單元殘留無支撐偏好或 underdetermined 需求未解決」兩問皆可確定地答「無」；且若任務需結構 warrant，所有單元的結構 tool-oracle 結構債均已清償。終止宣告明文標記這是「對齊完整」，並分列「結構健全閘」的狀態。
 
 **edges**：
-- done 條件由「指南針 + 任務」導出，不由 agent 對結果外觀的感知判斷導出（終止合法性 source-dependent：可追溯至使用者確認過的標準或可從任務推導的標準，不是「看起來做完了」）。
+- done 條件 = **原始目標錨（被指南針豐富後）達成**——錨來自開場捕捉的原始目標，**不可被指南針/模型導出的清單取代**（intent-principles 防清單取代目標）；指南針只豐富錨的驗收標準，不替換錨本身。且終止判斷**必須能答「否」**：即使所有想得到的單元都做完，只要原始目標未達成就繼續/重 plan，不以「想不到更多單元」作為終止（堵 [averaging × intent] 的主觀枚舉終止）。不由 agent 對結果外觀的感知判斷導出（終止合法性 source-dependent：可追溯至使用者確認過的標準或可從任務推導的標準，不是「看起來做完了」）。
 - 退出前的雙閘檢查（兩閘獨立，缺一不得宣告終止）：
   - **對齊閘**：所有工作單元已推進完，且無任一單元殘留無支撐偏好／underdetermined 需求（這些在當輪即應已升格解決，C-term 是終局複檢）。
   - **結構閘**：需結構 warrant 的任務，C-iter 內結構 tool-oracle 的結構債已全清償。對齊閘通過不蘊含結構閘通過。
@@ -163,16 +164,14 @@ attune-wop 的執行架構是 Iterator：拓樸不預畫，由貪婪走訪長出
     本 skill 不自行設計 store 的格式進化（由主流程另外處理），只走此既有 append 介面（intake Stage F 合法落地通道）
   → store 傳入內容的乾淨度（未受本任務執行歷史污染）須確認，不假設架構自動保證（見 Oracle Decl）
 
-Lens 載入（顯式偏離 phase-preproc-wop 並宣告理由）
-  → attune 在開場一次性載入固定一小組 lens edges 供 self-check 判斷用：
-    oracle（升格分流）/ validation（雙向驗收）/ completeness（強度標示）/ scope-matching（context 範疇）/ averaging（結構債清償不退化為取平均）
-  → 顯式偏離宣告：不使用 phase-preproc-wop 做 per-iteration 路由——對緊湊貪婪 loop 而言 per-iteration 重新路由 lens 太重，
-    且本 skill 的 lens 需求是靜態的（每單元 self-check 用同一組 edge），廣域判斷應設計時一次做完並持久化（scope-matching 不變量 B），
-    不在每輪壓縮 context 下重評相關性
-  → 此固定 edge 集即本 skill 的 Lens Routing 持久化形式
+Lens 載入（兩個 scope；per-unit 皆不重路由，保持輕）
+  → **Navigation edges（靜態固定，供 self-check 判斷）**：oracle（升格分流）/ validation（雙向驗收）/ completeness（強度標示）/ scope-matching（context 範疇）/ averaging（結構債清償不退化為取平均）/ intent（原始目標錨與可答否終止）。開場一次性載入；每單元 self-check 用同一組，故 design-time 烤死、不 per-iteration 重路由（scope-matching 不變量 B：廣域判斷設計時做完並持久化）。此固定集即本 skill 的 Navigation Lens Routing 持久化形式。
+  → **Production edges（任務特定，供 Do 步實際產出）**：開場（grain 與目標錨定後）**每任務路由一次**——給定本任務性質，哪些 lens edges 與「產出工作」相關（穩定跨單元，不 per-unit 變）。**此 scope 才是 principles 在 Do 步被實際套用之處**；缺它則犯「可推導 ≠ 會被推導」——lens 在 context 但 agent 不自發套用，累積的 principles 形同無用武之地。此 per-task 路由可正當地用 phase-preproc-wop **一次**（任務 grain，非 per-iteration）。
+  → 顯式偏離宣告：不在 per-unit 用 phase-preproc（per-iteration 重路由對緊湊貪婪 loop 太重）；phase-preproc 只在 per-task production 路由用一次。
 
 貪婪 loop 拓樸
   → 拓樸不預畫，由貪婪走訪長出來；預設繼續，問是例外
+  → 開場捕捉**原始目標錨**（此任務對 receiver 成功長怎樣），全程不可被指南針/模型取代、只可被豐富（intent-principles）；每單元 self-check 含對錨的漂移檢查（見 C-iter），終止以錨達成且可答否為據（見 C-term）——這是 greedy 不自動達標的補強：貪婪走由錨持續校準、由錨定終止收口
   → grain 一次性定後不在 loop 中改；每單元不放大不縮小到偏離 grain
   → greedy-hostile（全局受限）時切最小前瞻或交 think-wop 分解，不盲目貪婪——但這是推進方自身的有界 lookahead，
     不升格為獨立審查 subagent（見 C-term 偏離宣告）
