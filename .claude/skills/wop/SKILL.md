@@ -164,6 +164,25 @@ Layer 3 — Fixed Examples（深度錨點）
 
 ---
 
+## 知識持久化分工（結論存哪、怎麼協調）
+
+WOP 的結論按「類型」路由到對應的持久化家，避免散落：
+
+| 知識類型 | 家 | 何時被看到 |
+|---|---|---|
+| **標準**（合法性／WOP 該怎麼設計）| `*-principles` → 編譯進 `lens` | 每 session（lens hook 強制讀）|
+| **runtime 行為規則**（怎麼對任務動作、從 user 學來）| compass：`_wop-rules/behavioral-rules.md` | 每輪（inject-rules hook）+ attune 讀 |
+| **可執行工具**（commits = 規格）| `*-wop` skills | 被呼叫時 |
+| **council 跨任務記憶** | cogmem patterns store | council 任務開場載入 |
+| **決策記錄／在途結論**（尚未路由）| `wop/notes-*.md` | 被引用／翻閱時 |
+
+**協調規則**：
+- **notes 是轉運站，不是永久家**——結論先落 notes 並標「待路由」，再依類型畢業到 principle/lens、compass、或 skill；畢業後該條目改標「已升格」。notes 不該長期堆積未畢業條目。
+- **路由判據**：是「標準」→ principle；是「runtime 行為規則」→ compass；是「工具」→ skill。同一類型不要重複存兩個家。
+- **協調機制**（三者共同確保不散落、不靜默陳舊）：notes 的「待路由」標記；`wop-check-stale.sh` fingerprint（principle 變 → 標下游 skill 待重評）；intake 的路由裁定（缺口 → 對應家）。
+
+---
+
 ## 執行層：attune-wop
 
 WOP 的 runtime 執行/導航層是 `attune-wop`（取代已移除的 ground-wop）。它把任務一次一個小工作單元貪婪推進到完成，全程透過一個「學來的、外部化的指南針」與使用者保持對齊：指南針支撐該單元的方向/深度時 agent 直接執行；不支撐、或遇到無法從任務資訊推導的需求時，升格問使用者，**絕不從訓練先驗自答**（這正是舊 ground-wop Mode B 的錯——無 user 自答 grounding 是非 WOP repo 的做法，已連同 ground-wop 一併移除）。

@@ -96,3 +96,22 @@ validation 閘的有效性正比於被驗屬性的**可觀察性**（commit-prin
 - **需求驅動的懶惰翻新**：stale 產品造成真缺口時才翻（intake → renovate）；付帳只在造成傷害時（sparse）。
 - **沉默陳舊**（不喊痛卻已劣）的殘餘風險 → 事件驅動 fingerprint（付出與收穫成正比，非 sweep）。→ **已建**：`.claude/scripts/wop-check-stale.sh`——中央存 principle 內容 hash，被呼叫時比對；hash 變了的 principle，用 grep 即時推導引用它的 skills 列為待重評。由 wop-modifier Commit 4 在改完 principle、compile 後自動呼叫，把清單呈報 user。完整性枚舉依賴型（字面引用為判據，可能漏隱式依賴/誤報提及未依賴；distributed fingerprint〔每產物顯式宣告依賴〕更精確但較重）。
 - 最小化凍結面、最大化可推導/可編譯面（architecture-principles 的「只編碼不可推導的」本身就是抗陳舊策略：編譯產物 re-compile 即繼承升級，authored 產物累積債）。
+
+---
+
+## 候選 principle 種子（provisional，待 IR + ratchet 才升格）
+
+intake 跑出、判為「新材料」但尚未過 independent-rederivation + ratchet 的種子。家：暫存於此 notes（轉運站）；驗證通過後畢業到 principle → lens。
+
+- **audit-placement（審計佈點）**：人類審計 commit 應佈設在執行鏈的**放大邊界之前**——一處上游單一改動會扇出為多處下游依賴的點（schema→call sites、interface→implementations、config→consumers）。在放大邊界前攔截，錯誤尚未被乘上扇出因子。與 deficiency-tracing 成對偶書擋：資訊盡早進（首次可能存在點）／驗證盡晚進但趕在扇出前（放大邊界）。來源：intake 第一張卡（卡 C，審計時機）分解出的預測啟發式。待驗：(1) IR 確認非現有組合子集（asymmetric-termination 給代價邏輯、commit-structure 給 commit 位置，但「佈在扇出點之前」的拓樸啟發式兩者皆無）(2) ratchet 確認該獨立成節點或併入 asymmetric-termination。
+
+## disciple review 收穫（不抄作業、學東西）
+
+對外部工具 disciple 用 WOP lens 審出的 4 條真改進——**已內建於 attune**（學到的東西，非抄）；同時是可交給 disciple 作者的改進清單：
+
+1. **雙向驗證**：disciple 蒸餾 L2/L3 只正向（≥2 同向），降格只在事後撞反例——一條錯但沒撞反例的偏好頂著「信心:高」永久誤導。修：升信心前跑反向探針；信心編碼證據強度。WOP 依據 validation-teeth / completeness。
+2. **oracle 涵蓋需求歧義**：disciple self-check 明文排除「任務資訊」，把 underdetermined 需求當 agent 自答——漏掉需求歧義這類真 user-oracle。修：升格涵蓋偏好 + 不可推導需求。WOP 依據 oracle-principles。
+3. **指南針所有層 bounded**：disciple 用 ttl bound 了 L1，但 L3 無界且每任務全量載入——L1 層解掉的稀釋病在 L3 層復發。修：最高層也蒸餾/ttl。WOP 依據 scope-matching / convergence-closure。
+4. **慢模式安全**：disciple ttl 過期硬刪、無偵測——慢成形偏好（跨多任務才顯著）湊不到 ≥2 就先過期、靜默丟失。修：過期降弱先驗/留 signature，不硬刪。WOP 依據 sparse / completeness。
+
+（第 5 條「無 output warrant」判為設計邊界非 bug——disciple 是導航層、不該管結構 warrant，那是 commits 穩定器的事。）
