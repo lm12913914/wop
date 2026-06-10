@@ -203,7 +203,7 @@ intake-wop 將單一缺口經六個有序、有狀態依賴的階段轉為缺口
 - 「④ 改既有 skill vs 新建 skill」的判定用 mechanism-derivability：既有某 skill 的不變量空間能否涵蓋此不變量 → 能則改、不能則新建
 - 機制類別為 agent 推導的候選；最終選哪個機制是 user-oracle（依使用者工作流、缺口復發頻率、全域 vs 單一專案、軟/硬需求）→ 升格 user 確認
 - **執行邊界（不可越，唯一例外見下）**：intake 只輸出建議路徑並交棒給具名工具，不自己執行自動化——不寫 CLAUDE.md、不改 principle/skill、不建新 skill、不跑 compile-wop；越界即違反（理由：執行會吃掉 wop-modifier/skill-creator/compile-wop 職責，並繞過新材料的 IR + ratchet 閘）
-- **唯一允許的執行**：經 user 確認後，append 行為規則到 `behavioral-rules.md`（純資料檔，非 principle/skill，不過 IR/ratchet）——此 append 不算越界，是 Stage F 的合法落地動作（類比 cogmem 寫入）
+- **唯一允許的執行**：經 user 確認後，append 行為規則到 compass store `behavioral-rules.md`（純資料檔，非 principle/skill，不過 IR/ratchet）——此 append 不算越界，是 Stage F 的合法落地動作（類比 cogmem 寫入）。**格式**：`- [scope] 正文 ⟨conf:low ev:1 probe:n src:來源缺口⟩`，寫在檔案最後一個 `---` 之後；新條目初始 conf:low（未經反向探針、單一情境），跨情境再確認 + 反向探針才升 conf（見該檔格式說明）
 - 「② 可推導・自發」裁定 → 自動化路徑標 N/A（無需錨定）
 
 **oracle**：最終自動化機制的選擇（依使用者工作流／缺口復發頻率／適用範圍，user-oracle）

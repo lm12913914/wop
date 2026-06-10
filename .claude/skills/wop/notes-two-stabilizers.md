@@ -80,6 +80,16 @@
 
 ---
 
+## Validation 的牙齒 ∝ 可觀察性（→ 待路由：validation × commit × independent-rederivation）
+
+validation 閘的有效性正比於被驗屬性的**可觀察性**（commit-principles 的可觀察性測試）：
+- **可觀察屬性**（看輸出即可驗，如「有無 file:line link」）→ 同一 agent 事後自驗有牙。
+- **判斷型屬性**（要重做可能含同一盲點的認知，如「有無套用某 principle／有無 averaging」）→ **同一 agent 自驗是 theater**：生產時的盲點原封不動帶進自驗。
+
+判斷型屬性的真驗證需**結構獨立**的檢查者：subagent（council challenger）／user（外部審查方）／independent-rederivation。因此：設計 commit 的 validation 時，判斷型屬性不要設「同一 agent 自驗閘」（自欺），改交結構獨立者；只有可觀察屬性才設自驗閘。attune 即據此：production-edge 是否套用（判斷型）不自驗，交 user（asymmetric-termination 外部審查）+ 結構 tool-oracle 委派。
+
+---
+
 ## 陳舊管理結論
 
 - 工廠升級後舊產品不自動升 → renovate-wop（skill）/ compile-wop（lens）再製造，ratchet 把關（保存全能力 + 明確優於）。
